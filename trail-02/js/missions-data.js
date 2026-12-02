@@ -91,6 +91,16 @@ export const PARANG_MISSIONS = {
         fact: 'Căldarea e o groapă mare săpată de un ghețar care a stat aici acum mii de ani. Când ghețarul s-a topit, apa a umplut gropile și s-au făcut lacurile glaciare. Parângul are zeci de astfel de lacuri.',
       },
     },
+    {
+      segment: 6, from: 0.25, to: 0.9, type: 'footbridge',
+      config: {
+        id: 'parang-podetul',
+        title: 'Podețul',
+        text: 'Poteca trece un pârâu pe un podeț de lemn, dar apele de primăvară i-au luat câteva scânduri. Ajut-o pe Bubu să-l repare: pune scânduri noi și bate cuiele.',
+        holes: 4,
+        fact: 'Podețele de pe potecile de munte sunt reparate de salvamontiști și de voluntari. Dacă vezi o scândură ruptă sau un marcaj șters, poți să-i anunți la cabană.',
+      },
+    },
   ],
   stations: {
     'zanoaga-stanei': {
