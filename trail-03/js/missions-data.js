@@ -27,6 +27,15 @@ export const RETEZAT_MISSIONS = {
         fact: 'Marmotele au fost aduse în Retezat din Munții Alpi, în 1973. Iarna dorm în vizuini, sub zăpadă, aproape jumătate de an. Vara, una dintre ele stă de pază și fluieră ca să le avertizeze pe celelalte.',
       },
     },
+    {
+      segment: 2, from: 0.06, to: 0.94, type: 'edelweiss',
+      config: {
+        id: 'retezat-floarea-de-colt',
+        title: 'Floarea de colț',
+        text: 'Pe stâncile de lângă potecă cresc flori albe. Printre ele se ascunde floarea de colț: găsește-o și atinge-o, ca Bubu s-o fotografieze pentru ierbar.',
+        fact: 'Floarea de colț crește pe stânci, sus la munte. Puful alb o apără de frig și de soarele puternic. E ocrotită de lege: o fotografiem, dar nu o culegem niciodată.',
+      },
+    },
   ],
   stations: {
     'lacul-bucura': {
