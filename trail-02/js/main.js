@@ -1,0 +1,25 @@
+/**
+ * @file Entry point of the Parâng hike (Telescaunul Parâng → Cabana Groapa
+ * Seacă): Bubu walks on her own, with her mountain hat and her small
+ * backpack. Everything else is the common start of a hike
+ * (mountain/js/game/hike-game.js, where the testing parameters are listed).
+ */
+
+import { startHike } from '../../mountain/js/game/hike-game.js';
+import { BubuHiker } from '../../mountain/js/hiker/bubu-hiker.js';
+import { PARANG_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
+import { PARANG_CHAPTERS } from './chapters-data.js';
+import { PARANG_MISSIONS } from './missions-data.js';
+import { PARANG_ROUTE, PARANG_TRAIL } from './route-data.js';
+
+startHike({
+  route: PARANG_ROUTE,
+  trail: PARANG_TRAIL,
+  chapters: PARANG_CHAPTERS,
+  missions: PARANG_MISSIONS,
+  missionTypes: {},
+  biomes: PARANG_BIOMES,
+  hiker: new BubuHiker({ hat: true }),
+  saveKey: 'hike/trail-02',
+  month: 7,
+});
