@@ -1,0 +1,176 @@
+/**
+ * @file Travel mission "Marmotele" (Lacul Lia → Lacul Bucura): on the
+ * stony meadows of the Retezat live marmots. One of them always keeps
+ * watch, and when it sees someone coming it whistles, sharp and loud, and
+ * all the others hide. At four places along the trail Bubu stops by a few
+ * burrows among the stones: the sentry whistles from one of them (the
+ * whistle comes from its side of the screen, and the grass at its burrow
+ * quivers). The child touches that burrow and the marmot pops up, standing
+ * on its hind legs to look at Bubu and Bujor.
+ *
+ * A burrow without the sentry is a gentle mistake; it whistles again.
+ *
+ * Configuration (besides id/title/text): fact.
+ */
+
+import { fillCircle } from '../../../shared/js/gfx/shapes.js';
+import { starsForMistakes } from '../../../shared/js/missions/mission.js';
+import { marmotWhistle } from '../audio/hike-sounds.js';
+import { drawMarmot } from '../gfx/mountain-animals.js';
+import { TrailStopsMission } from './kit/trail-stops.js';
+
+/** The burrows of a place: offsets from it (x, up the slope). */
+const BURROWS = [[-30, -34], [130, -52], [290, -30]];
+/** Which burrow the sentry is in, at each place. */
+const SENTRY = [1, 2, 0, 2];
+/** Seconds between two whistles while the child looks. */
+const EVERY = 2.6;
+
+export class MarmotsMission extends TrailStopsMission {
+  /**
+   * @param {import('../../../shared/js/missions/mission.js').MissionContext} ctx
+   * @param {import('../../../shared/js/missions/mission.js').MissionConfig} config
+   */
+  constructor(ctx, config) {
+    super(ctx, config, { count: 4, ahead: 220, minSpacing: 2000, closeUp: { left: -280, right: 360, top: -330, bottom: 140 } });
+    this.icon = '🐹';
+    this.whistleT = 0;
+    /** how long since the last whistle (for the quiver) */
+    this.since = 9;
+  }
+
+  /** @param {import('./kit/trail-stops.js').Spot} spot */
+  makeSpot(spot) {
+    spot.data.sentry = SENTRY[spot.index % SENTRY.length];
+    /** @type {Set<number>} burrows looked into */
+    spot.data.empty = new Set();
+    spot.data.foundT = -1;
+    return spot;
+  }
+
+  /** @param {import('./kit/trail-stops.js').Spot} spot */
+  reach(spot) {
+    this.whistleT = 0.4;
+  }
+
+  /** A burrow on screen. @param {number} x @param {number} i */
+  burrowAt(x, i) {
+    const bx = x + BURROWS[i][0];
+    return { x: bx, y: this.groundY(bx) + BURROWS[i][1] };
+  }
+
+  /** @private @param {number} x the burrow's screen x */
+  whistle(x) {
+    const { left, right } = this.visibleX();
+    const pan = Math.max(-1, Math.min(1, ((x - left) / (right - left)) * 2 - 1));
+    marmotWhistle(this.ctx.audio, pan, 1);
+    this.since = 0;
+  }
+
+  /**
+   * @param {import('./kit/trail-stops.js').Spot} spot
+   * @param {{x: number, y: number}} p
+   * @param {number} x
+   */
+  tapSpot(spot, p, x) {
+    if (spot.data.foundT >= 0) return false;
+    const k = Math.max(1, this.ui * 0.8);
+    for (let i = 0; i < BURROWS.length; i++) {
+      const b = this.burrowAt(x, i);
+      if (Math.abs(p.x - b.x) > 60 * k || Math.abs(p.y - (b.y - 20)) > 60 * k) continue;
+      if (i === spot.data.sentry) {
+        spot.data.foundT = 0;
+        this.sound('chirp', b.x);
+        this.ctx.world.train.react('joy');
+      } else if (!spot.data.empty.has(i)) {
+        spot.data.empty.add(i);
+        this.mistakes += 1;
+        this.oops();
+        this.ctx.hud.announce('Vizuina e goală', 'Ascultă de unde vine fluieratul și uită-te la iarba care se mișcă.', 'Marmotele', 3.2);
+        this.whistleT = 0.6;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  /** @param {number} dt */
+  tick(dt) {
+    this.since += dt;
+    const s = this.current;
+    if (!s || s.state !== 'here') return;
+    if (s.data.foundT >= 0) {
+      s.data.foundT += dt;
+      if (s.data.foundT > 1.2) this.done(s);
+      return;
+    }
+    this.whistleT -= dt;
+    if (this.whistleT <= 0) {
+      this.whistleT = EVERY;
+      this.whistle(this.burrowAt(this.screenX(s.at), s.data.sentry).x);
+    }
+  }
+
+  result() {
+    return {
+      stars: starsForMistakes(this.mistakes, 2, 0),
+      text: this.mistakes === 0 ? 'Ai găsit fiecare marmotă după fluierat!' : 'Ai găsit toate marmotele santinelă!',
+    };
+  }
+
+  /**
+   * The stones and burrows of a place, and the marmot when found.
+   * @param {CanvasRenderingContext2D} c
+   * @param {import('./kit/trail-stops.js').Spot} spot
+   * @param {number} x
+   */
+  drawSpot(c, spot, x) {
+    for (let i = 0; i < BURROWS.length; i++) {
+      const b = this.burrowAt(x, i);
+      // the mound of earth dug out, the stones round it, the dark hole
+      c.fillStyle = '#9a7a52';
+      c.beginPath();
+      c.ellipse(b.x, b.y + 4, 64, 24, 0, Math.PI, 0);
+      c.fill();
+      for (const [dx, dy, r] of [[-60, -6, 26], [58, -2, 22]]) {
+        c.fillStyle = '#6a7078';
+        fillCircle(c, b.x + dx, b.y + dy, r);
+        c.fillStyle = '#8d949b';
+        fillCircle(c, b.x + dx - r * 0.25, b.y + dy - r * 0.3, r * 0.5);
+      }
+      c.fillStyle = '#2b1d14';
+      c.beginPath();
+      c.ellipse(b.x, b.y, 38, 16, 0, 0, Math.PI * 2);
+      c.fill();
+      // the marmot, rising out of it
+      const found = i === spot.data.sentry && spot.data.foundT >= 0;
+      if (found) drawMarmot(c, b.x, b.y + 2, 90, { up: Math.min(1, spot.data.foundT * 3) });
+      else if (spot.data.empty.has(i)) {
+        c.strokeStyle = 'rgba(255,255,255,0.7)';
+        c.lineWidth = 3;
+        c.beginPath();
+        c.arc(b.x, b.y - 4, 18, 0.3, Math.PI - 0.3);
+        c.stroke();
+      }
+      // the grass tufts by it, quivering at the sentry's whistle
+      const quiver = i === spot.data.sentry && spot.state === 'here' && !found && this.since < 0.8 ? Math.sin(this.since * 50) * 6 * (1 - this.since / 0.8) : 0;
+      c.strokeStyle = '#4c8c3a';
+      c.lineWidth = 4;
+      c.lineCap = 'round';
+      c.beginPath();
+      for (const dx of [-34, -26, 28, 36]) {
+        c.moveTo(b.x + dx, b.y - 4);
+        c.lineTo(b.x + dx + quiver + (dx < 0 ? -5 : 5), b.y - 40);
+      }
+      c.stroke();
+    }
+  }
+
+  /** @param {CanvasRenderingContext2D} c */
+  drawOver(c) {
+    const s = this.current;
+    if (!s || s.state !== 'here' || s.data.foundT >= 0) return;
+    const x = this.screenX(s.at) + 120;
+    this.note(c, x, this.groundY(x) - 200, 'De unde fluieră?');
+  }
+}

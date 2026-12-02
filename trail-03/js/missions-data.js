@@ -18,6 +18,15 @@ export const RETEZAT_MISSIONS = {
         fact: 'Cu cât urci mai sus, cu atât e mai frig și bate vântul mai tare. De aceea pădurile de fag lasă locul molizilor, apoi jnepenilor scunzi, iar sus de tot rămân doar iarba și florile mici ale pajiștilor alpine.',
       },
     },
+    {
+      segment: 1, from: 0.06, to: 0.94, type: 'marmots',
+      config: {
+        id: 'retezat-marmotele',
+        title: 'Marmotele',
+        text: 'Printre pietre trăiesc marmote. Una dintre ele stă de pază și fluieră când vine cineva. Ascultă de unde vine fluieratul și atinge vizuina santinelei.',
+        fact: 'Marmotele au fost aduse în Retezat din Munții Alpi, în 1973. Iarna dorm în vizuini, sub zăpadă, aproape jumătate de an. Vara, una dintre ele stă de pază și fluieră ca să le avertizeze pe celelalte.',
+      },
+    },
   ],
   stations: {
     'lacul-lia': {
