@@ -17,11 +17,16 @@ engine.
 index.html       home page: the list of hikes, each on a trail sign
 home/            the home page's script, style, landscape, season and the list of hikes (hikes.js)
 shared/          the engine copied from bubu-train, unchanged (see below)
+mountain/        what only the hikes need: the trail view, the summer landscapes,
+                 the hikers who carry Bubu, the hike's HUD and screens
+trail-01/        the Apuseni hike (its page, trail, chapters and missions)
 tools/           shared_sync.py: compares shared/ with bubu-train
 ```
 
-Every hike will get a folder of its own (`hike-01/`, `hike-02/`, …), reuse
-`shared/`, and be listed in `home/hikes.js` (set `ready: true` there once it
+Every hike has a folder of its own (`trail-01/`, `trail-02/`, …): on the
+Lumea lui Bubu site the game lives under `hike/`, so a hike's address is
+`hike/trail-01/` (like `train/route-02/` for the train). It uses `shared/`
+and `mountain/`, and is listed in `home/hikes.js` (set `ready: true` there once it
 can be played: until then its sign shows "În curând"). The planned hikes:
 
 | Hike | Mountains | Trail | Bubu travels |
@@ -36,7 +41,7 @@ Everything in `shared/` is an exact copy of the same file in
 [bubu-train](../bubu-train), at the commit recorded in
 `shared/upstream.json` (with the list of copied files). Nothing in
 `shared/` is edited in this repository: code that only this game needs
-lives in `hike/` and in the hike folders. A change to a shared file is
+lives in `mountain/` and in the hike folders. A change to a shared file is
 made in bubu-train first and then copied here. This keeps the two games
 ready for the shared code to move to a repository of its own: `shared/` is
 then simply replaced by it.

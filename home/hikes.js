@@ -1,7 +1,7 @@
 /**
  * @file The hikes of the game, as shown on the home page.
  *
- * Every hike lives in a folder of its own (hike-01, hike-02, …) and is a
+ * Every hike lives in a folder of its own (trail-01, trail-02, …) and is a
  * complete game: its trail, its stops, its missions and its saved
  * progress. Adding a hike means adding its folder and one entry here. All
  * the hikes happen in summer (the game is a surprise before the summer
@@ -56,7 +56,7 @@
 export const HIKES = [
   {
     number: 1,
-    path: 'hike-01/',
+    path: 'trail-01/',
     ready: false,
     mountains: 'Munții Apuseni',
     title: 'Lumea de sub munte',
@@ -70,12 +70,12 @@ export const HIKES = [
     month: 'Iulie',
     stops: 6,
     chapters: 2,
-    saveKey: 'hike/hike-01',
+    saveKey: 'hike/trail-01',
     picture: 'caves',
   },
   {
     number: 2,
-    path: 'hike-02/',
+    path: 'trail-02/',
     ready: false,
     mountains: 'Munții Parâng',
     title: 'Pe creasta Parângului',
@@ -89,12 +89,12 @@ export const HIKES = [
     month: 'August',
     stops: 8,
     chapters: 2,
-    saveKey: 'hike/hike-02',
+    saveKey: 'hike/trail-02',
     picture: 'ridge',
   },
   {
     number: 3,
-    path: 'hike-03/',
+    path: 'trail-03/',
     ready: false,
     mountains: 'Munții Retezat',
     title: 'Noapte la Lacul Bucura',
@@ -108,7 +108,7 @@ export const HIKES = [
     month: 'Iulie',
     stops: 7,
     chapters: 3,
-    saveKey: 'hike/hike-03',
+    saveKey: 'hike/trail-03',
     picture: 'camp',
   },
 ];
