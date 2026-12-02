@@ -180,3 +180,221 @@ export function drawMeadowFloor(c, p, flowers, tufts) {
     c.fill();
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * What stands just behind the trail, drawn every frame with the trail (see
+ * biome.back() in trail.js): a few simple paths each, no gradients.
+ * ------------------------------------------------------------------------ */
+
+/**
+ * The greens of the tall spruces in front, each tree one of them (so two
+ * spruces side by side never melt into one): body, shade, outline.
+ */
+const TALL_SPRUCE_TONES = [
+  ['#2f6d4a', '#245a3c', '#173d29'],
+  ['#3a7a50', '#2c6542', '#1b4630'],
+  ['#28623f', '#1f5034', '#123222'],
+];
+
+/**
+ * A tall spruce just behind the trail, drawn in tiers of drooping boughs:
+ * the left side in the sun, the right in shade, a thin dark outline round
+ * every tier.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} h
+ * @param {number} tone  0..1, which green
+ */
+export function drawTallSpruce(c, x, groundY, h, tone) {
+  const [body, shade, line] = TALL_SPRUCE_TONES[Math.floor(tone * TALL_SPRUCE_TONES.length) % TALL_SPRUCE_TONES.length];
+  const half = h * 0.24;
+  // the trunk, seen under the lowest boughs
+  c.fillStyle = '#5b3b26';
+  c.fillRect(x - h * 0.018, groundY - h * 0.1, h * 0.036, h * 0.1);
+  const tiers = 7;
+  const step = (h * 0.86) / tiers;
+  c.lineWidth = 2.5;
+  c.lineJoin = 'round';
+  c.strokeStyle = line;
+  // from the lowest tier up, each covering the top of the one under it
+  for (let i = tiers - 1; i >= 0; i--) {
+    const top = groundY - h + i * step;
+    const bottom = top + step * 1.7;
+    const w = half * (0.22 + (0.78 * (i + 1)) / tiers);
+    c.fillStyle = body;
+    c.beginPath();
+    c.moveTo(x, top);
+    c.quadraticCurveTo(x + w * 0.45, bottom - step * 0.7, x + w, bottom);
+    // the drooping tips of the boughs along the bottom of the tier
+    c.quadraticCurveTo(x + w * 0.75, bottom - step * 0.28, x + w * 0.5, bottom - step * 0.08);
+    c.quadraticCurveTo(x + w * 0.25, bottom - step * 0.3, x, bottom - step * 0.12);
+    c.quadraticCurveTo(x - w * 0.25, bottom - step * 0.3, x - w * 0.5, bottom - step * 0.08);
+    c.quadraticCurveTo(x - w * 0.75, bottom - step * 0.28, x - w, bottom);
+    c.quadraticCurveTo(x - w * 0.45, bottom - step * 0.7, x, top);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    // the shaded side
+    c.fillStyle = shade;
+    c.beginPath();
+    c.moveTo(x, top + 2);
+    c.quadraticCurveTo(x + w * 0.45, bottom - step * 0.7, x + w - 2, bottom - 2);
+    c.quadraticCurveTo(x + w * 0.75, bottom - step * 0.28, x + w * 0.5, bottom - step * 0.08 - 1);
+    c.quadraticCurveTo(x + w * 0.25, bottom - step * 0.3, x + w * 0.05, bottom - step * 0.14);
+    c.closePath();
+    c.fill();
+  }
+}
+
+/** The greens of the bushes by the trail (hazel, juniper, young beech): body, light, shade. */
+const BUSH_TONES = [
+  ['#4f8a3c', '#67a24c', '#3b6e2e'],
+  ['#3f7a45', '#56935a', '#2e5e35'],
+  ['#5d9440', '#76ad52', '#467531'],
+];
+
+/**
+ * A bush by the trail: a few round masses of leaves, lit from the left.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} w
+ * @param {number} tone  0..1
+ */
+export function drawBush(c, x, groundY, w, tone) {
+  const [body, light, shade] = BUSH_TONES[Math.floor(tone * BUSH_TONES.length) % BUSH_TONES.length];
+  const h = w * 0.62;
+  c.fillStyle = shade;
+  c.beginPath();
+  c.ellipse(x + w * 0.18, groundY - h * 0.38, w * 0.36, h * 0.4, 0, 0, Math.PI * 2);
+  c.ellipse(x - w * 0.26, groundY - h * 0.32, w * 0.3, h * 0.34, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = body;
+  c.beginPath();
+  c.ellipse(x - w * 0.06, groundY - h * 0.58, w * 0.34, h * 0.42, 0, 0, Math.PI * 2);
+  c.ellipse(x - w * 0.3, groundY - h * 0.36, w * 0.22, h * 0.28, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = light;
+  c.beginPath();
+  c.ellipse(x - w * 0.16, groundY - h * 0.72, w * 0.16, h * 0.18, -0.3, 0, Math.PI * 2);
+  c.fill();
+}
+
+/**
+ * A fern of the forest floor: arching fronds.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} s  its size
+ */
+export function drawFern(c, x, groundY, s) {
+  c.strokeStyle = '#3f8a3a';
+  c.lineWidth = 4;
+  c.lineCap = 'round';
+  c.beginPath();
+  for (let k = -3; k <= 3; k++) {
+    c.moveTo(x, groundY);
+    c.quadraticCurveTo(x + k * s * 0.18, groundY - s * 0.9, x + k * s * 0.34, groundY - s * (0.55 - Math.abs(k) * 0.05));
+  }
+  c.stroke();
+}
+
+/**
+ * A clump of tall meadow flowers by the trail: grass, and flowers of one
+ * kind (purple bellflowers, white daisies, yellow buttercups, red clover).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} s
+ * @param {number} tone
+ */
+export function drawFlowerClump(c, x, groundY, s, tone) {
+  c.strokeStyle = '#4f8f3a';
+  c.lineWidth = 2.5;
+  c.lineCap = 'round';
+  c.beginPath();
+  for (let k = -3; k <= 3; k++) {
+    c.moveTo(x + k * 4, groundY);
+    c.lineTo(x + k * s * 0.12, groundY - s * (0.7 + 0.3 * ((k + 7) % 3) / 2));
+  }
+  c.stroke();
+  c.fillStyle = MEADOW_FLOWERS[Math.floor(tone * MEADOW_FLOWERS.length) % MEADOW_FLOWERS.length];
+  c.beginPath();
+  for (let k = -3; k <= 3; k += 2) {
+    const fx = x + k * s * 0.12;
+    const fy = groundY - s * (0.7 + 0.3 * ((k + 7) % 3) / 2);
+    c.moveTo(fx + 6, fy);
+    c.arc(fx, fy, 6, 0, Math.PI * 2);
+  }
+  c.fill();
+}
+
+const MEADOW_FLOWERS = ['#8a5ad0', '#ffffff', '#f5c81c', '#d8435e'];
+
+/** A tone 0..1 for a thing behind the trail, from its place (neighbours differ). */
+export const toneOf = (/** @type {number} */ seed) => (((seed * 0.618034) % 1) + 1) % 1;
+
+/** The greens of the tall broadleaf trees (beech, sycamore): body, light, shade, outline. */
+const BROADLEAF_TONES = [
+  ['#4a8a3a', '#64a34b', '#356b2b', '#24491d'],
+  ['#5a9440', '#75ad55', '#427430', '#2c4f20'],
+  ['#3f7f3c', '#58994f', '#2f622d', '#1f421e'],
+];
+
+/**
+ * A tall broadleaf tree just behind the trail (a beech of the Apuseni
+ * forests): a grey trunk forking into two limbs, a crown of round masses of
+ * leaves, lit from the left, a thin outline.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} h
+ * @param {number} tone  0..1
+ */
+export function drawTallBroadleaf(c, x, groundY, h, tone) {
+  const [body, light, shade, line] = BROADLEAF_TONES[Math.floor(tone * BROADLEAF_TONES.length) % BROADLEAF_TONES.length];
+  const w = h * 0.36;
+  // the trunk and its two limbs
+  c.strokeStyle = '#7d766b';
+  c.lineCap = 'round';
+  c.lineWidth = h * 0.05;
+  c.beginPath();
+  c.moveTo(x, groundY);
+  c.lineTo(x, groundY - h * 0.42);
+  c.moveTo(x, groundY - h * 0.36);
+  c.quadraticCurveTo(x - w * 0.2, groundY - h * 0.5, x - w * 0.42, groundY - h * 0.58);
+  c.moveTo(x, groundY - h * 0.4);
+  c.quadraticCurveTo(x + w * 0.16, groundY - h * 0.55, x + w * 0.36, groundY - h * 0.64);
+  c.stroke();
+  // the crown: shade masses below and right, the body, light on top left
+  const cy = groundY - h * 0.68;
+  c.lineWidth = 2.5;
+  c.strokeStyle = line;
+  c.fillStyle = body;
+  c.beginPath();
+  for (const [dx, dy, r] of CROWN) {
+    c.moveTo(x + dx * w + r * w, cy + dy * h);
+    c.arc(x + dx * w, cy + dy * h, r * w, 0, Math.PI * 2);
+  }
+  c.stroke();
+  c.fill();
+  c.fillStyle = shade;
+  c.beginPath();
+  for (const [dx, dy, r] of CROWN_SHADE) {
+    c.moveTo(x + dx * w + r * w, cy + dy * h);
+    c.arc(x + dx * w, cy + dy * h, r * w, 0, Math.PI * 2);
+  }
+  c.fill();
+  c.fillStyle = light;
+  c.beginPath();
+  for (const [dx, dy, r] of CROWN_LIGHT) {
+    c.moveTo(x + dx * w + r * w, cy + dy * h);
+    c.arc(x + dx * w, cy + dy * h, r * w, 0, Math.PI * 2);
+  }
+  c.fill();
+}
+/** The round masses of a crown: [dx (crown widths), dy (tree heights), radius (crown widths)]. */
+const CROWN = [[0, -0.12, 0.5], [-0.55, 0.02, 0.42], [0.55, 0.0, 0.44], [-0.25, 0.12, 0.42], [0.3, 0.13, 0.42], [0.05, -0.22, 0.36]];
+const CROWN_SHADE = [[0.6, 0.06, 0.3], [0.3, 0.2, 0.3], [-0.2, 0.2, 0.26]];
+const CROWN_LIGHT = [[-0.35, -0.08, 0.22], [-0.05, -0.27, 0.18], [-0.65, 0.02, 0.16]];

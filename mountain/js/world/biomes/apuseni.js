@@ -13,7 +13,7 @@
 
 import { between } from '../../../../shared/js/core/random.js';
 import { EDGE_MARGIN, EDGE_Y, TILE_WIDTH, fillUnder, softRidge } from '../../../../shared/js/world/biomes/terrain.js';
-import { LIMESTONE, drawBoulder, drawHaystack, drawRoundedRange, drawSpruce } from './summer.js';
+import { LIMESTONE, drawBoulder, drawBush, drawFern, drawFlowerClump, drawHaystack, drawRoundedRange, drawSpruce, drawTallBroadleaf, drawTallSpruce, toneOf } from './summer.js';
 
 /**
  * The spruces and haystacks just behind the trail, lowest and highest
@@ -23,8 +23,6 @@ import { LIMESTONE, drawBoulder, drawHaystack, drawRoundedRange, drawSpruce } fr
  * (biome.back(), see trail.js), where nothing limits their height.
  */
 const NEAR_SPRUCE = [480, 660];
-/** A tone 0..1 for a thing behind the trail, from its place (neighbours differ). */
-const toneOf = (/** @type {number} */ seed) => (((seed * 0.618034) % 1) + 1) % 1;
 const HAYSTACK = [330, 390];
 
 /**
@@ -45,66 +43,7 @@ function midSpruces(c, rng, ridge, gap, where = () => true) {
   }
 }
 
-/**
- * The greens of the tall spruces in front, each tree one of them (so two
- * spruces side by side never melt into one): body, shade, outline.
- */
-const TALL_SPRUCE_TONES = [
-  ['#2f6d4a', '#245a3c', '#173d29'],
-  ['#3a7a50', '#2c6542', '#1b4630'],
-  ['#28623f', '#1f5034', '#123222'],
-];
 
-/**
- * A tall spruce just behind the trail, drawn in tiers of drooping boughs:
- * the left side in the sun, the right in shade, a thin dark outline round
- * every tier.
- * @param {CanvasRenderingContext2D} c
- * @param {number} x
- * @param {number} groundY
- * @param {number} h
- * @param {number} tone  0..1, which green
- */
-function drawTallSpruce(c, x, groundY, h, tone) {
-  const [body, shade, line] = TALL_SPRUCE_TONES[Math.floor(tone * TALL_SPRUCE_TONES.length) % TALL_SPRUCE_TONES.length];
-  const half = h * 0.24;
-  // the trunk, seen under the lowest boughs
-  c.fillStyle = '#5b3b26';
-  c.fillRect(x - h * 0.018, groundY - h * 0.1, h * 0.036, h * 0.1);
-  const tiers = 7;
-  const step = (h * 0.86) / tiers;
-  c.lineWidth = 2.5;
-  c.lineJoin = 'round';
-  c.strokeStyle = line;
-  // from the lowest tier up, each covering the top of the one under it
-  for (let i = tiers - 1; i >= 0; i--) {
-    const top = groundY - h + i * step;
-    const bottom = top + step * 1.7;
-    const w = half * (0.22 + (0.78 * (i + 1)) / tiers);
-    c.fillStyle = body;
-    c.beginPath();
-    c.moveTo(x, top);
-    c.quadraticCurveTo(x + w * 0.45, bottom - step * 0.7, x + w, bottom);
-    // the drooping tips of the boughs along the bottom of the tier
-    c.quadraticCurveTo(x + w * 0.75, bottom - step * 0.28, x + w * 0.5, bottom - step * 0.08);
-    c.quadraticCurveTo(x + w * 0.25, bottom - step * 0.3, x, bottom - step * 0.12);
-    c.quadraticCurveTo(x - w * 0.25, bottom - step * 0.3, x - w * 0.5, bottom - step * 0.08);
-    c.quadraticCurveTo(x - w * 0.75, bottom - step * 0.28, x - w, bottom);
-    c.quadraticCurveTo(x - w * 0.45, bottom - step * 0.7, x, top);
-    c.closePath();
-    c.fill();
-    c.stroke();
-    // the shaded side
-    c.fillStyle = shade;
-    c.beginPath();
-    c.moveTo(x, top + 2);
-    c.quadraticCurveTo(x + w * 0.45, bottom - step * 0.7, x + w - 2, bottom - 2);
-    c.quadraticCurveTo(x + w * 0.75, bottom - step * 0.28, x + w * 0.5, bottom - step * 0.08 - 1);
-    c.quadraticCurveTo(x + w * 0.25, bottom - step * 0.3, x + w * 0.05, bottom - step * 0.14);
-    c.closePath();
-    c.fill();
-  }
-}
 
 /**
  * A tall haystack (căpiță) just behind the trail: a rounded cone of hay on
@@ -170,89 +109,9 @@ function drawTallHaystack(c, x, groundY, h, tone) {
   c.fill();
 }
 
-/** The greens of the bushes by the trail (hazel, juniper, young beech): body, light, shade. */
-const BUSH_TONES = [
-  ['#4f8a3c', '#67a24c', '#3b6e2e'],
-  ['#3f7a45', '#56935a', '#2e5e35'],
-  ['#5d9440', '#76ad52', '#467531'],
-];
 
-/**
- * A bush by the trail: a few round masses of leaves, lit from the left.
- * @param {CanvasRenderingContext2D} c
- * @param {number} x
- * @param {number} groundY
- * @param {number} w
- * @param {number} tone  0..1
- */
-function drawBush(c, x, groundY, w, tone) {
-  const [body, light, shade] = BUSH_TONES[Math.floor(tone * BUSH_TONES.length) % BUSH_TONES.length];
-  const h = w * 0.62;
-  c.fillStyle = shade;
-  c.beginPath();
-  c.ellipse(x + w * 0.18, groundY - h * 0.38, w * 0.36, h * 0.4, 0, 0, Math.PI * 2);
-  c.ellipse(x - w * 0.26, groundY - h * 0.32, w * 0.3, h * 0.34, 0, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = body;
-  c.beginPath();
-  c.ellipse(x - w * 0.06, groundY - h * 0.58, w * 0.34, h * 0.42, 0, 0, Math.PI * 2);
-  c.ellipse(x - w * 0.3, groundY - h * 0.36, w * 0.22, h * 0.28, 0, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = light;
-  c.beginPath();
-  c.ellipse(x - w * 0.16, groundY - h * 0.72, w * 0.16, h * 0.18, -0.3, 0, Math.PI * 2);
-  c.fill();
-}
 
-/**
- * A fern of the forest floor: arching fronds.
- * @param {CanvasRenderingContext2D} c
- * @param {number} x
- * @param {number} groundY
- * @param {number} s  its size
- */
-function drawFern(c, x, groundY, s) {
-  c.strokeStyle = '#3f8a3a';
-  c.lineWidth = 4;
-  c.lineCap = 'round';
-  c.beginPath();
-  for (let k = -3; k <= 3; k++) {
-    c.moveTo(x, groundY);
-    c.quadraticCurveTo(x + k * s * 0.18, groundY - s * 0.9, x + k * s * 0.34, groundY - s * (0.55 - Math.abs(k) * 0.05));
-  }
-  c.stroke();
-}
 
-/**
- * A clump of tall meadow flowers by the trail: grass, and flowers of one
- * kind (purple bellflowers, white daisies, yellow buttercups, red clover).
- * @param {CanvasRenderingContext2D} c
- * @param {number} x
- * @param {number} groundY
- * @param {number} s
- * @param {number} tone
- */
-function drawFlowerClump(c, x, groundY, s, tone) {
-  c.strokeStyle = '#4f8f3a';
-  c.lineWidth = 2.5;
-  c.lineCap = 'round';
-  c.beginPath();
-  for (let k = -3; k <= 3; k++) {
-    c.moveTo(x + k * 4, groundY);
-    c.lineTo(x + k * s * 0.12, groundY - s * (0.7 + 0.3 * ((k + 7) % 3) / 2));
-  }
-  c.stroke();
-  c.fillStyle = MEADOW_FLOWERS[Math.floor(tone * MEADOW_FLOWERS.length) % MEADOW_FLOWERS.length];
-  c.beginPath();
-  for (let k = -3; k <= 3; k += 2) {
-    const fx = x + k * s * 0.12;
-    const fy = groundY - s * (0.7 + 0.3 * ((k + 7) % 3) / 2);
-    c.moveTo(fx + 6, fy);
-    c.arc(fx, fy, 6, 0, Math.PI * 2);
-  }
-  c.fill();
-}
-const MEADOW_FLOWERS = ['#8a5ad0', '#ffffff', '#f5c81c', '#d8435e'];
 
 /**
  * A rounded broadleaf tree for the middle layer (beech, the forests of the
@@ -312,7 +171,7 @@ export const plateau = {
     const ridge = softRidge(rng, EDGE_Y.mid, 120, 3);
     fillUnder(c, ridge, 800, pal.midGround);
     // clumps of spruces on the gentle hills, open meadow between them
-    const clumps = Array.from({ length: 5 }, () => [between(rng, 150, TILE_WIDTH - 150), between(rng, 70, 170)]);
+    const clumps = Array.from({ length: 6 }, () => [between(rng, 150, TILE_WIDTH - 150), between(rng, 80, 190)]);
     midSpruces(c, rng, ridge, 12, x => clumps.some(([cx, w]) => Math.abs(x - cx) < w));
     // dolines: round hollows in the meadow, darker inside
     const front = softRidge(rng, EDGE_Y.mid + 40, 40, 2);
@@ -331,9 +190,9 @@ export const plateau = {
       c.fill();
     }
     // groups of beeches at the edge of the meadow
-    for (let g = 0; g < 2; g++) {
+    for (let g = 0; g < 3; g++) {
       const gx = between(rng, 200, TILE_WIDTH - 200);
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 5; i++) {
         const x = gx + between(rng, -90, 90);
         drawMidBroadleaf(c, rng, x, front(x) + between(rng, 0, 14), between(rng, 60, 90));
       }
@@ -353,11 +212,12 @@ export const plateau = {
   // hiker), bushes, young spruces and clumps of tall flowers
   back(c, x, groundY, r, k, seed) {
     const tone = toneOf(seed);
-    if (r < 0.09) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), tone);
-    else if (r < 0.18) drawTallHaystack(c, x, groundY, HAYSTACK[0] + k * (HAYSTACK[1] - HAYSTACK[0]), tone);
-    else if (r < 0.45) drawBush(c, x, groundY, 110 + k * 110, tone);
-    else if (r < 0.55) drawTallSpruce(c, x, groundY, 170 + k * 90, tone);
-    else if (r < 0.9) drawFlowerClump(c, x, groundY, 50 + k * 30, tone);
+    if (r < 0.17) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), tone);
+    else if (r < 0.25) drawTallBroadleaf(c, x, groundY, 400 + k * 140, tone);
+    else if (r < 0.32) drawTallHaystack(c, x, groundY, HAYSTACK[0] + k * (HAYSTACK[1] - HAYSTACK[0]), tone);
+    else if (r < 0.52) drawBush(c, x, groundY, 110 + k * 110, tone);
+    else if (r < 0.64) drawTallSpruce(c, x, groundY, 200 + k * 110, tone);
+    else if (r < 0.92) drawFlowerClump(c, x, groundY, 50 + k * 30, tone);
   },
 };
 
@@ -389,8 +249,9 @@ export const spruce = {
   // the forest behind the trail: tall spruces, young ones, bushes and ferns under them
   back(c, x, groundY, r, k, seed) {
     const tone = toneOf(seed);
-    if (r < 0.5) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), tone);
-    else if (r < 0.65) drawTallSpruce(c, x, groundY, 180 + k * 100, tone);
+    if (r < 0.55) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), tone);
+    else if (r < 0.65) drawTallBroadleaf(c, x, groundY, 420 + k * 140, tone);
+    else if (r < 0.75) drawTallSpruce(c, x, groundY, 200 + k * 110, tone);
     else if (r < 0.85) drawFern(c, x, groundY, 60 + k * 40);
     else drawBush(c, x, groundY, 100 + k * 80, tone);
   },
@@ -455,7 +316,8 @@ export const karst = {
   // spruces among the limestone behind the trail
   back(c, x, groundY, r, k, seed) {
     const tone = toneOf(seed);
-    if (r < 0.22) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), tone);
+    if (r < 0.25) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), tone);
+    else if (r < 0.33) drawTallBroadleaf(c, x, groundY, 380 + k * 140, tone);
     else if (r < 0.5) drawBoulder(c, x, groundY + 4, 60 + k * 90, 36 + k * 50);
     else if (r < 0.72) drawBush(c, x, groundY, 90 + k * 90, tone);
     else if (r < 0.9) drawFlowerClump(c, x, groundY, 46 + k * 26, tone);
