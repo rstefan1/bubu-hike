@@ -1,1 +1,60 @@
-# bubu-hike
+# Bubu în drumeție
+
+A browser game for children: Bubu, a plush ladybug, goes hiking in the
+summer on real trails of the Romanian mountains and completes missions on
+the way and at every stop. Each hike is a game of its own, with its own
+trail, stops, landscapes, missions and curiosities.
+
+The game runs entirely in the browser (laptop, tablet and phone, held
+upright or sideways) and is published with GitHub Pages. It uses plain
+HTML, CSS and JavaScript modules, with no libraries and no build step. It
+is a sibling of [bubu-train](../bubu-train) ("Bubu în tren") and reuses its
+engine.
+
+## Structure
+
+```
+index.html       home page: the list of hikes, each on a trail sign
+home/            the home page's script, style, landscape, season and the list of hikes (hikes.js)
+shared/          code and assets shared by every hike of the game
+```
+
+Every hike will get a folder of its own (`hike-01/`, `hike-02/`, …), reuse
+`shared/`, and be listed in `home/hikes.js` (set `ready: true` there once it
+can be played: until then its sign shows "În curând"). The planned hikes:
+
+| Hike | Mountains | Trail | Bubu travels |
+|------|-----------|-------|--------------|
+| 1 | Apuseni | Cabana Padiș → Cetățile Ponorului → Ghețarul Focul Viu | in a child's backpack (the player picks a girl or a boy) |
+| 2 | Parâng | Telescaunul Parâng → Vârful Parângu Mare → Lacul Mândra → Cabana Groapa Seacă | alone, with a hat and a backpack |
+| 3 | Retezat | Poiana Pelegii → Lacul Bucura (a night at the tent) → Vârful Peleaga | with Bujor, a Carpathian sheepdog |
+
+## Seasons of the home page
+
+The hikes all happen in summer, but the home page follows the season of the
+calendar (winter: December–February, spring: March–May, summer: June–August,
+autumn: September–November): the same mountain landscape with snow, spring
+crocuses, summer flowers and tents, or autumn beeches and fog. `MODE` in
+`home/season.js` can fix one season; to see a season without changing the
+file, add it to the address: `?mode=winter`, `?mode=spring`, `?mode=summer`
+or `?mode=autumn`.
+
+## Running locally
+
+The game uses JavaScript modules, so it must be served over HTTP (opening
+`index.html` directly from disk does not work). The small development server
+in the repository also turns off the browser cache, so a changed file is
+always loaded fresh:
+
+```sh
+python3 serve.py
+```
+
+Then open <http://localhost:8000/>.
+
+To try it on a phone or tablet in the same Wi-Fi network, start it with
+`python3 serve.py 8000 0.0.0.0` and open `http://<computer IP>:8000/` on the
+device.
+
+The game is meant to be published inside [lumea-lui-bubu](../lumea-lui-bubu):
+the "← Lumea lui Bubu" button of the home page goes back to it.
