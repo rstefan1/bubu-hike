@@ -48,7 +48,16 @@ const WALK = 560;
  * @property {number} [ahead=300]    where a thing stands when the hiker stops, ahead of her (stage units)
  * @property {boolean} [early=false] the child may act on a thing before the hiker stops there
  * @property {number} [minSpacing=1500] journey units between two things, at least
+ * @property {{left: number, right: number, top: number, bottom: number} | null} [closeUp]
+ *   on narrow screens (phones held upright), the camera moves in on this box
+ *   around a thing while the hiker waits there (relative to the thing's x
+ *   and the ground under it); null: never
  */
+
+/** Screens narrower than this (stage units) get the close-up. */
+const NARROW = 1400;
+/** The default close-up: the hiker and the thing. */
+const CLOSE_UP = { left: -270, right: 220, top: -330, bottom: 150 };
 
 export class TrailStopsMission extends Mission {
   /**
@@ -68,6 +77,8 @@ export class TrailStopsMission extends Mission {
     this.pace = null;
     /** Seconds the mission waits after the last thing before it ends. */
     this.endDelay = 1;
+    /** The camera is moved in on a thing. */
+    this.zoomed = false;
   }
 
   /** @param {{window?: {from: number, to: number}}} hints */
@@ -165,12 +176,33 @@ export class TrailStopsMission extends Mission {
         this.reach(cur);
       }
     } else this.pace?.cruise();
+    this.frame(cur);
     this.tick(dt);
     const last = this.spots[this.spots.length - 1];
     if (this.phase !== 'finished' && (!cur && (!last || last.t > this.endDelay))) this.end();
     else if (this.phase === 'wrapping' && cur) {
       for (const s of this.spots) s.state = 'done';
       this.end();
+    }
+  }
+
+  /**
+   * Moves the camera in on the thing the hiker waits by, on narrow screens.
+   * @private
+   * @param {Spot | null} cur
+   */
+  frame(cur) {
+    const stage = this.ctx.stage;
+    const box = this.options.closeUp === undefined ? CLOSE_UP : this.options.closeUp;
+    const want = !!box && !!cur && cur.state === 'here' && stage.viewRight - stage.viewLeft < NARROW;
+    if (want && box && cur) {
+      const x = this.screenX(cur.at);
+      const y = this.groundY(x) + this.ctx.world.cameraY;
+      this.zoomed = true;
+      this.ctx.world.zoomOn({ left: x + box.left, right: x + box.right, top: y + box.top, bottom: y + box.bottom });
+    } else if (this.zoomed) {
+      this.zoomed = false;
+      this.ctx.world.zoomOn(null);
     }
   }
 
@@ -284,6 +316,7 @@ export class TrailStopsMission extends Mission {
   }
 
   dispose() {
+    if (this.zoomed) this.ctx.world.zoomOn(null);
     this.pace?.release();
     this.pace = null;
     this.ctx.hud.hideCounter();
