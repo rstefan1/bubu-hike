@@ -1,8 +1,15 @@
 /*
  * What the hikes add to the shared game styles (shared/css/game.css): the
  * choice of the child who carries Bubu (in the introduction and on the menu
- * of the Apuseni hike).
+ * of the Apuseni hike), and the green of the mountains in place of the
+ * train's night blue for the HUD, its buttons, the progress line and the
+ * sign of a stop.
  */
+
+:root {
+  --glass: rgba(30, 84, 50, .86);
+  --station-blue: #2d6b41;
+}
 
 .child-choice {
   display: flex;
