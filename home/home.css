@@ -1,0 +1,439 @@
+/* Bubu în drumeție — the home page: the season's mountain landscape with
+   the trail, then the hikes, each on a trail sign.
+   It uses the shared design tokens (shared/css/tokens.css). Only the signs
+   move, and only under a mouse: they lift, so it is clear they open a hike
+   (nothing is animated on phones and tablets, see the media queries). */
+
+* { box-sizing: border-box; }
+
+html { min-height: 100%; }
+
+/* the colours of every season (home/season.js marks <html> with it): the
+   ground under the landscape, continuing its meadow (the same colour as the
+   meadowDark of the season in home/landscape.js), and the words on it */
+:root[data-season="winter"] { --ground: #eaf1fa; --ground-ink: #2b3a55; }
+:root[data-season="spring"] { --ground: #86cc63; --ground-ink: #fff; }
+:root[data-season="summer"] { --ground: #6cb851; --ground-ink: #fff; }
+:root[data-season="autumn"] { --ground: #bba95c; --ground-ink: #3b2a14; }
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  min-height: 100vh;
+  padding: 0 0 max(16px, env(safe-area-inset-bottom));
+  font-family: var(--font);
+  color: var(--ground-ink, var(--snow));
+  /* the meadow of the landscape goes on under the hikes */
+  background: var(--ground, var(--night));
+}
+
+/* ---------- The landscape, with the name of the game on a wooden sign ---------- */
+.home-hero {
+  position: relative;
+  /* tall enough that the child and Bujor are big, low enough that the
+     hikes show under it */
+  height: clamp(230px, min(42svh, 125vw), 560px);
+  overflow: hidden;
+  container: hero / size;   /* where the sign stands depends on the shape of the landscape */
+  background: var(--ground);
+}
+.home-scene { position: absolute; inset: 0; }
+.home-scene svg { display: block; width: 100%; height: 100%; }
+
+.home-head {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 12px 16px 0;
+}
+/* back to the village of lumea-lui-bubu, at the top left: above the sign
+   on narrow screens, in the corner on wide ones */
+.home-back {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: max(10px, env(safe-area-inset-top)) 0 0 max(12px, env(safe-area-inset-left));
+  padding: 5px 14px 6px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  color: var(--station-blue);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .2);
+}
+.home-back:hover, .home-back:focus-visible { background: #fff; }
+.home-back:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+
+/* the name of the game on a wooden sign, the same as the sign at the
+   entrance of lumea-lui-bubu: three planks with a nail in every corner, a
+   dark wooden edge, a little crooked, on two thick posts; Bubu sits on its
+   top right corner */
+.home-sign {
+  --wood: #b5763c;
+  --wood-dark: #7a4a22;
+  --wood-light: #d39a5c;
+  position: relative;
+  isolation: isolate;
+  --post: clamp(24px, 3vw, 44px);
+  margin-top: clamp(40px, 8vw, 60px);
+  padding: clamp(8px, 1.4vw, 14px) clamp(22px, 4vw, 40px) clamp(8px, 1.3vw, 12px);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle, #5a3416 0 3px, transparent 4px) 12px 12px / calc(100% - 24px) calc(100% - 24px) no-repeat,
+    linear-gradient(180deg, transparent 0 32%, rgba(0, 0, 0, .18) 32% 34%, transparent 34% 66%, rgba(0, 0, 0, .18) 66% 68%, transparent 68%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 3px, transparent 3px 11px),
+    linear-gradient(180deg, var(--wood-light), var(--wood) 60%, #a5682f);
+  box-shadow: inset 0 0 0 4px var(--wood-dark), 0 8px 0 rgba(90, 52, 22, .35), 0 16px 26px rgba(43, 42, 58, .25);
+  text-align: center;
+  transform: rotate(1.5deg);
+}
+/* the two posts, going down behind the sign */
+.home-sign::before, .home-sign::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(100% - 6px);
+  width: 18px;
+  height: calc(var(--post) + 6px);
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--wood-dark), var(--wood) 50%, var(--wood-dark));
+}
+.home-sign::before { left: 19%; }
+.home-sign::after { right: 19%; }
+.home-title {
+  margin: 0;
+  font-family: "Fredoka", var(--font);
+  font-size: clamp(28px, 6vw, 46px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: #fffaf0;
+  letter-spacing: .5px;
+  text-shadow: 0 3px 0 var(--wood-dark), 0 0 12px rgba(90, 52, 22, .35);
+}
+.home-subtitle {
+  margin: 2px 0 0;
+  font-size: clamp(15px, 2.4vw, 19px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff1d6;
+  text-shadow: 0 2px 0 var(--wood-dark);
+}
+.home-bubu {
+  position: absolute;
+  z-index: 2;
+  right: -18px;
+  top: clamp(-58px, -6vw, -40px);
+  width: clamp(56px, 9vw, 88px);
+  height: auto;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 6px 6px rgba(43, 42, 58, .25));
+}
+
+/* wide screens: the back button in the top left corner */
+@media (min-aspect-ratio: 4/3) {
+  .home-back { position: absolute; top: max(14px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); margin: 0; }
+  .home-bubu { width: clamp(52px, 5.6vw, 76px); top: clamp(-46px, -3.4vw, -34px); }
+  .home-title { font-size: clamp(26px, 3vw, 44px); }
+  .home-subtitle { font-size: clamp(14px, 1.4vw, 19px); }
+}
+
+/* a wide, low landscape (laptops, tablets and phones held sideways): the
+   sign stands at the right of the hikers, its posts down on the trail. The
+   trail lies about 146 units above the bottom of the landscape (2800 × 950),
+   which is cut to fill the strip: so 5.2% of its width above it, or 15.3%
+   of its height when the strip is tall for its width. */
+@container hero (min-aspect-ratio: 2/1) {
+  .home-head { position: absolute; right: 9cqw; bottom: max(5.2cqw, 15.3cqh); padding: 0; }
+  .home-sign { margin: 0 0 var(--post); }
+}
+
+/* ---------- Hikes ---------- */
+.home-main { position: relative; max-width: 1240px; margin: 0 auto; padding: 16px 16px 24px; }
+/* the scenery behind the signs, across the whole width of the page */
+.home-ground {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  pointer-events: none;
+}
+.home-ground svg { display: block; width: 100%; height: 100%; }
+/* narrow screens: the sign fills the width, the scenery would only peek out at the edges */
+@media (max-width: 640px) {
+  .home-ground { display: none; }
+}
+.home-main > :not(.home-ground) { position: relative; }
+
+.hike-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* the signs stand in the middle (a sign alone on the last row too), the
+     scenery shows at their sides; the signs of a row are the same height */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(16px, 2.6vw, 28px);
+}
+.hike-list > li { flex: 0 1 380px; min-width: min(100%, 330px); }
+
+/* A hike's card is a trail sign: an enamelled plate with a dark green
+   edge, whose right end is an arrow pointing the way. The arrow is cut out
+   of the card (clip-path), so the shadow is drawn around the cut shape
+   (filter on the list item). */
+.hike-item {
+  filter: drop-shadow(0 3px 2px rgba(30, 50, 30, .35)) drop-shadow(0 10px 16px rgba(20, 40, 20, .3));
+  /* only the transform is animated: the browser moves the sign already
+     painted, without painting it again at every frame */
+  transition: transform .22s var(--spring);
+}
+/* under the mouse (or focused): the sign is picked up, closer. Only with a
+   mouse: on phones a tap leaves the card "hovered", and redrawing the big
+   shadow and the cut sign at every frame freezes old browsers. */
+@media (hover: hover) and (pointer: fine) {
+  .hike-item:has(a.hike-card:hover), .hike-item:has(a.hike-card:focus-visible) {
+    z-index: 1;
+    filter: drop-shadow(0 6px 4px rgba(30, 50, 30, .3)) drop-shadow(0 22px 26px rgba(20, 40, 20, .38));
+    transform: translateY(-6px) scale(1.06);
+  }
+  .hike-item:has(a.hike-card:active) { transform: translateY(-2px) scale(1.03); transition-duration: .08s; }
+  a.hike-card:hover .hike-go, a.hike-card:focus-visible .hike-go { transform: scale(1.1); box-shadow: 0 3px 0 var(--green-dark), 0 0 0 4px rgba(255, 255, 255, .8); }
+  a.hike-card:hover .hike-go::after, a.hike-card:focus-visible .hike-go::after { content: " ▶"; }
+}
+/* phones and tablets: no animation at all when a sign is touched */
+@media (hover: none), (pointer: coarse) {
+  .hike-item, .hike-go { transition: none; }
+}
+
+.hike-card {
+  --tip: 24px;       /* how far the arrow sticks out */
+  --edge: 4px;       /* the dark green edge of the plate */
+  --end: 96px;       /* the part with the stamp, before the arrow */
+  --sign-green: #1f5a3a;
+  position: relative;
+  display: flex;
+  height: 100%;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--sign-green);
+  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+}
+/* the enamelled face of the plate, inside the green edge, with the same arrow */
+.hike-card::before {
+  content: "";
+  position: absolute;
+  inset: var(--edge);
+  background: linear-gradient(170deg, #fffdf6, #f6f1e2 70%, #efe8d4);
+  clip-path: polygon(0 0, calc(100% - var(--tip) + 2px) 0, 100% 50%, calc(100% - var(--tip) + 2px) 100%, 0 100%);
+}
+a.hike-card { cursor: pointer; }
+a.hike-card:focus-visible { outline: none; }
+a.hike-card:focus-visible::before { background: #fff6cf; }
+.hike-card > * { position: relative; }
+.hike-card--plain { display: block; padding: 20px; clip-path: none; color: #fff; font-size: 20px; font-weight: 700; }
+
+.sign-plate {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin: var(--edge) 0 var(--edge) var(--edge);
+  /* the two screws that hold the plate on its post */
+  background:
+    radial-gradient(circle, #9aa0a6 0 2.6px, #6b7177 3px, transparent 3.6px) 6px 34px / 8px 8px no-repeat,
+    radial-gradient(circle, #9aa0a6 0 2.6px, #6b7177 3px, transparent 3.6px) 6px calc(100% - 10px) / 8px 8px no-repeat;
+}
+/* the name of the mountains, printed white on the green band at the top */
+.sign-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 12px 6px 14px;
+  background: var(--sign-green);
+  color: #f3fbf5;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.sign-row { display: flex; align-items: center; gap: 12px; padding: 10px 10px 6px 18px; }
+/* the small picture, framed like a photo */
+.sign-pic {
+  flex: 0 0 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+}
+.sign-pic svg { display: block; width: 100%; height: 100%; }
+.sign-words { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hike-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.05; color: var(--sign-green); }
+.hike-way {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #4a5560;
+}
+
+/* the places the trail goes to: one line each, with its marking, as on a real sign */
+.sign-dests { list-style: none; margin: 0; padding: 2px 10px 8px 18px; display: grid; gap: 4px; }
+.sign-dest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #1d2a24;
+}
+.sign-mark { flex: 0 0 22px; height: 22px; }
+.sign-mark svg { display: block; width: 100%; height: 100%; }
+.sign-place { min-width: 0; }
+.sign-alt { margin-left: auto; padding-left: 6px; font-size: 13px; color: #5b6670; white-space: nowrap; }
+
+/* the small fields at the bottom, each with its small printed label */
+.sign-fields {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  margin: auto 0 0;
+  border-top: 1.5px solid rgba(31, 90, 58, .3);
+}
+.sign-field { min-width: 0; padding: 3px 8px 5px; }
+.sign-field:first-child { padding-left: 18px; }
+.sign-field + .sign-field { border-left: 1.5px solid rgba(31, 90, 58, .3); }
+.sign-field dt {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #6b7a70;
+}
+.sign-field dd {
+  margin: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* the end of the sign, before the arrow: the hike's stamp and the button */
+.sign-end {
+  flex: 0 0 calc(var(--end) + var(--tip));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px var(--tip) 10px 6px;
+  border-left: 1.5px dashed rgba(31, 90, 58, .35);
+  margin: var(--edge) 0;
+  --stamp: #8a949c;
+}
+.is-started .sign-end { --stamp: #9a6400; }
+.is-finished .sign-end { --stamp: var(--green-dark); }
+.sign-stamp {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  padding: 4px;
+  border: 3px dashed var(--stamp);
+  border-radius: 50%;
+  color: var(--stamp);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(-12deg);
+}
+.is-started .sign-stamp { border-style: double; }
+.is-finished .sign-stamp { border-style: solid; background: rgba(46, 157, 87, .12); }
+.hike-stars { margin-top: -2px; font-size: 13px; font-weight: 800; color: #b07800; }
+.hike-go {
+  transition: transform .18s var(--spring);
+  box-shadow: 0 3px 0 var(--green-dark);
+  padding: 3px 12px 5px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+/* a hike still being built: grey button, nothing to press */
+.is-soon .hike-go { background: #9aa3aa; box-shadow: 0 3px 0 #6f777d; }
+
+/* hidden on the screen, read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- "Vezi toate drumețiile ↓" ----------
+   shown by home/home.js only while the page is at the top and a hike is
+   hidden below the screen; a tap jumps to it */
+.scroll-hint {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 22px 10px;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: var(--sign-green, #1f5a3a);
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(20, 40, 60, .35);
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+.scroll-hint[hidden] { display: none; }
+/* wide screens: in the bottom right corner, where it does not cover a sign */
+@media (min-width: 641px) {
+  .scroll-hint { left: auto; right: 24px; transform: none; }
+}
+/* sideways phones: small, in the bottom left corner, away from the sign's button */
+@media (max-height: 520px) and (orientation: landscape) {
+  .scroll-hint { left: 16px; right: auto; bottom: 10px; min-height: 40px; padding: 4px 14px 6px; font-size: 15px; }
+}
+
+/* ---------- Footer ---------- */
+.home-foot { margin: 12px 16px 8px; text-align: center; font-size: 15px; opacity: .9; }
+.home-foot p { margin: 0 0 4px; }
+.home-author { font-size: 17px; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hike-item, .hike-go { transition: none; }
+}
+
+/* sideways phones: the landscape fills the screen, with a low sign */
+@media (max-height: 520px) and (orientation: landscape) {
+  .home-hero { height: 64svh; }
+  .home-sign { --post: 22px; }
+  .home-head { right: 6vw; }
+  .home-bubu { width: 46px; top: -32px; right: -24px; }
+  .home-title { font-size: 26px; }
+  .home-subtitle { font-size: 14px; }
+}

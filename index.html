@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bubu în drumeție</title>
+  <meta name="description" content="Bubu în drumeție: drumeții de vară pe poteci adevărate din munții României, cu misiuni pe drum și la fiecare popas. Un joc pentru copii, pe calculator, tabletă și telefon.">
+  <meta name="theme-color" content="#3d9be9">
+  <link rel="icon" href="shared/assets/favicon.ico" sizes="48x48">
+  <link rel="icon" href="shared/assets/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/css/tokens.css">
+  <link rel="stylesheet" href="home/home.css">
+  <!-- the season (from the calendar, or ?mode=winter|spring|summer|autumn): marks <html> before the page is drawn -->
+  <script src="home/season.js"></script>
+</head>
+<body>
+  <header class="home-hero">
+    <!-- the season's landscape is drawn here by home/home.js (home/landscape.js) -->
+    <div class="home-scene" id="scene"></div>
+    <!-- the game is published inside lumea-lui-bubu: back to the village -->
+    <a class="home-back" href="../"><span aria-hidden="true">←</span> Lumea lui Bubu</a>
+    <div class="home-head">
+      <!-- the name of the game on a wooden sign like the one of lumea-lui-bubu, with Bubu sitting on it -->
+      <div class="home-sign">
+        <h1 class="home-title">Bubu în drumeție</h1>
+        <p class="home-subtitle">Alege o drumeție!</p>
+        <img class="home-bubu" src="shared/assets/bubu.webp" alt="" width="120" height="120">
+      </div>
+    </div>
+  </header>
+
+  <main class="home-main">
+    <!-- the scenery behind the signs (home/home.js) -->
+    <div class="home-ground" id="ground"></div>
+    <!-- the hikes are listed by home/home.js (from home/hikes.js); the list starts empty,
+         so the plain lines below never flash before the signs -->
+    <ol class="hike-list" id="hikes" aria-label="Drumețiile"></ol>
+    <!-- without JavaScript: plain lines (keep them in step with home/hikes.js; they become links when the hikes are ready) -->
+    <noscript>
+      <ol class="hike-list" aria-label="Drumețiile">
+        <li><span class="hike-card hike-card--plain">Drumeția 1 · Lumea de sub munte (Munții Apuseni) · în curând</span></li>
+        <li><span class="hike-card hike-card--plain">Drumeția 2 · Pe creasta Parângului (Munții Parâng) · în curând</span></li>
+        <li><span class="hike-card hike-card--plain">Drumeția 3 · Noapte la Lacul Bucura (Munții Retezat) · în curând</span></li>
+      </ol>
+    </noscript>
+  </main>
+
+  <footer class="home-foot">
+    <p>Progresul se salvează doar în acest browser.</p>
+    <p class="home-author">© 2026 Lumea lui Bubu · prof. ing. Robert Ștefan</p>
+  </footer>
+
+  <!-- shows that there are hikes below the screen (home/home.js) -->
+  <button class="scroll-hint" id="scroll-hint" type="button" hidden>Vezi toate drumețiile <span aria-hidden="true">↓</span></button>
+
+  <noscript><p class="home-foot">Pentru joc trebuie activat JavaScript în browser.</p></noscript>
+  <script type="module" src="home/home.js"></script>
+</body>
+</html>
