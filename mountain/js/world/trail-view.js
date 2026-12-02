@@ -63,6 +63,7 @@ const HIKER_AT = 0.36;
  * mountain/js/hiker/child-hiker.js).
  * @typedef {object} Hiker
  * @property {number} length
+ * @property {number} [behind]  how much room it needs behind its front (stage units: a dog behind Bubu)
  * @property {(dt: number, speed: number, distance: number) => void} update
  * @property {(c: CanvasRenderingContext2D, x: number, y: number) => void} draw
  * @property {(kind: 'joy' | 'sad') => void} react
@@ -130,10 +131,15 @@ export class TrailView {
     };
   }
 
-  /** Where the hiker normally walks on screen. */
+  /**
+   * Where the hiker normally walks on screen: a little left of the middle,
+   * with room ahead, but never so far left that a companion walking behind
+   * is cut off by the edge (phones held upright).
+   */
   get baseAnchorX() {
     const stage = this.stage;
-    return stage.viewLeft + (stage.viewRight - stage.viewLeft) * HIKER_AT;
+    const width = stage.viewRight - stage.viewLeft;
+    return stage.viewLeft + Math.min(width * 0.6, Math.max(width * HIKER_AT, this.train.behind ?? 0));
   }
 
   /** @param {number | null} share */
