@@ -84,6 +84,15 @@ export const PARANG_MISSIONS = {
     },
   ],
   stations: {
+    'lacul-mandra': {
+      type: 'reflection',
+      config: {
+        id: 'parang-oglinda',
+        title: 'Oglinda lacului',
+        text: 'Lacul Mândra e atât de liniștit încât muntele se vede în apă, cu susul în jos. Dar oglinda are goluri: completeaz-o!',
+        fact: 'Lacul Mândra e cel mai înalt lac din Munții Parâng. E un lac glaciar: s-a format într-o groapă săpată de un ghețar, demult, iar apa lui e limpede și rece toată vara.',
+      },
+    },
     'saua-gruiu': {
       type: 'signpost',
       config: {

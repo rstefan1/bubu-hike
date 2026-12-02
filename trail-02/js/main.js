@@ -16,6 +16,7 @@ import { PeaksMission } from '../../mountain/js/missions/peaks-mission.js';
 import { SheepfoldMission } from '../../mountain/js/missions/sheepfold-mission.js';
 import { SignpostMission } from '../../mountain/js/missions/signpost-mission.js';
 import { SpringMission } from '../../mountain/js/missions/spring-mission.js';
+import { ReflectionMission } from '../../mountain/js/missions/reflection-mission.js';
 import { ChairliftMission } from '../../mountain/js/missions/chairlift-mission.js';
 import { PARANG_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
 import { PARANG_CHAPTERS } from './chapters-data.js';
@@ -38,6 +39,7 @@ startHike({
     sheepfold: SheepfoldMission,
     signpost: SignpostMission,
     spring: SpringMission,
+    reflection: ReflectionMission,
   },
   biomes: PARANG_BIOMES,
   hiker: new BubuHiker({ hat: true }),
