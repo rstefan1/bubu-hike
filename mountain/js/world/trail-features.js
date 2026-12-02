@@ -617,62 +617,118 @@ function drawChairlift(/** @type {CanvasRenderingContext2D} */ c, /** @type {num
 }
 
 /**
- * A glacial lake behind the trail, seen a little from above: dark, deep
- * water with the sky in it, a rocky shore and the far bank of grass.
+ * A glacial lake beside the trail: the water lies in a hollow of the meadow,
+ * its far shore uneven, with stones, a clump of dwarf pine and its dark
+ * reflection in the water; its near shore is the trail itself (the water
+ * comes up to the trail and tapers into the grass at both ends). On a
+ * sloping trail the level floor of the cirque goes on under the lake, its
+ * sides falling away to the slope.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {boolean} sloped
  */
-function drawLake(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {boolean} */ sloped) {
-  const y = TRAIL_Y - 30;
-  const w = 620;
-  const h = 70;
+function drawLake(c, x, sloped) {
+  const y = TRAIL_Y - HALF_TRAIL;
+  const w = 600;
   if (sloped) {
-    // a lake lies on the level floor of its cirque: on a sloping trail that
-    // floor goes on under it, its sides falling away to the slope (the trail's
-    // hillside covers what is below the trail)
     c.fillStyle = ALPINE_SLOPE.back;
     c.beginPath();
-    c.moveTo(x - w - 60, y - h);
-    c.lineTo(x + w + 60, y - h);
-    c.quadraticCurveTo(x + w + 160, y + 40, x + w + 420, y + 700);
-    c.lineTo(x - w - 420, y + 700);
-    c.quadraticCurveTo(x - w - 160, y + 40, x - w - 60, y - h);
+    c.moveTo(x - w - 120, y - 40);
+    c.quadraticCurveTo(x, y - 140, x + w + 120, y - 40);
+    c.quadraticCurveTo(x + w + 240, y + 60, x + w + 460, y + 700);
+    c.lineTo(x - w - 460, y + 700);
+    c.quadraticCurveTo(x - w - 240, y + 60, x - w - 120, y - 40);
     c.closePath();
     c.fill();
   }
-  // the far bank and the stones round the water
-  c.fillStyle = '#8fae5c';
+  // the outline of the far shore (the water's top edge), a point every 40 units
+  const n = LAKE_POINTS;
+  for (let i = 0; i <= n; i++) {
+    const u = (i / n) * 2 - 1;
+    lakeX[i] = x + u * w;
+    lakeY[i] = y - LAKE_DEPTH * Math.pow(1 - u * u, 0.55) * (1 + 0.14 * Math.sin(u * 4.2 + 1)) - 4 * Math.sin(u * 17);
+  }
+  // the far bank: the meadow a little darker where it dips to the water
+  c.fillStyle = '#8fb262';
   c.beginPath();
-  c.ellipse(x, y - h, w + 60, h + 30, 0, Math.PI, 0);
+  c.moveTo(lakeX[0] - 40, y);
+  for (let i = 0; i <= n; i++) c.lineTo(lakeX[i], lakeY[i] - 16 - 6 * Math.sin(i * 1.7));
+  c.lineTo(lakeX[n] + 40, y);
+  c.closePath();
   c.fill();
-  c.fillStyle = '#a7a296';
-  c.beginPath();
-  c.ellipse(x, y - h + 6, w + 22, h + 12, 0, 0, Math.PI * 2);
-  c.fill();
-  // the water: darker far away, the sky reflected near the shore
-  const water = c.createLinearGradient(0, y - 2 * h, 0, y);
-  water.addColorStop(0, '#1f5a7a');
-  water.addColorStop(0.6, '#2f7fa6');
-  water.addColorStop(1, '#7fbfe0');
+  // the water: deep blue far away, lighter towards the trail
+  const water = c.createLinearGradient(0, y - LAKE_DEPTH, 0, y);
+  water.addColorStop(0, '#2d6a8e');
+  water.addColorStop(1, '#6eaecb');
   c.fillStyle = water;
   c.beginPath();
-  c.ellipse(x, y - h + 6, w, h, 0, 0, Math.PI * 2);
+  c.moveTo(lakeX[0], y);
+  for (let i = 0; i <= n; i++) c.lineTo(lakeX[i], lakeY[i]);
+  c.lineTo(lakeX[n], y);
+  c.closePath();
   c.fill();
-  c.strokeStyle = 'rgba(255,255,255,0.55)';
+  // the far shore reflected in the still water, and a pale line of pebbles along it
+  c.fillStyle = 'rgba(30,70,45,0.32)';
+  c.beginPath();
+  for (let i = 0; i <= n; i++) c.lineTo(lakeX[i], lakeY[i]);
+  for (let i = n; i >= 0; i--) c.lineTo(lakeX[i], lakeY[i] + (lakeY[i] < y - 10 ? 12 : 0));
+  c.closePath();
+  c.fill();
+  c.strokeStyle = 'rgba(205,198,180,0.75)';
   c.lineWidth = 3;
+  c.lineJoin = 'round';
+  c.beginPath();
+  for (let i = 0; i <= n; i++) c.lineTo(lakeX[i], lakeY[i] - 1);
+  c.stroke();
+  // ripples catching the light
+  c.strokeStyle = 'rgba(255,255,255,0.5)';
+  c.lineWidth = 2.5;
   c.lineCap = 'round';
-  for (const [dx, dy, l] of [[-260, -20, 90], [80, -50, 140], [300, -10, 70], [-60, 10, 110]]) {
-    c.beginPath();
-    c.moveTo(x + dx, y - h + 6 + dy);
-    c.lineTo(x + dx + l, y - h + 6 + dy);
-    c.stroke();
+  c.beginPath();
+  for (const [dx, dy, l] of [[-300, 30, 70], [-40, 52, 120], [220, 24, 60], [120, 70, 90], [-180, 64, 50]]) {
+    c.moveTo(x + dx, y - LAKE_DEPTH + dy);
+    c.lineTo(x + dx + l, y - LAKE_DEPTH + dy);
   }
-  // granite boulders on the near shore
-  c.fillStyle = '#9a958b';
-  for (const [dx, r] of [[-520, 26], [-380, 18], [420, 30], [560, 20]]) {
+  c.stroke();
+  // on the far shore: granite stones and a clump of dwarf pine, reflected below
+  const shoreAt = (/** @type {number} */ u) => lakeY[Math.round(((u + 1) / 2) * n)];
+  for (const [u, r] of [[-0.62, 22], [-0.48, 14], [0.35, 26], [0.5, 16], [0.82, 18]]) {
+    const sx = x + u * w;
+    const sy = shoreAt(u) - 4;
+    c.fillStyle = '#a19c92';
     c.beginPath();
-    c.ellipse(x + dx, y + 4, r * 1.4, r, 0, Math.PI, 0);
+    c.ellipse(sx, sy, r * 1.4, r, 0, Math.PI, 0);
+    c.fill();
+    c.fillStyle = 'rgba(120,116,108,0.35)';
+    c.beginPath();
+    c.ellipse(sx, sy + 3, r * 1.3, r * 0.5, 0, 0, Math.PI);
+    c.fill();
+  }
+  for (const u of [-0.2, 0.68]) {
+    const px = x + u * w;
+    const py = shoreAt(u) - 8;
+    c.fillStyle = '#2f5f3a';
+    for (const [dx, dy, r] of [[-30, 0, 26], [0, -10, 32], [30, -2, 24]]) {
+      c.beginPath();
+      c.ellipse(px + dx, py + dy, r * 1.3, r * 0.8, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.fillStyle = 'rgba(30,70,45,0.3)';
+    c.beginPath();
+    c.ellipse(px, py + 24, 70, 12, 0, 0, Math.PI * 2);
     c.fill();
   }
 }
+
+/** Half the width of the trail band: the lake comes up to its far edge. */
+const HALF_TRAIL = 22;
+/** How far the water reaches back from the trail (the lake seen in perspective). */
+const LAKE_DEPTH = 120;
+/** Points of a lake's far shore. */
+const LAKE_POINTS = 30;
+/** Reused outline of a lake's far shore (no allocation in a frame). */
+const lakeX = new Float64Array(LAKE_POINTS + 1);
+const lakeY = new Float64Array(LAKE_POINTS + 1);
 
 /**
  * The top of a summit: a cairn of stones and the concrete survey pillar,
