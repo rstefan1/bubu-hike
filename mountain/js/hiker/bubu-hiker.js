@@ -39,6 +39,8 @@ export class BubuHiker {
     /** Which way she looks: she turns a little towards what the child touches. */
     this.look = 0;
     this.length = 80;
+    /** How dark it is, 0..1: at night she carries a lit lantern (set by the trail view). */
+    this.lamp = 0;
   }
 
   /**
@@ -147,7 +149,83 @@ export class BubuHiker {
     c.stroke();
     if (this.hat) drawMountainHat(c, s);
     c.restore();
+    if (this.lamp > 0.05) drawLantern(c, ...this.lanternAt(x, y), this.lamp);
   }
+
+  /**
+   * Where her lantern hangs: from a short strap in front of her.
+   * @param {number} x  her feet
+   * @param {number} y
+   * @returns {[number, number]}
+   */
+  lanternAt(x, y) {
+    return [x + BUBU_SIZE * 0.5, y - BUBU_SIZE * 0.32 - this.lift];
+  }
+
+  /**
+   * The lantern's light, drawn over the darkness of the night (in the
+   * colours of the light itself): a warm glow round it and its beam on the
+   * trail ahead.
+   * @param {CanvasRenderingContext2D} c
+   * @param {number} x  her feet
+   * @param {number} y
+   * @param {(dx: number) => number} [groundAt]  the trail's height ahead, relative to y
+   */
+  drawLight(c, x, y, groundAt) {
+    if (!this.visible || this.lamp <= 0.05) return;
+    const [lx, ly] = this.lanternAt(x, y);
+    const k = this.lamp;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    // the beam, falling on the trail ahead
+    const reach = 460;
+    const gy = y + (groundAt ? groundAt(reach) : 0);
+    const beam = c.createLinearGradient(lx, 0, lx + reach, 0);
+    beam.addColorStop(0, `rgba(255,214,140,${0.34 * k})`);
+    beam.addColorStop(1, 'rgba(255,214,140,0)');
+    c.fillStyle = beam;
+    c.beginPath();
+    c.moveTo(lx, ly - 6);
+    c.lineTo(lx + reach, gy - 90);
+    c.lineTo(lx + reach, gy + 30);
+    c.lineTo(lx, ly + 10);
+    c.closePath();
+    c.fill();
+    // the glow round the lantern
+    const glow = c.createRadialGradient(lx, ly, 0, lx, ly, 120);
+    glow.addColorStop(0, `rgba(255,220,150,${0.55 * k})`);
+    glow.addColorStop(1, 'rgba(255,220,150,0)');
+    c.fillStyle = glow;
+    c.beginPath();
+    c.arc(lx, ly, 120, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+}
+
+/**
+ * A small camping lantern hanging from its strap: a metal cap and base, a
+ * glass with the light inside.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y  its middle
+ * @param {number} k  how bright, 0..1
+ */
+function drawLantern(c, x, y, k) {
+  c.strokeStyle = '#3d3d3d';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(x - 30, y - 34);
+  c.quadraticCurveTo(x - 6, y - 40, x, y - 22);
+  c.stroke();
+  c.fillStyle = '#4a4f55';
+  c.fillRect(x - 11, y - 22, 22, 7);
+  c.fillRect(x - 12, y + 14, 24, 7);
+  c.fillStyle = `rgba(255,${200 + 30 * k},${120 + 60 * k},1)`;
+  c.fillRect(x - 9, y - 15, 18, 29);
+  c.strokeStyle = '#4a4f55';
+  c.lineWidth = 2;
+  c.strokeRect(x - 9, y - 15, 18, 29);
 }
 
 /**

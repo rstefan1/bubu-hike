@@ -63,6 +63,9 @@ const HIKER_AT = 0.36;
  * mountain/js/hiker/child-hiker.js).
  * @typedef {object} Hiker
  * @property {number} length
+ * @property {number} [lamp]  how dark it is, 0..1 (set every frame: a hiker may carry a lantern)
+ * @property {(c: CanvasRenderingContext2D, x: number, y: number, groundAt?: (dx: number) => number) => void} [drawLight]
+ *   what the hiker's lantern lights, over the darkness of the night
  * @property {number} [behind]  how much room it needs behind its front (stage units: a dog behind Bubu)
  * @property {(dt: number, speed: number, distance: number) => void} update
  * @property {(c: CanvasRenderingContext2D, x: number, y: number, groundAt?: (dx: number) => number) => void} draw
@@ -373,7 +376,9 @@ export class TrailView {
     // the hiker shares the camera and the tint of the near layer
     c.save();
     c.translate(0, -this.cameraY);
+    this.train.lamp = glow;
     this.compositor.draw(c, TRAIL_Y - 480, TRAIL_Y + 180, b => this.train.draw(b, this.anchorX, TRAIL_Y, this.groundAt), [light.wash]);
+    if (glow > 0.05) this.train.drawLight?.(c, this.anchorX, TRAIL_Y, this.groundAt);
     c.restore();
 
     c.restore();

@@ -360,4 +360,23 @@ export class TrailParty {
     c.restore();
     this.bubu.draw(c, x, y);
   }
+
+  /** How dark it is: Bubu lights her lantern. */
+  get lamp() {
+    return this.bubu.lamp;
+  }
+
+  set lamp(k) {
+    this.bubu.lamp = k;
+  }
+
+  /**
+   * @param {CanvasRenderingContext2D} c
+   * @param {number} x
+   * @param {number} y
+   * @param {(dx: number) => number} [groundAt]
+   */
+  drawLight(c, x, y, groundAt) {
+    this.bubu.drawLight(c, x, y, groundAt);
+  }
 }
