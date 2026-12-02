@@ -75,6 +75,15 @@ export const PARANG_MISSIONS = {
     },
   ],
   stations: {
+    'saua-gruiu': {
+      type: 'signpost',
+      config: {
+        id: 'parang-indicatorul',
+        title: 'Indicatorul de la șa',
+        text: 'La șa, potecile se despart. Pe stâlp sunt săgeți cu locul unde duce fiecare potecă, marcajul ei și cât durează drumul. Răspunde la întrebările lui Bubu atingând săgeata potrivită.',
+        fact: 'Pe indicatoarele de munte timpul e socotit pentru un drumeț obișnuit, fără pauze. Marcajul desenat pe săgeată e cel pe care îl urmezi apoi pe copaci și pe pietre.',
+      },
+    },
     'parangu-mare': {
       type: 'peaks',
       config: {
