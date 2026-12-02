@@ -33,6 +33,15 @@ export const PARANG_MISSIONS = {
         fact: 'Smirdarul este un arbust mic care crește numai la munte, sus, deasupra pădurilor. Florile de munte sunt ocrotite: le fotografiem, dar nu le culegem.',
       },
     },
+    {
+      segment: 2, from: 0.2, to: 0.9, type: 'windy-hat',
+      config: {
+        id: 'parang-palaria',
+        title: 'Pălăria luată de vânt',
+        text: 'Pe creasta golașă bate vântul tare. Ține-te bine de pălărie, Bubu!',
+        fact: 'Pe creste vântul bate mult mai tare decât în vale, pentru că nu-l oprește nimic. Pălăriile de munte au un șnur pe care îl strângi sub bărbie, iar jnepenii cresc mici și deși, lipiți de pământ, ca să-i ferească vântul.',
+      },
+    },
   ],
   stations: {
     carja: {
