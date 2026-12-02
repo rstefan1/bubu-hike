@@ -9,6 +9,7 @@
 
 import { ChildHiker } from '../../mountain/js/hiker/child-hiker.js';
 import { startHike } from '../../mountain/js/game/hike-game.js';
+import { MapMission } from '../../mountain/js/missions/map-mission.js';
 import { ChildChoice } from '../../mountain/js/ui/child-choice.js';
 import { APUSENI_BIOMES } from '../../mountain/js/world/biomes/apuseni.js';
 import { APUSENI_CHAPTERS } from './chapters-data.js';
@@ -28,7 +29,9 @@ const { bubuLoaded } = startHike({
   trail: APUSENI_TRAIL,
   chapters: APUSENI_CHAPTERS,
   missions: APUSENI_MISSIONS,
-  missionTypes: {},
+  missionTypes: {
+    map: MapMission,
+  },
   biomes: APUSENI_BIOMES,
   hiker,
   saveKey: 'hike/trail-01',
