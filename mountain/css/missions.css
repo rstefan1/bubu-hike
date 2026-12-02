@@ -1,0 +1,85 @@
+/*
+ * The panels of the hikes' missions (mountain/js/missions): what Bubu says
+ * at the bottom of a scene, and rows of choices (cards to put in order, to
+ * sort, or to pick one of). The text sizes follow the screen with clamp(),
+ * between a size easy to read on a phone and one that is not huge on a big
+ * screen; on phones held sideways (little height) everything is tighter,
+ * so the scene above keeps room.
+ */
+
+.hike-says-panel { width: min(760px, 100%); }
+.hike-says-panel .bubu-says { width: 100%; justify-content: flex-start; }
+
+.hike-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.hike-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  min-width: 0;
+  padding: 6px 14px;
+  border: 3px solid #d7e4d2;
+  border-radius: var(--radius-s);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(15px, 2.3vmin, 19px);
+  font-weight: 800;
+  line-height: 1.15;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .15);
+}
+.hike-choice:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
+.hike-choice:disabled { cursor: default; }
+.hike-choice__icon { font-size: 1.35em; line-height: 1; }
+.hike-choice canvas { display: block; width: clamp(40px, 7vmin, 60px); height: auto; }
+.hike-choice.is-wrong { animation: shake .45s, wrong-flash 1.4s; }
+.hike-choice.is-right { border-color: var(--green); background: #e9f7ee; }
+.hike-choice.is-used { opacity: .35; transform: scale(.94); box-shadow: none; }
+.hike-choice.is-picked { border-color: var(--gold); background: #fff6d6; }
+
+/* a grid of equal choices (two or three columns) */
+.hike-choices--grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+.hike-choices--grid .hike-choice { width: 100%; }
+
+/* a numbered list being filled in (the order chosen so far) */
+.hike-order {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hike-order li {
+  min-width: 44px;
+  padding: 2px 10px;
+  border: 2px dashed #c9bfae;
+  border-radius: 12px;
+  font-size: clamp(14px, 2vmin, 17px);
+  font-weight: 700;
+  color: #9a8f7c;
+}
+.hike-order li.is-filled { border-style: solid; border-color: var(--green); color: var(--ink); background: #e9f7ee; }
+
+/* a column panel at the side of the scene would hide it on phones: the
+   panels stay at the bottom, and get tighter where the screen is low */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hike-says-panel { padding: 6px 12px 8px; gap: 4px; }
+  .hike-says-panel .bubu-says { padding: 2px 10px 2px 2px; font-size: 15px; }
+  .hike-says-panel .bubu-says img { width: 34px; height: 34px; }
+  .hike-choice { min-height: 44px; padding: 3px 10px; font-size: 15px; }
+  .hike-choices { gap: 6px; }
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  .hike-choice { padding: 6px 10px; }
+}
