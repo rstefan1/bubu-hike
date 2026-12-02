@@ -36,6 +36,15 @@ export const RETEZAT_MISSIONS = {
         fact: 'Floarea de colț crește pe stânci, sus la munte. Puful alb o apără de frig și de soarele puternic. E ocrotită de lege: o fotografiem, dar nu o culegem niciodată.',
       },
     },
+    {
+      segment: 3, from: 0.06, to: 0.94, type: 'constellations',
+      config: {
+        id: 'retezat-stelele',
+        title: 'Stelele',
+        text: 'Se lasă noaptea și ies stelele. Când Bubu se oprește, atinge stelele în ordine, 1, 2, 3…, ca să apară constelațiile verii.',
+        fact: 'Sus pe munte, departe de luminile orașelor, se văd mult mai multe stele decât acasă. Vara, Deneb (din Lebăda), Vega (din Lira) și Altair formează pe cer „Triunghiul de vară”.',
+      },
+    },
   ],
   stations: {
     'lacul-ana': {

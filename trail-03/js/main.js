@@ -14,6 +14,7 @@ import { MarmotsMission } from '../../mountain/js/missions/marmots-mission.js';
 import { RescueCallMission } from '../../mountain/js/missions/rescue-call-mission.js';
 import { EdelweissMission } from '../../mountain/js/missions/edelweiss-mission.js';
 import { DrinkingWaterMission } from '../../mountain/js/missions/drinking-water-mission.js';
+import { ConstellationsMission } from '../../mountain/js/missions/constellations-mission.js';
 import { RETEZAT_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
 import { RETEZAT_CHAPTERS } from './chapters-data.js';
 import { RETEZAT_MISSIONS } from './missions-data.js';
@@ -32,6 +33,7 @@ startHike({
     'rescue-call': RescueCallMission,
     edelweiss: EdelweissMission,
     'drinking-water': DrinkingWaterMission,
+    constellations: ConstellationsMission,
   },
   biomes: RETEZAT_BIOMES,
   hiker: new TrailParty(),
