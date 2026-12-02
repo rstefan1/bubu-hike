@@ -7,6 +7,7 @@
 
 import { startHike } from '../../mountain/js/game/hike-game.js';
 import { BubuHiker } from '../../mountain/js/hiker/bubu-hiker.js';
+import { ChairliftMission } from '../../mountain/js/missions/chairlift-mission.js';
 import { PARANG_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
 import { PARANG_CHAPTERS } from './chapters-data.js';
 import { PARANG_MISSIONS } from './missions-data.js';
@@ -17,7 +18,9 @@ startHike({
   trail: PARANG_TRAIL,
   chapters: PARANG_CHAPTERS,
   missions: PARANG_MISSIONS,
-  missionTypes: {},
+  missionTypes: {
+    chairlift: ChairliftMission,
+  },
   biomes: PARANG_BIOMES,
   hiker: new BubuHiker({ hat: true }),
   saveKey: 'hike/trail-02',
