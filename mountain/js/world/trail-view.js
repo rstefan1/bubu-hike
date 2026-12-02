@@ -65,7 +65,8 @@ const HIKER_AT = 0.36;
  * @property {number} length
  * @property {number} [behind]  how much room it needs behind its front (stage units: a dog behind Bubu)
  * @property {(dt: number, speed: number, distance: number) => void} update
- * @property {(c: CanvasRenderingContext2D, x: number, y: number) => void} draw
+ * @property {(c: CanvasRenderingContext2D, x: number, y: number, groundAt?: (dx: number) => number) => void} draw
+ *   groundAt: the trail's y dx ahead (or behind) of the hiker, relative to y (a companion walks on it)
  * @property {(kind: 'joy' | 'sad') => void} react
  * @property {(visible: boolean, instant?: boolean) => void} setBubuVisible
  * @property {() => boolean} spin
@@ -97,6 +98,8 @@ export class TrailView {
      * that point of the trail (its `back()`, see biomes/alpine.js).
      * @type {import('./trail.js').BackDrawer}
      */
+    /** @param {number} dx */
+    this.groundAt = dx => this.profile.heightAt(this.distance) - this.profile.heightAt(this.distance + dx);
     this.drawBack = (c, x, groundY, r, k, seed) => {
       const biome = /** @type {any} */ (biomes[route.biomeAt((this.distance + x - this.anchorX) / PACE)]);
       biome?.back?.(c, x, groundY, r, k, seed);
@@ -370,7 +373,7 @@ export class TrailView {
     // the hiker shares the camera and the tint of the near layer
     c.save();
     c.translate(0, -this.cameraY);
-    this.compositor.draw(c, TRAIL_Y - 360, TRAIL_Y + 30, b => this.train.draw(b, this.anchorX, TRAIL_Y), [light.wash]);
+    this.compositor.draw(c, TRAIL_Y - 480, TRAIL_Y + 180, b => this.train.draw(b, this.anchorX, TRAIL_Y, this.groundAt), [light.wash]);
     c.restore();
 
     c.restore();

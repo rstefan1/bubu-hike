@@ -9,6 +9,7 @@
  * carried low. Seen from the side, walking to the right with a real walk:
  * the legs move in diagonal pairs (front left with hind right), each leg
  * bending at the joint as it swings forward; the head bobs, the tail sways.
+ * On a slope the whole dog leans with the trail (TrailParty).
  * Drawn with simple shapes, about 40 path operations, nothing cached.
  */
 
@@ -19,6 +20,8 @@ const STRIDE = 230;
 /** Height of the dog at the shoulder, and length of its body (stage units). */
 const WITHERS = 175;
 const BODY = 250;
+/** How far behind Bubu Bujor's chest is. */
+const DOG_BEHIND = 160;
 
 const COAT = '#8d8273';
 const COAT_DARK = '#5f574c';
@@ -70,53 +73,62 @@ export class Bujor {
     c.fill();
 
     // the far legs (darker), then the tail, the body, the near legs, the head
-    this.leg(c, hip + 40, back + 82, y, ph + Math.PI, true, true);
-    this.leg(c, x - 46, back + 80, y, ph, false, true);
-    this.tail(c, hip + 6, back + 26);
+    this.leg(c, hip + 40, back + 84, y, ph + Math.PI, true, true);
+    this.leg(c, x - 40, back + 90, y, ph, false, true);
+    this.tail(c, hip, back + 22);
 
-    // the body: a big, deep-chested, sturdy dog, the thick coat ruffled at the edges
+    // the body, seen from the side: a level back, the croup a little rounded,
+    // a deep chest reaching down to the elbows, the belly drawn up towards
+    // the strong, rounded thigh
     c.fillStyle = COAT;
     c.beginPath();
-    c.moveTo(hip - 14, back + 40);
-    c.quadraticCurveTo(hip - 4, back - 4, hip + 70, back - 2);
-    c.quadraticCurveTo(x - 90, back - 8, x - 30, back - 16);
-    c.quadraticCurveTo(x + 30, back + 10, x + 24, back + 80);
-    // the ruffled fur under the chest and the belly
-    for (let k = 0; k <= 10; k++) {
-      const fx = x + 10 - k * ((x + 10 - hip - 20) / 10);
-      c.lineTo(fx + 8, back + 126 - (k > 7 ? (k - 7) * 8 : 0));
-      c.lineTo(fx - 4, back + 138 - (k > 7 ? (k - 7) * 8 : 0));
-    }
-    c.quadraticCurveTo(hip - 20, back + 110, hip - 14, back + 40);
+    c.moveTo(hip - 8, back + 22);
+    c.quadraticCurveTo(hip + 8, back - 4, hip + 60, back);
+    c.quadraticCurveTo(x - 110, back + 4, x - 60, back - 8);
+    c.quadraticCurveTo(x - 8, back - 8, x + 18, back + 40);
+    c.quadraticCurveTo(x + 32, back + 92, x - 6, back + 118);
+    c.quadraticCurveTo(x - 60, back + 134, x - 112, back + 120);
+    c.quadraticCurveTo(hip + 96, back + 106, hip + 66, back + 92);
+    c.bezierCurveTo(hip + 50, back + 128, hip - 26, back + 124, hip - 22, back + 64);
+    c.quadraticCurveTo(hip - 20, back + 34, hip - 8, back + 22);
     c.closePath();
     c.fill();
-    // the darker saddle over the back, ruffled at its lower edge
+    // a few soft locks of the thick coat under the chest
+    for (let k = 0; k < 3; k++) {
+      const fx = x - 30 - k * 34;
+      const fy = back + 124 - k * 4;
+      c.beginPath();
+      c.moveTo(fx + 16, fy - 6);
+      c.quadraticCurveTo(fx + 4, fy + 14, fx - 12, fy - 4);
+      c.fill();
+    }
+    // the darker saddle over the back
     c.fillStyle = COAT_DARK;
     c.beginPath();
-    c.moveTo(hip + 4, back + 14);
-    c.quadraticCurveTo(hip + 70, back - 8, x - 40, back - 14);
-    for (let k = 0; k <= 8; k++) {
-      const fx = x - 50 - k * ((x - 50 - hip - 10) / 8);
-      c.lineTo(fx, back + 40 + (k % 2) * 10);
-    }
+    c.moveTo(hip + 2, back + 14);
+    c.quadraticCurveTo(hip + 10, back - 2, hip + 60, back + 1);
+    c.quadraticCurveTo(x - 110, back + 4, x - 60, back - 7);
+    c.bezierCurveTo(x - 70, back + 30, x - 120, back + 48, hip + 90, back + 46);
+    c.quadraticCurveTo(hip + 30, back + 44, hip + 2, back + 14);
     c.closePath();
     c.fill();
-    // the pale underside
+    // the pale front of the chest
     c.fillStyle = COAT_PALE;
     c.beginPath();
-    c.moveTo(x + 16, back + 92);
-    for (let k = 0; k <= 8; k++) {
-      const fx = x + 6 - k * ((x + 6 - hip - 60) / 8);
-      c.lineTo(fx + 6, back + 124);
-      c.lineTo(fx - 4, back + 136);
-    }
-    c.lineTo(hip + 60, back + 112);
-    c.quadraticCurveTo(x - 60, back + 118, x + 16, back + 92);
-    c.closePath();
+    c.moveTo(x + 18, back + 40);
+    c.quadraticCurveTo(x + 32, back + 92, x - 6, back + 118);
+    c.quadraticCurveTo(x - 26, back + 122, x - 34, back + 112);
+    c.quadraticCurveTo(x - 4, back + 84, x + 18, back + 40);
     c.fill();
+    // the line of the thigh
+    c.strokeStyle = 'rgba(60,50,40,0.22)';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(hip + 22, back + 66, 48, -1.2, 1.4);
+    c.stroke();
 
-    this.leg(c, hip + 50, back + 84, y, ph, true, false);
-    this.leg(c, x - 34, back + 82, y, ph + Math.PI, false, false);
+    this.leg(c, hip + 46, back + 86, y, ph, true, false);
+    this.leg(c, x - 32, back + 92, y, ph + Math.PI, false, false);
     this.head(c, x, back, ph);
   }
 
@@ -214,12 +226,11 @@ export class Bujor {
     c.quadraticCurveTo(x + 30, back + 60, x + 10, back + 80);
     c.closePath();
     c.fill();
-    // the ruff: long fur round the neck
+    // the ruff: the long, thick fur round the neck
     c.beginPath();
-    c.moveTo(hx - 30, hy - 10);
-    for (let k = 0; k <= 6; k++) c.lineTo(hx - 34 - k * 6 + (k % 2) * 14, hy + 4 + k * 16);
-    c.lineTo(x - 50, back + 40);
-    c.lineTo(hx - 10, hy + 20);
+    c.moveTo(hx - 28, hy - 18);
+    c.quadraticCurveTo(x - 78, back - 6, x - 58, back + 48);
+    c.lineTo(hx, hy + 24);
     c.closePath();
     c.fill();
     c.fillStyle = COAT_PALE;
@@ -335,9 +346,18 @@ export class TrailParty {
    * @param {CanvasRenderingContext2D} c
    * @param {number} x  Bubu's feet
    * @param {number} y
+   * @param {(dx: number) => number} [groundAt]  the trail's height dx behind or ahead of Bubu, relative to y
    */
-  draw(c, x, y) {
-    this.dog.draw(c, x - 160, y);
+  draw(c, x, y, groundAt) {
+    // Bujor walks on the trail behind Bubu: on a slope his body follows it,
+    // his front paws and his hind paws both on the trail
+    const front = y + (groundAt ? groundAt(-DOG_BEHIND) : 0);
+    const hind = y + (groundAt ? groundAt(-DOG_BEHIND - BODY) : 0);
+    c.save();
+    c.translate(x - DOG_BEHIND, front);
+    c.rotate(Math.atan2(front - hind, BODY));
+    this.dog.draw(c, 0, 0);
+    c.restore();
     this.bubu.draw(c, x, y);
   }
 }
