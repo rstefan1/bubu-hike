@@ -234,7 +234,7 @@ function drawLantern(c, x, y, k) {
  * @param {CanvasRenderingContext2D} c
  * @param {number} s
  */
-function drawMountainHat(c, s) {
+export function drawMountainHat(c, s) {
   const y = -s * 0.3;
   // the brim
   c.fillStyle = '#5f7a45';
