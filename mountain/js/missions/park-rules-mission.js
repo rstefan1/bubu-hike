@@ -1,0 +1,322 @@
+/**
+ * @file Stop mission "Regulile parcului" (Poiana Pelegii): at the entrance
+ * of the Retezat National Park, Romania's first national park, stands a
+ * big wooden board. One by one, a picture card comes up in its middle (a
+ * campfire, a picked flower, a dog on its lead…) and the child decides,
+ * with the two buttons, whether it is allowed in the park or not. The card
+ * then goes to its column on the board, under a green tick or a red cross,
+ * so at the end the board holds the park's rules.
+ *
+ * A wrong answer is a gentle mistake: Bubu tells the reason and the card
+ * waits for the right button.
+ *
+ * Configuration (besides id/title/text): fact.
+ */
+
+import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
+import { el } from '../../../shared/js/ui/dom.js';
+import { starsForMistakes } from '../../../shared/js/missions/mission.js';
+import { choiceButton, shakeWrong } from './kit/choices.js';
+import { HikeScene } from './kit/hike-scene.js';
+
+const W = 900;
+const H = 620;
+
+/**
+ * @typedef {object} Rule
+ * @property {'trail' | 'fire' | 'flower' | 'camera' | 'litter' | 'leash'} pic
+ * @property {string} text
+ * @property {boolean} ok   allowed
+ * @property {string} why
+ */
+/** @type {Rule[]} */
+const RULES = [
+  { pic: 'trail', text: 'Mergi pe poteca marcată', ok: true, why: 'Pe potecă nu te rătăcești și nu calci florile.' },
+  { pic: 'fire', text: 'Faci focul în pădure', ok: false, why: 'Focul e interzis în parc: o scânteie poate aprinde pădurea.' },
+  { pic: 'camera', text: 'Fotografiezi animalele de departe', ok: true, why: 'Le privim și le fotografiem, fără să le deranjăm.' },
+  { pic: 'flower', text: 'Culegi flori', ok: false, why: 'Florile rămân pe munte, pentru albine și pentru cei care vin după noi.' },
+  { pic: 'leash', text: 'Câinele merge în lesă', ok: true, why: 'În parc câinii merg în lesă, ca să nu alerge animalele sălbatice.' },
+  { pic: 'litter', text: 'Lași gunoiul lângă potecă', ok: false, why: 'Gunoiul îl duci înapoi cu tine, în rucsac.' },
+];
+
+export class ParkRulesMission extends HikeScene {
+  /**
+   * @param {import('../../../shared/js/missions/mission.js').MissionContext} ctx
+   * @param {import('../../../shared/js/missions/mission.js').MissionConfig} config
+   */
+  constructor(ctx, config) {
+    super(ctx, config, { width: W, height: H });
+    this.index = 0;
+    /** when the current card came up (for its entrance) */
+    this.cardT = 0;
+    /** @type {{allow: HTMLButtonElement, forbid: HTMLButtonElement} | null} */
+    this.buttons = null;
+  }
+
+  begin() {
+    const allow = choiceButton('Voie', { icon: '✅', onPick: () => this.answer(true) });
+    const forbid = choiceButton('Interzis', { icon: '⛔', onPick: () => this.answer(false) });
+    this.buttons = { allow, forbid };
+    this.say(`Ai voie în parc? ${RULES[0].text}.`, [el('div', { class: 'hike-choices' }, [allow, forbid])]);
+    this.ctx.hud.setCounter('🌲', 0, RULES.length);
+  }
+
+  /** @private @param {boolean} ok */
+  answer(ok) {
+    if (this.locked || this.index >= RULES.length) return;
+    const r = RULES[this.index];
+    if (ok !== r.ok) {
+      this.mistakes += 1;
+      this.oops();
+      if (this.buttons) shakeWrong(ok ? this.buttons.allow : this.buttons.forbid);
+      this.sayAgain(`Mai gândește-te: ${r.text.toLowerCase()}. ${r.ok ? 'E un lucru bun!' : 'Ar face rău muntelui.'}`);
+      return;
+    }
+    this.sound(ok ? 'collect' : 'tock');
+    this.index += 1;
+    this.cardT = 0;
+    this.ctx.hud.setCounter('🌲', this.index, RULES.length);
+    if (this.index < RULES.length) {
+      this.sayAgain(`${r.why} Și acum: ${RULES[this.index].text.toLowerCase()}?`);
+      return;
+    }
+    this.sayAgain(`${r.why} Acum știm regulile parcului!`);
+    this.finishScene({
+      doneText: 'Bubu și Bujor știu regulile parcului!',
+      stars: starsForMistakes(this.mistakes, 2, 0),
+      result: this.mistakes === 0 ? 'Ai știut toate regulile din prima!' : 'Ai învățat regulile Parcului Național Retezat!',
+      delay: 2.4,
+    });
+  }
+
+  /** @param {number} dt */
+  step(dt) {
+    this.cardT += dt;
+  }
+
+  /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
+  drawBack(c, r) {
+    const v = this.view;
+    const ground = v.y + 580 * v.k;
+    const g = c.createLinearGradient(0, r.top, 0, ground);
+    g.addColorStop(0, '#5aa0de');
+    g.addColorStop(1, '#d6ecf7');
+    c.fillStyle = g;
+    c.fillRect(r.left, r.top, r.right - r.left, ground - r.top);
+    // the spruce forest behind the board
+    c.fillStyle = '#2f5a3a';
+    const step = 70 * v.k;
+    for (let x = r.left - step; x < r.right + step; x += step) {
+      const h = (180 + ((x / step) % 3) * 30) * v.k;
+      c.beginPath();
+      c.moveTo(x - step * 0.6, ground);
+      c.lineTo(x, ground - h);
+      c.lineTo(x + step * 0.6, ground);
+      c.closePath();
+      c.fill();
+    }
+    c.fillStyle = '#6f9a50';
+    c.fillRect(r.left, ground, r.right - r.left, r.bottom - ground);
+  }
+
+  /** @param {CanvasRenderingContext2D} c */
+  drawScene(c) {
+    // the board on its two posts, with its title
+    c.fillStyle = '#5e4128';
+    c.fillRect(110, 60, 26, 540);
+    c.fillRect(W - 136, 60, 26, 540);
+    fillRoundRect(c, 70, 40, W - 140, 520, 16, '#8a5a32');
+    fillRoundRect(c, 90, 60, W - 180, 480, 10, '#f3ead2');
+    c.fillStyle = '#2f5a2e';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = `800 ${Math.max(30, this.px(14))}px "Baloo 2", system-ui, sans-serif`;
+    c.fillText('Parcul Național Retezat', W / 2, 100, W - 220);
+    // the two columns: allowed and forbidden
+    const colX = [210, W - 210];
+    c.font = `800 ${Math.max(24, this.px(12))}px "Baloo 2", system-ui, sans-serif`;
+    c.fillStyle = '#2e9d57';
+    c.fillText('✓ Voie', colX[0], 150);
+    c.fillStyle = '#d32f2f';
+    c.fillText('✗ Interzis', colX[1], 150);
+    const placed = { true: 0, false: 0 };
+    for (let i = 0; i < this.index; i++) {
+      const rule = RULES[i];
+      const n = placed[String(rule.ok)]++;
+      const x = colX[rule.ok ? 0 : 1];
+      const y = 210 + n * 100;
+      fillRoundRect(c, x - 44, y - 44, 88, 88, 14, '#ffffff');
+      drawPic(c, rule.pic, x, y, 36, rule.ok);
+    }
+    // the card asked about, in the middle, coming in
+    if (this.index < RULES.length) {
+      const rule = RULES[this.index];
+      const u = Math.min(1, this.cardT * 4);
+      const y = 330 + (1 - u) * 40;
+      c.globalAlpha = u;
+      fillRoundRect(c, W / 2 - 110, y - 130, 220, 260, 18, '#ffffff');
+      c.strokeStyle = '#c9b98f';
+      c.lineWidth = 4;
+      c.strokeRect(W / 2 - 100, y - 120, 200, 240);
+      drawPic(c, rule.pic, W / 2, y - 26, 70, null);
+      // its words too, when the board is big enough to read them (else the panel below says them)
+      const fs = Math.max(22, this.px(11));
+      if (fs <= 34) {
+        c.fillStyle = '#1f1f1f';
+        c.font = `800 ${fs}px "Baloo 2", system-ui, sans-serif`;
+        wrap(c, rule.text, W / 2, y + 76, 190, fs * 1.15);
+      }
+      c.globalAlpha = 1;
+    }
+  }
+}
+
+/**
+ * Writes a short text on up to two centred lines.
+ * @param {CanvasRenderingContext2D} c
+ * @param {string} text
+ * @param {number} x
+ * @param {number} y
+ * @param {number} w
+ * @param {number} lh
+ */
+function wrap(c, text, x, y, w, lh) {
+  const words = text.split(' ');
+  let line = '';
+  /** @type {string[]} */
+  const lines = [];
+  for (const word of words) {
+    const t = line ? `${line} ${word}` : word;
+    if (c.measureText(t).width > w && line) {
+      lines.push(line);
+      line = word;
+    } else line = t;
+  }
+  lines.push(line);
+  lines.slice(0, 3).forEach((l, i) => c.fillText(l, x, y + (i - (Math.min(3, lines.length) - 1) / 2) * lh, w));
+}
+
+/**
+ * A pictogram of the park's rules.
+ * @param {CanvasRenderingContext2D} c
+ * @param {Rule['pic']} pic
+ * @param {number} x
+ * @param {number} y
+ * @param {number} r
+ * @param {boolean | null} ok  the ring's colour once decided, or none
+ */
+function drawPic(c, pic, x, y, r, ok) {
+  c.save();
+  c.translate(x, y);
+  const u = r / 50;
+  c.scale(u, u);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  if (pic === 'trail') {
+    // the path going away between grass, a marked post beside it
+    c.fillStyle = '#7fb069';
+    c.fillRect(-44, -10, 88, 54);
+    c.fillStyle = '#c9a36b';
+    c.beginPath();
+    c.moveTo(-30, 44);
+    c.lineTo(30, 44);
+    c.lineTo(6, -10);
+    c.lineTo(-6, -10);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#7a5a3a';
+    c.fillRect(26, -40, 7, 70);
+    c.fillStyle = '#ffffff';
+    c.fillRect(20, -40, 20, 20);
+    c.fillStyle = '#d32f2f';
+    c.fillRect(20, -34, 20, 8);
+  } else if (pic === 'fire') {
+    c.fillStyle = '#6b4a2e';
+    c.save();
+    c.rotate(0.3);
+    c.fillRect(-30, 26, 60, 10);
+    c.restore();
+    c.save();
+    c.rotate(-0.3);
+    c.fillRect(-30, 26, 60, 10);
+    c.restore();
+    c.fillStyle = '#f08c1e';
+    c.beginPath();
+    c.moveTo(0, -40);
+    c.quadraticCurveTo(30, 0, 16, 24);
+    c.lineTo(-16, 24);
+    c.quadraticCurveTo(-30, 0, 0, -40);
+    c.fill();
+    c.fillStyle = '#ffd43b';
+    c.beginPath();
+    c.moveTo(0, -10);
+    c.quadraticCurveTo(14, 10, 8, 24);
+    c.lineTo(-8, 24);
+    c.quadraticCurveTo(-14, 10, 0, -10);
+    c.fill();
+  } else if (pic === 'camera') {
+    fillRoundRect(c, -38, -20, 76, 50, 10, '#3b3f45');
+    fillRoundRect(c, -14, -32, 28, 14, 4, '#3b3f45');
+    c.fillStyle = '#9fc7e8';
+    fillCircle(c, 0, 5, 16);
+    c.fillStyle = '#3b3f45';
+    fillCircle(c, 0, 5, 8);
+  } else if (pic === 'flower') {
+    c.strokeStyle = '#4c8c3a';
+    c.lineWidth = 6;
+    c.beginPath();
+    c.moveTo(0, 44);
+    c.lineTo(0, -6);
+    c.stroke();
+    c.fillStyle = '#e64980';
+    for (let i = 0; i < 6; i++) fillCircle(c, Math.cos((i * Math.PI) / 3) * 14, -20 + Math.sin((i * Math.PI) / 3) * 14, 10);
+    c.fillStyle = '#ffd43b';
+    fillCircle(c, 0, -20, 8);
+    // the hand picking it
+    c.fillStyle = '#e9b98f';
+    fillRoundRect(c, 8, 10, 30, 18, 8, '#e9b98f');
+  } else if (pic === 'leash') {
+    c.fillStyle = '#b5652c';
+    c.beginPath();
+    c.ellipse(4, 14, 28, 14, 0, 0, Math.PI * 2);
+    c.fill();
+    fillCircle(c, -24, -2, 14);
+    c.fillStyle = '#7a3f16';
+    c.beginPath();
+    c.ellipse(-30, -12, 6, 10, 0.5, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#b5652c';
+    c.fillRect(-14, 20, 7, 22);
+    c.fillRect(16, 20, 7, 22);
+    c.strokeStyle = '#d32f2f';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(-18, 6);
+    c.quadraticCurveTo(0, -40, 36, -36);
+    c.stroke();
+  } else {
+    // litter: a crumpled bag and a bottle by the trail
+    fillRoundRect(c, -36, 0, 40, 40, 10, '#c9ccd0');
+    c.fillStyle = 'rgba(160,210,245,0.9)';
+    c.save();
+    c.rotate(-0.9);
+    fillRoundRect(c, -4, 10, 18, 44, 6, 'rgba(160,210,245,0.9)');
+    c.restore();
+    c.fillStyle = '#d1342f';
+    fillRoundRect(c, 10, 20, 24, 18, 4, '#d1342f');
+  }
+  c.restore();
+  if (ok !== null) {
+    c.strokeStyle = ok ? '#2e9d57' : '#d32f2f';
+    c.lineWidth = Math.max(3, r * 0.1);
+    c.beginPath();
+    c.arc(x, y, r * 1.05, 0, Math.PI * 2);
+    c.stroke();
+    if (!ok) {
+      c.beginPath();
+      c.moveTo(x - r * 0.75, y - r * 0.75);
+      c.lineTo(x + r * 0.75, y + r * 0.75);
+      c.stroke();
+    }
+  }
+}

@@ -7,6 +7,7 @@
 
 import { startHike } from '../../mountain/js/game/hike-game.js';
 import { TrailParty } from '../../mountain/js/hiker/bujor.js';
+import { ParkRulesMission } from '../../mountain/js/missions/park-rules-mission.js';
 import { RETEZAT_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
 import { RETEZAT_CHAPTERS } from './chapters-data.js';
 import { RETEZAT_MISSIONS } from './missions-data.js';
@@ -17,7 +18,9 @@ startHike({
   trail: RETEZAT_TRAIL,
   chapters: RETEZAT_CHAPTERS,
   missions: RETEZAT_MISSIONS,
-  missionTypes: {},
+  missionTypes: {
+    'park-rules': ParkRulesMission,
+  },
   biomes: RETEZAT_BIOMES,
   hiker: new TrailParty(),
   saveKey: 'hike/trail-03',
