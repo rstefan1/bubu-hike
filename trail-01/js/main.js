@@ -13,6 +13,7 @@ import { BlueberriesMission } from '../../mountain/js/missions/blueberries-missi
 import { DolinesMission } from '../../mountain/js/missions/dolines-mission.js';
 import { PortalPhotoMission } from '../../mountain/js/missions/portal-photo-mission.js';
 import { CablesMission } from '../../mountain/js/missions/cables-mission.js';
+import { MudTracksMission } from '../../mountain/js/missions/mud-tracks-mission.js';
 import { CaveMemoryMission } from '../../mountain/js/missions/cave-memory-mission.js';
 import { DropPathMission } from '../../mountain/js/missions/drop-path-mission.js';
 import { MapMission } from '../../mountain/js/missions/map-mission.js';
@@ -43,6 +44,7 @@ const { bubuLoaded } = startHike({
     'portal-photo': PortalPhotoMission,
     cables: CablesMission,
     'cave-memory': CaveMemoryMission,
+    'mud-tracks': MudTracksMission,
   },
   biomes: APUSENI_BIOMES,
   hiker,

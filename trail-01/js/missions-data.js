@@ -38,6 +38,20 @@ export const APUSENI_MISSIONS = {
         fact: 'Pe porțiunile abrupte ale traseelor montane sunt prinse în stâncă cabluri și lanțuri de oțel, de care te ții când urci sau cobori. La coborârea spre portalul Cetăților Ponorului sunt trepte și balustrade.',
       },
     },
+    {
+      segment: 3, from: 0.05, to: 0.94, type: 'mud-tracks',
+      config: {
+        id: 'apuseni-urme',
+        title: 'Urmele din noroi',
+        text: 'După ploaie, poteca prin pădure e plină de noroi, și animalele și-au lăsat urmele în el. Ghicește cine a trecut pe aici.',
+        tracks: [
+          { animal: 'deer', hint: 'Urma are două jumătăți ascuțite: e o copită despicată.', says: 'Copita cerbului e despicată în două. Cerbii trec des prin poienile pădurii.' },
+          { animal: 'fox', hint: 'Urma e mică, cu patru degete, ca a unui cățel.', says: 'Vulpea calcă ușor și își pune labele una în fața celeilalte, ca pe o linie.' },
+          { animal: 'bear', hint: 'Urma e mare și lată, cu cinci degete cu gheare.', says: 'Urma ursului seamănă cu a unui om desculț, dar are gheare. Ursul ocolește oamenii, dacă îl auzi de departe.' },
+        ],
+        fact: 'Urșii, cerbii și vulpile trăiesc în pădurile din Munții Apuseni. Pe munte vorbim și facem zgomot pe potecă: animalele ne aud de departe și se feresc din calea noastră.',
+      },
+    },
   ],
   stations: {
     portalul: {
