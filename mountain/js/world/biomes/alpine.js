@@ -20,13 +20,15 @@
  *   Parâng   a long, high and wide crest, with the scooped hollows of the
  *            glacial cirques under it, small lakes in some of them.
  *
- * Near layer: only what stands behind the trail matters (on a sloping
- * trail the mountain's slope covers everything below it, see trail.js),
- * and nothing there is taller than the layer (its top is at y 480).
+ * Near layer: empty. The trail climbs and falls across the screen, so the
+ * slope just behind it and what stands on it (spruces, dwarf pine, rocks)
+ * are drawn with the trail, at its height (trail.js calls every biome's
+ * `back()`); a flat near layer would leave them floating above a trail
+ * going down, or sunk under a trail going up.
  */
 
-import { between } from '../../../../shared/js/core/random.js';
-import { drawNearGround, EDGE_MARGIN, EDGE_Y, TILE_WIDTH, fillUnder, softRidge } from '../../../../shared/js/world/biomes/terrain.js';
+import { between, createRng } from '../../../../shared/js/core/random.js';
+import { EDGE_MARGIN, EDGE_Y, TILE_WIDTH, fillUnder, softRidge } from '../../../../shared/js/world/biomes/terrain.js';
 import { drawSpruce } from './summer.js';
 
 /** The colours of the high mountains in summer. */
@@ -328,16 +330,12 @@ export function makeAlpineBiomes(farRange) {
           drawCrag(c, rng, x, ridge(x) + 40, between(rng, 50, 90), between(rng, 30, 50));
         }
       },
-      near(c, p) {
-        const { rng } = p;
-        drawNearGround(c, { ...p.pal, ground: ALPINE.nearMeadow });
-        let x = EDGE_MARGIN;
-        while (x < TILE_WIDTH - EDGE_MARGIN - 60) {
-          const h = between(rng, 150, 245);
-          x = Math.max(x, h * 0.46 + 2);
-          drawSpruce(c, Math.min(x, TILE_WIDTH - h * 0.46 - 2), EDGE_Y.near + between(rng, 0, 12), h);
-          x += between(rng, h * 0.35, h * 0.8);
-        }
+      // nothing in the near layer: on a sloping trail all that stands near it
+      // follows the trail (see back(), drawn by trail.js)
+      near() {},
+      // spruces on the slope behind the trail
+      back(c, x, groundY, r, k, seed) {
+        drawSpruce(c, x, groundY, 150 + k * 90);
       },
     },
 
@@ -360,15 +358,13 @@ export function makeAlpineBiomes(farRange) {
         const front = softRidge(rng, EDGE_Y.mid + 60, 40, 2);
         fillUnder(c, x => Math.min(800, front(x)), 800, ALPINE.midMeadowShade);
       },
-      near(c, p) {
-        const { rng } = p;
-        drawNearGround(c, { ...p.pal, ground: ALPINE.nearMeadow });
-        for (let i = 0; i < 6; i++) {
-          drawPineClump(c, between(rng, 140, TILE_WIDTH - 140), EDGE_Y.near + between(rng, 6, 18), between(rng, 120, 230));
-        }
-        for (let i = 0; i < 3; i++) {
-          drawGranite(c, between(rng, 120, TILE_WIDTH - 120), EDGE_Y.near + between(rng, 4, 14), between(rng, 60, 130), between(rng, 40, 80));
-        }
+      // nothing in the near layer: on a sloping trail all that stands near it
+      // follows the trail (see back(), drawn by trail.js)
+      near() {},
+      // dwarf pine and granite boulders on the slope behind the trail
+      back(c, x, groundY, r, k, seed) {
+        if (r < 0.6) drawPineClump(c, x, groundY, 110 + k * 120);
+        else drawGranite(c, x, groundY, 60 + k * 70, 40 + k * 40);
       },
     },
 
@@ -390,17 +386,13 @@ export function makeAlpineBiomes(farRange) {
           drawPineClump(c, x, ridge(x) + between(rng, 120, 200), between(rng, 20, 40));
         }
       },
-      near(c, p) {
-        const { rng } = p;
-        drawNearGround(c, { ...p.pal, ground: ALPINE.nearMeadow });
-        for (let i = 0; i < 4; i++) {
-          const x = between(rng, 160, TILE_WIDTH - 160);
-          drawScree(c, rng, x, EDGE_Y.near - 80, EDGE_Y.near + 14, between(rng, 160, 260));
-          drawCrag(c, rng, x, EDGE_Y.near + 10, between(rng, 120, 200), between(rng, 110, 230));
-        }
-        for (let i = 0; i < 4; i++) {
-          drawGranite(c, between(rng, 100, TILE_WIDTH - 100), EDGE_Y.near + between(rng, 6, 16), between(rng, 50, 110), between(rng, 30, 60));
-        }
+      // nothing in the near layer: on a sloping trail all that stands near it
+      // follows the trail (see back(), drawn by trail.js)
+      near() {},
+      // crags and boulders behind the trail
+      back(c, x, groundY, r, k, seed) {
+        if (r < 0.4) drawCrag(c, createRng(seed), x, groundY, 110 + k * 90, 100 + k * 110);
+        else drawGranite(c, x, groundY, 50 + k * 60, 30 + k * 30);
       },
     },
 
@@ -430,15 +422,13 @@ export function makeAlpineBiomes(farRange) {
           drawPineClump(c, x, EDGE_Y.mid + between(rng, 30, 120), between(rng, 22, 44));
         }
       },
-      near(c, p) {
-        const { rng } = p;
-        drawNearGround(c, { ...p.pal, ground: ALPINE.nearMeadow });
-        for (let i = 0; i < 6; i++) {
-          drawGranite(c, between(rng, 100, TILE_WIDTH - 100), EDGE_Y.near + between(rng, 4, 16), between(rng, 60, 160), between(rng, 40, 100));
-        }
-        for (let i = 0; i < 3; i++) {
-          drawPineClump(c, between(rng, 140, TILE_WIDTH - 140), EDGE_Y.near + between(rng, 6, 16), between(rng, 100, 180));
-        }
+      // nothing in the near layer: on a sloping trail all that stands near it
+      // follows the trail (see back(), drawn by trail.js)
+      near() {},
+      // granite boulders and a little dwarf pine behind the trail
+      back(c, x, groundY, r, k, seed) {
+        if (r < 0.7) drawGranite(c, x, groundY, 60 + k * 100, 40 + k * 60);
+        else drawPineClump(c, x, groundY, 100 + k * 80);
       },
     },
   });

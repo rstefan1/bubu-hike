@@ -30,6 +30,10 @@ const STONE_STEP = 46;
 const SAMPLE_STEP = 24;
 /** Distance between two possible tufts, flowers or rocks on the slope in front. */
 const FLOOR_STEP = 64;
+/** Distance between two possible trees or rocks on the slope behind. */
+const BACK_STEP = 150;
+/** The slope behind the trail rises at least to here (stage units): below the middle layer's ground. */
+const BACK_TOP = 760;
 
 /**
  * @typedef {object} TrailView
@@ -40,11 +44,25 @@ const FLOOR_STEP = 64;
  * @property {number} [bottom]  lowest visible y, in the near layer's units
  * @property {import('./profile.js').TrailProfile} [profile]
  * @property {number} [h0]      height of the trail under the hiker
+ * @property {BackDrawer} [back]  draws what stands on the slope behind a sloping trail
+ */
+
+/**
+ * Draws one thing standing on the slope just behind the trail (a spruce, a
+ * clump of dwarf pine, a rock: whatever the biome at that point grows).
+ * @callback BackDrawer
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x        screen x
+ * @param {number} groundY  where it stands
+ * @param {number} r        0..1, which kind of thing
+ * @param {number} k        0..1, how big
+ * @param {number} seed     an integer, the same for the same place of the trail
  */
 
 /**
  * The colours of a mountain slope.
  * @typedef {object} SlopeStyle
+ * @property {string} back        the slope behind the trail
  * @property {string} ground      the slope in front of the trail
  * @property {string} groundDeep  further down
  * @property {string} trail
@@ -54,6 +72,7 @@ const FLOOR_STEP = 64;
 
 /** The alpine meadows of Parâng and Retezat: short grass, the trail stony. */
 export const ALPINE_SLOPE = Object.freeze({
+  back: '#a3c46c',
   ground: '#9cbf63',
   groundDeep: '#86a856',
   trail: '#c2ad86',
@@ -83,6 +102,60 @@ const xs = new Float64Array(256);
 const ys = new Float64Array(256);
 
 /**
+ * Fills xs, ys with the trail's middle line across the screen, a point
+ * every few units.
+ * @param {TrailView} v
+ * @returns {number} how many points
+ */
+function outline(v) {
+  let n = 0;
+  for (let x = v.left - SAMPLE_STEP; n < xs.length; x += SAMPLE_STEP) {
+    xs[n] = x;
+    ys[n] = trailYAt(v, x);
+    n++;
+    if (x > v.right + SAMPLE_STEP) break;
+  }
+  return n;
+}
+
+/**
+ * Draws the slope just behind a sloping trail and what stands on it
+ * (before the places, which stand on it too, and before the trail).
+ * @param {CanvasRenderingContext2D} c
+ * @param {TrailView} v
+ * @param {SlopeStyle} [slope]
+ */
+export function drawTrailBack(c, v, slope = ALPINE_SLOPE) {
+  if (!v.profile || v.profile.flat) return;
+  const n = outline(v);
+  const bottom = Math.max(v.bottom ?? 1000, TRAIL_Y + 400);
+  const offset = v.distance - v.anchorX;
+
+  // the slope behind: it rises a little above the trail (an uneven edge that
+  // moves with the trail), and at least up to the middle layer's ground
+  c.fillStyle = slope.back;
+  c.beginPath();
+  c.moveTo(xs[0], bottom);
+  for (let i = 0; i < n; i++) {
+    const w = xs[i] + offset;
+    c.lineTo(xs[i], Math.min(BACK_TOP, ys[i] - HALF - 46 - 22 * Math.sin(w / 210) * Math.sin(w / 530)));
+  }
+  c.lineTo(xs[n - 1], bottom);
+  c.closePath();
+  c.fill();
+  // and what stands on it, just behind the trail, at the trail's height
+  if (v.back) {
+    for (let k = Math.floor((offset + v.left - 200) / BACK_STEP), last = Math.ceil((offset + v.right + 200) / BACK_STEP); k <= last; k++) {
+      const r = hash01(k * 17 + 11);
+      if (r < 0.35) continue;
+      const x = k * BACK_STEP - offset + hash01(k * 5 + 1) * 70;
+      const y = trailYAt(v, x) - HALF - 2 - hash01(k * 3 + 2) * 18;
+      v.back(c, x, y, (r - 0.35) / 0.65, hash01(k * 23 + 9), k);
+    }
+  }
+}
+
+/**
  * Draws the trail.
  * @param {CanvasRenderingContext2D} c  in stage units (camera of the near layer)
  * @param {TrailView} v
@@ -93,16 +166,9 @@ export function drawTrail(c, v, slope = ALPINE_SLOPE) {
     drawFlatTrail(c, v);
     return;
   }
-  // the outline, a point every few units
-  const left = v.left - SAMPLE_STEP;
-  let n = 0;
-  for (let x = left; n < xs.length; x += SAMPLE_STEP) {
-    xs[n] = x;
-    ys[n] = trailYAt(v, x);
-    n++;
-    if (x > v.right + SAMPLE_STEP) break;
-  }
+  const n = outline(v);
   const bottom = Math.max(v.bottom ?? 1000, TRAIL_Y + 400);
+  const offset = v.distance - v.anchorX;
 
   // the slope in front, down to the bottom of the screen
   c.fillStyle = slope.ground;
@@ -133,7 +199,6 @@ export function drawTrail(c, v, slope = ALPINE_SLOPE) {
   for (let i = 0; i < n; i++) c.lineTo(xs[i], ys[i] + HALF - 3);
   c.stroke();
 
-  const offset = v.distance - v.anchorX;
   // stones on the trail
   c.fillStyle = slope.stone;
   for (let k = Math.floor((offset + v.left) / STONE_STEP) - 1, last = Math.ceil((offset + v.right) / STONE_STEP) + 1; k <= last; k++) {

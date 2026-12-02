@@ -41,7 +41,7 @@ import { Sky } from '../../../shared/js/world/sky.js';
 import { TRACK_Y } from '../../../shared/js/world/track.js';
 import { SUMMER } from './biomes/summer.js';
 import { TrailProfile } from './profile.js';
-import { TRAIL_Y, drawTrail } from './trail.js';
+import { TRAIL_Y, drawTrail, drawTrailBack } from './trail.js';
 import { TrailFeatures } from './trail-features.js';
 
 /** How fast the hiker moves on screen, as a share of the journey's (train) speed. */
@@ -92,6 +92,15 @@ export class TrailView {
     this.landscape = new Landscape(stage, this.compositor, d => route.biomeAt(d / PACE), { biomes, palette: () => SUMMER });
     this.places = new TrailFeatures(route, features, PACE);
     this.profile = new TrailProfile(route, features.profile ?? null, PACE);
+    /**
+     * What stands on the slope behind a sloping trail: drawn by the biome at
+     * that point of the trail (its `back()`, see biomes/alpine.js).
+     * @type {import('./trail.js').BackDrawer}
+     */
+    this.drawBack = (c, x, groundY, r, k, seed) => {
+      const biome = /** @type {any} */ (biomes[route.biomeAt((this.distance + x - this.anchorX) / PACE)]);
+      biome?.back?.(c, x, groundY, r, k, seed);
+    };
     /** The hiker, under the name the shared code uses for whoever carries Bubu. */
     this.train = hiker;
     this.cameraY = 0;
@@ -336,6 +345,7 @@ export class TrailView {
       bottom: stage.viewBottom + this.cameraY + 4,
       profile: this.profile,
       h0: this.profile.heightAt(this.distance),
+      back: this.drawBack,
       glow,
     };
 
@@ -349,6 +359,7 @@ export class TrailView {
       // tall places (the cliff of the cave portal) rise above the near layer, up to the top of the screen
       bandTop: Math.min(120, stage.viewTop + this.cameraY - 4),
       extra: b => {
+        drawTrailBack(b, tview);
         this.places.drawBack(b, tview);
         drawTrail(b, tview);
         this.places.drawOverTrail(b, tview);
