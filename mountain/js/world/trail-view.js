@@ -352,6 +352,7 @@ export class TrailView {
       profile: this.profile,
       h0: this.profile.heightAt(this.distance),
       back: this.drawBack,
+      time: this.time,
       glow,
     };
 

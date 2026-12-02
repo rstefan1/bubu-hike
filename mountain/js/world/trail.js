@@ -29,7 +29,11 @@ const STONE_STEP = 46;
 /** Distance between two points of a sloping trail's outline. */
 const SAMPLE_STEP = 24;
 /** Distance between two possible tufts, flowers or rocks on the slope in front. */
-const FLOOR_STEP = 64;
+const FLOOR_STEP = 46;
+/** Distance between two tufts of grass along the far edge of the trail. */
+const EDGE_STEP = 34;
+/** How far down the slope in front its grass and flowers reach, on a wide screen. */
+const FLOOR_DEPTH = 260;
 /** Distance between two possible patches of another green on the slope in front. */
 const PATCH_STEP = 210;
 /** Distance between two possible trees or rocks on the slope behind. */
@@ -51,6 +55,8 @@ const BACK_SOFT = 700;
  * @property {import('./profile.js').TrailProfile} [profile]
  * @property {number} [h0]      height of the trail under the hiker
  * @property {BackDrawer} [back]  draws what stands on the slope behind a sloping trail
+ * @property {number} [time]     seconds since the start (the butterflies flutter)
+ * @property {number} [glow]     how dark it is, 0..1 (no butterflies at night)
  */
 
 /**
@@ -254,17 +260,156 @@ export function drawTrail(c, v, slope = ALPINE_SLOPE) {
     c.fill();
   }
 
-  // tufts, alpine flowers and rocks on the slope in front
-  c.lineCap = 'round';
-  for (let k = Math.floor((offset + v.left) / FLOOR_STEP) - 1, last = Math.ceil((offset + v.right) / FLOOR_STEP) + 1; k <= last; k++) {
+  drawFloor(c, v, offset);
+  drawButterflies(c, v, offset);
+}
+
+/** The colours of the meadow flowers: gentian, arnica, daisy, mountain rhododendron. */
+const FLOWER_COLOURS = ['#2f5fd0', '#f5b81c', '#ffffff', '#e0457b'];
+
+/**
+ * The grass and flowers of the meadow: tufts on the slope in front and
+ * along the far edge of the trail, flowers in small clumps, a few rocks.
+ * Batched to stay cheap on old phones: one path for all the grass blades
+ * and stems, one for the flowers of each colour (about eight draw calls a
+ * frame, however many flowers there are).
+ * @param {CanvasRenderingContext2D} c
+ * @param {TrailView} v
+ * @param {number} offset
+ */
+function drawFloor(c, v, offset) {
+  const first = Math.floor((offset + v.left) / FLOOR_STEP) - 1;
+  const last = Math.ceil((offset + v.right) / FLOOR_STEP) + 1;
+  // on tall screens (phones held upright) the slope in front goes further
+  // down: more rows of grass and flowers, as thick as on a wide screen
+  const deep = Math.max(FLOOR_DEPTH, (v.bottom ?? 1000) - TRAIL_Y - 80);
+  const rows = Math.min(3, Math.ceil(deep / FLOOR_DEPTH));
+  const keys = (last - first + 1) * rows;
+  // the rocks, here and there
+  for (let q = 0; q < keys; q++) {
+    const k = first * rows + q;
     const r = hash01(k * 13 + 5);
-    const x = k * FLOOR_STEP - offset + r * 40;
-    const depth = 40 + hash01(k * 31 + 7) * 240;
-    const y = trailYAt(v, x) + HALF + depth;
-    const s = 0.7 + depth / 300;
-    if (r < 0.12) drawRock(c, x, y, 34 * s, 20 * s);
-    else if (r < 0.5) drawTuft(c, x, y, s);
-    else drawAlpineFlower(c, x, y, s, r);
+    if (r >= 0.08) continue;
+    const { x, y, s } = floorSpot(v, k, rows, deep, offset);
+    drawRock(c, x, y, 34 * s, 20 * s);
+  }
+  // all the blades of grass and the stems of the flowers, in one path
+  c.lineCap = 'round';
+  c.strokeStyle = 'rgba(70,105,45,0.62)';
+  c.lineWidth = 2.6;
+  c.beginPath();
+  for (let q = 0; q < keys; q++) {
+    const k = first * rows + q;
+    const r = hash01(k * 13 + 5);
+    if (r < 0.08) continue;
+    const { x, y, s } = floorSpot(v, k, rows, deep, offset);
+    if (r < 0.5) {
+      for (let b = -2; b <= 2; b++) {
+        c.moveTo(x + b * 4 * s, y);
+        c.lineTo(x + b * 8 * s, y - (16 - Math.abs(b) * 3) * s);
+      }
+    } else {
+      // a clump of up to three flowers on their stems
+      const n = 1 + Math.floor(hash01(k * 3 + 1) * 3);
+      for (let f = 0; f < n; f++) {
+        const fx = x + (f - (n - 1) / 2) * 12 * s;
+        c.moveTo(fx, y);
+        c.lineTo(fx + (f - 1) * 2 * s, y - (14 + f * 3) * s);
+      }
+    }
+  }
+  // the grass along the far edge of the trail, where the meadow meets it
+  for (let k = Math.floor((offset + v.left) / EDGE_STEP) - 1, end = Math.ceil((offset + v.right) / EDGE_STEP) + 1; k <= end; k++) {
+    const x = k * EDGE_STEP - offset + hash01(k * 11 + 4) * 20;
+    const y = trailYAt(v, x) - HALF + 3;
+    const h = 10 + hash01(k * 19 + 2) * 12;
+    c.moveTo(x - 5, y);
+    c.lineTo(x - 9, y - h * 0.8);
+    c.moveTo(x, y);
+    c.lineTo(x + 1, y - h);
+    c.moveTo(x + 5, y);
+    c.lineTo(x + 10, y - h * 0.75);
+  }
+  c.stroke();
+  // the flowers, one path per colour
+  for (let colour = 0; colour < FLOWER_COLOURS.length; colour++) {
+    c.fillStyle = FLOWER_COLOURS[colour];
+    c.beginPath();
+    for (let q = 0; q < keys; q++) {
+    const k = first * rows + q;
+      const r = hash01(k * 13 + 5);
+      if (r < 0.5 || Math.floor(hash01(k * 29 + 6) * FLOWER_COLOURS.length) !== colour) continue;
+      const { x, y, s } = floorSpot(v, k, rows, deep, offset);
+      const n = 1 + Math.floor(hash01(k * 3 + 1) * 3);
+      for (let f = 0; f < n; f++) {
+        const fx = x + (f - (n - 1) / 2) * 12 * s + (f - 1) * 2 * s;
+        const fy = y - (15 + f * 3) * s;
+        c.moveTo(fx + 4.8 * s, fy);
+        c.arc(fx, fy, 4.8 * s, 0, Math.PI * 2);
+      }
+    }
+    for (let k = Math.floor((offset + v.left) / EDGE_STEP) - 1, end = Math.ceil((offset + v.right) / EDGE_STEP) + 1; k <= end; k++) {
+      const r = hash01(k * 37 + 8);
+      if (r > 0.3 || Math.floor(hash01(k * 17 + 3) * FLOWER_COLOURS.length) !== colour) continue;
+      const x = k * EDGE_STEP - offset + 8;
+      const y = trailYAt(v, x) - HALF - 14 - r * 20;
+      c.moveTo(x + 4, y);
+      c.arc(x, y, 4, 0, Math.PI * 2);
+    }
+    c.fill();
+  }
+}
+
+/**
+ * Where the k-th thing of the slope in front stands, and how big (nearer is
+ * bigger): `rows` things share every step along the trail.
+ */
+function floorSpot(/** @type {TrailView} */ v, /** @type {number} */ k, /** @type {number} */ rows, /** @type {number} */ deep, /** @type {number} */ offset) {
+  const r = hash01(k * 13 + 5);
+  const x = Math.floor(k / rows) * FLOOR_STEP - offset + r * 30;
+  const depth = 40 + hash01(k * 31 + 7) * deep;
+  spot.x = x;
+  spot.y = trailYAt(v, x) + HALF + depth;
+  spot.s = 0.7 + Math.min(depth, 500) / 300;
+  return spot;
+}
+/** Reused by floorSpot (no allocation in a frame). */
+const spot = { x: 0, y: 0, s: 1 };
+
+/** Distance between two possible butterflies along the trail. */
+const BUTTERFLY_STEP = 900;
+const BUTTERFLY_COLOURS = [['#ffffff', '#e8e2c8'], ['#f7d23e', '#e0b11e'], ['#6fa8ff', '#4c86e0'], ['#ff9a3c', '#e57a1c']];
+
+/**
+ * A few butterflies over the meadow in the daytime, each fluttering round
+ * its own place of the trail (a few ellipses each).
+ * @param {CanvasRenderingContext2D} c
+ * @param {TrailView} v
+ * @param {number} offset
+ */
+function drawButterflies(c, v, offset) {
+  const t = v.time ?? 0;
+  if ((v.glow ?? 0) > 0.3) return;
+  for (let k = Math.floor((offset + v.left) / BUTTERFLY_STEP) - 1, end = Math.ceil((offset + v.right) / BUTTERFLY_STEP) + 1; k <= end; k++) {
+    const r = hash01(k * 53 + 9);
+    if (r < 0.35) continue;
+    const phase = r * 40;
+    const x = k * BUTTERFLY_STEP - offset + r * 400 + 60 * Math.sin(t * 0.7 + phase);
+    const y = trailYAt(v, x) - 120 - 60 * r + 30 * Math.sin(t * 1.3 + phase) + 140 * hash01(k * 7 + 2);
+    const flap = Math.abs(Math.sin(t * 14 + phase));
+    const [wing, shade] = BUTTERFLY_COLOURS[k & 3];
+    c.fillStyle = shade;
+    c.beginPath();
+    c.ellipse(x - 5, y + 5, 6 * flap + 1, 5, 0.5, 0, Math.PI * 2);
+    c.ellipse(x + 5, y + 5, 6 * flap + 1, 5, -0.5, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = wing;
+    c.beginPath();
+    c.ellipse(x - 7, y - 3, 9 * flap + 1, 8, -0.4, 0, Math.PI * 2);
+    c.ellipse(x + 7, y - 3, 9 * flap + 1, 8, 0.4, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#3a2b20';
+    c.fillRect(x - 1.5, y - 8, 3, 16);
   }
 }
 
@@ -296,17 +441,6 @@ function drawFlatTrail(/** @type {CanvasRenderingContext2D} */ c, /** @type {Tra
   }
 }
 
-/** A tuft of short alpine grass. */
-function drawTuft(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ s) {
-  c.strokeStyle = 'rgba(70,100,45,0.6)';
-  c.lineWidth = 3 * s;
-  c.beginPath();
-  for (let k = -2; k <= 2; k++) {
-    c.moveTo(x + k * 4 * s, y);
-    c.lineTo(x + k * 8 * s, y - (14 + Math.abs(k) * -3) * s);
-  }
-  c.stroke();
-}
 
 /** A grey granite rock, half sunk in the grass. */
 function drawRock(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) {
@@ -323,24 +457,3 @@ function drawRock(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} 
   c.fill();
 }
 
-/**
- * A flower of the alpine meadows: a blue gentian, a yellow arnica, a white
- * one, or a pink rhododendron flower (the "bujor de munte" of the Carpathians).
- */
-function drawAlpineFlower(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ s, /** @type {number} */ r) {
-  c.strokeStyle = '#4f8f3a';
-  c.lineWidth = 2 * s;
-  c.beginPath();
-  c.moveTo(x, y);
-  c.lineTo(x, y - 13 * s);
-  c.stroke();
-  const colour = r < 0.62 ? '#2f5fd0' : r < 0.75 ? '#f5b81c' : r < 0.87 ? '#ffffff' : '#e0457b';
-  c.fillStyle = colour;
-  c.beginPath();
-  c.arc(x, y - 14 * s, 4.6 * s, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = colour === '#ffffff' ? '#f5b81c' : 'rgba(255,255,255,0.7)';
-  c.beginPath();
-  c.arc(x, y - 14 * s, 1.6 * s, 0, Math.PI * 2);
-  c.fill();
-}

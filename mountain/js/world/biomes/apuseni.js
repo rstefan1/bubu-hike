@@ -170,6 +170,135 @@ function drawTallHaystack(c, x, groundY, h, tone) {
   c.fill();
 }
 
+/** The greens of the bushes by the trail (hazel, juniper, young beech): body, light, shade. */
+const BUSH_TONES = [
+  ['#4f8a3c', '#67a24c', '#3b6e2e'],
+  ['#3f7a45', '#56935a', '#2e5e35'],
+  ['#5d9440', '#76ad52', '#467531'],
+];
+
+/**
+ * A bush by the trail: a few round masses of leaves, lit from the left.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} w
+ * @param {number} tone  0..1
+ */
+function drawBush(c, x, groundY, w, tone) {
+  const [body, light, shade] = BUSH_TONES[Math.floor(tone * BUSH_TONES.length) % BUSH_TONES.length];
+  const h = w * 0.62;
+  c.fillStyle = shade;
+  c.beginPath();
+  c.ellipse(x + w * 0.18, groundY - h * 0.38, w * 0.36, h * 0.4, 0, 0, Math.PI * 2);
+  c.ellipse(x - w * 0.26, groundY - h * 0.32, w * 0.3, h * 0.34, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = body;
+  c.beginPath();
+  c.ellipse(x - w * 0.06, groundY - h * 0.58, w * 0.34, h * 0.42, 0, 0, Math.PI * 2);
+  c.ellipse(x - w * 0.3, groundY - h * 0.36, w * 0.22, h * 0.28, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = light;
+  c.beginPath();
+  c.ellipse(x - w * 0.16, groundY - h * 0.72, w * 0.16, h * 0.18, -0.3, 0, Math.PI * 2);
+  c.fill();
+}
+
+/**
+ * A fern of the forest floor: arching fronds.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} s  its size
+ */
+function drawFern(c, x, groundY, s) {
+  c.strokeStyle = '#3f8a3a';
+  c.lineWidth = 4;
+  c.lineCap = 'round';
+  c.beginPath();
+  for (let k = -3; k <= 3; k++) {
+    c.moveTo(x, groundY);
+    c.quadraticCurveTo(x + k * s * 0.18, groundY - s * 0.9, x + k * s * 0.34, groundY - s * (0.55 - Math.abs(k) * 0.05));
+  }
+  c.stroke();
+}
+
+/**
+ * A clump of tall meadow flowers by the trail: grass, and flowers of one
+ * kind (purple bellflowers, white daisies, yellow buttercups, red clover).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} s
+ * @param {number} tone
+ */
+function drawFlowerClump(c, x, groundY, s, tone) {
+  c.strokeStyle = '#4f8f3a';
+  c.lineWidth = 2.5;
+  c.lineCap = 'round';
+  c.beginPath();
+  for (let k = -3; k <= 3; k++) {
+    c.moveTo(x + k * 4, groundY);
+    c.lineTo(x + k * s * 0.12, groundY - s * (0.7 + 0.3 * ((k + 7) % 3) / 2));
+  }
+  c.stroke();
+  c.fillStyle = MEADOW_FLOWERS[Math.floor(tone * MEADOW_FLOWERS.length) % MEADOW_FLOWERS.length];
+  c.beginPath();
+  for (let k = -3; k <= 3; k += 2) {
+    const fx = x + k * s * 0.12;
+    const fy = groundY - s * (0.7 + 0.3 * ((k + 7) % 3) / 2);
+    c.moveTo(fx + 6, fy);
+    c.arc(fx, fy, 6, 0, Math.PI * 2);
+  }
+  c.fill();
+}
+const MEADOW_FLOWERS = ['#8a5ad0', '#ffffff', '#f5c81c', '#d8435e'];
+
+/**
+ * A rounded broadleaf tree for the middle layer (beech, the forests of the
+ * lower Apuseni): a trunk under two or three round masses of leaves.
+ * @param {CanvasRenderingContext2D} c
+ * @param {import('../../../../shared/js/core/random.js').Rng} rng
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} h
+ */
+function drawMidBroadleaf(c, rng, x, groundY, h) {
+  c.fillStyle = '#5b4030';
+  c.fillRect(x - h * 0.04, groundY - h * 0.4, h * 0.08, h * 0.4);
+  c.fillStyle = rng() < 0.5 ? '#4f8a3c' : '#5c9645';
+  c.beginPath();
+  c.ellipse(x, groundY - h * 0.68, h * 0.34, h * 0.32, 0, 0, Math.PI * 2);
+  c.ellipse(x - h * 0.2, groundY - h * 0.5, h * 0.22, h * 0.2, 0, 0, Math.PI * 2);
+  c.ellipse(x + h * 0.22, groundY - h * 0.52, h * 0.22, h * 0.2, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = 'rgba(255,255,230,0.18)';
+  c.beginPath();
+  c.ellipse(x - h * 0.1, groundY - h * 0.8, h * 0.16, h * 0.12, 0, 0, Math.PI * 2);
+  c.fill();
+}
+
+/**
+ * Tiny dots of colour over a meadow of the middle layer: flowers seen from
+ * afar (painted once, in the cached tile).
+ * @param {CanvasRenderingContext2D} c
+ * @param {import('../../../../shared/js/core/random.js').Rng} rng
+ * @param {(x: number) => number} top  the meadow's top
+ * @param {number} count
+ */
+function midFlowers(c, rng, top, count) {
+  for (const colour of ['#f5d64a', '#ffffff', '#c58ae8']) {
+    c.fillStyle = colour;
+    c.beginPath();
+    for (let i = 0; i < count; i++) {
+      const x = between(rng, EDGE_MARGIN, TILE_WIDTH - EDGE_MARGIN);
+      const y = top(x) + between(rng, 8, 90);
+      c.rect(x, y, 3, 3);
+    }
+    c.fill();
+  }
+}
+
 /** @type {import('../../../../shared/js/world/biomes/index.js').Biome} */
 export const plateau = {
   id: 'plateau',
@@ -183,7 +312,7 @@ export const plateau = {
     const ridge = softRidge(rng, EDGE_Y.mid, 120, 3);
     fillUnder(c, ridge, 800, pal.midGround);
     // clumps of spruces on the gentle hills, open meadow between them
-    const clumps = Array.from({ length: 3 }, () => [between(rng, 150, TILE_WIDTH - 150), between(rng, 90, 200)]);
+    const clumps = Array.from({ length: 5 }, () => [between(rng, 150, TILE_WIDTH - 150), between(rng, 70, 170)]);
     midSpruces(c, rng, ridge, 12, x => clumps.some(([cx, w]) => Math.abs(x - cx) < w));
     // dolines: round hollows in the meadow, darker inside
     const front = softRidge(rng, EDGE_Y.mid + 40, 40, 2);
@@ -201,20 +330,34 @@ export const plateau = {
       c.ellipse(x, y + w * 0.05, w * 0.6, w * 0.12, 0, 0, Math.PI * 2);
       c.fill();
     }
-    // haystacks on the meadow
-    for (let i = 0; i < 4; i++) {
+    // groups of beeches at the edge of the meadow
+    for (let g = 0; g < 2; g++) {
+      const gx = between(rng, 200, TILE_WIDTH - 200);
+      for (let i = 0; i < 4; i++) {
+        const x = gx + between(rng, -90, 90);
+        drawMidBroadleaf(c, rng, x, front(x) + between(rng, 0, 14), between(rng, 60, 90));
+      }
+    }
+    // haystacks on the meadow, and flowers seen from afar
+    for (let i = 0; i < 7; i++) {
       const x = between(rng, 120, TILE_WIDTH - 120);
       drawHaystack(c, x, front(x) + between(rng, 6, 30), between(rng, 26, 40));
     }
+    midFlowers(c, rng, front, 70);
   },
 
   // nothing in the near layer: what stands by the trail follows its ups and downs (back())
   near() {},
 
-  // the meadow behind the trail: a few tall spruces and haystacks, taller than the hiker
+  // the meadow behind the trail: tall spruces and haystacks (taller than the
+  // hiker), bushes, young spruces and clumps of tall flowers
   back(c, x, groundY, r, k, seed) {
-    if (r < 0.1) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), toneOf(seed));
-    else if (r < 0.2) drawTallHaystack(c, x, groundY, HAYSTACK[0] + k * (HAYSTACK[1] - HAYSTACK[0]), toneOf(seed));
+    const tone = toneOf(seed);
+    if (r < 0.09) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), tone);
+    else if (r < 0.18) drawTallHaystack(c, x, groundY, HAYSTACK[0] + k * (HAYSTACK[1] - HAYSTACK[0]), tone);
+    else if (r < 0.45) drawBush(c, x, groundY, 110 + k * 110, tone);
+    else if (r < 0.55) drawTallSpruce(c, x, groundY, 170 + k * 90, tone);
+    else if (r < 0.9) drawFlowerClump(c, x, groundY, 50 + k * 30, tone);
   },
 };
 
@@ -233,14 +376,23 @@ export const spruce = {
     midSpruces(c, rng, ridge, 10);
     const front = softRidge(rng, EDGE_Y.mid + 50, 60, 2);
     fillUnder(c, x => Math.min(800, front(x)), 800, '#3e7a4f');
+    // beeches at the edge of the forest
+    for (let i = 0; i < 6; i++) {
+      const x = between(rng, 120, TILE_WIDTH - 120);
+      drawMidBroadleaf(c, rng, x, Math.min(800, front(x)) + between(rng, 4, 20), between(rng, 60, 90));
+    }
   },
 
   // nothing in the near layer: what stands by the trail follows its ups and downs (back())
   near() {},
 
-  // the forest behind the trail: tall spruces, a clearing here and there
+  // the forest behind the trail: tall spruces, young ones, bushes and ferns under them
   back(c, x, groundY, r, k, seed) {
-    if (r < 0.55) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), toneOf(seed));
+    const tone = toneOf(seed);
+    if (r < 0.5) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), tone);
+    else if (r < 0.65) drawTallSpruce(c, x, groundY, 180 + k * 100, tone);
+    else if (r < 0.85) drawFern(c, x, groundY, 60 + k * 40);
+    else drawBush(c, x, groundY, 100 + k * 80, tone);
   },
 };
 
@@ -290,6 +442,11 @@ export const karst = {
     midSpruces(c, rng, ridge, 14);
     const front = softRidge(rng, EDGE_Y.mid + 50, 50, 2);
     fillUnder(c, x => Math.min(800, front(x)), 800, pal.midShade);
+    for (let i = 0; i < 4; i++) {
+      const x = between(rng, 120, TILE_WIDTH - 120);
+      drawMidBroadleaf(c, rng, x, Math.min(800, front(x)) + between(rng, 4, 20), between(rng, 50, 80));
+    }
+    midFlowers(c, rng, x => Math.min(800, front(x)), 30);
   },
 
   // nothing in the near layer: what stands by the trail follows its ups and downs (back())
@@ -297,8 +454,11 @@ export const karst = {
 
   // spruces among the limestone behind the trail
   back(c, x, groundY, r, k, seed) {
-    if (r < 0.25) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), toneOf(seed));
-    else if (r < 0.65) drawBoulder(c, x, groundY + 4, 60 + k * 90, 36 + k * 50);
+    const tone = toneOf(seed);
+    if (r < 0.22) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), tone);
+    else if (r < 0.5) drawBoulder(c, x, groundY + 4, 60 + k * 90, 36 + k * 50);
+    else if (r < 0.72) drawBush(c, x, groundY, 90 + k * 90, tone);
+    else if (r < 0.9) drawFlowerClump(c, x, groundY, 46 + k * 26, tone);
   },
 };
 
