@@ -17,8 +17,8 @@ import { EDGE_MARGIN, EDGE_Y, TILE_WIDTH, fillUnder, softRidge } from '../../../
 export const SUMMER = Object.freeze({
   ground: '#a7cf72',
   groundDeep: '#93ad66',
-  midGround: '#8fc065',
-  midShade: '#7cad57',
+  midGround: '#5b8a40',
+  midShade: '#4d7837',
   far: '#8fa9c8',
   farShade: '#7e97b8',
   farSnow: '#e9f0f8',
