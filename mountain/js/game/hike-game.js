@@ -78,7 +78,7 @@ export function startHike(setup) {
 
   const state = new GameState();
   const world = new TrailView(stage, journey, { hiker: setup.hiker, biomes: setup.biomes, features: setup.trail });
-  const hud = new HikeHud(route, { month: setup.month });
+  const hud = new HikeHud(route, { month: setup.month }, () => world.profile.altitudeAt(world.distance));
   const missionHud = new MissionHud(state);
   world.flags = state.flags;
   world.snap();
