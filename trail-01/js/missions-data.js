@@ -30,6 +30,15 @@ export const APUSENI_MISSIONS = {
     },
   ],
   stations: {
+    balcoanele: {
+      type: 'portal-photo',
+      config: {
+        id: 'apuseni-portal',
+        title: 'Fotografia portalului',
+        text: 'De la balcon se vede intrarea uriașă a peșterii. Depărtează imaginea până încape tot portalul în poză, apoi fotografiază-l.',
+        fact: 'Portalul Cetăților Ponorului e una dintre cele mai mari intrări de peșteră din România: are peste 70 de metri înălțime. Lângă el, un om pare cât o furnică.',
+      },
+    },
     'poiana-ponor': {
       type: 'drop-path',
       config: {
