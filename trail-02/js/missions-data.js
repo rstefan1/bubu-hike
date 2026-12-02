@@ -93,6 +93,15 @@ export const PARANG_MISSIONS = {
     },
   ],
   stations: {
+    'zanoaga-stanei': {
+      type: 'lunch',
+      config: {
+        id: 'parang-pranzul',
+        title: 'Pauza de prânz',
+        text: 'Lângă Lacul Zănoaga Stânei, Bubu face pauză de prânz. Ajut-o să-și pună în traistă mâncare bună pentru munte.',
+        fact: 'Pe munte ai nevoie de mâncare care dă putere și nu se strică în rucsac: nuci, fructe uscate, pâine, brânză, mere. Și de apă multă, băută des, câte puțin.',
+      },
+    },
     'lacul-mandra': {
       type: 'reflection',
       config: {
