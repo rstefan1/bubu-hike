@@ -74,7 +74,8 @@ const BACK_SOFT = 700;
 /**
  * The colours of a mountain slope.
  * @typedef {object} SlopeStyle
- * @property {string} back        the slope behind the trail
+ * @property {string} backFar     the slope behind the trail, further back (the green of the hills behind)
+ * @property {string} back        the grass right behind the trail
  * @property {string} ground      the slope in front of the trail
  * @property {string} groundMid   lower down
  * @property {string} groundDeep  further down
@@ -86,6 +87,7 @@ const BACK_SOFT = 700;
 
 /** The alpine meadows of Parâng and Retezat: short grass, the trail stony. */
 export const ALPINE_SLOPE = Object.freeze({
+  backFar: '#6f9850',
   back: '#a3c46c',
   ground: '#9cbf63',
   groundMid: '#92b65b',
@@ -153,13 +155,26 @@ export function drawTrailBack(c, v, slope = ALPINE_SLOPE) {
 
   // the slope behind: it rises a little above the trail (an uneven edge that
   // moves with the trail), and at least up to the middle layer's ground
-  c.fillStyle = slope.back;
+  // (in the darker green of the hills behind, so the two melt together and
+  // no light ribbon follows the trail up and down)
+  c.fillStyle = slope.backFar;
   c.beginPath();
   c.moveTo(xs[0], bottom);
   for (let i = 0; i < n; i++) {
     const w = xs[i] + offset;
     const top = ys[i] - HALF - 46 - 22 * Math.sin(w / 210) * Math.sin(w / 530);
     c.lineTo(xs[i], top <= BACK_SOFT ? top : BACK_SOFT + (top - BACK_SOFT) * 0.3);
+  }
+  c.lineTo(xs[n - 1], bottom);
+  c.closePath();
+  c.fill();
+  // the grass right behind the trail, lighter, its edge uneven
+  c.fillStyle = slope.back;
+  c.beginPath();
+  c.moveTo(xs[0], bottom);
+  for (let i = 0; i < n; i++) {
+    const w = xs[i] + offset;
+    c.lineTo(xs[i], ys[i] - HALF - 14 - 8 * Math.sin(w / 90) * Math.sin(w / 170));
   }
   c.lineTo(xs[n - 1], bottom);
   c.closePath();
