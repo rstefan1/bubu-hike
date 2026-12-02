@@ -35,6 +35,15 @@ export const PARANG_MISSIONS = {
     },
   ],
   stations: {
+    carja: {
+      type: 'chamois',
+      config: {
+        id: 'parang-capra',
+        title: 'Capra neagră',
+        text: 'Pe stâncile de sub vârf stau capre negre. Nu ne apropiem, ca să nu le speriem: le căutăm de aici, cu lupa aparatului, și le fotografiem.',
+        fact: 'Capra neagră sare din stâncă în stâncă fără să alunece: copitele ei au margini tari și o pernuță moale la mijloc. E ocrotită de lege, iar pe munte o privim doar de departe.',
+      },
+    },
     'parangul-mic': {
       type: 'boots',
       config: {
