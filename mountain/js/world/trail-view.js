@@ -29,11 +29,11 @@
 
 import { approach, clamp, smoothstep } from '../../../shared/js/core/math.js';
 import { BandCompositor } from '../../../shared/js/gfx/compositor.js';
-import { LAYERS } from '../../../shared/js/world/landscape.js';
+import { LAYERS, Landscape } from '../../../shared/js/world/landscape.js';
 import { lightAt } from '../../../shared/js/world/lighting.js';
 import { Sky } from '../../../shared/js/world/sky.js';
 import { TRACK_Y } from '../../../shared/js/world/track.js';
-import { HikeLandscape } from './hike-landscape.js';
+import { SUMMER } from './biomes/summer.js';
 import { TRAIL_Y, drawTrail } from './trail.js';
 import { TrailFeatures } from './trail-features.js';
 
@@ -78,7 +78,8 @@ export class TrailView {
     const route = journey.route;
     this.compositor = new BandCompositor();
     this.sky = new Sky(stage);
-    this.landscape = new HikeLandscape(stage, this.compositor, d => route.biomeAt(d / PACE), biomes);
+    // the hike's biomes, always in their summer colours
+    this.landscape = new Landscape(stage, this.compositor, d => route.biomeAt(d / PACE), { biomes, palette: () => SUMMER });
     this.places = new TrailFeatures(route, features, PACE);
     /** The hiker, under the name the shared code uses for whoever carries Bubu. */
     this.train = hiker;

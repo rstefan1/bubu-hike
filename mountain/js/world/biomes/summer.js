@@ -3,10 +3,10 @@
  * hike biomes share.
  *
  * The palette has the same fields as the palettes of the shared landscape
- * (shared/js/world/biomes/terrain.js), so the shared tile machinery can use
- * it. Its `groundDeep` is the same colour as the shared "bare" palette's:
- * the shared landscape fills the ground below the painted tiles with that
- * colour (on screens held upright), and the two must meet without a seam.
+ * (shared/js/world/biomes/terrain.js), which is given it in place of its
+ * bare and snowy ones (see trail-view.js). Its `groundDeep` is also the
+ * colour of the flat ground below the painted tiles (on screens held
+ * upright), so the two meet without a seam.
  */
 
 import { between } from '../../../../shared/js/core/random.js';
