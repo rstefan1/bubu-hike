@@ -9,6 +9,7 @@ import { startHike } from '../../mountain/js/game/hike-game.js';
 import { TrailParty } from '../../mountain/js/hiker/bujor.js';
 import { ParkRulesMission } from '../../mountain/js/missions/park-rules-mission.js';
 import { VegetationMission } from '../../mountain/js/missions/vegetation-mission.js';
+import { LitterMission } from '../../mountain/js/missions/litter-mission.js';
 import { RETEZAT_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
 import { RETEZAT_CHAPTERS } from './chapters-data.js';
 import { RETEZAT_MISSIONS } from './missions-data.js';
@@ -22,6 +23,7 @@ startHike({
   missionTypes: {
     'park-rules': ParkRulesMission,
     vegetation: VegetationMission,
+    litter: LitterMission,
   },
   biomes: RETEZAT_BIOMES,
   hiker: new TrailParty(),

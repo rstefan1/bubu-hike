@@ -20,6 +20,15 @@ export const RETEZAT_MISSIONS = {
     },
   ],
   stations: {
+    'lacul-lia': {
+      type: 'litter',
+      config: {
+        id: 'retezat-curat',
+        title: 'Lăsăm locul curat',
+        text: 'Cineva a lăsat gunoaie pe malul Lacului Lia. Bubu are trei saci: galben pentru plastic și metal, albastru pentru hârtie, verde pentru sticlă. Pune fiecare gunoi în sacul lui.',
+        fact: 'Pe munte nu există tomberoane: tot ce aduci cu tine iei înapoi, în rucsac. O sticlă de plastic lăsată în natură se descompune abia după sute de ani.',
+      },
+    },
     'poiana-pelegii': {
       type: 'park-rules',
       config: {
