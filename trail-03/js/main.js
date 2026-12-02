@@ -1,0 +1,25 @@
+/**
+ * @file Entry point of the Retezat hike (Poiana Pelegii → Lacul Bucura →
+ * Vârful Peleaga): Bubu walks with Bujor, the Carpathian shepherd dog.
+ * Everything else is the common start of a hike
+ * (mountain/js/game/hike-game.js, where the testing parameters are listed).
+ */
+
+import { startHike } from '../../mountain/js/game/hike-game.js';
+import { TrailParty } from '../../mountain/js/hiker/bujor.js';
+import { RETEZAT_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
+import { RETEZAT_CHAPTERS } from './chapters-data.js';
+import { RETEZAT_MISSIONS } from './missions-data.js';
+import { RETEZAT_ROUTE, RETEZAT_TRAIL } from './route-data.js';
+
+startHike({
+  route: RETEZAT_ROUTE,
+  trail: RETEZAT_TRAIL,
+  chapters: RETEZAT_CHAPTERS,
+  missions: RETEZAT_MISSIONS,
+  missionTypes: {},
+  biomes: RETEZAT_BIOMES,
+  hiker: new TrailParty(),
+  saveKey: 'hike/trail-03',
+  month: 6,
+});
