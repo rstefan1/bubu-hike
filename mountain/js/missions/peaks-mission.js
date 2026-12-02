@@ -1,0 +1,276 @@
+/**
+ * @file Stop mission "Cât de sus suntem?" (Vârful Parângu Mare): from the
+ * summit, Bubu wonders how high this is compared with Romania's other
+ * great peaks. Five summits stand side by side, drawn to scale above
+ * 2460 m (so a few metres show): Parângu Mare, where Bubu's flag already
+ * flies, and four without names. Their names and altitudes are on cards
+ * below; the child picks a card and touches the summit of that height.
+ * The higher the number, the taller the peak; an altitude ruler on the
+ * left helps.
+ *
+ * When every peak has its name, they are ranked 1–5: Parângu Mare comes
+ * 4th, after the three giants of the Făgăraș. A card put on the wrong peak
+ * is a gentle mistake.
+ *
+ * Configuration (besides id/title/text): fact.
+ */
+
+import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
+import { starsForMistakes } from '../../../shared/js/missions/mission.js';
+import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
+import { HikeScene } from './kit/hike-scene.js';
+
+const W = 1000;
+const H = 600;
+/** The ground line, and how the altitude is drawn: units per metre above BASE. */
+const GROUND = 560;
+const BASE = 2460;
+const PER_M = 4.6;
+/**
+ * The peaks, in the order they stand on the screen (not by height).
+ * @type {Array<{name: string, alt: number, range: string, x: number, here?: boolean}>}
+ */
+const PEAKS = [
+  { name: 'Negoiu', alt: 2535, range: 'Făgăraș', x: 250 },
+  { name: 'Parângu Mare', alt: 2519, range: 'Parâng', x: 420, here: true },
+  { name: 'Peleaga', alt: 2509, range: 'Retezat', x: 580 },
+  { name: 'Moldoveanu', alt: 2544, range: 'Făgăraș', x: 740 },
+  { name: 'Viștea Mare', alt: 2527, range: 'Făgăraș', x: 900 },
+];
+/** The order of the cards below. */
+const CARDS = [3, 0, 4, 2];
+
+/** A peak's top (design units). @param {number} i */
+const topOf = i => ({ x: PEAKS[i].x, y: GROUND - (PEAKS[i].alt - BASE) * PER_M });
+
+export class PeaksMission extends HikeScene {
+  /**
+   * @param {import('../../../shared/js/missions/mission.js').MissionContext} ctx
+   * @param {import('../../../shared/js/missions/mission.js').MissionConfig} config
+   */
+  constructor(ctx, config) {
+    super(ctx, config, { width: W, height: H });
+    /** @type {Set<number>} the peaks with their names on */
+    this.named = new Set([1]);
+    /** @type {number} the peak whose card is picked, or −1 */
+    this.picked = -1;
+    /** @type {HTMLButtonElement[]} */
+    this.buttons = [];
+    /** @type {{i: number, t: number} | null} a peak touched with the wrong card */
+    this.wrong = null;
+    this.rankT = -1;
+  }
+
+  begin() {
+    this.buttons = CARDS.map(i => choiceButton(`${PEAKS[i].name} · ${PEAKS[i].alt} m`, { onPick: b => this.pick(i, b) }));
+    // on wide screens the four cards go in one row, leaving the peaks more room
+    const wide = window.innerWidth > window.innerHeight * 1.2;
+    this.say('Alege un vârf de jos, apoi atinge muntele care are acea înălțime.', [choiceRow(this.buttons, wide ? 4 : 2)]);
+    this.ctx.hud.setCounter('⛰️', 0, CARDS.length);
+  }
+
+  /** @private @param {number} i @param {HTMLButtonElement} b */
+  pick(i, b) {
+    if (this.locked || this.named.has(i)) return;
+    this.picked = i;
+    for (const x of this.buttons) x.classList.toggle('is-picked', x === b);
+    this.sound('tock');
+  }
+
+  /** @param {{x: number, y: number}} p */
+  tap(p) {
+    const m = this.px(14);
+    const i = PEAKS.findIndex((q, k) => {
+      const t = topOf(k);
+      return Math.abs(p.x - q.x) < 75 + m && p.y > t.y - 70 - m && p.y < GROUND;
+    });
+    if (i < 0 || this.named.has(i)) return;
+    if (this.picked < 0) {
+      this.sayAgain('Mai întâi alege un nume de jos.');
+      return;
+    }
+    const b = this.buttons[CARDS.indexOf(this.picked)];
+    if (i !== this.picked) {
+      this.mistakes += 1;
+      this.wrong = { i, t: 0 };
+      this.oops();
+      shakeWrong(b);
+      const pa = PEAKS[this.picked].alt;
+      this.sayAgain(pa > PEAKS[i].alt ? `${PEAKS[this.picked].name} e mai înalt decât acest munte.` : `${PEAKS[this.picked].name} e mai scund decât acest munte.`);
+      return;
+    }
+    this.named.add(i);
+    this.picked = -1;
+    b.classList.remove('is-picked');
+    b.classList.add('is-used');
+    b.disabled = true;
+    this.sound('collect');
+    this.ctx.hud.setCounter('⛰️', this.named.size - 1, CARDS.length);
+    if (this.named.size < PEAKS.length) {
+      this.sayAgain('Corect! Alege următorul vârf.');
+      return;
+    }
+    this.rankT = 0;
+    this.sayAgain('Parângu Mare e al patrulea cel mai înalt vârf din România!');
+    this.finishScene({
+      doneText: 'Parângu Mare: locul 4, la 2519 m!',
+      stars: starsForMistakes(this.mistakes, 2, 0),
+      result: this.mistakes === 0 ? 'Ai pus fiecare vârf la înălțimea lui!' : 'Ai aflat cât de sus e Bubu!',
+      delay: 2.6,
+    });
+  }
+
+  /** @param {number} dt */
+  step(dt) {
+    if (this.wrong) this.wrong.t += dt;
+    if (this.rankT >= 0) this.rankT += dt;
+  }
+
+  /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
+  drawBack(c, r) {
+    const g = c.createLinearGradient(0, r.top, 0, r.bottom);
+    g.addColorStop(0, '#4f93d6');
+    g.addColorStop(1, '#cfe6f5');
+    c.fillStyle = g;
+    c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
+    const v = this.view;
+    const ground = v.y + GROUND * v.k;
+    c.fillStyle = '#6f8a5c';
+    c.fillRect(r.left, ground, r.right - r.left, r.bottom - ground);
+  }
+
+  /** @param {CanvasRenderingContext2D} c */
+  drawScene(c) {
+    // the altitude ruler on the left, with lines across at every 20 m
+    this.font(c, 12, 700);
+    c.textAlign = 'right';
+    c.textBaseline = 'middle';
+    for (let a = 2480; a <= 2540; a += 20) {
+      const y = GROUND - (a - BASE) * PER_M;
+      c.strokeStyle = 'rgba(255,255,255,0.45)';
+      c.lineWidth = 2;
+      c.setLineDash([8, 8]);
+      c.beginPath();
+      c.moveTo(120, y);
+      c.lineTo(W, y);
+      c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = '#ffffff';
+      c.fillText(`${a} m`, 110, y);
+    }
+    PEAKS.forEach((q, i) => {
+      const t = topOf(i);
+      const shake = this.wrong && this.wrong.i === i && this.wrong.t < 0.45 ? Math.sin(this.wrong.t * 40) * 5 : 0;
+      drawPeak(c, t.x + shake, t.y, q.here ? '#7e8b78' : '#8a9097');
+      if (q.here) {
+        // Bubu's flag on the summit she stands on
+        c.strokeStyle = '#3b2b20';
+        c.lineWidth = 4;
+        c.beginPath();
+        c.moveTo(t.x, t.y);
+        c.lineTo(t.x, t.y - 46);
+        c.stroke();
+        c.fillStyle = '#d32f2f';
+        c.beginPath();
+        c.moveTo(t.x, t.y - 46);
+        c.lineTo(t.x + 30, t.y - 38);
+        c.lineTo(t.x, t.y - 30);
+        c.closePath();
+        c.fill();
+      }
+      const named = this.named.has(i);
+      const picking = this.picked >= 0 && !named;
+      if (named) {
+        // the boards stand in two rows high above, so neighbours never cover each other
+        const fs = this.px(12);
+        const high = Math.max(84, fs * 2.6);
+        const row = i % 2 ? Math.max(150, high + fs * 2.7) : high;
+        c.strokeStyle = 'rgba(255,255,255,0.8)';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(t.x, row);
+        c.lineTo(t.x, t.y - (q.here ? 48 : 4));
+        c.stroke();
+        this.label(c, t.x, row, q.name, `${q.alt} m`);
+      }
+      else {
+        c.fillStyle = picking ? `rgba(255,207,63,${0.7 + 0.3 * Math.sin(this.time * 6)})` : 'rgba(255,255,255,0.85)';
+        fillCircle(c, t.x, t.y - 30, Math.max(20, this.px(13)));
+        c.fillStyle = '#2b2f33';
+        c.textAlign = 'center';
+        this.font(c, 16);
+        c.fillText('?', t.x, t.y - 29);
+      }
+      if (this.rankT >= 0) {
+        const rank = [...PEAKS].sort((a, b) => b.alt - a.alt).indexOf(q) + 1;
+        const k = Math.min(1, Math.max(0, this.rankT * 3 - rank * 0.4));
+        if (k > 0) {
+          c.fillStyle = q.here ? '#d32f2f' : '#1f5fbf';
+          fillCircle(c, t.x, GROUND - 40, Math.max(24, this.px(14)) * k);
+          c.fillStyle = '#ffffff';
+          c.textAlign = 'center';
+          this.font(c, 16 * k);
+          c.fillText(String(rank), t.x, GROUND - 39);
+        }
+      }
+    });
+  }
+
+  /**
+   * A peak's name and altitude on a small white board above it.
+   * @private
+   * @param {CanvasRenderingContext2D} c
+   * @param {number} x
+   * @param {number} y  its bottom
+   * @param {string} name
+   * @param {string} alt
+   */
+  label(c, x, y, name, alt) {
+    const fs = this.px(12);
+    this.font(c, 12);
+    const w = Math.max(c.measureText(name).width, 60) + 16;
+    fillRoundRect(c, x - w / 2, y - fs * 2.5, w, fs * 2.4, 8, 'rgba(255,255,255,0.95)');
+    c.fillStyle = '#1f3a24';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(name, x, y - fs * 1.75);
+    this.font(c, 11, 600);
+    c.fillStyle = '#4a5a4e';
+    c.fillText(alt, x, y - fs * 0.75);
+  }
+}
+
+/**
+ * A rocky peak rising from the ground to its top, with a little snow.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} top
+ * @param {string} color
+ */
+function drawPeak(c, x, top, color) {
+  c.fillStyle = color;
+  c.beginPath();
+  c.moveTo(x - 85, GROUND);
+  c.lineTo(x - 20, top + 20);
+  c.lineTo(x, top);
+  c.lineTo(x + 24, top + 26);
+  c.lineTo(x + 85, GROUND);
+  c.closePath();
+  c.fill();
+  c.fillStyle = 'rgba(0,0,0,0.12)';
+  c.beginPath();
+  c.moveTo(x, top);
+  c.lineTo(x + 24, top + 26);
+  c.lineTo(x + 85, GROUND);
+  c.lineTo(x + 10, GROUND);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#f4f7fa';
+  c.beginPath();
+  c.moveTo(x - 12, top + 12);
+  c.lineTo(x, top);
+  c.lineTo(x + 14, top + 15);
+  c.lineTo(x + 2, top + 10);
+  c.closePath();
+  c.fill();
+}

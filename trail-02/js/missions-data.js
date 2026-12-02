@@ -44,6 +44,15 @@ export const PARANG_MISSIONS = {
     },
   ],
   stations: {
+    'parangu-mare': {
+      type: 'peaks',
+      config: {
+        id: 'parang-cat-de-sus',
+        title: 'Cât de sus suntem?',
+        text: 'Bubu a urcat pe Parângu Mare, la 2519 m! Oare cât de sus e, față de cele mai înalte vârfuri din România? Pune fiecare nume pe muntele lui.',
+        fact: 'Cele mai înalte trei vârfuri din România sunt în Munții Făgăraș: Moldoveanu (2544 m), Negoiu (2535 m) și Viștea Mare (2527 m). Imediat după ele vine Parângu Mare, cel mai înalt vârf din afara Făgărașului.',
+      },
+    },
     carja: {
       type: 'chamois',
       config: {
