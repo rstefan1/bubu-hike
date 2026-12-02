@@ -12,7 +12,7 @@
  *
  * Bubu rides in the backpack of a child (girl or boy, chosen by the
  * player). The day starts in the morning and ends in the early afternoon,
- * in full daylight (the day sky of shared/js/world/lighting.js).
+ * in full daylight (the summer day sky of shared/js/world/lighting.js).
  *
  * Every segment's `duration` is its play time in seconds (as on the train
  * journeys; see shared/js/journey/route.js); its biomes are those of
@@ -23,7 +23,7 @@
 /** @type {import('../../shared/js/journey/route.js').RouteData} */
 export const APUSENI_ROUTE = {
   firstDay: 14,
-  sky: 'day',
+  sky: 'summerDay',
 
   stations: [
     { id: 'cabana-padis', name: 'Cabana Padiș', short: 'Cabana Padiș', depart: '14 09:30', size: 'small' },
