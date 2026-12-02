@@ -45,6 +45,15 @@ export const RETEZAT_MISSIONS = {
         fact: 'Sus pe munte, departe de luminile orașelor, se văd mult mai multe stele decât acasă. Vara, Deneb (din Lebăda), Vega (din Lira) și Altair formează pe cer „Triunghiul de vară”.',
       },
     },
+    {
+      segment: 4, from: 0.06, to: 0.94, type: 'night-eyes',
+      config: {
+        id: 'retezat-ochii',
+        title: 'Ochii din întuneric',
+        text: 'Plecăm spre vârf înainte de zori, cu frontala. Când Bubu se oprește, plimbă lumina prin întuneric și atinge ochii care strălucesc, ca să vezi ce animal e acolo.',
+        fact: 'Multe animale au în spatele ochilor un strat care reflectă lumina, ca o oglindă: așa văd noaptea, iar ochii lor strălucesc în lumina frontalei. Oamenii nu au acest strat.',
+      },
+    },
   ],
   stations: {
     tabara: {
