@@ -12,11 +12,9 @@
  */
 
 import { between } from '../../../../shared/js/core/random.js';
-import { drawNearGround, EDGE_MARGIN, EDGE_Y, TILE_WIDTH, fillUnder, softRidge } from '../../../../shared/js/world/biomes/terrain.js';
-import { LIMESTONE, drawBoulder, drawHaystack, drawMeadowFloor, drawRoundedRange, drawSpruce } from './summer.js';
+import { EDGE_MARGIN, EDGE_Y, TILE_WIDTH, fillUnder, softRidge } from '../../../../shared/js/world/biomes/terrain.js';
+import { LIMESTONE, drawBoulder, drawHaystack, drawRoundedRange, drawSpruce } from './summer.js';
 
-/** Half the width of a spruce (its lowest boughs), per unit of its height (see drawFir). */
-const SPRUCE_HALF = 0.46;
 /**
  * The spruces and haystacks just behind the trail, lowest and highest
  * (stage units; the hiking child is 300 tall, about 1.40 m): a spruce of the
@@ -25,6 +23,8 @@ const SPRUCE_HALF = 0.46;
  * (biome.back(), see trail.js), where nothing limits their height.
  */
 const NEAR_SPRUCE = [480, 660];
+/** A tone 0..1 for a thing behind the trail, from its place (neighbours differ). */
+const toneOf = (/** @type {number} */ seed) => (((seed * 0.618034) % 1) + 1) % 1;
 const HAYSTACK = [330, 390];
 
 /**
@@ -43,6 +43,131 @@ function midSpruces(c, rng, ridge, gap, where = () => true) {
       x += between(rng, gap, gap * 1.8);
     }
   }
+}
+
+/**
+ * The greens of the tall spruces in front, each tree one of them (so two
+ * spruces side by side never melt into one): body, shade, outline.
+ */
+const TALL_SPRUCE_TONES = [
+  ['#2f6d4a', '#245a3c', '#173d29'],
+  ['#3a7a50', '#2c6542', '#1b4630'],
+  ['#28623f', '#1f5034', '#123222'],
+];
+
+/**
+ * A tall spruce just behind the trail, drawn in tiers of drooping boughs:
+ * the left side in the sun, the right in shade, a thin dark outline round
+ * every tier.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} h
+ * @param {number} tone  0..1, which green
+ */
+function drawTallSpruce(c, x, groundY, h, tone) {
+  const [body, shade, line] = TALL_SPRUCE_TONES[Math.floor(tone * TALL_SPRUCE_TONES.length) % TALL_SPRUCE_TONES.length];
+  const half = h * 0.24;
+  // the trunk, seen under the lowest boughs
+  c.fillStyle = '#5b3b26';
+  c.fillRect(x - h * 0.018, groundY - h * 0.1, h * 0.036, h * 0.1);
+  const tiers = 7;
+  const step = (h * 0.86) / tiers;
+  c.lineWidth = 2.5;
+  c.lineJoin = 'round';
+  c.strokeStyle = line;
+  // from the lowest tier up, each covering the top of the one under it
+  for (let i = tiers - 1; i >= 0; i--) {
+    const top = groundY - h + i * step;
+    const bottom = top + step * 1.7;
+    const w = half * (0.22 + (0.78 * (i + 1)) / tiers);
+    c.fillStyle = body;
+    c.beginPath();
+    c.moveTo(x, top);
+    c.quadraticCurveTo(x + w * 0.45, bottom - step * 0.7, x + w, bottom);
+    // the drooping tips of the boughs along the bottom of the tier
+    c.quadraticCurveTo(x + w * 0.75, bottom - step * 0.28, x + w * 0.5, bottom - step * 0.08);
+    c.quadraticCurveTo(x + w * 0.25, bottom - step * 0.3, x, bottom - step * 0.12);
+    c.quadraticCurveTo(x - w * 0.25, bottom - step * 0.3, x - w * 0.5, bottom - step * 0.08);
+    c.quadraticCurveTo(x - w * 0.75, bottom - step * 0.28, x - w, bottom);
+    c.quadraticCurveTo(x - w * 0.45, bottom - step * 0.7, x, top);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    // the shaded side
+    c.fillStyle = shade;
+    c.beginPath();
+    c.moveTo(x, top + 2);
+    c.quadraticCurveTo(x + w * 0.45, bottom - step * 0.7, x + w - 2, bottom - 2);
+    c.quadraticCurveTo(x + w * 0.75, bottom - step * 0.28, x + w * 0.5, bottom - step * 0.08 - 1);
+    c.quadraticCurveTo(x + w * 0.25, bottom - step * 0.3, x + w * 0.05, bottom - step * 0.14);
+    c.closePath();
+    c.fill();
+  }
+}
+
+/**
+ * A tall haystack (căpiță) just behind the trail: a rounded cone of hay on
+ * its pole, the straw shown by a few curved strokes, the right side in
+ * shade, a thin outline.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} h
+ * @param {number} tone  0..1: fresher or older hay
+ */
+function drawTallHaystack(c, x, groundY, h, tone) {
+  const w = h * 0.48;
+  const hay = tone < 0.5 ? '#dcb95c' : '#d2ab52';
+  const hayShade = tone < 0.5 ? '#c09a43' : '#b38c3c';
+  // the pole, sticking out of the top
+  c.strokeStyle = '#5b3b26';
+  c.lineWidth = Math.max(3, h * 0.025);
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(x, groundY - h * 0.9);
+  c.lineTo(x + h * 0.01, groundY - h * 1.14);
+  c.stroke();
+  // the stack
+  c.fillStyle = hay;
+  c.beginPath();
+  c.moveTo(x - w, groundY);
+  c.bezierCurveTo(x - w * 1.08, groundY - h * 0.55, x - w * 0.38, groundY - h * 1.02, x, groundY - h);
+  c.bezierCurveTo(x + w * 0.38, groundY - h * 1.02, x + w * 1.08, groundY - h * 0.55, x + w, groundY);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = 'rgba(120,85,30,0.7)';
+  c.lineWidth = 2.5;
+  c.stroke();
+  // the shaded side
+  c.fillStyle = hayShade;
+  c.beginPath();
+  c.moveTo(x + w * 0.05, groundY - h * 0.99);
+  c.bezierCurveTo(x + w * 0.38, groundY - h * 1.02, x + w * 1.08, groundY - h * 0.55, x + w - 1, groundY);
+  c.lineTo(x + w * 0.3, groundY);
+  c.bezierCurveTo(x + w * 0.5, groundY - h * 0.5, x + w * 0.3, groundY - h * 0.8, x + w * 0.05, groundY - h * 0.99);
+  c.closePath();
+  c.fill();
+  // the straw: short curved strokes following the stack
+  c.strokeStyle = 'rgba(140,100,35,0.55)';
+  c.lineWidth = 2;
+  c.beginPath();
+  for (let row = 1; row <= 5; row++) {
+    const v = row / 6;
+    const ry = groundY - h * (1 - v) * 0.95;
+    const rw = w * Math.min(1, 0.35 + v * 0.75);
+    for (let k = -2; k <= 2; k++) {
+      const sx = x + (k / 2.6) * rw;
+      c.moveTo(sx - rw * 0.12, ry + 3);
+      c.quadraticCurveTo(sx, ry - 3, sx + rw * 0.12, ry + 3);
+    }
+  }
+  c.stroke();
+  // the darker, trodden hay at its foot
+  c.fillStyle = 'rgba(120,85,30,0.35)';
+  c.beginPath();
+  c.ellipse(x, groundY - 2, w * 1.02, h * 0.035, 0, 0, Math.PI * 2);
+  c.fill();
 }
 
 /** @type {import('../../../../shared/js/world/biomes/index.js').Biome} */
@@ -83,17 +208,13 @@ export const plateau = {
     }
   },
 
-  near(c, p) {
-    const { rng } = p;
-    drawNearGround(c, p.pal);
-    for (let i = 0; i < 2; i++) drawBoulder(c, between(rng, 120, TILE_WIDTH - 120), between(rng, 870, 960), between(rng, 40, 70), between(rng, 22, 36));
-    drawMeadowFloor(c, p, 34, 16);
-  },
+  // nothing in the near layer: what stands by the trail follows its ups and downs (back())
+  near() {},
 
   // the meadow behind the trail: a few tall spruces and haystacks, taller than the hiker
-  back(c, x, groundY, r, k) {
-    if (r < 0.1) drawSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]));
-    else if (r < 0.2) drawHaystack(c, x, groundY, HAYSTACK[0] + k * (HAYSTACK[1] - HAYSTACK[0]));
+  back(c, x, groundY, r, k, seed) {
+    if (r < 0.1) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), toneOf(seed));
+    else if (r < 0.2) drawTallHaystack(c, x, groundY, HAYSTACK[0] + k * (HAYSTACK[1] - HAYSTACK[0]), toneOf(seed));
   },
 };
 
@@ -114,29 +235,12 @@ export const spruce = {
     fillUnder(c, x => Math.min(800, front(x)), 800, '#3e7a4f');
   },
 
-  near(c, p) {
-    const { rng } = p;
-    drawNearGround(c, { ...p.pal, ground: '#8fbd62' });
-    // ferns in the shade of the forest
-    for (let i = 0; i < 7; i++) {
-      const x = between(rng, EDGE_MARGIN, TILE_WIDTH - EDGE_MARGIN);
-      const y = rng() < 0.4 ? EDGE_Y.near + between(rng, 6, 16) : between(rng, 830, 960);
-      c.strokeStyle = '#3f8a3a';
-      c.lineWidth = 3;
-      c.lineCap = 'round';
-      c.beginPath();
-      for (let k = -3; k <= 3; k++) {
-        c.moveTo(x, y);
-        c.quadraticCurveTo(x + k * 7, y - 22, x + k * 13, y - 14 - Math.abs(k) * 2);
-      }
-      c.stroke();
-    }
-    drawMeadowFloor(c, p, 8, 14);
-  },
+  // nothing in the near layer: what stands by the trail follows its ups and downs (back())
+  near() {},
 
   // the forest behind the trail: tall spruces, a clearing here and there
-  back(c, x, groundY, r, k) {
-    if (r < 0.55) drawSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]));
+  back(c, x, groundY, r, k, seed) {
+    if (r < 0.55) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), toneOf(seed));
   },
 };
 
@@ -188,21 +292,13 @@ export const karst = {
     fillUnder(c, x => Math.min(800, front(x)), 800, pal.midShade);
   },
 
-  near(c, p) {
-    const { rng } = p;
-    drawNearGround(c, { ...p.pal, ground: '#a3c370' });
-    // limestone boulders behind and in front of the trail
-    for (let i = 0; i < 5; i++) {
-      const behind = rng() < 0.6;
-      drawBoulder(c, between(rng, 100, TILE_WIDTH - 100), behind ? EDGE_Y.near + between(rng, 4, 14) : between(rng, 860, 970),
-        between(rng, 50, behind ? 140 : 90), between(rng, 30, behind ? 90 : 50));
-    }
-    drawMeadowFloor(c, p, 12, 12);
-  },
+  // nothing in the near layer: what stands by the trail follows its ups and downs (back())
+  near() {},
 
   // spruces among the limestone behind the trail
-  back(c, x, groundY, r, k) {
-    if (r < 0.25) drawSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]));
+  back(c, x, groundY, r, k, seed) {
+    if (r < 0.25) drawTallSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]), toneOf(seed));
+    else if (r < 0.65) drawBoulder(c, x, groundY + 4, 60 + k * 90, 36 + k * 50);
   },
 };
 

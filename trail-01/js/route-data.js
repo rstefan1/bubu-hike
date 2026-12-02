@@ -70,4 +70,20 @@ export const APUSENI_TRAIL = {
     { type: 'camp', stop: 'poiana-glavoi' },
     { type: 'ice-cave', stop: 'focul-viu' },
   ],
+  // the real altitudes (metres): the plateau of Padiș, down to Poiana Ponor,
+  // up through the forest to the balconies, down the steps to the portal,
+  // the valley of Glăvoi and the climb to the ice cave; the points add the
+  // small ups and downs of the plateau, between its dolines
+  profile: {
+    altitudes: [1280, 1130, 1180, 1000, 1010, 1165],
+    // gentle hills, not the steep slopes of the high mountains
+    maxScale: 1.1,
+    points: [
+      [[0.2, 1290], [0.4, 1240], [0.6, 1255], [0.8, 1180]],
+      [[0.35, 1150], [0.7, 1195]],
+      [[0.5, 1060]],
+      [[0.25, 1070], [0.5, 1040], [0.75, 1060]],
+      [[0.3, 1060], [0.6, 1110], [0.8, 1100]],
+    ],
+  },
 };

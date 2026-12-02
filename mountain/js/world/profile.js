@@ -27,6 +27,8 @@ const MAX_SCALE = 3.2;
  * @property {Array<Array<[number, number]>>} [points]  per segment: [fraction, altitude] in between
  * @property {'flat' | 'mirror'} [after='flat']        beyond the last stop: level ground, or the
  *                                                    same slope going down again (a summit)
+ * @property {number} [maxScale]                      at most this many view units per metre (default
+ *                                                    MAX_SCALE; lower for gentle hills)
  */
 
 export class TrailProfile {
@@ -41,6 +43,7 @@ export class TrailProfile {
     this.flat = !data;
     this.after = data?.after ?? 'flat';
     if (!data) return;
+    const maxScale = data.maxScale ?? MAX_SCALE;
     route.segments.forEach((seg, i) => {
       this.points.push({ x: seg.start * scale, alt: data.altitudes[i], h: 0 });
       for (const [u, alt] of data.points?.[i] ?? []) this.points.push({ x: (seg.start + u * seg.length) * scale, alt, h: 0 });
@@ -51,7 +54,7 @@ export class TrailProfile {
       const a = this.points[i - 1];
       const b = this.points[i];
       const rise = b.alt - a.alt;
-      const k = rise === 0 ? 0 : Math.min(MAX_SCALE, (MAX_SLOPE * (b.x - a.x)) / (1.5 * Math.abs(rise)));
+      const k = rise === 0 ? 0 : Math.min(maxScale, (MAX_SLOPE * (b.x - a.x)) / (1.5 * Math.abs(rise)));
       b.h = a.h + rise * k;
     }
     /** The lowest and highest altitudes of the hike (metres). */
