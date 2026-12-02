@@ -1,0 +1,1677 @@
+/* Bubu în tren — the page around the canvas.
+   Everything in the world is drawn on the canvas; this file styles the HTML
+   on top of it: the heads-up display, the station sign and the overlays.
+   Animations use only transform and opacity (cheap on old devices). */
+
+/* The colours and the look of the boxes are in tokens.css (shared with the home page). */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--snow);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* ---------- Heads-up display ---------- */
+.hud {
+  position: fixed;
+  top: max(var(--gap), env(safe-area-inset-top));
+  left: max(var(--gap), env(safe-area-inset-left));
+  right: max(var(--gap), env(safe-area-inset-right));
+  display: flex;
+  align-items: stretch;
+  gap: var(--gap);
+  /* above the mission panels (which cover the whole screen), so its buttons
+     (back, sound, fullscreen) can be touched during a mission too */
+  z-index: 26;
+  pointer-events: none;
+}
+.hud > * { pointer-events: auto; }
+
+.hud-card {
+  background: var(--glass);
+  border: var(--glass-line);
+  border-radius: var(--radius-s);
+  box-shadow: var(--shadow-s);
+  padding: 4px 14px;
+}
+
+.clock-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  line-height: 1;
+}
+.clock-time {
+  font-size: clamp(26px, 4vmin, 38px);
+  font-weight: 800;
+  letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+}
+.clock-date {
+  font-size: clamp(12px, 1.8vmin, 16px);
+  font-weight: 700;
+  opacity: .9;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.route-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 22px 4px;   /* room around the line for Bubu */
+}
+.route-line { position: relative; height: 26px; }
+.route-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 6px;
+  margin: -3px 0 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.75) 0 10px, rgba(255,255,255,.25) 10px 16px);
+}
+.route-dot {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--night-2);
+  border: 3px solid #fff;
+  transition: background-color .3s;
+}
+.route-dot.is-passed { background: var(--gold); }
+.route-dot.is-current { transform: scale(1.35); }
+.route-marker {
+  position: absolute;
+  left: -17px;
+  top: -17px;
+  line-height: 0;
+  will-change: transform;
+  z-index: 1;
+}
+.route-marker__bubu {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45));
+}
+.route-next {
+  margin: 2px 0 0;
+  font-size: clamp(14px, 2.2vmin, 20px);
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.route-next b { color: var(--gold); font-weight: 800; }
+
+.hud-btn {
+  width: 58px;
+  height: 58px;
+  align-self: center;
+  flex: none;
+  border-radius: 50%;
+  border: var(--glass-line);
+  background: var(--glass);
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-s);
+  transition: transform .12s;
+}
+.hud-btn:active { transform: translateY(3px) scale(.96); }
+/* the back button, first at the top left: leaves the journey */
+.back-btn { font-size: 30px; font-weight: 800; padding-bottom: 4px; }
+
+/* ---------- Station sign ---------- */
+.station-banner {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 40px 14px;
+  background: var(--station-blue);
+  border: 6px solid #fff;
+  border-radius: 18px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, .25), 0 20px 40px rgba(0, 0, 0, .35);
+  transform: translate(-50%, -30px) scale(.8);
+  opacity: 0;
+  transition: transform .4s cubic-bezier(.2, 1.4, .4, 1), opacity .3s;
+  pointer-events: none;
+}
+.station-banner.is-visible { transform: translate(-50%, 0) scale(1); opacity: 1; }
+.station-banner__label {
+  font-size: clamp(16px, 2.6vmin, 24px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .2em;
+  opacity: .85;
+}
+.station-banner__name {
+  font-size: clamp(30px, 6.5vmin, 64px);
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+}
+
+/* ---------- Overlays ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: rgba(6, 14, 34, .35);
+  opacity: 0;
+  transition: opacity .35s;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.overlay.is-visible { opacity: 1; }
+
+.overlay-card {
+  /* centred by its margins: a card taller than the screen scrolls from its top */
+  margin: auto;
+  width: min(760px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(18px, 3vmin, 32px);
+  background: var(--paper-card);
+  color: var(--ink);
+  border: var(--paper-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-l);
+  transform: translateY(20px);
+  transition: transform .45s cubic-bezier(.2, 1.3, .4, 1);
+}
+.overlay.is-visible .overlay-card { transform: none; }
+
+.intro-title {
+  margin: 0;
+  font-size: clamp(36px, 7vmin, 68px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--red);
+  text-shadow: 0 4px 0 rgba(183, 28, 28, .25);
+}
+.intro-subtitle {
+  margin: 4px 0 0;
+  font-size: clamp(18px, 3.2vmin, 28px);
+  font-weight: 700;
+  color: var(--green-dark);
+}
+
+.intro-body {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vmin, 28px);
+  margin: clamp(10px, 2.5vmin, 22px) 0;
+  text-align: left;
+}
+.intro-bubu {
+  width: clamp(120px, 24vmin, 210px);
+  height: auto;
+  flex: none;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .25));
+  animation: bubu-hop 2.4s ease-in-out infinite;
+}
+@keyframes bubu-hop {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-10px) rotate(3deg); }
+}
+
+.speech {
+  position: relative;
+  padding: 14px 20px;
+  background: #fff;
+  border: 4px solid #f1d9a8;
+  border-radius: 24px;
+  font-size: clamp(16px, 2.5vmin, 21px);
+  line-height: 1.35;
+}
+.speech::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 40%;
+  border: 14px solid transparent;
+  border-right: 18px solid #f1d9a8;
+  border-left: 0;
+}
+.speech p { margin: 0 0 6px; }
+.speech p:last-child { margin-bottom: 0; }
+.speech-hello {
+  font-size: 1.6em;
+  font-weight: 800;
+  color: var(--red);
+  line-height: 1.1;
+}
+.speech-ask { font-weight: 800; color: var(--green-dark); font-size: 1.15em; }
+
+.big-btn {
+  padding: 12px 36px 14px;
+  border: 5px solid #fff;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #5fd68a, var(--green) 60%, var(--green-dark));
+  color: #fff;
+  font-size: clamp(24px, 4.2vmin, 36px);
+  font-weight: 800;
+  box-shadow: 0 8px 0 #155a30, 0 14px 30px rgba(0, 0, 0, .3);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+.big-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #155a30; animation: none; }
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.finale .intro-bubu { margin-bottom: 8px; }
+.finale .big-btn { margin-top: 18px; }
+
+.noscript {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 24px;
+}
+
+/* ---------- Phones ----------
+   On phones the HUD holds the mission's "?" button and its counter too (on
+   larger screens they float below it, see Missions), so nothing of the HUD
+   ever lies over the game. Upright: two or three rows (clock, stars, buttons;
+   the "?" button and the route; the counter). Sideways: a single low row. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .hud { flex-wrap: wrap; gap: 6px; }
+  .clock-card { min-width: 84px; padding-left: 8px; padding-right: 8px; }
+  .clock-time { font-size: 24px; }
+  .clock-date { font-size: 10px; white-space: normal; text-align: center; max-width: 10em; line-height: 1.15; }
+  .stars-card { order: 1; }
+  #btnSound { order: 5; margin-left: auto; }
+  #btnFullscreen { order: 6; }
+  /* the "?" button starts the route's row: on the first one it would push
+     the last buttons, and then the route, a row lower */
+  .help-btn { order: 7; }
+  .route-card { order: 8; flex: 1 1 calc(100% - 50px); padding: 8px 16px 2px; }
+  .mission-counter { order: 9; margin-right: auto; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .hud-card { padding: 2px 10px; border-radius: 14px; }
+  .clock-card { min-width: 0; }
+  .clock-time { font-size: 22px; }
+  .clock-date { font-size: 11px; }
+  .route-card { padding: 4px 16px 0; }
+  .route-line { height: 20px; }
+  .route-next { font-size: 13px; }
+  .stars-icon { font-size: 20px; }
+  .stars-count { font-size: 20px; }
+  .station-banner { top: 16%; }
+}
+@media (max-width: 640px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape) {
+  .hud-btn { width: 44px; height: 44px; font-size: 20px; }
+}
+/* the smallest phones: everything of the first row still on one line */
+@media (max-width: 380px) and (orientation: portrait) {
+  .hud { gap: 4px; }
+  .hud-btn { width: 40px; height: 40px; font-size: 18px; }
+  .clock-card { min-width: 0; padding-left: 6px; padding-right: 6px; }
+  .clock-time { font-size: 22px; }
+  .stars-card { padding: 2px 8px; }
+}
+/* narrow sideways phones: the date on two short lines, so the route has room */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 760px) {
+  .clock-date { white-space: normal; text-align: center; max-width: 8.5em; line-height: 1.1; font-size: 10px; }
+  .hud { gap: 6px; }
+  .hud .mission-counter { padding: 2px 10px; font-size: 16px; }
+}
+@media (max-width: 640px), (max-height: 520px) {
+  .intro-body { flex-direction: column; text-align: center; }
+  .speech::before { display: none; }
+  .intro-bubu { width: clamp(90px, 18vmin, 140px); }
+}
+/* sideways phones: the screens get low and wide, so that the main button
+   is in view without scrolling */
+@media (max-height: 520px) and (orientation: landscape) {
+  .overlay { padding: 8px 16px; }
+  .overlay-card { padding: 10px 20px 14px; }
+  .intro-title { font-size: 32px; }
+  .intro-subtitle { font-size: 18px; }
+  .intro-body { flex-direction: row; text-align: left; margin: 6px 0 10px; }
+  .intro-bubu { width: 84px; }
+  .speech { padding: 8px 14px; font-size: 15px; line-height: 1.3; }
+  .big-btn { padding: 6px 28px 8px; font-size: 24px; }
+  .intro-text { margin-top: 6px; font-size: 16px; line-height: 1.35; }
+  .finale .intro-bubu { width: 64px; margin-bottom: 0; }
+  .finale-stars { margin: 6px 0 8px; font-size: 18px; }
+  .finale .big-btn { margin-top: 8px; }
+  .chapter-end-stars { margin-top: 4px; font-size: 28px; }
+  .chapter-end-buttons { margin-top: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-bubu, .big-btn { animation: none; }
+  .station-banner, .overlay, .overlay-card { transition: opacity .2s; }
+}
+
+/* ======================================================================
+   Missions
+   ====================================================================== */
+
+/* ---------- Stars in the HUD ---------- */
+.stars-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 4px 14px;
+}
+.stars-icon { color: var(--gold); font-size: clamp(24px, 3.6vmin, 34px); line-height: 1; }
+.stars-count { font-size: clamp(22px, 3.4vmin, 32px); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ---------- Announcement card ---------- */
+.mission-card {
+  position: fixed;
+  left: 50%;
+  top: calc(max(var(--gap), env(safe-area-inset-top)) + 96px);
+  z-index: 16;
+  width: min(620px, calc(100% - 32px));
+  padding: 10px 22px 14px;
+  background: var(--paper-card);
+  color: var(--ink);
+  border: var(--paper-line);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-l);
+  text-align: center;
+  transform: translate(-50%, -16px);
+  opacity: 0;
+  transition: transform .35s cubic-bezier(.2, 1.3, .4, 1), opacity .3s, top .35s ease;
+  pointer-events: none;
+}
+/* once read, a tap closes it */
+.mission-card.is-visible { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; cursor: pointer; }
+.mission-kicker, .panel-kicker {
+  margin: 0;
+  font-size: clamp(13px, 2vmin, 16px);
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+.mission-title, .panel-title {
+  margin: 0;
+  font-size: clamp(24px, 4.2vmin, 38px);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--red);
+}
+.mission-text {
+  margin: 4px 0 0;
+  font-size: clamp(16px, 2.5vmin, 21px);
+  line-height: 1.3;
+}
+
+/* ---------- Progress counter ---------- */
+/* On the left, next to the "?" button: the right side of the screen is where
+   the train is heading, and nothing may hide what comes towards it. */
+.mission-counter {
+  position: fixed;
+  left: calc(max(var(--gap), env(safe-area-inset-left)) + 72px);
+  top: calc(max(var(--gap), env(safe-area-inset-top)) + 96px);
+  z-index: 16;
+  padding: 6px 18px;
+  background: var(--glass);
+  border: var(--glass-line);
+  border-radius: 999px;
+  font-size: clamp(22px, 3.6vmin, 32px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-s);
+  pointer-events: none;   /* only shows the progress: touches go to the game */
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity .25s, transform .35s var(--spring);
+}
+.mission-counter.is-visible { opacity: 1; transform: none; }
+.mission-counter.is-bumped { animation: bump .35s ease-out; }
+@keyframes bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Result ---------- */
+/* the end of a mission: a window like the briefing (it holds the game), with a gold frame */
+.mission-result .briefing__card { border: 5px solid var(--gold); }
+.mission-result__title { margin: 0 0 4px; font-size: clamp(19px, 3vmin, 25px); font-weight: 800; color: var(--green-dark); line-height: 1.25; }
+.mission-result__fact { margin: 12px auto 4px; }
+.mission-result .big-btn { margin-top: 12px; }
+.mission-result__stars { font-size: clamp(48px, 9vmin, 80px); line-height: 1; letter-spacing: .08em; }
+.star { color: #d8d2c4; display: inline-block; }
+.star.is-won { color: var(--gold); text-shadow: 0 3px 0 #c79400; animation: star-pop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes star-pop {
+  0% { transform: scale(0) rotate(-40deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.mission-result__text { margin: 6px 0 0; font-size: clamp(17px, 2.7vmin, 23px); font-weight: 600; line-height: 1.3; }
+
+/* ---------- Panels (station missions) ---------- */
+.mission-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: calc(max(16px, env(safe-area-inset-top)) + 80px) 16px max(16px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.panel {
+  min-width: 0;
+  width: min(640px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: clamp(16px, 2.6vmin, 26px);
+  background: var(--paper-card);
+  color: var(--ink);
+  border: var(--paper-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-l);
+  text-align: center;
+  animation: panel-in .45s cubic-bezier(.2, 1.3, .4, 1);
+}
+.panel--wide { width: min(860px, 100%); }
+@media (max-width: 640px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape) {
+  .mission-panel { padding: calc(var(--hud-bottom, 96px) + 8px) 10px max(10px, env(safe-area-inset-bottom)); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .panel { padding: 10px 16px 12px; gap: 6px; }
+  .panel-title { font-size: 22px; }
+  .panel-text { font-size: 15px; }
+  .panel .big-btn { padding: 6px 28px 8px; font-size: 22px; }
+}
+@keyframes panel-in {
+  0% { transform: translateY(24px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+/* a panel being replaced shares the spot with the new one, then leaves */
+.mission-panel > * { grid-area: 1 / 1; }
+@keyframes panel-out {
+  to { transform: scale(.92); opacity: 0; }
+}
+/* controls over the game (gearbox, big buttons, ticket) spring in */
+@keyframes pop-in {
+  0% { transform: scale(.5); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.gearbox, .brake-btn { animation: pop-in .4s var(--spring); }
+.panel-text { margin: 0; font-size: clamp(16px, 2.5vmin, 21px); line-height: 1.3; }
+.panel .big-btn { margin-top: 6px; animation: none; }
+.panel .big-btn:disabled { filter: grayscale(.8); opacity: .55; cursor: not-allowed; box-shadow: 0 4px 0 #155a30; }
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .panel .panel-kicker { display: none; }
+}
+
+/* the instructions of a mission, on a panel of their own before the work
+   panel: a big text, easy to read on a phone held either way */
+.brief-panel { width: min(560px, 100%); }
+.brief-bubu { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3)); }
+.brief-text { margin: 0 0 6px; font-size: clamp(20px, 3vmin, 24px); font-weight: 700; line-height: 1.4; }
+@media (max-height: 520px) and (orientation: landscape) {
+  /* a low screen: Bubu beside the text */
+  .brief-panel { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; width: min(720px, 100%); }
+  .brief-panel > .panel-title, .brief-panel > .big-btn { grid-column: 1 / -1; justify-self: center; }
+  .brief-bubu { width: 64px; height: 64px; }
+  .brief-text { margin: 0; font-size: 19px; text-align: left; }
+}
+
+/* ---------- Ticket ---------- */
+.ticket {
+  width: min(500px, 100%);
+  margin: 6px 0;
+  background: linear-gradient(#fff8e7, #fff1d0);
+  border: 3px dashed #d9a441;
+  border-radius: 18px;
+  padding: 10px 18px 14px;
+  text-align: left;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .1);
+}
+.ticket-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: 13px;
+  color: var(--station-blue);
+  border-bottom: 2px solid #ecd7a6;
+  padding-bottom: 4px;
+}
+.ticket-route { margin: 6px 0; font-size: clamp(18px, 2.8vmin, 24px); }
+.ticket-route small { display: block; font-size: 14px; color: #6b5a3a; }
+.ticket-grid {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr 1fr 1fr;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.ticket-grid div { background: #fff; border-radius: 10px; padding: 2px 8px; }
+.ticket-grid dt { font-size: 14px; font-weight: 700; color: #8a7350; text-transform: uppercase; }
+.ticket-grid dd { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink); }
+@media (max-width: 480px) {
+  .ticket-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- Luggage ---------- */
+.luggage {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  width: 100%;
+  margin: 6px 0;
+}
+.luggage-items {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px;
+}
+.luggage-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border: 3px solid #e6d3a8;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  /* (a little bigger on tablets) */
+  font-size: clamp(15px, 2vmin, 18px);
+  font-weight: 700;
+  line-height: 1.1;
+  touch-action: none;
+  transition: transform .15s, opacity .3s;
+}
+.luggage-icon { font-size: 40px; line-height: 1.1; }
+.luggage-item.is-dragging { position: relative; z-index: 2; transition: none; box-shadow: 0 10px 20px rgba(0, 0, 0, .25); }
+.luggage-item.is-packed { opacity: .25; transform: scale(.9); cursor: default; }
+/* a wrong choice shakes and turns red for a moment, then looks as before
+   (a red border left behind would still mark it when the next question comes) */
+.luggage-item.is-wrong { animation: shake .45s, wrong-flash 1.4s; }
+@keyframes wrong-flash { 0%, 60% { border-color: var(--red); } }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+.suitcase { flex: none; width: clamp(150px, 26vmin, 220px); display: flex; flex-direction: column; align-items: center; }
+.suitcase-handle {
+  width: 40%;
+  height: 22px;
+  border: 7px solid #8d5524;
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+}
+.suitcase-body {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(#c0392b, #a93226);
+  border: 5px solid #7b241c;
+  border-radius: 18px;
+  padding: 10px;
+  transition: transform .2s;
+}
+.suitcase.is-target .suitcase-body { transform: scale(1.06); box-shadow: 0 0 0 6px var(--gold); }
+.suitcase.is-closed .suitcase-body { animation: bump .5s; }
+.suitcase-inside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  justify-content: center;
+  align-content: flex-start;
+  height: 100%;
+  background: rgba(255, 255, 255, .18);
+  border-radius: 10px;
+  padding: 4px;
+}
+.packed-item { font-size: clamp(22px, 4vmin, 32px); animation: star-pop .35s ease-out; }
+.suitcase-count { margin: 4px 0 0; font-size: 20px; font-weight: 800; }
+.bubu-says {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 6px 16px 6px 6px;
+  background: #fff;
+  border: 3px solid #f1d9a8;
+  border-radius: 999px;
+  font-size: clamp(15px, 2.4vmin, 19px);
+  font-weight: 700;
+  text-align: left;
+}
+.bubu-says img { width: 48px; height: 48px; flex: none; }
+@media (max-width: 640px) {
+  .luggage { flex-direction: column-reverse; }
+  .luggage-items { grid-template-columns: repeat(3, 1fr); width: 100%; }
+  .luggage-icon { font-size: 32px; }
+  .luggage-item { font-size: 15px; line-height: 1.15; }
+  .suitcase { width: 120px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .luggage { gap: 10px; margin: 0; }
+  .luggage-items { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+  .luggage-item { padding: 2px 4px; font-size: 15px; line-height: 1.1; border-radius: 12px; }
+  .luggage-icon { font-size: 26px; }
+  .suitcase { width: 120px; }
+  .suitcase-count { font-size: 16px; }
+  .bubu-says { font-size: 14px; padding: 2px 12px 2px 4px; }
+  .bubu-says img { width: 34px; height: 34px; }
+  .ticket { margin: 2px 0; padding: 6px 14px 8px; }
+  .ticket-route { margin: 2px 0; font-size: 17px; }
+  .ticket-grid { margin-bottom: 4px; }
+  .ticket-grid dd { font-size: 17px; }
+  /* the ticket on the left, the text and the button on the right */
+  .ticket-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: center;
+    width: min(860px, 100%);
+  }
+  .ticket-panel > * { grid-column: 2; }
+  .ticket-panel > .panel-title, .ticket-panel > .panel-title + .panel-text { grid-column: 1 / -1; }
+  .ticket-panel > .ticket { grid-column: 1; grid-row: 3 / span 4; width: 100%; }
+  .ticket-panel .big-btn { justify-self: center; }
+}
+
+/* ---------- Ticket reminder while boarding ---------- */
+.ticket-chip {
+  position: fixed;
+  left: max(var(--gap), env(safe-area-inset-left));
+  bottom: max(var(--gap), env(safe-area-inset-bottom));
+  z-index: 16;
+  max-width: min(340px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 10px;
+  background: linear-gradient(#fff8e7, #fff1d0);
+  color: var(--ink);
+  border: 3px dashed #d9a441;
+  border-radius: 16px;
+  font-size: clamp(20px, 3.2vmin, 26px);
+  font-weight: 800;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .2);
+  animation: panel-in .4s ease-out;
+}
+.ticket-chip__label { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--station-blue); }
+.ticket-chip small { font-size: 14px; font-weight: 600; line-height: 1.25; color: #6b5a3a; margin-top: 2px; }
+/* sideways phones: in the sky under the HUD, so it covers none of the coaches */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ticket-chip--sky { --chip-w: min(260px, 32vw); top: calc(var(--hud-bottom, 70px) + 8px); bottom: auto; width: var(--chip-w); max-width: none; padding: 6px 12px 8px; }
+  .ticket-chip--sky small { font-size: 12px; }
+  /* Bubu's words beside the ticket, not under it */
+  body:has(> .ticket-chip--sky:not(.is-leaving)) .mission-card {
+    --chip-end: calc(max(var(--gap), env(safe-area-inset-left)) + min(260px, 32vw) + 10px);
+    left: var(--chip-end);
+    width: min(620px, calc(100% - var(--chip-end) - max(var(--gap), env(safe-area-inset-right))));
+    transform: translate(0, -16px);
+  }
+  body:has(> .ticket-chip--sky:not(.is-leaving)) .mission-card.is-visible { transform: none; }
+}
+/* sideways phones, changing trains: the ticket on the left, beside the departures board */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ticket-chip--side { top: calc(var(--hud-bottom, 70px) + 12px); bottom: auto; width: min(190px, 24vw); max-width: none; padding: 6px 12px 8px; }
+}
+
+@media (max-width: 640px) {
+  .stars-card { padding: 2px 10px; }
+}
+/* phones: the counter and the "?" button are part of the HUD (see Phones);
+   the announcement and the result come right below it */
+@media (max-width: 640px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape) {
+  .hud .mission-counter, .hud .help-btn { position: static; align-self: center; }
+  .hud .mission-counter { padding: 2px 14px; font-size: 20px; white-space: nowrap; }
+  .mission-card { top: calc(var(--hud-bottom, 96px) + 8px); }
+  .mission-card { padding: 6px 16px 10px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .mission-card { width: min(560px, calc(100% - 32px)); }
+  .mission-title { font-size: 22px; }
+  .mission-text { font-size: 15px; }
+  /* (one column: the briefing's card puts Bubu beside the text) */
+  .mission-result .briefing__card { display: block; width: min(640px, 100%); }
+  .mission-result__title { font-size: 19px; }
+  .mission-result__stars { font-size: 40px; }
+  .mission-result__text { font-size: 16px; }
+  .mission-result__fact { margin-top: 6px; font-size: 15px; }
+  .mission-result .big-btn { margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel, .ticket-chip, .packed-item, .star.is-won, .mission-counter.is-bumped, .luggage-item.is-wrong { animation: none; }
+  .luggage-item.is-wrong { animation: wrong-flash 1.4s step-end; }
+}
+
+/* ---------- Rotating tiles puzzle ---------- */
+.puzzle {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin: 6px 0;
+}
+.puzzle-grid {
+  --n: 4;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 4px;
+  /* big tablets get a bigger picture (the room under the HUD allows it) */
+  width: min(600px, 78vw, 56vh);
+  padding: 4px;
+  background: #e6d3a8;
+  border-radius: 14px;
+  transition: gap .4s, padding .4s, box-shadow .4s;
+}
+.puzzle-tile {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+  transition: transform .25s cubic-bezier(.3, 1.4, .5, 1), border-radius .4s;
+  touch-action: manipulation;
+}
+.puzzle-tile canvas { display: block; width: 100%; height: 100%; }
+.puzzle-tile:disabled { cursor: default; }
+/* solved: the picture closes up and gets smaller, so the fact and the button fit on screen */
+.puzzle.is-solved .puzzle-grid {
+  width: min(420px, 70vw, 36vh);
+  gap: 0;
+  padding: 0;
+  box-shadow: 0 0 0 6px var(--gold), 0 0 30px rgba(255, 207, 63, .7);
+  transition: gap .4s, padding .4s, box-shadow .4s, width .5s .3s;
+}
+.puzzle.is-solved .puzzle-tile { border-radius: 0; }
+.puzzle.is-solved .puzzle-hint { display: none; }
+.puzzle-hint { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.puzzle-preview { width: clamp(90px, 16vmin, 150px); height: auto; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
+.puzzle-hint figcaption { font-size: 14px; font-weight: 700; color: #6b5a3a; }
+.puzzle-footer { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.puzzle-solved { margin: 0; font-size: clamp(17px, 2.6vmin, 22px); font-weight: 800; color: var(--green-dark); }
+.fact {
+  margin: 0;
+  max-width: 560px;
+  padding: 8px 14px;
+  background: #fff;
+  border-left: 6px solid var(--station-blue);
+  border-radius: 10px;
+  font-size: clamp(15px, 2.3vmin, 19px);
+  text-align: left;
+}
+.fact b { color: var(--station-blue); }
+@media (max-width: 640px) {
+  .puzzle { flex-direction: column-reverse; align-items: center; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  /* the picture as big as the height under the HUD allows */
+  .puzzle { margin: 0; }
+  .puzzle-grid { width: min(440px, calc(100dvh - var(--hud-bottom, 70px) - 110px)); }
+  .puzzle.is-solved .puzzle-grid { width: min(320px, calc(100dvh - var(--hud-bottom, 70px) - 190px)); }
+  /* the picture as tall as the whole panel; the title, the model and the
+     words beside it */
+  .puzzle-panel {
+    display: grid;
+    grid-template-columns: auto minmax(200px, 300px);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 28px;
+    align-items: center;
+    /* only as wide as the picture and the words beside it, in the middle of
+       the screen (the picture just left of the centre) */
+    width: auto;
+    max-width: 100%;
+    padding-left: 18px;
+    padding-right: 22px;
+  }
+  .puzzle-panel > .puzzle { display: contents; }
+  .puzzle-panel .puzzle-grid,
+  .puzzle-panel .puzzle.is-solved .puzzle-grid {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    width: min(560px, calc(100dvh - var(--hud-bottom, 70px) - 44px));
+  }
+  .puzzle-panel > :not(.puzzle) { grid-column: 2; }
+  .puzzle-panel .puzzle-hint { grid-column: 2; grid-row: 2; }
+  .puzzle-panel .puzzle-preview { width: clamp(110px, 32dvh, 170px); }
+}
+
+/* ---------- Panel at the bottom (the scene above stays visible) ---------- */
+.mission-panel.is-bottom { align-items: end; pointer-events: none; }
+.mission-panel.is-bottom > * { pointer-events: auto; }
+.panel--bottom { width: min(720px, 100%); gap: 6px; padding: 14px 20px 18px; }
+
+/* ======================================================================
+   Menu and chapters
+   ====================================================================== */
+.menu-card { width: min(720px, 100%); gap: 10px; }
+.menu-head { display: flex; align-items: center; gap: 16px; }
+.menu-bubu { width: clamp(70px, 12vmin, 104px); height: auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .25)); animation: bubu-hop 2.4s ease-in-out infinite; }
+.menu-head .intro-title { font-size: clamp(32px, 6vmin, 56px); }
+.chapter-list {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+.chapter-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border: 3px solid #e6d3a8;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+  transition: transform .12s, box-shadow .12s;
+}
+.chapter-card:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0, 0, 0, .12); }
+.chapter-card.is-current { border-color: var(--green); box-shadow: 0 0 0 4px rgba(46, 157, 87, .25); }
+.chapter-card.is-done { border-color: var(--gold); }
+.chapter-card.is-locked { background: #f1ece2; color: #9a8f7c; cursor: not-allowed; }
+.chapter-card__number {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--station-blue);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+}
+.is-locked .chapter-card__number { background: #c9bfae; }
+.chapter-card__body { flex: 1; display: flex; flex-direction: column; line-height: 1.15; }
+.chapter-card__title { font-size: clamp(17px, 2.6vmin, 22px); font-weight: 800; }
+.chapter-card__route { font-size: 15px; font-weight: 600; opacity: .8; }
+.chapter-card__badge { font-size: 13px; font-weight: 700; color: var(--green-dark); }
+.is-locked .chapter-card__badge { color: #9a8f7c; }
+.chapter-card__stars { flex: none; font-size: 18px; font-weight: 800; color: #c79400; }
+.menu-links { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+/* the second choices (start over, all the journeys, a pause): real buttons,
+   smaller and quieter than the big green one, in the station's blue */
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 22px 8px;
+  border: 4px solid var(--station-blue);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--station-blue);
+  font-size: clamp(17px, 2.6vmin, 21px);
+  font-weight: 800;
+  line-height: 1.1;
+  text-decoration: none;
+  box-shadow: 0 5px 0 #173d78, 0 8px 18px rgba(0, 0, 0, .18);
+  transition: transform .12s, box-shadow .12s, background-color .12s;
+}
+.link-btn:hover { background: #eef4ff; }
+.link-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #173d78; }
+.link-btn:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+.chapter-end-stars { margin: 10px 0 0; font-size: clamp(30px, 6vmin, 48px); font-weight: 800; color: #c79400; }
+.chapter-end-next { margin: 8px 0 0; max-width: 520px; font-size: clamp(16px, 2.5vmin, 20px); }
+.chapter-end-buttons { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 16px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .menu-card { width: min(860px, 100%); gap: 6px; }
+  .menu-bubu { width: 56px; }
+  .menu-head .intro-title { font-size: 28px; }
+  .chapter-list { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .chapter-card { padding: 4px 10px; gap: 10px; }
+  .chapter-card__number { width: 34px; height: 34px; font-size: 19px; }
+  .chapter-card__title { font-size: 16px; }
+  .chapter-card__route { font-size: 13px; }
+  .link-btn { min-height: 38px; padding: 3px 16px 5px; border-width: 3px; font-size: 15px; box-shadow: 0 4px 0 #173d78; }
+  .menu-links { margin-top: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .menu-bubu { animation: none; } }
+
+/* ---------- The buttons of the menus (start, menu, chapter end, finale) ----------
+   One under the other, all the same width, height and lettering: the main
+   choice green, the others white with the station's blue. */
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: min(420px, 100%);
+  margin: 12px auto 0;
+}
+.menu-actions > .big-btn, .menu-actions > .link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 60px;
+  margin: 0;
+  padding: 8px 20px 10px;
+  border-width: 4px;
+  border-radius: 999px;
+  font-size: clamp(19px, 2.8vmin, 23px);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  animation: none;
+}
+.menu-actions > .big-btn { border-color: #fff; box-shadow: 0 6px 0 #155a30, 0 10px 22px rgba(0, 0, 0, .22); }
+.menu-actions > .big-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #155a30; }
+.menu-actions > .link-btn { box-shadow: 0 6px 0 #173d78, 0 10px 22px rgba(0, 0, 0, .16); }
+.menu-actions > .link-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #173d78; }
+.menu-actions > [hidden] { display: none; }
+/* low screens (a phone on its side): side by side */
+@media (max-height: 520px) and (orientation: landscape) {
+  .menu-actions { flex-direction: row; width: min(760px, 100%); gap: 10px; margin-top: 6px; }
+  .menu-actions > .big-btn, .menu-actions > .link-btn { flex: 1 1 0; min-height: 44px; padding: 4px 12px 6px; border-width: 3px; font-size: 16px; }
+}
+
+/* ---------- Gearbox (driving missions) ---------- */
+.gearbox {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--glass);
+  border: var(--glass-line);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+}
+.gearbox__title { text-align: center; font-size: 15px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.gear-btn {
+  min-width: clamp(130px, 18vmin, 170px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 4px solid transparent;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--gear) 45%, #13295a);
+  color: #fff;
+  font-size: clamp(17px, 2.6vmin, 22px);
+  font-weight: 800;
+  opacity: .8;
+  touch-action: manipulation;
+  transition: transform .12s, opacity .12s;
+}
+.gear-btn__icon { font-size: 1.3em; }
+.gear-btn__kmh { display: block; font-size: .62em; font-weight: 700; opacity: .85; line-height: 1; }
+.gear-btn[aria-pressed="true"] { background: var(--gear); border-color: #fff; opacity: 1; transform: scale(1.06); }
+
+@media (max-height: 520px) and (orientation: landscape) {
+  /* sideways phones: the gears side by side, up in the sky under the HUD,
+     so the train stays in view */
+  .gearbox { top: calc(var(--hud-bottom, 70px) + 8px); bottom: auto; flex-direction: row; align-items: stretch; padding: 6px; gap: 6px; }
+  .gearbox__title { display: none; }
+  .gear-btn { min-width: 0; padding: 4px 12px; font-size: 17px; }
+}
+
+/* ---------- Program panel (Dej switches) ---------- */
+.program-panel { gap: 8px; }
+.program-title { margin: 0; font-size: clamp(15px, 2.3vmin, 19px); font-weight: 700; }
+.program-run { padding: 8px 26px 10px; font-size: clamp(20px, 3vmin, 28px); }
+.program-run:disabled { filter: grayscale(.8); opacity: .5; cursor: not-allowed; }
+@media (max-height: 520px) and (orientation: landscape) {
+  /* sideways phones: the sentence beside the button, so the tracks get the height */
+  .program-panel { flex-direction: row; justify-content: center; gap: 16px; padding: 8px 16px; }
+  .program-panel .program-title { text-align: left; max-width: 26em; }
+  .program-panel .big-btn { margin-top: 0; flex: none; }
+}
+
+/* ---------- Brake button (animals crossing) ---------- */
+.brake-btn {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 18;
+  min-width: clamp(190px, 26vmin, 260px);
+  padding: 16px 22px;
+  border: 6px solid #fff;
+  border-radius: 26px;
+  background: radial-gradient(circle at 35% 30%, #ff7961, #e53935 60%, #9a1b1b);
+  color: #fff;
+  font-size: clamp(22px, 3.6vmin, 30px);
+  font-weight: 800;
+  box-shadow: 0 8px 0 #7a1212, 0 14px 30px rgba(0, 0, 0, .35);
+  touch-action: manipulation;
+}
+.brake-btn.is-stopped { background: radial-gradient(circle at 35% 30%, #5fd68a, var(--green) 60%, var(--green-dark)); box-shadow: 0 8px 0 #155a30, 0 14px 30px rgba(0, 0, 0, .35); }
+.brake-btn:active { transform: translateY(5px); }
+.brake-btn:disabled { filter: saturate(.4) brightness(.9); }
+.brake-btn.is-urgent { animation: brake-pulse 1s ease-in-out infinite; }
+@keyframes brake-pulse { 50% { transform: scale(1.08); box-shadow: 0 8px 0 rgba(0, 0, 0, .3), 0 0 0 10px rgba(255, 214, 90, .55); } }
+@media (prefers-reduced-motion: reduce) { .brake-btn.is-urgent { animation: none; outline: 6px solid var(--gold); } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .brake-btn { min-width: 0; padding: 8px 18px; font-size: 20px; border-width: 4px; }
+}
+/* upright phones: never wider than the screen; a long label goes on two even lines */
+@media (max-width: 640px) and (orientation: portrait) {
+  .brake-btn {
+    min-width: 0;
+    max-width: calc(100% - 36px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    padding: 10px 18px 12px;
+    border-width: 4px;
+    border-radius: 22px;
+    font-size: 22px;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+}
+
+/* ---------- The children's letter and the locomotive check (Putna, freight train) ---------- */
+.letter {
+  width: min(620px, 100%);
+  margin: 4px 0;
+  padding: 10px 20px 12px;
+  text-align: left;
+  background: repeating-linear-gradient(#fffdf6 0 29px, #dfe8f7 29px 30px);
+  border: 3px solid #e6dcc4;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .1);
+  transform: rotate(-.6deg);
+}
+.letter-from { margin: 0 0 4px; font-size: 14px; font-weight: 800; color: var(--station-blue); letter-spacing: .04em; }
+.letter-line { margin: 0 0 4px; font-size: clamp(15px, 2.3vmin, 19px); line-height: 1.3; }
+.letter-needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+.letter-needs li {
+  padding: 2px 12px;
+  background: #fff;
+  border: 2px solid #ecd7a6;
+  border-radius: 999px;
+  font-size: clamp(15px, 2.2vmin, 18px);
+  font-weight: 800;
+}
+.letter-sign { margin: 4px 0 0; text-align: right; font-weight: 800; font-style: italic; color: #6b5a3a; }
+.waybill { border-color: #8aa4d6; background: linear-gradient(#f4f8ff, #e6eefc); }
+.waybill .ticket-head { border-bottom-color: #c5d4f0; }
+.checklist { border-color: #8aa4d6; background: linear-gradient(#f4f8ff, #e6eefc); }
+.check-list { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 1px; }
+.check-row { display: flex; align-items: flex-start; gap: 6px; font-size: clamp(15px, 2.4vmin, 19px); font-weight: 700; color: #6b7a99; }
+.check-row.is-current { color: var(--ink); }
+.check-label { display: block; line-height: 1.15; }
+/* where to look: only for the part to find now */
+.check-where { display: none; font-size: .78em; font-weight: 700; color: var(--station-blue); }
+.check-row.is-current .check-where { display: block; }
+.check-row.is-done { color: var(--green-dark); text-decoration: line-through; text-decoration-thickness: 2px; }
+.check-box {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 3px;
+  border: 3px solid currentColor;
+  border-radius: 5px;
+  background: #fff;
+}
+.check-row.is-current .check-box { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 207, 63, .4); }
+.check-row.is-done .check-box { background: var(--green); border-color: var(--green); }
+@media (max-height: 520px) and (orientation: landscape) {
+  .letter { padding: 6px 14px 8px; }
+  .letter-line { font-size: 14px; margin-bottom: 2px; }
+  .letter-needs li { font-size: 14px; padding: 0 10px; }
+  .check-row { font-size: 14px; }
+  .check-box { width: 14px; height: 14px; border-width: 2px; }
+}
+
+/* ---------- The sled workshop (Câmpulung) ---------- */
+.sled-work { display: flex; gap: 14px; justify-content: center; width: 100%; }
+.sled-card {
+  flex: 1;
+  max-width: 300px;
+  margin: 0;
+  padding: 6px 10px 4px;
+  background: #fff;
+  border: 3px solid #ecd7a6;
+  border-radius: 16px;
+}
+.sled-card--bench { border-color: #8aa4d6; }
+.sled-card svg { display: block; width: 100%; height: auto; }
+.sled-card figcaption { font-size: 14px; font-weight: 800; color: #6b5a3a; text-align: center; }
+.sled-ghost { animation: sled-ghost 1.2s ease-in-out infinite; }
+@keyframes sled-ghost { 50% { opacity: .2; } }
+.sled-parts { width: 100%; }
+.luggage-item.is-hint { animation: brake-pulse 1s ease-in-out infinite; border-color: var(--gold); }
+@media (prefers-reduced-motion: reduce) {
+  .sled-ghost, .luggage-item.is-hint { animation: none; }
+  .luggage-item.is-hint { outline: 4px solid var(--gold); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .sled-card { max-width: 200px; padding: 2px 6px; }
+  .sled-card figcaption { font-size: 14px; }
+}
+
+/* the sand button (the climb to Mestecăniș): the colour of sand */
+.brake-btn.sand-btn { background: radial-gradient(circle at 35% 30%, #ffe08a, #e0a830 60%, #a8741a); box-shadow: 0 8px 0 #7a5410, 0 14px 30px rgba(0, 0, 0, .35); }
+
+/* ---------- The wagon's scales (Vatra Dornei) ---------- */
+.balance-dial {
+  position: relative;
+  width: 200px;
+  height: 100px;
+  border-radius: 100px 100px 0 0;
+  background: conic-gradient(from -90deg at 50% 100%, #ff8a80 0 60deg, #3ee07a 60deg 120deg, #ff8a80 120deg 180deg, transparent 180deg);
+  border: 4px solid #1b2440;
+  border-bottom: 0;
+}
+.balance-mark { position: absolute; left: 50%; top: 0; width: 3px; height: 18px; background: #1b2440; transform: translateX(-50%); }
+.balance-needle {
+  position: absolute;
+  left: calc(50% - 3px);
+  bottom: 0;
+  width: 6px;
+  height: 86px;
+  background: #1b2440;
+  border-radius: 3px;
+  transform-origin: 50% 100%;
+  transition: transform .5s var(--spring);
+}
+.balance-needle.is-level { background: var(--green-dark); }
+.balance-wagon {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  width: min(460px, 100%);
+  min-height: 64px;
+  padding: 0 10px 6px;
+  border-bottom: 12px solid #8d6e63;
+  border-radius: 0 0 6px 6px;
+}
+.balance-side { flex: 1; display: flex; flex-wrap: wrap-reverse; gap: 3px; justify-content: center; align-content: flex-start; }
+.balance-middle { width: 70px; }
+.balance-pack, .balance-packs span {
+  width: 26px;
+  height: 20px;
+  border-radius: 5px;
+  background: linear-gradient(#bfe2fb, #5aa9e6);
+  border: 2px solid #1f6fb5;
+}
+.balance-controls { display: flex; align-items: center; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.balance-stack { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 120px; font-size: 18px; }
+.balance-packs { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; max-width: 120px; }
+.balance-crate {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 54px;
+  border-radius: 8px;
+  background: #7a3b2e;
+  color: #ffd23f;
+  font-size: 32px;
+  font-weight: 800;
+}
+.big-btn.is-hint { animation: brake-pulse 1s ease-in-out infinite; }
+
+/* ---------- Logs that fit (Ilva Mică) ---------- */
+.logs-wagon { width: min(620px, 100%); }
+.logs-ruler {
+  display: flex;
+  height: 54px;
+  background: repeating-linear-gradient(90deg, #f4ead9 0 calc(100% / 12 - 2px), #d9c8a8 calc(100% / 12 - 2px) calc(100% / 12));
+  border: 3px solid #8d6e63;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.logs-segment {
+  height: 100%;
+  border: 0;
+  border-right: 3px solid #5d3a1a;
+  border-radius: 24px;
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.logs-ticks { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; color: #6b5a3a; padding: 0 2px; }
+.logs-pile { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.logs-log { min-width: 0; width: calc(var(--len) * 34px + 40px); }
+.logs-wood {
+  display: block;
+  width: calc(var(--len) * 34px);
+  height: 22px;
+  border-radius: 11px;
+  background: linear-gradient(#b07a45, #7d4f25);
+  box-shadow: inset -12px 0 0 #e6c08a;
+}
+
+/* ---------- The black jug (Săcel) ---------- */
+.pot-card svg { max-height: 150px; }
+.pot-card.is-spinning svg { animation: pot-spin .35s ease-in-out; }
+@keyframes pot-spin { 50% { transform: scaleX(.85); } }
+.pot-step { display: flex; justify-content: center; min-height: 64px; }
+.pot-choices { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.pot-choice { width: 120px; padding: 4px; }
+.pot-choice svg { width: 100%; height: auto; }
+.pot-pattern { justify-content: center; gap: 4px; padding: 8px; }
+.pot-pattern svg { display: block; }
+
+/* ---------- The children's list (Vișeu de Jos) ---------- */
+.wish-bubble {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(640px, 100%);
+  padding: 8px 16px;
+  background: #fff;
+  border: 3px solid #ecd7a6;
+  border-radius: 20px;
+}
+.wish-child { font-size: 48px; line-height: 1; }
+.wish-says { flex: 1; margin: 0; font-size: clamp(17px, 2.6vmin, 22px); font-weight: 800; color: var(--ink); text-align: left; }
+.wish-count { font-size: 14px; font-weight: 800; color: #8a7350; }
+.wish-wagons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; }
+.wish-wagon { padding: 6px 8px 8px; background: #f4ead9; border-bottom: 8px solid #8d6e63; border-radius: 12px; }
+.wish-wagon__label { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: #6b5a3a; }
+.wish-goods { display: flex; gap: 6px; }
+.wish-goods .luggage-item { min-width: 104px; }
+
+/* ---------- Tracks in the snow (Dealu Ștefăniței) ---------- */
+.tracks-row { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tracks-snow { margin: 0; width: min(300px, 70vw); border: 4px solid #fff; border-radius: 20px; box-shadow: 0 4px 0 rgba(0, 0, 0, .12); }
+.tracks-snow svg { display: block; width: 100%; height: auto; }
+.tracks-animals { width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-height: 520px) and (orientation: landscape) {
+  /* a low screen: the trail on the left, the animals beside it */
+  .tracks-panel { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; }
+  .tracks-panel > .panel-title, .tracks-panel > .bubu-says { grid-column: 1 / -1; justify-self: center; }
+  .tracks-snow { width: 170px; }
+  .tracks-animals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- Counting the arches (viaducts) ---------- */
+.arches-controls { align-items: center; }
+/* high up on the right, in the sky: at the bottom it would hide the arches to count */
+.signal-controls.arches-controls {
+  left: auto;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: auto;
+  top: calc(var(--hud-bottom, 96px) + 12px);
+}
+.arches-question { max-width: 9em; color: #fff; font-size: clamp(16px, 2.4vmin, 20px); font-weight: 800; line-height: 1.15; }
+.arches-controls .signal-btn { font-size: clamp(26px, 4vmin, 34px); min-width: clamp(70px, 10vmin, 96px); }
+.arches-controls .signal-btn:disabled { opacity: .4; }
+/* upright phones: the question on a row of its own, above the answers (side by side
+   they are wider than the screen) */
+@media (max-width: 640px) and (orientation: portrait) {
+  .signal-controls.arches-controls { left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); flex-wrap: wrap; justify-content: center; }
+  .arches-question { flex-basis: 100%; max-width: none; text-align: center; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .balance-dial { width: 140px; height: 70px; }
+  .balance-needle { height: 60px; }
+  .logs-ruler { height: 40px; }
+  .logs-log { width: calc(var(--len) * 24px + 30px); }
+  .logs-wood { width: calc(var(--len) * 24px); height: 16px; }
+  .pot-card svg { max-height: 100px; }
+  .pot-choice { width: 86px; }
+  .wish-child { font-size: 34px; }
+  .wish-goods .luggage-item { min-width: 84px; }
+}
+
+/* ---------- The driver's buttons (signals on the line) ---------- */
+.signal-controls {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 18;
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: var(--glass);
+  border: var(--glass-line);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+  animation: pop-in .4s var(--spring);
+}
+.signal-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: clamp(96px, 14vmin, 130px);
+  padding: 8px 12px 10px;
+  border: 4px solid #fff;
+  border-radius: 20px;
+  background: linear-gradient(#3a5fa8, #24427f);
+  color: #fff;
+  font-size: clamp(17px, 2.8vmin, 23px);
+  font-weight: 800;
+  box-shadow: 0 6px 0 #142a55;
+  touch-action: manipulation;
+}
+.signal-btn__icon { font-size: 1.5em; line-height: 1.1; }
+.signal-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #142a55; }
+.signal-controls.is-urgent { animation: signal-pulse 1s ease-in-out infinite; }
+@keyframes signal-pulse { 50% { box-shadow: var(--shadow-s), 0 0 0 8px rgba(255, 214, 90, .6); } }
+@media (prefers-reduced-motion: reduce) { .signal-controls.is-urgent { animation: none; outline: 5px solid var(--gold); } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .signal-controls { gap: 6px; padding: 6px; }
+  .signal-btn { min-width: 0; padding: 4px 10px 6px; font-size: 15px; border-width: 3px; }
+}
+
+/* ---------- Memory game (Câmpulung spoons) ---------- */
+.memory-panel { width: min(620px, 100%); }
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), 1fr);
+  gap: 12px;
+  width: 100%;
+}
+.memory-card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 4px solid #fff;
+  border-radius: 14px;
+  background: none;
+  overflow: hidden;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .2);
+  touch-action: manipulation;
+  transition: transform .25s;
+}
+.memory-card__back, .memory-card__front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  transition: transform .35s;
+}
+.memory-card__back {
+  background: repeating-linear-gradient(45deg, #8d5524 0 10px, #7b4a20 10px 20px);
+  display: grid;
+  place-items: center;
+}
+.memory-card__back::after { content: '🥄'; font-size: 28px; opacity: .6; }
+.memory-card__front { transform: rotateY(180deg); }
+.memory-card.is-up .memory-card__back { transform: rotateY(180deg); }
+.memory-card.is-up .memory-card__front { transform: rotateY(0); }
+@media (max-height: 560px) {
+  .memory-card { aspect-ratio: 1; }
+}
+/* phones held upright (tall enough): three bigger cards a row, the last row centred */
+@media (max-width: 640px) and (min-height: 720px) and (orientation: portrait) {
+  .memory-grid { display: flex; flex-wrap: wrap; justify-content: center; }
+  .memory-card { width: calc((100% - 24px) / 3); }
+}
+/* sideways phones: all the cards in one row, so they fit under the HUD */
+@media (max-height: 520px) and (orientation: landscape) {
+  .memory-panel { width: min(860px, 100%); }
+  .memory-grid { grid-template-columns: repeat(calc(var(--cols, 4) * 2), 1fr); gap: 8px; }
+}
+.memory-card.is-matched { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); }
+
+/* ---------- Mission briefing (pauses the game until it is closed) ---------- */
+.briefing {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(8, 18, 45, .55);
+  opacity: 0;
+  transition: opacity .25s;
+}
+.briefing.is-visible { opacity: 1; }
+.briefing__card {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: calc(100% - 20px);
+  overflow-y: auto;
+  padding: 14px 26px 18px;
+  background: var(--paper-card);
+  color: var(--ink);
+  border: var(--paper-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-l);
+  text-align: center;
+  transform: translateY(18px) scale(.97);
+  transition: transform .35s cubic-bezier(.2, 1.3, .4, 1);
+}
+.briefing.is-visible .briefing__card { transform: none; }
+.briefing__bubu {
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 2px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3));
+}
+.briefing__text {
+  margin: 10px 0 18px;
+  font-size: clamp(19px, 3vmin, 24px);
+  line-height: 1.45;
+}
+.briefing__note { margin: 10px 0 0; font-size: 14px; color: #7a6a55; }
+/* leaving the journey: the same window as a briefing, with two choices */
+.exit-dialog__buttons { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.exit-dialog__leave { display: inline-block; font-size: clamp(20px, 3.4vmin, 28px); text-decoration: none; animation: none; }
+.exit-dialog__chapters {
+  background: radial-gradient(circle at 35% 30%, #6f9be0, var(--station-blue) 60%, #163b78);
+  box-shadow: 0 8px 0 #102c5c, 0 14px 30px rgba(0, 0, 0, .3);
+}
+.exit-dialog__chapters:active { box-shadow: 0 2px 0 #102c5c; }
+/* sideways phones: Bubu beside the title, so the whole card fits without scrolling */
+@media (max-height: 520px) and (orientation: landscape) {
+  .briefing { padding: 8px; }
+  .briefing__card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 14px;
+    align-items: center;
+    width: min(720px, 100%);
+    padding: 10px 20px 12px;
+  }
+  .briefing__bubu { grid-row: 1 / 3; width: 64px; height: 64px; margin: 0; }
+  .briefing__card .mission-kicker { text-align: left; }
+  .briefing__card .mission-title { text-align: left; font-size: 24px; }
+  .briefing__text { grid-column: 1 / -1; margin: 6px 0 10px; font-size: 17px; line-height: 1.35; }
+  .briefing__card .big-btn { grid-column: 1 / -1; justify-self: center; padding: 6px 30px 8px; font-size: 24px; }
+  .briefing__note { grid-column: 1 / -1; margin-top: 6px; font-size: 12px; }
+}
+.help-btn {
+  position: fixed;
+  left: max(var(--gap), env(safe-area-inset-left));
+  top: calc(max(var(--gap), env(safe-area-inset-top)) + 96px);
+  z-index: 17;
+  background: var(--green);
+  font-weight: 800;
+  animation: pop-in .4s var(--spring), help-pulse 2.4s ease-in-out .5s 3;
+}
+@keyframes help-pulse { 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) {
+  .help-btn { animation: none; }
+  .briefing__card { transition: none; }
+}
+
+/* ---------- End of the journey ---------- */
+.intro-text {
+  margin: 12px auto 0;
+  max-width: 34em;
+  font-size: clamp(17px, 2.6vmin, 22px);
+  line-height: 1.45;
+}
+.finale-stars {
+  margin: 12px 0 16px;
+  font-size: clamp(20px, 3.2vmin, 28px);
+  font-weight: 800;
+  color: var(--gold-dark, #b8860b);
+}
+
+/* ---------- Paint by numbers (Voroneț) ---------- */
+.paint-panel { width: min(560px, 100%); }
+.paint-palette { display: flex; justify-content: center; gap: clamp(10px, 3vmin, 22px); }
+.paint-btn {
+  width: clamp(58px, 11vmin, 80px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 5px solid #fff;
+  background: var(--paint);
+  color: #fff;
+  font-size: clamp(24px, 4.4vmin, 34px);
+  font-weight: 800;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .45);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, .25);
+  touch-action: manipulation;
+  transition: transform .15s;
+}
+.paint-btn.is-picked { transform: scale(1.15); box-shadow: 0 0 0 5px var(--gold), 0 5px 0 rgba(0, 0, 0, .25); }
+@media (max-height: 520px) and (orientation: landscape) {
+  /* sideways phones: the colours in a column on the right, so the church
+     gets the whole height and is easy to paint */
+  .paint-panel { justify-self: end; width: auto; padding: 12px 14px; }
+  .paint-panel .program-title { display: none; }
+  .paint-palette { flex-direction: column; gap: 10px; }
+  .paint-btn { width: clamp(44px, calc((100dvh - var(--hud-bottom, 70px) - 100px) / 4), 64px); font-size: 24px; border-width: 4px; }
+}
+
+/* ---------- Hats for Bubu (Rădăuți) ---------- */
+.costume-panel { width: min(560px, 100%); }
+/* sideways tablets and laptops: bigger hats, easier to see and to touch */
+@media (min-width: 760px) and (min-height: 700px) and (orientation: landscape) {
+  .costume-panel { width: min(760px, 100%); }
+}
+.costume-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; width: 100%; }
+@media (max-width: 640px), (max-aspect-ratio: 1/1) {
+  .costume-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.costume-btn {
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 4px solid #fff;
+  border-radius: 16px;
+  background: #fff7e8;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .15);
+  touch-action: manipulation;
+  transition: transform .15s;
+}
+.costume-btn.is-picked { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold); transform: scale(1.06); }
+.costume-icon { display: block; width: 100%; height: 100%; min-width: 0; }
+@media (max-height: 520px) and (orientation: landscape) {
+  /* sideways phones: Bubu big in the middle (drawn behind), three hats on
+     each side of her and the button under her */
+  .costume-panel {
+    align-self: stretch;
+    /* the hats close to Bubu (her stand is about as wide as the height
+       under the HUD), not out at the edges of the screen */
+    justify-self: center;
+    width: auto;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, calc((100dvh - var(--hud-bottom, 70px)) * 1.15)) auto;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 8px 28px;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  .costume-panel > *, .costume-btn { pointer-events: auto; }
+  .costume-panel .program-title { display: none; }
+  .costume-grid { display: contents; }
+  .costume-btn { width: calc((100dvh - var(--hud-bottom, 70px) - 50px) / 3); max-width: 96px; align-self: center; }
+  .costume-btn:nth-child(-n+3) { grid-column: 1; }
+  .costume-btn:nth-child(n+4) { grid-column: 3; }
+  .costume-btn:nth-child(3n+1) { grid-row: 1; }
+  .costume-btn:nth-child(3n+2) { grid-row: 2; }
+  .costume-btn:nth-child(3n) { grid-row: 3; }
+  .costume-panel > .big-btn { grid-column: 2; grid-row: 3; align-self: end; justify-self: center; margin: 0; }
+}
+.big-btn:disabled { filter: grayscale(.7) brightness(.95); cursor: default; }
+
+/* ---------- Debug (only with ?debug) ---------- */
+.debug-btn {
+  position: fixed;
+  right: 8px;
+  bottom: 8px;
+  z-index: 40;
+  padding: 6px 12px;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .7);
+  color: #fff;
+  font: 700 14px var(--font);
+}
+
+/* ---------- Leaving ---------- */
+/* Last in the file and doubled, so it wins over every box's own animation
+   (e.g. a pulsing button). */
+.is-leaving.is-leaving { animation: panel-out .25s ease-in forwards; pointer-events: none !important; }
+
+/* ---------- Reduced motion ---------- */
+/* Boxes appear and disappear without springing or shrinking. */
+@media (prefers-reduced-motion: reduce) {
+  .panel, .gearbox, .brake-btn, .help-btn, .ticket-chip, .is-leaving.is-leaving { animation: none; }
+  .is-leaving.is-leaving { opacity: 0; }
+  .mission-counter, .mission-card, .station-banner, .overlay-card { transition: opacity .2s; }
+}
