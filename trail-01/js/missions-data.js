@@ -20,6 +20,15 @@ export const APUSENI_MISSIONS = {
     },
   ],
   stations: {
+    'poiana-ponor': {
+      type: 'drop-path',
+      config: {
+        id: 'apuseni-picatura',
+        title: 'Drumul picăturii',
+        text: 'Unde se duce apa din Poiana Ponor? Urmărește o picătură de ploaie: alege, pe rând, pe unde trece.',
+        fact: 'Ponorul e locul unde un pârâu intră în pământ, iar izbucul e locul unde apa iese din nou la lumină. În Poiana Ponor le vezi pe amândouă: apa iese dintr-un izbuc, curge prin poiană și dispare într-un ponor.',
+      },
+    },
     'cabana-padis': {
       type: 'map',
       config: {
