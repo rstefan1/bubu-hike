@@ -52,6 +52,15 @@ export const APUSENI_MISSIONS = {
         fact: 'Urșii, cerbii și vulpile trăiesc în pădurile din Munții Apuseni. Pe munte vorbim și facem zgomot pe potecă: animalele ne aud de departe și se feresc din calea noastră.',
       },
     },
+    {
+      segment: 4, from: 0.1, to: 0.9, type: 'storm',
+      config: {
+        id: 'apuseni-furtuna',
+        title: 'Furtuna de după-amiază',
+        text: 'Vara, după-amiaza, la munte vin des furtuni. Dacă ne prinde una pe drum, alegem un loc sigur unde să așteptăm.',
+        fact: 'Pe munte pornim la drum dimineața devreme: furtunile de vară vin de obicei după-amiaza. Când tună, coborâm de pe creste și ne ferim de copacii singuri și de apă.',
+      },
+    },
   ],
   stations: {
     'poiana-glavoi': {

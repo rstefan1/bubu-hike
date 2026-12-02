@@ -15,6 +15,7 @@ import { PortalPhotoMission } from '../../mountain/js/missions/portal-photo-miss
 import { CablesMission } from '../../mountain/js/missions/cables-mission.js';
 import { MudTracksMission } from '../../mountain/js/missions/mud-tracks-mission.js';
 import { TulnicMission } from '../../mountain/js/missions/tulnic-mission.js';
+import { StormMission } from '../../mountain/js/missions/storm-mission.js';
 import { CaveMemoryMission } from '../../mountain/js/missions/cave-memory-mission.js';
 import { DropPathMission } from '../../mountain/js/missions/drop-path-mission.js';
 import { MapMission } from '../../mountain/js/missions/map-mission.js';
@@ -47,6 +48,7 @@ const { bubuLoaded } = startHike({
     'cave-memory': CaveMemoryMission,
     'mud-tracks': MudTracksMission,
     tulnic: TulnicMission,
+    storm: StormMission,
   },
   biomes: APUSENI_BIOMES,
   hiker,
