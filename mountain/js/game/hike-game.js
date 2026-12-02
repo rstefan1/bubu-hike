@@ -37,6 +37,13 @@ import { HikeHud } from '../ui/hike-hud.js';
 import { HikeScreens } from '../ui/hike-screens.js';
 import { TrailView } from '../world/trail-view.js';
 
+
+/**
+ * How quickly the hiker gets going and stops (world units per second²):
+ * from standing to walking pace in about half a second.
+ */
+const WALK_ACCELERATION = 1000;
+
 /**
  * @typedef {object} HikeSetup
  * @property {import('../../../shared/js/journey/route.js').RouteData} route
@@ -64,7 +71,8 @@ export function startHike(setup) {
   // ---------------------------------------------------------- model and view
   const canvas = /** @type {HTMLCanvasElement} */ (byId('game'));
   const stage = new Stage(canvas);
-  const route = new Route(setup.route);
+  // someone on foot gets going and stops in a step or two, not like a train
+  const route = new Route({ acceleration: WALK_ACCELERATION, ...setup.route });
   const journey = new Journey(route);
   journey.placeAt(Math.max(0, route.stations.findIndex(s => s.id === params.get('from'))));
 
