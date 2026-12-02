@@ -16,7 +16,8 @@ engine.
 ```
 index.html       home page: the list of hikes, each on a trail sign
 home/            the home page's script, style, landscape, season and the list of hikes (hikes.js)
-shared/          code and assets shared by every hike of the game
+shared/          the engine copied from bubu-train, unchanged (see below)
+tools/           shared_sync.py: compares shared/ with bubu-train
 ```
 
 Every hike will get a folder of its own (`hike-01/`, `hike-02/`, …), reuse
@@ -28,6 +29,23 @@ can be played: until then its sign shows "În curând"). The planned hikes:
 | 1 | Apuseni | Cabana Padiș → Cetățile Ponorului → Ghețarul Focul Viu | in a child's backpack (the player picks a girl or a boy) |
 | 2 | Parâng | Telescaunul Parâng → Vârful Parângu Mare → Lacul Mândra → Cabana Groapa Seacă | alone, with a hat and a backpack |
 | 3 | Retezat | Poiana Pelegii → Lacul Bucura (a night at the tent) → Vârful Peleaga | with Bujor, a Carpathian sheepdog |
+
+## Code shared with bubu-train
+
+Everything in `shared/` is an exact copy of the same file in
+[bubu-train](../bubu-train), at the commit recorded in
+`shared/upstream.json` (with the list of copied files). Nothing in
+`shared/` is edited in this repository: code that only this game needs
+lives in `hike/` and in the hike folders. A change to a shared file is
+made in bubu-train first and then copied here. This keeps the two games
+ready for the shared code to move to a repository of its own: `shared/` is
+then simply replaced by it.
+
+```sh
+python3 tools/shared_sync.py          # what differs from bubu-train (and broken imports)
+python3 tools/shared_sync.py pull     # take the files that changed only in bubu-train
+python3 tools/shared_sync.py add shared/js/missions/saw-mission.js   # copy one more file
+```
 
 ## Seasons of the home page
 
