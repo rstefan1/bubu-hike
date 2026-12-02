@@ -21,6 +21,12 @@
  * the shared journey. Everything drawn uses "view distances" (journey
  * distance × PACE).
  *
+ * Climbing: on the hikes in the high mountains the trail rises and falls
+ * (profile.js, drawn by trail.js); the hiker stays at the same height on
+ * screen, the trail rises ahead and falls behind, and the far and middle
+ * layers of the landscape sink as the hiker climbs (from a summit, the
+ * mountains around are seen from above).
+ *
  * Drawing order (back to front):
  *
  *   sky → far layer → mid layer → near layer (+ places, trail signs, trail)
@@ -34,6 +40,7 @@ import { lightAt } from '../../../shared/js/world/lighting.js';
 import { Sky } from '../../../shared/js/world/sky.js';
 import { TRACK_Y } from '../../../shared/js/world/track.js';
 import { SUMMER } from './biomes/summer.js';
+import { TrailProfile } from './profile.js';
 import { TRAIL_Y, drawTrail } from './trail.js';
 import { TrailFeatures } from './trail-features.js';
 
@@ -46,6 +53,8 @@ const LOW_SCREEN = window.matchMedia?.('(max-height: 520px) and (orientation: la
 const MAX_FRAME_LIFT = 320;
 /** How quickly a limited pan gathers or loses speed (stage units/s²). */
 const PAN_EASE = 320;
+/** How far the far and the middle layers sink on the highest point of a hike (stage units). */
+const SINK = { far: 70, mid: 150 };
 /** Where the hiker walks on screen, as a share of the visible width: room ahead to see what comes. */
 const HIKER_AT = 0.36;
 
@@ -81,6 +90,7 @@ export class TrailView {
     // the hike's biomes, always in their summer colours
     this.landscape = new Landscape(stage, this.compositor, d => route.biomeAt(d / PACE), { biomes, palette: () => SUMMER });
     this.places = new TrailFeatures(route, features, PACE);
+    this.profile = new TrailProfile(route, features.profile ?? null, PACE);
     /** The hiker, under the name the shared code uses for whoever carries Bubu. */
     this.train = hiker;
     this.cameraY = 0;
@@ -311,10 +321,24 @@ export class TrailView {
     this.sky.draw(c, light, this.time);
 
     const view = { distance: this.distance + this.pan, cameraY: this.cameraY, cover: 0, light, viewBottom: stage.viewBottom };
-    const tview = { distance: this.distance, anchorX: this.anchorX, left: stage.viewLeft, right: stage.viewRight };
+    const glow = smoothstep(0.25, 0.8, light.night);
+    const tview = {
+      distance: this.distance,
+      anchorX: this.anchorX,
+      left: stage.viewLeft,
+      right: stage.viewRight,
+      bottom: stage.viewBottom + this.cameraY + 4,
+      profile: this.profile,
+      h0: this.profile.heightAt(this.distance),
+      glow,
+    };
 
-    this.landscape.drawLayer(c, LAYERS[0], view);
-    this.landscape.drawLayer(c, LAYERS[1], view);
+    // the far layers sink as the hiker climbs (a camera "lower" for them: dy = −cameraY × parallaxY)
+    const climb = this.profile.climbAt(this.distance);
+    const sinkFar = { ...view, cameraY: this.cameraY - (climb * SINK.far) / LAYERS[0].parallaxY };
+    const sinkMid = { ...view, cameraY: this.cameraY - (climb * SINK.mid) / LAYERS[1].parallaxY };
+    this.landscape.drawLayer(c, LAYERS[0], climb ? sinkFar : view);
+    this.landscape.drawLayer(c, LAYERS[1], climb ? sinkMid : view);
     this.landscape.drawLayer(c, LAYERS[2], view, {
       // tall places (the cliff of the cave portal) rise above the near layer, up to the top of the screen
       bandTop: Math.min(120, stage.viewTop + this.cameraY - 4),
@@ -323,6 +347,7 @@ export class TrailView {
         drawTrail(b, tview);
         this.places.drawOverTrail(b, tview);
       },
+      extraLights: l => this.places.drawLights(l, tview, glow),
     });
 
     // the hiker shares the camera and the tint of the near layer

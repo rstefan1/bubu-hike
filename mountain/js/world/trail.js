@@ -1,12 +1,21 @@
 /**
  * @file The trail itself: a band of beaten earth along the whole hike, with
- * small stones on it and a darker edge in front.
+ * small stones on it.
  *
  * It lies where the railway lies in the train game (the shared TRACK_Y), so
  * every shared mission that places things relative to the track places
  * them relative to the trail. Like the shared track, it is drawn every frame
  * (a few dozen simple shapes), in the near layer's band, so it shares the
  * time-of-day tint.
+ *
+ * On a flat trail (the Apuseni plateau) it is a straight band over the
+ * near layer's meadow. In the high mountains it follows the trail's
+ * profile (profile.js): it climbs and falls across the screen, the slope
+ * of the mountain fills everything below it (so the ground in front is
+ * always the slope the trail is cut into), with tufts of grass, alpine
+ * flowers and rocks on it, always at the same places of the trail. The
+ * hiker always stands at TRAIL_Y: the trail rises ahead of them and
+ * falls behind them.
  */
 
 import { TRACK_Y } from '../../../shared/js/world/track.js';
@@ -17,28 +26,142 @@ export const TRAIL_Y = TRACK_Y + 12;
 const HALF = 22;
 /** Distance between two possible stones. */
 const STONE_STEP = 46;
+/** Distance between two points of a sloping trail's outline. */
+const SAMPLE_STEP = 24;
+/** Distance between two possible tufts, flowers or rocks on the slope in front. */
+const FLOOR_STEP = 64;
 
 /**
  * @typedef {object} TrailView
- * @property {number} distance  how far the hiker has walked (trail units)
+ * @property {number} distance  how far the hiker has walked (view units)
  * @property {number} anchorX   screen x of the hiker
  * @property {number} left      leftmost visible x (stage units)
  * @property {number} right     rightmost visible x
+ * @property {number} [bottom]  lowest visible y, in the near layer's units
+ * @property {import('./profile.js').TrailProfile} [profile]
+ * @property {number} [h0]      height of the trail under the hiker
  */
 
+/**
+ * The colours of a mountain slope.
+ * @typedef {object} SlopeStyle
+ * @property {string} ground      the slope in front of the trail
+ * @property {string} groundDeep  further down
+ * @property {string} trail
+ * @property {string} trailEdge
+ * @property {string} stone
+ */
+
+/** The alpine meadows of Parâng and Retezat: short grass, the trail stony. */
+export const ALPINE_SLOPE = Object.freeze({
+  ground: '#9cbf63',
+  groundDeep: '#86a856',
+  trail: '#c2ad86',
+  trailEdge: '#a8946f',
+  stone: '#8f8a80',
+});
+
 /** A number from 0 to 1 that is always the same for the same integer. */
-function hash01(/** @type {number} */ n) {
+export function hash01(/** @type {number} */ n) {
   let h = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b);
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
 /**
+ * The screen y of the trail's middle line at a screen x.
+ * @param {TrailView} v
+ * @param {number} x
+ */
+export function trailYAt(v, x) {
+  if (!v.profile || v.profile.flat) return TRAIL_Y;
+  return TRAIL_Y - (v.profile.heightAt(v.distance + x - v.anchorX) - (v.h0 ?? 0));
+}
+
+/** Reused outline of a sloping trail (no allocation in a frame). */
+const xs = new Float64Array(256);
+const ys = new Float64Array(256);
+
+/**
  * Draws the trail.
  * @param {CanvasRenderingContext2D} c  in stage units (camera of the near layer)
  * @param {TrailView} v
+ * @param {SlopeStyle} [slope]  the slope's colours (a sloping trail)
  */
-export function drawTrail(c, v) {
+export function drawTrail(c, v, slope = ALPINE_SLOPE) {
+  if (!v.profile || v.profile.flat) {
+    drawFlatTrail(c, v);
+    return;
+  }
+  // the outline, a point every few units
+  const left = v.left - SAMPLE_STEP;
+  let n = 0;
+  for (let x = left; n < xs.length; x += SAMPLE_STEP) {
+    xs[n] = x;
+    ys[n] = trailYAt(v, x);
+    n++;
+    if (x > v.right + SAMPLE_STEP) break;
+  }
+  const bottom = Math.max(v.bottom ?? 1000, TRAIL_Y + 400);
+
+  // the slope in front, down to the bottom of the screen
+  c.fillStyle = slope.ground;
+  c.beginPath();
+  c.moveTo(xs[0], bottom);
+  for (let i = 0; i < n; i++) c.lineTo(xs[i], ys[i] + HALF - 2);
+  c.lineTo(xs[n - 1], bottom);
+  c.closePath();
+  c.fill();
+  c.fillStyle = slope.groundDeep;
+  c.beginPath();
+  c.moveTo(xs[0], bottom);
+  for (let i = 0; i < n; i++) c.lineTo(xs[i], ys[i] + HALF + 150);
+  c.lineTo(xs[n - 1], bottom);
+  c.closePath();
+  c.fill();
+
+  // the trail band, and its trodden front edge
+  c.fillStyle = slope.trail;
+  c.beginPath();
+  for (let i = 0; i < n; i++) c.lineTo(xs[i], ys[i] - HALF);
+  for (let i = n - 1; i >= 0; i--) c.lineTo(xs[i], ys[i] + HALF);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = slope.trailEdge;
+  c.lineWidth = 6;
+  c.beginPath();
+  for (let i = 0; i < n; i++) c.lineTo(xs[i], ys[i] + HALF - 3);
+  c.stroke();
+
+  const offset = v.distance - v.anchorX;
+  // stones on the trail
+  c.fillStyle = slope.stone;
+  for (let k = Math.floor((offset + v.left) / STONE_STEP) - 1, last = Math.ceil((offset + v.right) / STONE_STEP) + 1; k <= last; k++) {
+    const r = hash01(k);
+    if (r < 0.45) continue;
+    const x = k * STONE_STEP - offset + r * 30;
+    const y = trailYAt(v, x) - HALF + 8 + hash01(k * 7 + 3) * (HALF * 2 - 16);
+    c.beginPath();
+    c.ellipse(x, y, 3 + r * 5, 2 + r * 2.5, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  // tufts, alpine flowers and rocks on the slope in front
+  c.lineCap = 'round';
+  for (let k = Math.floor((offset + v.left) / FLOOR_STEP) - 1, last = Math.ceil((offset + v.right) / FLOOR_STEP) + 1; k <= last; k++) {
+    const r = hash01(k * 13 + 5);
+    const x = k * FLOOR_STEP - offset + r * 40;
+    const depth = 40 + hash01(k * 31 + 7) * 240;
+    const y = trailYAt(v, x) + HALF + depth;
+    const s = 0.7 + depth / 300;
+    if (r < 0.12) drawRock(c, x, y, 34 * s, 20 * s);
+    else if (r < 0.5) drawTuft(c, x, y, s);
+    else drawAlpineFlower(c, x, y, s, r);
+  }
+}
+
+/** The trail of the plateau: a straight band over the meadow of the near layer. */
+function drawFlatTrail(/** @type {CanvasRenderingContext2D} */ c, /** @type {TrailView} */ v) {
   const left = v.left - 10;
   const width = v.right - v.left + 20;
   c.fillStyle = '#c4a57a';
@@ -63,4 +186,53 @@ export function drawTrail(c, v) {
     c.ellipse(x, y, 3 + r * 5, 2 + r * 2.5, 0, 0, Math.PI * 2);
     c.fill();
   }
+}
+
+/** A tuft of short alpine grass. */
+function drawTuft(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ s) {
+  c.strokeStyle = 'rgba(70,100,45,0.6)';
+  c.lineWidth = 3 * s;
+  c.beginPath();
+  for (let k = -2; k <= 2; k++) {
+    c.moveTo(x + k * 4 * s, y);
+    c.lineTo(x + k * 8 * s, y - (14 + Math.abs(k) * -3) * s);
+  }
+  c.stroke();
+}
+
+/** A grey granite rock, half sunk in the grass. */
+function drawRock(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) {
+  c.fillStyle = '#a19c92';
+  c.beginPath();
+  c.moveTo(x - w / 2, y);
+  c.quadraticCurveTo(x - w * 0.45, y - h, x, y - h);
+  c.quadraticCurveTo(x + w * 0.5, y - h * 0.9, x + w / 2, y);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#bcb7ad';
+  c.beginPath();
+  c.ellipse(x - w * 0.12, y - h * 0.7, w * 0.22, h * 0.18, -0.2, 0, Math.PI * 2);
+  c.fill();
+}
+
+/**
+ * A flower of the alpine meadows: a blue gentian, a yellow arnica, a white
+ * one, or a pink rhododendron flower (the "bujor de munte" of the Carpathians).
+ */
+function drawAlpineFlower(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ s, /** @type {number} */ r) {
+  c.strokeStyle = '#4f8f3a';
+  c.lineWidth = 2 * s;
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(x, y - 13 * s);
+  c.stroke();
+  const colour = r < 0.62 ? '#2f5fd0' : r < 0.75 ? '#f5b81c' : r < 0.87 ? '#ffffff' : '#e0457b';
+  c.fillStyle = colour;
+  c.beginPath();
+  c.arc(x, y - 14 * s, 4.6 * s, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = colour === '#ffffff' ? '#f5b81c' : 'rgba(255,255,255,0.7)';
+  c.beginPath();
+  c.arc(x, y - 14 * s, 1.6 * s, 0, Math.PI * 2);
+  c.fill();
 }

@@ -3,7 +3,13 @@
  * sign at every stop (with the stop's name), the trail markings painted on
  * rocks along the way, and the places of the hike (a mountain hut, a cave
  * portal, a viewpoint railing, a camping meadow, the mouth of an ice cave,
- * a footbridge over a stream).
+ * a footbridge over a stream; in the high mountains the top station of a
+ * chairlift, glacial lakes, summits and a camp of tents).
+ *
+ * On a sloping trail every place stands on the trail where it is: it is
+ * drawn as on level ground and moved up or down with the trail (see
+ * trail.js). The stops are level, so the big places (huts, stations)
+ * stand there.
  *
  * The hike's data says where they are (stops by id, the rest as a fraction
  * of a segment); this module turns that into trail positions and paints
@@ -14,7 +20,7 @@
 import { fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { EDGE_Y } from '../../../shared/js/world/biomes/terrain.js';
 import { LIMESTONE, drawBoulder } from './biomes/summer.js';
-import { TRAIL_Y } from './trail.js';
+import { TRAIL_Y, trailYAt } from './trail.js';
 
 /**
  * A trail marking: a white square with a coloured sign.
@@ -24,7 +30,7 @@ import { TRAIL_Y } from './trail.js';
 /**
  * The places of a hike, as written in its data.
  * @typedef {object} PlaceData
- * @property {'hut' | 'portal' | 'railing' | 'camp' | 'ice-cave' | 'footbridge'} type
+ * @property {'hut' | 'portal' | 'railing' | 'camp' | 'ice-cave' | 'footbridge' | 'chairlift' | 'lake' | 'summit' | 'tents'} type
  * @property {string} [stop]      at a stop (by id) …
  * @property {number} [segment]   … or on a segment …
  * @property {number} [at]        … at this fraction of it
@@ -35,6 +41,8 @@ import { TRAIL_Y } from './trail.js';
  * @typedef {object} TrailFeaturesData
  * @property {Mark[]} marks          the marking of every segment
  * @property {PlaceData[]} places
+ * @property {import('./profile.js').ProfileData} [profile]  the altitudes (a trail that climbs);
+ *           they are also written on the trail signs
  */
 
 /**
@@ -42,6 +50,7 @@ import { TRAIL_Y } from './trail.js';
  * @property {string} type
  * @property {number} x          trail position (view units)
  * @property {string} [name]     a sign's text
+ * @property {number} [altitude] written on a sign, in metres
  * @property {Mark} [mark]
  */
 
@@ -51,8 +60,16 @@ const MARK_COLORS = { red: '#d32f2f', blue: '#1f5fbf', yellow: '#f2c014' };
 const MARK_STEP = 1300;
 /** A stop's trail sign stands this far ahead of the hiker who stops there. */
 const SIGN_AHEAD = 330;
+/** The tents of a camp: [offset, height]. */
+const TENTS = [[-150, 120], [130, 100]];
 /** How far beyond the screen edges a place may start and still be partly seen. */
 const MARGIN = 900;
+/**
+ * Where each kind of place stands, from the point the data gives (a stop):
+ * a hut behind the hiker who stops there, a cave or a lake ahead…
+ * @type {Record<string, number>}
+ */
+const PLACE_AT = { hut: -150, portal: 60, 'ice-cave': 330, camp: -420, tents: -380, railing: 70, chairlift: -330, lake: 150, summit: 120 };
 
 export class TrailFeatures {
   /**
@@ -67,7 +84,7 @@ export class TrailFeatures {
     // a trail sign a little ahead of every stop, with the stop's name and the marking that leads on
     route.stations.forEach((st, i) => {
       const mark = data.marks[Math.min(i, data.marks.length - 1)];
-      this.items.push({ type: 'sign', x: st.distance * scale + SIGN_AHEAD, name: st.short, mark });
+      this.items.push({ type: 'sign', x: st.distance * scale + SIGN_AHEAD, name: st.short, mark, altitude: data.profile?.altitudes[i] });
     });
     // the markings painted on rocks along every segment
     route.segments.forEach((seg, i) => {
@@ -90,7 +107,7 @@ export class TrailFeatures {
       this.items.push({ type: place.type, x: x + (place.offset ?? 0) });
     }
     // the bigger places first, so the signs and markings stand in front of them
-    const order = ['portal', 'ice-cave', 'hut', 'camp', 'railing', 'footbridge', 'marker', 'sign'];
+    const order = ['portal', 'ice-cave', 'lake', 'hut', 'chairlift', 'camp', 'tents', 'summit', 'railing', 'footbridge', 'marker', 'sign'];
     this.items.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
   }
 
@@ -125,17 +142,54 @@ export class TrailFeatures {
    */
   drawBack(c, v) {
     for (const { item, x } of this.visible(v)) {
+      // where the place stands, and how far the trail there is above or below the hiker's
+      const at = x + (PLACE_AT[item.type] ?? 0);
+      const dy = trailYAt(v, at) - TRAIL_Y;
+      if (dy) {
+        c.save();
+        c.translate(0, dy);
+      }
       switch (item.type) {
-        case 'hut': drawHut(c, x - 150); break;
-        case 'portal': drawPortal(c, x + 60); break;
-        case 'ice-cave': drawIceCave(c, x + 330); break;
-        case 'camp': drawCamp(c, x - 420); break;
-        case 'railing': drawRailing(c, x - 380, x + 520); break;
-        case 'footbridge': drawStream(c, x); break;
-        case 'marker': drawMarkedRock(c, x, /** @type {Mark} */ (item.mark)); break;
-        case 'sign': drawSign(c, x, /** @type {string} */ (item.name), /** @type {Mark} */ (item.mark)); break;
+        case 'hut': drawHut(c, at); break;
+        case 'portal': drawPortal(c, at); break;
+        case 'ice-cave': drawIceCave(c, at); break;
+        case 'camp': drawCamp(c, at); break;
+        case 'tents': drawTents(c, at, v.glow ?? 0); break;
+        case 'railing': drawRailing(c, at - 450, at + 450); break;
+        case 'footbridge': drawStream(c, at); break;
+        case 'chairlift': drawChairlift(c, at); break;
+        case 'lake': drawLake(c, at); break;
+        case 'summit': drawSummit(c, at); break;
+        case 'marker': drawMarkedRock(c, at, /** @type {Mark} */ (item.mark)); break;
+        case 'sign': drawSign(c, at, /** @type {string} */ (item.name), /** @type {Mark} */ (item.mark), item.altitude); break;
         default: break;
       }
+      if (dy) c.restore();
+    }
+  }
+
+  /**
+   * What glows at night (drawn over the tint of the night): the lanterns
+   * in the tents of a camp.
+   * @param {CanvasRenderingContext2D} c
+   * @param {import('./trail.js').TrailView} v
+   * @param {number} strength  0 by day … 1 at night
+   */
+  drawLights(c, v, strength) {
+    if (strength <= 0.01) return;
+    for (const { item, x } of this.visible(v)) {
+      if (item.type !== 'tents') continue;
+      const at = x + PLACE_AT.tents;
+      const y = trailYAt(v, at) - TRAIL_Y + EDGE_Y.near;
+      c.globalAlpha = strength;
+      for (const [dx, h] of TENTS) {
+        const g = c.createRadialGradient(at + dx, y - h * 0.4, 4, at + dx, y - h * 0.4, h * 1.3);
+        g.addColorStop(0, 'rgba(255,214,130,0.75)');
+        g.addColorStop(1, 'rgba(255,190,90,0)');
+        c.fillStyle = g;
+        c.fillRect(at + dx - h * 1.3, y - h * 1.7, h * 2.6, h * 2.6);
+      }
+      c.globalAlpha = 1;
     }
   }
 
@@ -146,7 +200,12 @@ export class TrailFeatures {
    */
   drawOverTrail(c, v) {
     for (const { item, x } of this.visible(v)) {
-      if (item.type === 'footbridge') drawFootbridge(c, x);
+      if (item.type !== 'footbridge') continue;
+      const dy = trailYAt(v, x) - TRAIL_Y;
+      c.save();
+      c.translate(0, dy);
+      drawFootbridge(c, x);
+      c.restore();
     }
   }
 }
@@ -193,7 +252,7 @@ function drawMarkedRock(/** @type {CanvasRenderingContext2D} */ c, /** @type {nu
  * A trail sign on a wooden post: a white enamelled plate with the name of
  * the stop and the marking of the trail that goes on from it.
  */
-function drawSign(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {string} */ name, /** @type {Mark} */ mark) {
+function drawSign(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {string} */ name, /** @type {Mark} */ mark, /** @type {number | undefined} */ altitude) {
   const post = TRAIL_Y - 20;
   c.fillStyle = '#7a5235';
   c.fillRect(x - 7, post - 330, 14, 330);
@@ -201,31 +260,38 @@ function drawSign(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} 
   c.fillRect(x + 2, post - 330, 5, 330);
   c.font = '800 26px "Baloo 2", system-ui, sans-serif';
   const w = Math.max(200, c.measureText(name).width + 84);
+  // (taller with the altitude written under the name, as on the real signs)
+  const h = altitude ? 80 : 60;
   const top = post - 326;
   // the plate points the way, like the real ones
   c.fillStyle = '#1f5a3a';
   c.beginPath();
   c.moveTo(x - 30, top);
   c.lineTo(x - 30 + w, top);
-  c.lineTo(x - 30 + w + 26, top + 30);
-  c.lineTo(x - 30 + w, top + 60);
-  c.lineTo(x - 30, top + 60);
+  c.lineTo(x - 30 + w + 26, top + h / 2);
+  c.lineTo(x - 30 + w, top + h);
+  c.lineTo(x - 30, top + h);
   c.closePath();
   c.fill();
   c.fillStyle = '#fbf8ef';
   c.beginPath();
   c.moveTo(x - 26, top + 4);
   c.lineTo(x - 30 + w - 2, top + 4);
-  c.lineTo(x - 30 + w + 20, top + 30);
-  c.lineTo(x - 30 + w - 2, top + 56);
-  c.lineTo(x - 26, top + 56);
+  c.lineTo(x - 30 + w + 20, top + h / 2);
+  c.lineTo(x - 30 + w - 2, top + h - 4);
+  c.lineTo(x - 26, top + h - 4);
   c.closePath();
   c.fill();
-  drawMark(c, x - 18, top + 14, 32, mark);
+  drawMark(c, x - 18, top + h / 2 - 16, 32, mark);
   c.fillStyle = '#1d2a24';
   c.textBaseline = 'middle';
   c.textAlign = 'left';
-  c.fillText(name, x + 24, top + 32);
+  c.fillText(name, x + 24, top + (altitude ? 28 : 32));
+  if (altitude) {
+    c.font = '700 20px "Baloo 2", system-ui, sans-serif';
+    c.fillStyle = '#4a5a52';
+    c.fillText(`${altitude} m`, x + 24, top + 56);
+  }
 }
 
 /**
@@ -479,4 +545,186 @@ function drawFootbridge(/** @type {CanvasRenderingContext2D} */ c, /** @type {nu
   c.fillStyle = '#6b4528';
   c.fillRect(x - 104, TRAIL_Y - 30, 208, 6);
   c.fillRect(x - 104, TRAIL_Y + 24, 208, 6);
+}
+
+/**
+ * The top station of a chairlift (Telescaunul Parâng): a concrete platform
+ * under a roof, with the big wheel the cable turns round, the cable going
+ * down the mountain on its pylons, and a few chairs hanging from it.
+ */
+function drawChairlift(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x) {
+  const g = EDGE_Y.near + 10;
+  // the cable and its chairs, going down to the left (behind the station)
+  c.strokeStyle = '#3b3f45';
+  c.lineWidth = 4;
+  for (const dy of [0, 26]) {
+    c.beginPath();
+    c.moveTo(x + 40, g - 250 + dy);
+    c.lineTo(x - 1400, g + 260 + dy);
+    c.stroke();
+  }
+  for (const k of [0.25, 0.55, 0.85]) {
+    const cx = x + 40 - 1440 * k;
+    const cy = g - 250 + 510 * k;
+    c.strokeStyle = '#3b3f45';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(cx, cy);
+    c.lineTo(cx, cy + 70);
+    c.stroke();
+    c.fillStyle = '#2f6fb5';
+    c.fillRect(cx - 26, cy + 66, 52, 9);
+    c.fillRect(cx + 18, cy + 40, 8, 32);
+  }
+  // a pylon below the station
+  c.fillStyle = '#7d848c';
+  c.fillRect(x - 700, g - 40, 14, 140);
+  c.fillRect(x - 724, g - 44, 62, 8);
+  // the station: pillars, a platform, a sloping roof
+  c.fillStyle = '#b9b5ab';
+  c.fillRect(x - 170, g - 120, 300, 120);
+  c.fillStyle = '#a19c92';
+  for (let i = 0; i < 4; i++) c.fillRect(x - 160 + i * 92, g - 120, 18, 120);
+  c.fillStyle = '#d6d2c8';
+  c.fillRect(x - 190, g - 132, 340, 14);
+  c.fillStyle = '#2e5f8a';
+  c.beginPath();
+  c.moveTo(x - 210, g - 290);
+  c.lineTo(x + 180, g - 320);
+  c.lineTo(x + 180, g - 300);
+  c.lineTo(x - 210, g - 270);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#7d848c';
+  c.fillRect(x - 180, g - 280, 12, 150);
+  c.fillRect(x + 150, g - 306, 12, 176);
+  // the big wheel, seen from the side
+  c.strokeStyle = '#3b3f45';
+  c.lineWidth = 8;
+  c.beginPath();
+  c.ellipse(x + 20, g - 238, 70, 14, 0, 0, Math.PI * 2);
+  c.stroke();
+  c.fillStyle = '#e53935';
+  c.fillRect(x + 12, g - 270, 16, 30);
+}
+
+/**
+ * A glacial lake behind the trail, seen a little from above: dark, deep
+ * water with the sky in it, a rocky shore and the far bank of grass.
+ */
+function drawLake(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x) {
+  const y = TRAIL_Y - 30;
+  const w = 620;
+  const h = 70;
+  // the far bank and the stones round the water
+  c.fillStyle = '#8fae5c';
+  c.beginPath();
+  c.ellipse(x, y - h, w + 60, h + 30, 0, Math.PI, 0);
+  c.fill();
+  c.fillStyle = '#a7a296';
+  c.beginPath();
+  c.ellipse(x, y - h + 6, w + 22, h + 12, 0, 0, Math.PI * 2);
+  c.fill();
+  // the water: darker far away, the sky reflected near the shore
+  const water = c.createLinearGradient(0, y - 2 * h, 0, y);
+  water.addColorStop(0, '#1f5a7a');
+  water.addColorStop(0.6, '#2f7fa6');
+  water.addColorStop(1, '#7fbfe0');
+  c.fillStyle = water;
+  c.beginPath();
+  c.ellipse(x, y - h + 6, w, h, 0, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.55)';
+  c.lineWidth = 3;
+  c.lineCap = 'round';
+  for (const [dx, dy, l] of [[-260, -20, 90], [80, -50, 140], [300, -10, 70], [-60, 10, 110]]) {
+    c.beginPath();
+    c.moveTo(x + dx, y - h + 6 + dy);
+    c.lineTo(x + dx + l, y - h + 6 + dy);
+    c.stroke();
+  }
+  // granite boulders on the near shore
+  c.fillStyle = '#9a958b';
+  for (const [dx, r] of [[-520, 26], [-380, 18], [420, 30], [560, 20]]) {
+    c.beginPath();
+    c.ellipse(x + dx, y + 4, r * 1.4, r, 0, Math.PI, 0);
+    c.fill();
+  }
+}
+
+/**
+ * The top of a summit: a cairn of stones and the concrete survey pillar,
+ * with its metal pole (the "bornă" on the highest point).
+ */
+function drawSummit(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x) {
+  const g = TRAIL_Y - 18;
+  // the cairn
+  const stones = [[-60, 0, 34], [-20, 0, 30], [20, 0, 32], [-42, -26, 26], [0, -26, 28], [-22, -50, 22]];
+  for (const [dx, dy, r] of stones) {
+    c.fillStyle = '#8f8a80';
+    c.beginPath();
+    c.ellipse(x - 120 + dx, g + dy - r * 0.5, r * 0.75, r * 0.55, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#aaa59b';
+    c.beginPath();
+    c.ellipse(x - 126 + dx, g + dy - r * 0.7, r * 0.35, r * 0.2, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  // the survey pillar and its pole
+  c.fillStyle = '#c9c6bd';
+  c.fillRect(x - 24, g - 90, 48, 90);
+  c.fillStyle = '#b0ada4';
+  c.fillRect(x + 8, g - 90, 16, 90);
+  c.fillStyle = '#e8e6e0';
+  c.fillRect(x - 30, g - 98, 60, 10);
+  c.fillStyle = '#5d6168';
+  c.fillRect(x - 4, g - 230, 8, 134);
+  c.fillStyle = '#e53935';
+  c.fillRect(x - 4, g - 230, 8, 22);
+}
+
+/**
+ * The tents of a camp by a mountain lake (two small dome tents, their
+ * doors closed for the night). At night the lanterns inside light them
+ * (see TrailFeatures#drawLights). No fire: in the national park fires are
+ * not allowed.
+ */
+function drawTents(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {number} */ glow) {
+  const g = EDGE_Y.near + 10;
+  const colours = [['#f08a24', '#c96a12'], ['#4caf50', '#2f8a35']];
+  TENTS.forEach(([dx, h], i) => {
+    const [light, dark] = colours[i];
+    const w = h * 1.25;
+    c.fillStyle = light;
+    c.beginPath();
+    c.moveTo(x + dx - w, g);
+    c.quadraticCurveTo(x + dx - w * 0.9, g - h * 1.2, x + dx, g - h);
+    c.quadraticCurveTo(x + dx + w * 0.9, g - h * 1.2, x + dx + w, g);
+    c.closePath();
+    c.fill();
+    c.fillStyle = dark;
+    c.beginPath();
+    c.moveTo(x + dx, g - h);
+    c.quadraticCurveTo(x + dx + w * 0.9, g - h * 1.2, x + dx + w, g);
+    c.lineTo(x + dx + w * 0.3, g);
+    c.closePath();
+    c.fill();
+    // the door, lit from inside at night
+    c.fillStyle = glow > 0.3 ? '#ffd27a' : '#5a3a1a';
+    c.beginPath();
+    c.moveTo(x + dx - w * 0.35, g);
+    c.quadraticCurveTo(x + dx - w * 0.1, g - h * 0.75, x + dx + w * 0.15, g);
+    c.closePath();
+    c.fill();
+    // the poles crossing over the dome
+    c.strokeStyle = 'rgba(40,40,40,0.5)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(x + dx - w, g);
+    c.quadraticCurveTo(x + dx, g - h * 1.45, x + dx + w, g);
+    c.stroke();
+  });
+  // a backpack leaning on the green tent
+  c.fillStyle = '#8a3b2a';
+  c.fillRect(x + 240, g - 46, 30, 46);
 }
