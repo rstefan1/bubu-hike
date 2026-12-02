@@ -42,6 +42,37 @@ export const PARANG_MISSIONS = {
         fact: 'Pe creste vântul bate mult mai tare decât în vale, pentru că nu-l oprește nimic. Pălăriile de munte au un șnur pe care îl strângi sub bărbie, iar jnepenii cresc mici și deși, lipiți de pământ, ca să-i ferească vântul.',
       },
     },
+    {
+      segment: 3, from: 0.06, to: 0.94, type: 'sheepfold',
+      config: {
+        id: 'parang-stana',
+        title: 'Turma și câinii de la stână',
+        text: 'Pe pășunea de sub creastă pasc oile unei stâne, păzite de câini mari. Ajut-o pe Bubu să treacă pe lângă ele cum trebuie: alege ce face.',
+        situations: [
+          {
+            kind: 'dogs', ask: 'Câinii latră! Ce face Bubu?', labels: ['Fuge', 'Stă liniștită', 'Strigă la ei'], right: 1,
+            says: 'Câinii își apără oile. Dacă stai pe loc, liniștit, se opresc, te miros și pleacă.',
+            why: 'Dacă fugi sau strigi, câinii cred că ești un pericol pentru oi și te urmăresc.',
+          },
+          {
+            kind: 'flock', ask: 'Oile sunt pe potecă!', labels: ['Trece prin turmă', 'Ocolește turma', 'Sperie oile'], right: 1,
+            says: 'Ocolim turma de departe, ca oile să pască liniștite și câinii să nu se supere.',
+            why: 'Printre oi, câinii te iau drept un lup. Ocolește turma, de la distanță.',
+          },
+          {
+            kind: 'lamb', ask: 'Un miel vine spre Bubu!', labels: ['Îl mângâie', 'Merge mai departe', 'Îl ia în brațe'], right: 1,
+            says: 'Mielul se întoarce la mama lui. Animalele stânei nu le atingem.',
+            why: 'Câinii păzesc și mieii: dacă îl atingi, se supără. Lasă-l în pace.',
+          },
+          {
+            kind: 'shepherd', ask: 'Ciobanul e lângă turmă.', labels: ['Îl salută', 'Aruncă un băț', 'Aleargă pe lângă'], right: 0,
+            says: '„Bună ziua!” Ciobanul își cheamă câinii, iar Bubu trece mai departe.',
+            why: 'Câinii nu se joacă cu bețe. Salută-l pe cioban: el își cheamă câinii.',
+          },
+        ],
+        fact: 'Câinii ciobănești carpatini sunt mari și curajoși: păzesc oile de lupi și urși. Pe lângă o stână treci încet, ocolești turma, nu fugi și nu ridici bățul. Ciobanul își cheamă câinii.',
+      },
+    },
   ],
   stations: {
     'parangu-mare': {

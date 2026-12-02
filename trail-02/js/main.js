@@ -13,6 +13,7 @@ import { HerbariumMission } from '../../mountain/js/missions/herbarium-mission.j
 import { ChamoisMission } from '../../mountain/js/missions/chamois-mission.js';
 import { WindyHatMission } from '../../mountain/js/missions/windy-hat-mission.js';
 import { PeaksMission } from '../../mountain/js/missions/peaks-mission.js';
+import { SheepfoldMission } from '../../mountain/js/missions/sheepfold-mission.js';
 import { ChairliftMission } from '../../mountain/js/missions/chairlift-mission.js';
 import { PARANG_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
 import { PARANG_CHAPTERS } from './chapters-data.js';
@@ -32,6 +33,7 @@ startHike({
     chamois: ChamoisMission,
     'windy-hat': WindyHatMission,
     peaks: PeaksMission,
+    sheepfold: SheepfoldMission,
   },
   biomes: PARANG_BIOMES,
   hiker: new BubuHiker({ hat: true }),
