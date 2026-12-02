@@ -29,6 +29,15 @@ export const RETEZAT_MISSIONS = {
     },
   ],
   stations: {
+    'lacul-bucura': {
+      type: 'rescue-call',
+      config: {
+        id: 'retezat-salvamont',
+        title: 'Apelul la Salvamont',
+        text: 'Lângă lac, un drumeț a alunecat pe o piatră și și-a sucit glezna. Bujor stă lângă el. Ajut-o pe Bubu să cheme Salvamontul, pas cu pas.',
+        fact: 'Pe munte suni la 112 sau la Salvamont: 0SALVAMONT (0725 826 668), numărul scris pe panourile de la începutul traseelor. Spune unde ești, ce s-a întâmplat și câți sunteți. Lacul Bucura e cel mai mare lac glaciar din România, iar lângă el e un refugiu Salvamont.',
+      },
+    },
     'lacul-lia': {
       type: 'litter',
       config: {

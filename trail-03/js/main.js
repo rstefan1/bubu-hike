@@ -11,6 +11,7 @@ import { ParkRulesMission } from '../../mountain/js/missions/park-rules-mission.
 import { VegetationMission } from '../../mountain/js/missions/vegetation-mission.js';
 import { LitterMission } from '../../mountain/js/missions/litter-mission.js';
 import { MarmotsMission } from '../../mountain/js/missions/marmots-mission.js';
+import { RescueCallMission } from '../../mountain/js/missions/rescue-call-mission.js';
 import { RETEZAT_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
 import { RETEZAT_CHAPTERS } from './chapters-data.js';
 import { RETEZAT_MISSIONS } from './missions-data.js';
@@ -26,6 +27,7 @@ startHike({
     vegetation: VegetationMission,
     litter: LitterMission,
     marmots: MarmotsMission,
+    'rescue-call': RescueCallMission,
   },
   biomes: RETEZAT_BIOMES,
   hiker: new TrailParty(),
