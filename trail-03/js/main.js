@@ -17,6 +17,7 @@ import { DrinkingWaterMission } from '../../mountain/js/missions/drinking-water-
 import { ConstellationsMission } from '../../mountain/js/missions/constellations-mission.js';
 import { CampMission } from '../../mountain/js/missions/camp-mission.js';
 import { NightEyesMission } from '../../mountain/js/missions/night-eyes-mission.js';
+import { WeatherMission } from '../../mountain/js/missions/weather-mission.js';
 import { RETEZAT_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
 import { RETEZAT_CHAPTERS } from './chapters-data.js';
 import { RETEZAT_MISSIONS } from './missions-data.js';
@@ -38,6 +39,7 @@ startHike({
     constellations: ConstellationsMission,
     camp: CampMission,
     'night-eyes': NightEyesMission,
+    weather: WeatherMission,
   },
   biomes: RETEZAT_BIOMES,
   hiker: new TrailParty(),

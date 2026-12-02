@@ -56,6 +56,15 @@ export const RETEZAT_MISSIONS = {
     },
   ],
   stations: {
+    'curmatura-bucurei': {
+      type: 'weather',
+      config: {
+        id: 'retezat-vremea',
+        title: 'Vremea',
+        text: 'Am ajuns în șa, sub ultima urcare spre Vârful Peleaga. Înainte să pornim, ne uităm la cer: urcăm sau așteptăm?',
+        fact: 'Vara, pe munte, furtunile vin de obicei după-amiaza, din norii înalți care cresc ca un turn. De aceea drumeții pleacă dimineața devreme spre vârf și coboară până la prânz.',
+      },
+    },
     tabara: {
       type: 'camp',
       config: {
