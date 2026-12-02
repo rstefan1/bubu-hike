@@ -38,12 +38,6 @@ const FLOOR_DEPTH = 260;
 const PATCH_STEP = 210;
 /** Distance between two possible trees or rocks on the slope behind. */
 const BACK_STEP = 150;
-/**
- * Below this line (stage units) the slope behind the trail follows the
- * trail more gently, so it always reaches up under the middle layer's
- * ground (which ends at about 800): never a gap, never a straight edge.
- */
-const BACK_SOFT = 700;
 
 /**
  * @typedef {object} TrailView
@@ -74,7 +68,6 @@ const BACK_SOFT = 700;
 /**
  * The colours of a mountain slope.
  * @typedef {object} SlopeStyle
- * @property {string} backFar     the slope behind the trail, further back (the green of the hills behind)
  * @property {string} back        the grass right behind the trail
  * @property {string} ground      the slope in front of the trail
  * @property {string} groundMid   lower down
@@ -87,7 +80,6 @@ const BACK_SOFT = 700;
 
 /** The alpine meadows of Parâng and Retezat: short grass, the trail stony. */
 export const ALPINE_SLOPE = Object.freeze({
-  backFar: '#6f9850',
   back: '#a3c46c',
   ground: '#9cbf63',
   groundMid: '#92b65b',
@@ -137,7 +129,9 @@ function outline(v) {
 }
 
 /**
- * Draws the slope just behind a sloping trail and what stands on it
+ * Draws the grass just behind a sloping trail and what stands on it
+ * (behind it, the middle layer always reaches down below the trail: see
+ * TrailView.lowestTrail)
  * (before the places, which stand on it too, and before the trail).
  * @param {CanvasRenderingContext2D} c
  * @param {TrailView} v
@@ -153,21 +147,6 @@ export function drawTrailBack(c, v, slope = ALPINE_SLOPE) {
   const n = outline(v);
   const bottom = Math.max(v.bottom ?? 1000, TRAIL_Y + 400);
 
-  // the slope behind: it rises a little above the trail (an uneven edge that
-  // moves with the trail), and at least up to the middle layer's ground
-  // (in the darker green of the hills behind, so the two melt together and
-  // no light ribbon follows the trail up and down)
-  c.fillStyle = slope.backFar;
-  c.beginPath();
-  c.moveTo(xs[0], bottom);
-  for (let i = 0; i < n; i++) {
-    const w = xs[i] + offset;
-    const top = ys[i] - HALF - 46 - 22 * Math.sin(w / 210) * Math.sin(w / 530);
-    c.lineTo(xs[i], top <= BACK_SOFT ? top : BACK_SOFT + (top - BACK_SOFT) * 0.3);
-  }
-  c.lineTo(xs[n - 1], bottom);
-  c.closePath();
-  c.fill();
   // the grass right behind the trail, lighter, its edge uneven
   c.fillStyle = slope.back;
   c.beginPath();

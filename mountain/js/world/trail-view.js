@@ -55,6 +55,15 @@ const MAX_FRAME_LIFT = 320;
 const PAN_EASE = 320;
 /** How far the far and the middle layers sink on the highest point of a hike (stage units). */
 const SINK = { far: 70, mid: 150 };
+/**
+ * The middle layer's ground ends at y 800, and the grass behind the trail
+ * reaches 22 (half the trail) + about 22 above the trail's middle: the
+ * middle layer sinks so its end stays under that grass (sink ≥ the trail's
+ * lowest point on screen − this).
+ */
+const MID_GROUND_END = 800 + 40;
+/** The far layer's foot (y 720) must stay behind the middle hills (their lowest edge, about 668). */
+const FAR_BELOW_MID = 40;
 /** Where the hiker walks on screen, as a share of the visible width: room ahead to see what comes. */
 const HIKER_AT = 0.36;
 
@@ -155,6 +164,22 @@ export class TrailView {
     const stage = this.stage;
     const width = stage.viewRight - stage.viewLeft;
     return stage.viewLeft + Math.min(width * 0.6, Math.max(width * HIKER_AT, this.train.behind ?? 0));
+  }
+
+  /**
+   * The lowest point of the trail on screen now (stage units, y downwards;
+   * TRAIL_Y where the hiker is): sampled across the screen.
+   */
+  lowestTrail() {
+    if (this.profile.flat) return TRAIL_Y;
+    const stage = this.stage;
+    const h0 = this.profile.heightAt(this.distance);
+    let lowest = 0;
+    for (let i = 0; i <= 16; i++) {
+      const x = stage.viewLeft - 60 + ((stage.viewRight - stage.viewLeft + 120) * i) / 16;
+      lowest = Math.max(lowest, h0 - this.profile.heightAt(this.distance + x - this.anchorX));
+    }
+    return TRAIL_Y + lowest;
   }
 
   /** @param {number | null} share */
@@ -357,11 +382,17 @@ export class TrailView {
     };
 
     // the far layers sink as the hiker climbs (a camera "lower" for them: dy = −cameraY × parallaxY)
+    // and wherever the trail on screen goes down below the hiker, the middle
+    // layer goes down with it (its ground ends at y 800: it must always reach
+    // down behind the trail, or the sky would show under it), and the far
+    // layer with the middle one (its foot must stay behind the middle hills)
     const climb = this.profile.climbAt(this.distance);
-    const sinkFar = { ...view, cameraY: this.cameraY - (climb * SINK.far) / LAYERS[0].parallaxY };
-    const sinkMid = { ...view, cameraY: this.cameraY - (climb * SINK.mid) / LAYERS[1].parallaxY };
-    this.landscape.drawLayer(c, LAYERS[0], climb ? sinkFar : view);
-    this.landscape.drawLayer(c, LAYERS[1], climb ? sinkMid : view);
+    const mid = Math.max(climb * SINK.mid, this.lowestTrail() - MID_GROUND_END);
+    const far = Math.max(climb * SINK.far, mid - FAR_BELOW_MID);
+    const sinkFar = { ...view, cameraY: this.cameraY - far / LAYERS[0].parallaxY };
+    const sinkMid = { ...view, cameraY: this.cameraY - mid / LAYERS[1].parallaxY };
+    this.landscape.drawLayer(c, LAYERS[0], far ? sinkFar : view);
+    this.landscape.drawLayer(c, LAYERS[1], mid ? sinkMid : view);
     this.landscape.drawLayer(c, LAYERS[2], view, {
       // tall places (the cliff of the cave portal) rise above the near layer, up to the top of the screen
       bandTop: Math.min(120, stage.viewTop + this.cameraY - 4),
