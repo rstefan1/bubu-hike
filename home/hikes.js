@@ -76,7 +76,7 @@ export const HIKES = [
   {
     number: 2,
     path: 'trail-02/',
-    ready: false,
+    ready: true,
     mountains: 'Munții Parâng',
     title: 'Pe creasta Parângului',
     from: 'Telescaunul Parâng',
@@ -95,14 +95,14 @@ export const HIKES = [
   {
     number: 3,
     path: 'trail-03/',
-    ready: false,
+    ready: true,
     mountains: 'Munții Retezat',
     title: 'Noapte la Lacul Bucura',
     from: 'Poiana Pelegii',
     to: 'Vârful Peleaga',
     destinations: [
       { mark: { shape: 'band', color: 'blue' }, place: 'Lacul Bucura', altitude: 2040 },
-      { mark: { shape: 'cross', color: 'yellow' }, place: 'Vârful Peleaga', altitude: 2509 },
+      { mark: { shape: 'band', color: 'red' }, place: 'Vârful Peleaga', altitude: 2509 },
     ],
     companion: 'Cu Bujor',
     month: 'Iulie',
