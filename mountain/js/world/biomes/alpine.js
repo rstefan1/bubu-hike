@@ -29,7 +29,7 @@
 
 import { between, createRng } from '../../../../shared/js/core/random.js';
 import { EDGE_MARGIN, EDGE_Y, TILE_WIDTH, fillUnder, softRidge } from '../../../../shared/js/world/biomes/terrain.js';
-import { drawSpruce } from './summer.js';
+import { drawFlowerClump, drawSpruce, drawTallSpruce, toneOf } from './summer.js';
 
 /** The colours of the high mountains in summer. */
 const ALPINE = Object.freeze({
@@ -174,27 +174,49 @@ export function drawParangRange(c, p) {
 }
 
 /**
- * A clump of dwarf mountain pine: low, dark, rounded, many branches.
+ * A clump of dwarf mountain pine (jneapăn): low, wide, creeping boughs in
+ * layers, darker underneath, a thin outline so clumps side by side stay
+ * apart.
  * @param {CanvasRenderingContext2D} c
  * @param {number} x
  * @param {number} groundY
  * @param {number} w
  */
 function drawPineClump(c, x, groundY, w) {
-  const h = w * 0.45;
+  const h = w * 0.42;
+  c.lineWidth = Math.max(1.5, w * 0.012);
+  c.strokeStyle = '#173a22';
+  // the lower, shaded boughs
+  c.fillStyle = '#244d30';
+  c.beginPath();
+  for (const [dx, dy, rx, ry] of PINE_LOW) {
+    c.moveTo(x + (dx + rx) * w, groundY + dy * h);
+    c.ellipse(x + dx * w, groundY + dy * h, rx * w, ry * h, 0, 0, Math.PI * 2);
+  }
+  c.stroke();
+  c.fill();
+  // the upper boughs, in the sun
   c.fillStyle = ALPINE.pine;
-  for (const [dx, dy, r] of [[-0.3, 0.1, 0.32], [0, 0, 0.4], [0.32, 0.08, 0.3], [0.12, -0.25, 0.26], [-0.16, -0.2, 0.24]]) {
-    c.beginPath();
-    c.ellipse(x + dx * w, groundY - h * 0.5 + dy * h, r * w, r * h * 1.6, 0, 0, Math.PI * 2);
-    c.fill();
+  c.beginPath();
+  for (const [dx, dy, rx, ry] of PINE_HIGH) {
+    c.moveTo(x + (dx + rx) * w, groundY + dy * h);
+    c.ellipse(x + dx * w, groundY + dy * h, rx * w, ry * h, 0, 0, Math.PI * 2);
   }
+  c.stroke();
+  c.fill();
+  // tufts of needles catching the light
   c.fillStyle = ALPINE.pineLight;
-  for (const [dx, dy, r] of [[-0.18, -0.3, 0.14], [0.14, -0.4, 0.12], [0.36, -0.12, 0.1]]) {
-    c.beginPath();
-    c.ellipse(x + dx * w, groundY - h * 0.5 + dy * h, r * w, r * h * 1.4, 0, 0, Math.PI * 2);
-    c.fill();
+  c.beginPath();
+  for (const [dx, dy, rx, ry] of PINE_LIGHT) {
+    c.moveTo(x + (dx + rx) * w, groundY + dy * h);
+    c.ellipse(x + dx * w, groundY + dy * h, rx * w, ry * h, -0.2, 0, Math.PI * 2);
   }
+  c.fill();
 }
+/** The boughs of a dwarf pine clump: [dx, dy (clump heights), rx, ry] round its foot. */
+const PINE_LOW = [[-0.34, -0.3, 0.2, 0.32], [0.32, -0.28, 0.2, 0.3], [0, -0.32, 0.26, 0.34]];
+const PINE_HIGH = [[-0.2, -0.6, 0.2, 0.34], [0.16, -0.66, 0.22, 0.36], [-0.02, -0.86, 0.15, 0.26], [0.38, -0.46, 0.13, 0.24], [-0.4, -0.42, 0.13, 0.22]];
+const PINE_LIGHT = [[-0.24, -0.78, 0.08, 0.1], [0.1, -0.9, 0.07, 0.09], [0.28, -0.68, 0.07, 0.09], [-0.42, -0.5, 0.05, 0.07]];
 
 /**
  * A granite boulder: rounder than the limestone of Apuseni, grey with a
@@ -224,6 +246,18 @@ function drawGranite(c, x, groundY, w, h) {
   c.beginPath();
   c.ellipse(x - w * 0.16, groundY - h * 0.78, w * 0.2, h * 0.12, -0.2, 0, Math.PI * 2);
   c.fill();
+  // a thin outline, and moss at its foot
+  c.strokeStyle = 'rgba(70,66,60,0.55)';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(x - w / 2, groundY);
+  c.quadraticCurveTo(x - w * 0.52, groundY - h * 0.9, x - w * 0.1, groundY - h);
+  c.quadraticCurveTo(x + w * 0.45, groundY - h * 1.02, x + w / 2, groundY);
+  c.stroke();
+  c.fillStyle = 'rgba(96,140,64,0.8)';
+  c.beginPath();
+  c.ellipse(x - w * 0.2, groundY - 2, w * 0.22, Math.max(3, h * 0.08), 0, Math.PI, 0);
+  c.fill();
 }
 
 /**
@@ -242,6 +276,9 @@ function drawCrag(c, rng, x, groundY, w, h) {
   for (const [u, v] of pts) c.lineTo(x + u * w + between(rng, -4, 4), groundY + v * h);
   c.closePath();
   c.fill();
+  c.strokeStyle = 'rgba(70,66,60,0.5)';
+  c.lineWidth = 2;
+  c.stroke();
   c.fillStyle = ALPINE.midRockShade;
   c.beginPath();
   c.moveTo(x + 0.02 * w, groundY - h);
@@ -335,7 +372,11 @@ export function makeAlpineBiomes(farRange) {
       near() {},
       // spruces on the slope behind the trail
       back(c, x, groundY, r, k, seed) {
-        drawSpruce(c, x, groundY, 150 + k * 90);
+        // the spruces of the valley are 20–30 m tall: far above Bubu, out of the top of the screen
+        const tone = toneOf(seed);
+        if (r < 0.6) drawTallSpruce(c, x, groundY, 460 + k * 200, tone);
+        else if (r < 0.75) drawTallSpruce(c, x, groundY, 230 + k * 110, tone);
+        else drawFlowerClump(c, x, groundY, 44 + k * 26, tone);
       },
     },
 
@@ -363,8 +404,12 @@ export function makeAlpineBiomes(farRange) {
       near() {},
       // dwarf pine and granite boulders on the slope behind the trail
       back(c, x, groundY, r, k, seed) {
-        if (r < 0.6) drawPineClump(c, x, groundY, 110 + k * 120);
-        else drawGranite(c, x, groundY, 60 + k * 70, 40 + k * 40);
+        // dwarf pine (taller than Bubu), lone stunted spruces at the edge of the forest, boulders
+        const tone = toneOf(seed);
+        if (r < 0.5) drawPineClump(c, x, groundY, 200 + k * 160);
+        else if (r < 0.62) drawTallSpruce(c, x, groundY, 300 + k * 140, tone);
+        else if (r < 0.82) drawGranite(c, x, groundY, 80 + k * 90, 50 + k * 50);
+        else drawFlowerClump(c, x, groundY, 40 + k * 24, tone);
       },
     },
 
@@ -391,8 +436,9 @@ export function makeAlpineBiomes(farRange) {
       near() {},
       // crags and boulders behind the trail
       back(c, x, groundY, r, k, seed) {
-        if (r < 0.4) drawCrag(c, createRng(seed), x, groundY, 110 + k * 90, 100 + k * 110);
-        else drawGranite(c, x, groundY, 50 + k * 60, 30 + k * 30);
+        if (r < 0.4) drawCrag(c, createRng(seed), x, groundY, 140 + k * 110, 140 + k * 140);
+        else if (r < 0.8) drawGranite(c, x, groundY, 70 + k * 80, 44 + k * 40);
+        else drawPineClump(c, x, groundY, 160 + k * 100);
       },
     },
 
@@ -427,8 +473,9 @@ export function makeAlpineBiomes(farRange) {
       near() {},
       // granite boulders and a little dwarf pine behind the trail
       back(c, x, groundY, r, k, seed) {
-        if (r < 0.7) drawGranite(c, x, groundY, 60 + k * 100, 40 + k * 60);
-        else drawPineClump(c, x, groundY, 100 + k * 80);
+        if (r < 0.5) drawGranite(c, x, groundY, 80 + k * 110, 50 + k * 70);
+        else if (r < 0.8) drawPineClump(c, x, groundY, 180 + k * 140);
+        else drawFlowerClump(c, x, groundY, 40 + k * 24, toneOf(seed));
       },
     },
   });
