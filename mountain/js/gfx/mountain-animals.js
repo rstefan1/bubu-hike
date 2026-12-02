@@ -9,7 +9,7 @@
  * sizes true to each other (a marmot is about a third of a chamois).
  */
 
-import { fillCircle } from '../../../shared/js/gfx/shapes.js';
+import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 
 /**
  * A chamois: a goat-like antelope, dark brown in summer, with a pale face
@@ -164,36 +164,44 @@ export function drawSheepdog(c, x, y, size, o = {}) {
   c.save();
   c.translate(x, y);
   c.scale(o.flip ? -s : s, s);
-  const lift = alert * 18;
-  c.fillStyle = '#4a4a46';
-  if (alert > 0.3) for (const lx of [-30, -18, 22, 32]) c.fillRect(lx, -30, 8, 30);
+  const lift = alert * 16;
+  const by = -30 - lift;
+  // legs: short under the thick coat when lying, longer when standing
+  c.fillStyle = '#6e6c64';
+  for (const lx of [-30, -16, 20, 32]) fillRoundRect(c, lx - 5, by + 6, 11, -by - 6, 4, '#6e6c64');
+  // the thick coat, in fluffy lumps
   c.fillStyle = '#8c8a80';
-  c.beginPath();
-  c.ellipse(0, -22 - lift, 44, 18, 0, 0, Math.PI * 2);
-  c.fill();
+  for (const [fx, fy, r] of [[-26, 0, 22], [-4, -4, 24], [18, -2, 23], [34, 4, 18], [0, 10, 20]]) fillCircle(c, fx, by + fy, r);
   c.fillStyle = '#d8d0bc';
   c.beginPath();
-  c.ellipse(-4, -14 - lift, 30, 8, 0, 0, Math.PI * 2);
+  c.ellipse(-6, by + 16, 28, 9, 0, 0, Math.PI * 2);
   c.fill();
-  // head with a dark muzzle
+  // head with a dark muzzle and hanging ears
   c.fillStyle = '#8c8a80';
-  fillCircle(c, -44, -36 - lift, 17);
+  fillCircle(c, -44, by - 14, 18);
   c.fillStyle = '#3d3b37';
   c.beginPath();
-  c.ellipse(-58, -32 - lift, 9, 7, 0, 0, Math.PI * 2);
+  c.ellipse(-59, by - 9, 10, 8, 0, 0, Math.PI * 2);
   c.fill();
   c.beginPath();
-  c.ellipse(-38, -48 - lift, 6, 10, 0.5, 0, Math.PI * 2);
+  c.ellipse(-36, by - 22, 7, 12, 0.5, 0, Math.PI * 2);
   c.fill();
   c.fillStyle = '#1b1b1b';
-  fillCircle(c, -50, -40 - lift, 2.5);
+  fillCircle(c, -50, by - 18, 2.5);
+  if (alert > 0.5) {
+    // barking: the mouth open
+    c.fillStyle = '#7a2a2a';
+    c.beginPath();
+    c.ellipse(-60, by - 2, 6, 3 + alert * 2, 0, 0, Math.PI * 2);
+    c.fill();
+  }
   // the tail
   c.strokeStyle = '#8c8a80';
   c.lineWidth = 9;
   c.lineCap = 'round';
   c.beginPath();
-  c.moveTo(40, -26 - lift);
-  c.quadraticCurveTo(56, -30 - lift - alert * 20, 54, -10 - lift + (1 - alert) * 10);
+  c.moveTo(44, by);
+  c.quadraticCurveTo(62, by - 6 - alert * 22, 58, by + 22 - alert * 10);
   c.stroke();
   c.restore();
 }
