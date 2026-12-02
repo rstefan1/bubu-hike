@@ -17,9 +17,12 @@ engine.
 index.html       home page: the list of hikes, each on a trail sign
 home/            the home page's script, style, landscape, season and the list of hikes (hikes.js)
 shared/          the engine copied from bubu-train, unchanged (see below)
-mountain/        what only the hikes need: the trail view, the summer landscapes,
-                 the hikers who carry Bubu, the hike's HUD and screens
+mountain/        what only the hikes need: the trail view and its rise and fall
+                 (profile.js), the summer and alpine landscapes, the hikers
+                 (the child, Bubu on her own, Bujor), the hike's HUD and screens
 trail-01/        the Apuseni hike (its page, trail, chapters and missions)
+trail-02/        the Parâng hike
+trail-03/        the Retezat hike
 tools/           shared_sync.py: compares shared/ with bubu-train
 ```
 
@@ -27,7 +30,7 @@ Every hike has a folder of its own (`trail-01/`, `trail-02/`, …): on the
 Lumea lui Bubu site the game lives under `hike/`, so a hike's address is
 `hike/trail-01/` (like `train/route-02/` for the train). It uses `shared/`
 and `mountain/`, and is listed in `home/hikes.js` (set `ready: true` there once it
-can be played: until then its sign shows "În curând"). The planned hikes:
+can be played: until then its sign shows "În curând"). The hikes:
 
 | Hike | Mountains | Trail | Bubu travels |
 |------|-----------|-------|--------------|
