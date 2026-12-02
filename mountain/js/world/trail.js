@@ -32,8 +32,12 @@ const SAMPLE_STEP = 24;
 const FLOOR_STEP = 64;
 /** Distance between two possible trees or rocks on the slope behind. */
 const BACK_STEP = 150;
-/** The slope behind the trail rises at least to here (stage units): below the middle layer's ground. */
-const BACK_TOP = 760;
+/**
+ * Below this line (stage units) the slope behind the trail follows the
+ * trail more gently, so it always reaches up under the middle layer's
+ * ground (which ends at about 800): never a gap, never a straight edge.
+ */
+const BACK_SOFT = 700;
 
 /**
  * @typedef {object} TrailView
@@ -142,7 +146,8 @@ export function drawTrailBack(c, v, slope = ALPINE_SLOPE) {
   c.moveTo(xs[0], bottom);
   for (let i = 0; i < n; i++) {
     const w = xs[i] + offset;
-    c.lineTo(xs[i], Math.min(BACK_TOP, ys[i] - HALF - 46 - 22 * Math.sin(w / 210) * Math.sin(w / 530)));
+    const top = ys[i] - HALF - 46 - 22 * Math.sin(w / 210) * Math.sin(w / 530);
+    c.lineTo(xs[i], top <= BACK_SOFT ? top : BACK_SOFT + (top - BACK_SOFT) * 0.3);
   }
   c.lineTo(xs[n - 1], bottom);
   c.closePath();
