@@ -30,6 +30,8 @@ const STONE_STEP = 46;
 const SAMPLE_STEP = 24;
 /** Distance between two possible tufts, flowers or rocks on the slope in front. */
 const FLOOR_STEP = 64;
+/** Distance between two possible patches of another green on the slope in front. */
+const PATCH_STEP = 210;
 /** Distance between two possible trees or rocks on the slope behind. */
 const BACK_STEP = 150;
 /**
@@ -68,7 +70,9 @@ const BACK_SOFT = 700;
  * @typedef {object} SlopeStyle
  * @property {string} back        the slope behind the trail
  * @property {string} ground      the slope in front of the trail
+ * @property {string} groundMid   lower down
  * @property {string} groundDeep  further down
+ * @property {string[]} patches   other greens, in soft patches over the grass
  * @property {string} trail
  * @property {string} trailEdge
  * @property {string} stone
@@ -78,7 +82,9 @@ const BACK_SOFT = 700;
 export const ALPINE_SLOPE = Object.freeze({
   back: '#a3c46c',
   ground: '#9cbf63',
+  groundMid: '#92b65b',
   groundDeep: '#86a856',
+  patches: ['#a9ca6c', '#8db158', '#b1cf76', '#97ba5e'],
   trail: '#c2ad86',
   trailEdge: '#a8946f',
   stone: '#8f8a80',
@@ -169,7 +175,8 @@ function drawBackThings(c, v, offset) {
     const r = hash01(k * 17 + 11);
     if (r < 0.35) continue;
     const x = k * BACK_STEP - offset + hash01(k * 5 + 1) * 70;
-    const y = trailYAt(v, x) - HALF - 2 - hash01(k * 3 + 2) * 18;
+    // its foot just behind the trail's far edge (the trail covers it, so it stands on the ground)
+    const y = trailYAt(v, x) - HALF + 6 - hash01(k * 3 + 2) * 4;
     v.back(c, x, y, (r - 0.35) / 0.65, hash01(k * 23 + 9), k);
   }
 }
@@ -197,13 +204,30 @@ export function drawTrail(c, v, slope = ALPINE_SLOPE) {
   c.lineTo(xs[n - 1], bottom);
   c.closePath();
   c.fill();
-  c.fillStyle = slope.groundDeep;
-  c.beginPath();
-  c.moveTo(xs[0], bottom);
-  for (let i = 0; i < n; i++) c.lineTo(xs[i], ys[i] + HALF + 150);
-  c.lineTo(xs[n - 1], bottom);
-  c.closePath();
-  c.fill();
+  // darker greens further down, in waves that move with the trail
+  for (const [colour, depth, wave] of [[slope.groundMid, 90, 26], [slope.groundDeep, 210, 40]]) {
+    c.fillStyle = colour;
+    c.beginPath();
+    c.moveTo(xs[0], bottom);
+    for (let i = 0; i < n; i++) {
+      const w = xs[i] + offset;
+      c.lineTo(xs[i], ys[i] + HALF + depth + wave * Math.sin(w / 260 + depth) * Math.sin(w / 610));
+    }
+    c.lineTo(xs[n - 1], bottom);
+    c.closePath();
+    c.fill();
+  }
+  // soft patches of other greens: longer grass, clover, a damper hollow
+  for (let k = Math.floor((offset + v.left) / PATCH_STEP) - 1, last = Math.ceil((offset + v.right) / PATCH_STEP) + 1; k <= last; k++) {
+    const r = hash01(k * 41 + 3);
+    if (r < 0.25) continue;
+    const x = k * PATCH_STEP - offset + r * 120;
+    const y = trailYAt(v, x) + HALF + 40 + hash01(k * 7 + 5) * 260;
+    c.fillStyle = slope.patches[k & 3];
+    c.beginPath();
+    c.ellipse(x, y, 90 + r * 140, 14 + r * 18, 0, 0, Math.PI * 2);
+    c.fill();
+  }
 
   // the trail band, and its trodden front edge
   c.fillStyle = slope.trail;
@@ -250,11 +274,11 @@ function drawFlatTrail(/** @type {CanvasRenderingContext2D} */ c, /** @type {Tra
   const width = v.right - v.left + 20;
   c.fillStyle = '#c4a57a';
   c.fillRect(left, TRAIL_Y - HALF, width, HALF * 2);
-  // the softer edge at the back, the darker, trodden edge in front
+  // a softer edge at the back, the darker, trodden edge in front
   c.fillStyle = '#b39467';
   c.fillRect(left, TRAIL_Y + HALF - 7, width, 7);
-  c.fillStyle = 'rgba(120,150,80,0.55)';
-  c.fillRect(left, TRAIL_Y - HALF - 3, width, 5);
+  c.fillStyle = '#b89c70';
+  c.fillRect(left, TRAIL_Y - HALF - 2, width, 4);
 
   // stones, always at the same places of the trail
   const offset = v.distance - v.anchorX;
