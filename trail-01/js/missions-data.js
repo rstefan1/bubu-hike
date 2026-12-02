@@ -28,6 +28,16 @@ export const APUSENI_MISSIONS = {
         fact: 'Pe platoul Padiș sunt foarte multe doline. Apa de ploaie se scurge prin fundul lor, în crăpăturile calcarului, și ajunge în peșteri.',
       },
     },
+    {
+      segment: 2, from: 0.05, to: 0.94, type: 'cables',
+      config: {
+        id: 'apuseni-cabluri',
+        title: 'Cablurile',
+        text: 'Coborâm spre peșteră pe stâncă și pe trepte. La fiecare inel din stâncă, prinde carabiniera de cablu.',
+        anchors: 4,
+        fact: 'Pe porțiunile abrupte ale traseelor montane sunt prinse în stâncă cabluri și lanțuri de oțel, de care te ții când urci sau cobori. La coborârea spre portalul Cetăților Ponorului sunt trepte și balustrade.',
+      },
+    },
   ],
   stations: {
     balcoanele: {
