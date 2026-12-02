@@ -161,7 +161,7 @@ export class TrailFeatures {
         case 'lake': drawLake(c, at); break;
         case 'summit': drawSummit(c, at); break;
         case 'marker': drawMarkedRock(c, at, /** @type {Mark} */ (item.mark)); break;
-        case 'sign': drawSign(c, at, /** @type {string} */ (item.name), /** @type {Mark} */ (item.mark), item.altitude); break;
+        case 'sign': drawSign(c, at, /** @type {string} */ (item.name), /** @type {Mark} */ (item.mark), item.altitude, v.right); break;
         default: break;
       }
       if (dy) c.restore();
@@ -250,9 +250,17 @@ function drawMarkedRock(/** @type {CanvasRenderingContext2D} */ c, /** @type {nu
 
 /**
  * A trail sign on a wooden post: a white enamelled plate with the name of
- * the stop and the marking of the trail that goes on from it.
+ * the stop (and its altitude, in the high mountains) and the marking of the
+ * trail that goes on from it. The plate points the way; on a narrow screen
+ * it slides along to the left of the post, so it is never cut by the edge.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x       the post
+ * @param {string} name
+ * @param {Mark} mark
+ * @param {number | undefined} altitude
+ * @param {number} right   the right edge of the screen
  */
-function drawSign(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {string} */ name, /** @type {Mark} */ mark, /** @type {number | undefined} */ altitude) {
+function drawSign(c, x, name, mark, altitude, right) {
   const post = TRAIL_Y - 20;
   c.fillStyle = '#7a5235';
   c.fillRect(x - 7, post - 330, 14, 330);
@@ -263,34 +271,34 @@ function drawSign(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} 
   // (taller with the altitude written under the name, as on the real signs)
   const h = altitude ? 80 : 60;
   const top = post - 326;
-  // the plate points the way, like the real ones
+  const l = Math.max(x - w + 10, Math.min(x - 30, right - 16 - w - 26));
   c.fillStyle = '#1f5a3a';
   c.beginPath();
-  c.moveTo(x - 30, top);
-  c.lineTo(x - 30 + w, top);
-  c.lineTo(x - 30 + w + 26, top + h / 2);
-  c.lineTo(x - 30 + w, top + h);
-  c.lineTo(x - 30, top + h);
+  c.moveTo(l, top);
+  c.lineTo(l + w, top);
+  c.lineTo(l + w + 26, top + h / 2);
+  c.lineTo(l + w, top + h);
+  c.lineTo(l, top + h);
   c.closePath();
   c.fill();
   c.fillStyle = '#fbf8ef';
   c.beginPath();
-  c.moveTo(x - 26, top + 4);
-  c.lineTo(x - 30 + w - 2, top + 4);
-  c.lineTo(x - 30 + w + 20, top + h / 2);
-  c.lineTo(x - 30 + w - 2, top + h - 4);
-  c.lineTo(x - 26, top + h - 4);
+  c.moveTo(l + 4, top + 4);
+  c.lineTo(l + w - 2, top + 4);
+  c.lineTo(l + w + 20, top + h / 2);
+  c.lineTo(l + w - 2, top + h - 4);
+  c.lineTo(l + 4, top + h - 4);
   c.closePath();
   c.fill();
-  drawMark(c, x - 18, top + h / 2 - 16, 32, mark);
+  drawMark(c, l + 12, top + h / 2 - 16, 32, mark);
   c.fillStyle = '#1d2a24';
   c.textBaseline = 'middle';
   c.textAlign = 'left';
-  c.fillText(name, x + 24, top + (altitude ? 28 : 32));
+  c.fillText(name, l + 54, top + (altitude ? 28 : 32));
   if (altitude) {
     c.font = '700 20px "Baloo 2", system-ui, sans-serif';
     c.fillStyle = '#4a5a52';
-    c.fillText(`${altitude} m`, x + 24, top + 56);
+    c.fillText(`${altitude} m`, l + 54, top + 56);
   }
 }
 
