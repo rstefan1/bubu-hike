@@ -83,3 +83,7 @@
 @media (max-width: 480px) and (orientation: portrait) {
   .hike-choice { padding: 6px 10px; }
 }
+
+/* the memory game in the cave: stone backs with a torch, not the spoons' wood */
+.cave-memory .memory-card__back { background: repeating-linear-gradient(45deg, #6d6457 0 10px, #5e564a 10px 20px); }
+.cave-memory .memory-card__back::after { content: '🔦'; }
