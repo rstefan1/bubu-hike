@@ -47,6 +47,15 @@ export const RETEZAT_MISSIONS = {
     },
   ],
   stations: {
+    tabara: {
+      type: 'camp',
+      config: {
+        id: 'retezat-tabara',
+        title: 'Tabăra',
+        text: 'Am ajuns la locul de campare de lângă Lacul Bucura. Ajut-o pe Bubu să aleagă locul cortului, să-l monteze, să gătească cina și să pregătească tabăra pentru noapte.',
+        fact: 'În Parcul Național Retezat cortul se pune doar în locurile de campare marcate, iar focul e interzis. Mâncarea se ține închisă, departe de cort: urșii au un miros de câteva ori mai bun decât al câinilor.',
+      },
+    },
     'lacul-ana': {
       type: 'drinking-water',
       config: {
