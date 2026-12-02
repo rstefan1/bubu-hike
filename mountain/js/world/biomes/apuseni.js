@@ -17,6 +17,15 @@ import { LIMESTONE, drawBoulder, drawHaystack, drawMeadowFloor, drawRoundedRange
 
 /** Half the width of a spruce (its lowest boughs), per unit of its height (see drawFir). */
 const SPRUCE_HALF = 0.46;
+/**
+ * The spruces and haystacks just behind the trail, lowest and highest
+ * (stage units; the hiking child is 300 tall, about 1.40 m): a spruce of the
+ * Apuseni is 20–30 m tall, so it rises far above the child, out of the top
+ * of the screen; a haystack is 3–4 m tall. They are drawn with the trail
+ * (biome.back(), see trail.js), where nothing limits their height.
+ */
+const NEAR_SPRUCE = [480, 660];
+const HAYSTACK = [330, 390];
 
 /**
  * Spruces along a ridge of the middle layer, in two rows.
@@ -33,26 +42,6 @@ function midSpruces(c, rng, ridge, gap, where = () => true) {
       if (where(x)) drawSpruce(c, x, ridge(x) + 8 + row * between(rng, 16, 36), between(rng, 36, 60) + row * 8, row ? 'mid' : 'far');
       x += between(rng, gap, gap * 1.8);
     }
-  }
-}
-
-/**
- * Big spruces right behind the trail (near layer), whole inside the tile
- * (one sticking out would be cut in half where the tiles meet). The near
- * layer starts at y 480: a spruce taller than about 250 would lose its top.
- * @param {CanvasRenderingContext2D} c
- * @param {import('../../../../shared/js/core/random.js').Rng} rng
- * @param {number} density  0..1
- * @param {[number, number]} height
- */
-function nearSpruces(c, rng, density, height) {
-  const ground = EDGE_Y.near;
-  let x = EDGE_MARGIN;
-  while (x < TILE_WIDTH - EDGE_MARGIN - 60) {
-    const h = between(rng, height[0], height[1]);
-    x = Math.max(x, h * SPRUCE_HALF + 2);
-    if (rng() < density) drawSpruce(c, Math.min(x, TILE_WIDTH - h * SPRUCE_HALF - 2), ground + between(rng, 0, 12), h);
-    x += between(rng, h * 0.3, h * 0.7) / Math.max(0.3, density);
   }
 }
 
@@ -97,14 +86,14 @@ export const plateau = {
   near(c, p) {
     const { rng } = p;
     drawNearGround(c, p.pal);
-    // the meadow: only a few spruces and haystacks behind the trail
-    nearSpruces(c, rng, 0.35, [140, 230]);
-    for (let i = 0; i < 2; i++) {
-      const x = between(rng, EDGE_MARGIN + 60, TILE_WIDTH - EDGE_MARGIN - 60);
-      drawHaystack(c, x, EDGE_Y.near + between(rng, 4, 14), between(rng, 80, 110));
-    }
     for (let i = 0; i < 2; i++) drawBoulder(c, between(rng, 120, TILE_WIDTH - 120), between(rng, 870, 960), between(rng, 40, 70), between(rng, 22, 36));
     drawMeadowFloor(c, p, 34, 16);
+  },
+
+  // the meadow behind the trail: a few tall spruces and haystacks, taller than the hiker
+  back(c, x, groundY, r, k) {
+    if (r < 0.1) drawSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]));
+    else if (r < 0.2) drawHaystack(c, x, groundY, HAYSTACK[0] + k * (HAYSTACK[1] - HAYSTACK[0]));
   },
 };
 
@@ -128,7 +117,6 @@ export const spruce = {
   near(c, p) {
     const { rng } = p;
     drawNearGround(c, { ...p.pal, ground: '#8fbd62' });
-    nearSpruces(c, rng, 1, [160, 245]);
     // ferns in the shade of the forest
     for (let i = 0; i < 7; i++) {
       const x = between(rng, EDGE_MARGIN, TILE_WIDTH - EDGE_MARGIN);
@@ -144,6 +132,11 @@ export const spruce = {
       c.stroke();
     }
     drawMeadowFloor(c, p, 8, 14);
+  },
+
+  // the forest behind the trail: tall spruces, a clearing here and there
+  back(c, x, groundY, r, k) {
+    if (r < 0.55) drawSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]));
   },
 };
 
@@ -198,7 +191,6 @@ export const karst = {
   near(c, p) {
     const { rng } = p;
     drawNearGround(c, { ...p.pal, ground: '#a3c370' });
-    nearSpruces(c, rng, 0.6, [140, 235]);
     // limestone boulders behind and in front of the trail
     for (let i = 0; i < 5; i++) {
       const behind = rng() < 0.6;
@@ -206,6 +198,11 @@ export const karst = {
         between(rng, 50, behind ? 140 : 90), between(rng, 30, behind ? 90 : 50));
     }
     drawMeadowFloor(c, p, 12, 12);
+  },
+
+  // spruces among the limestone behind the trail
+  back(c, x, groundY, r, k) {
+    if (r < 0.25) drawSpruce(c, x, groundY, NEAR_SPRUCE[0] + k * (NEAR_SPRUCE[1] - NEAR_SPRUCE[0]));
   },
 };
 

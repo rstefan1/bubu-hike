@@ -126,10 +126,14 @@ function outline(v) {
  * @param {SlopeStyle} [slope]
  */
 export function drawTrailBack(c, v, slope = ALPINE_SLOPE) {
-  if (!v.profile || v.profile.flat) return;
+  const offset = v.distance - v.anchorX;
+  if (!v.profile || v.profile.flat) {
+    // a flat trail lies on the near layer's meadow: only what stands behind it
+    drawBackThings(c, v, offset);
+    return;
+  }
   const n = outline(v);
   const bottom = Math.max(v.bottom ?? 1000, TRAIL_Y + 400);
-  const offset = v.distance - v.anchorX;
 
   // the slope behind: it rises a little above the trail (an uneven edge that
   // moves with the trail), and at least up to the middle layer's ground
@@ -144,14 +148,24 @@ export function drawTrailBack(c, v, slope = ALPINE_SLOPE) {
   c.closePath();
   c.fill();
   // and what stands on it, just behind the trail, at the trail's height
-  if (v.back) {
-    for (let k = Math.floor((offset + v.left - 200) / BACK_STEP), last = Math.ceil((offset + v.right + 200) / BACK_STEP); k <= last; k++) {
-      const r = hash01(k * 17 + 11);
-      if (r < 0.35) continue;
-      const x = k * BACK_STEP - offset + hash01(k * 5 + 1) * 70;
-      const y = trailYAt(v, x) - HALF - 2 - hash01(k * 3 + 2) * 18;
-      v.back(c, x, y, (r - 0.35) / 0.65, hash01(k * 23 + 9), k);
-    }
+  drawBackThings(c, v, offset);
+}
+
+/**
+ * What stands just behind the trail (trees, haystacks, rocks: the biome's
+ * `back()`), at the trail's height, always at the same places of the trail.
+ * @param {CanvasRenderingContext2D} c
+ * @param {TrailView} v
+ * @param {number} offset
+ */
+function drawBackThings(c, v, offset) {
+  if (!v.back) return;
+  for (let k = Math.floor((offset + v.left - 200) / BACK_STEP), last = Math.ceil((offset + v.right + 200) / BACK_STEP); k <= last; k++) {
+    const r = hash01(k * 17 + 11);
+    if (r < 0.35) continue;
+    const x = k * BACK_STEP - offset + hash01(k * 5 + 1) * 70;
+    const y = trailYAt(v, x) - HALF - 2 - hash01(k * 3 + 2) * 18;
+    v.back(c, x, y, (r - 0.35) / 0.65, hash01(k * 23 + 9), k);
   }
 }
 
