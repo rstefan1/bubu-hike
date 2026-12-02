@@ -19,7 +19,7 @@
 
 import { fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { EDGE_Y } from '../../../shared/js/world/biomes/terrain.js';
-import { LIMESTONE, drawBoulder } from './biomes/summer.js';
+import { LIMESTONE, drawBoulder, drawSpruce } from './biomes/summer.js';
 import { ALPINE_SLOPE, TRAIL_Y, trailYAt } from './trail.js';
 
 /**
@@ -156,7 +156,6 @@ export class TrailFeatures {
         case 'camp': drawCamp(c, at); break;
         case 'tents': drawTents(c, at, v.glow ?? 0); break;
         case 'railing': drawRailing(c, at - 450, at + 450); break;
-        case 'footbridge': drawStream(c, at); break;
         case 'chairlift': drawChairlift(c, at); break;
         case 'lake': drawLake(c, at, !!v.profile && !v.profile.flat); break;
         case 'summit': drawSummit(c, at); break;
@@ -204,6 +203,8 @@ export class TrailFeatures {
       const dy = trailYAt(v, x) - TRAIL_Y;
       c.save();
       c.translate(0, dy);
+      // the brook runs down the slope in front, under the footbridge
+      drawStream(c, x);
       drawFootbridge(c, x);
       c.restore();
     }
@@ -370,113 +371,205 @@ function drawHut(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} *
 }
 
 /**
- * The great portal of the Ponor Fortresses: a white limestone cliff
- * rising out of the screen, with the huge dark arch of the cave in it.
- * The trail leads to the arch's mouth.
+ * Draws a closed outline of points [dx, y] around x.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {ReadonlyArray<readonly [number, number]>} pts
+ */
+function outlinePath(c, x, pts) {
+  c.beginPath();
+  for (const [dx, y] of pts) c.lineTo(x + dx, y);
+  c.closePath();
+}
+
+/** The cliff of the Ponor Fortresses round the portal (dx, y; its foot at TRAIL_Y − 10). */
+const PORTAL_CLIFF = [
+  [-1060, 772], [-1000, 690], [-960, 600], [-900, 540], [-860, 450], [-790, 400], [-740, 310], [-660, 270],
+  [-600, 200], [-500, 170], [-420, 120], [-300, 104], [-180, 80], [-40, 92], [80, 70], [220, 96], [340, 110],
+  [450, 150], [560, 180], [640, 250], [720, 290], [780, 380], [850, 430], [900, 520], [960, 580], [1010, 680], [1080, 772],
+];
+/** The sunlit face of the cliff, left of the portal. */
+const PORTAL_LIGHT = [
+  [-1060, 772], [-1000, 690], [-960, 600], [-900, 540], [-860, 450], [-790, 400], [-740, 310], [-660, 270],
+  [-600, 200], [-500, 170], [-420, 120], [-380, 300], [-440, 520], [-420, 772],
+];
+/** The mouth of the cave: an uneven arch, wider at the bottom. */
+const PORTAL_ARCH = [
+  [-300, 772], [-290, 640], [-280, 480], [-250, 380], [-190, 290], [-110, 225], [-10, 205], [90, 215],
+  [170, 255], [235, 330], [270, 430], [285, 560], [300, 772],
+];
+
+/**
+ * The portal of the Ponor Fortresses (Cetățile Ponorului): one of the
+ * largest cave entrances in Europe, a dark arch about 76 m high in a white
+ * limestone cliff. The cliff rises in uneven steps from the meadow, with
+ * spruces on its top, moss and grass on its ledges, long vertical streaks
+ * where the water runs down, and fallen boulders at its foot.
  */
 function drawPortal(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x) {
   const g = TRAIL_Y - 10;
+  // spruces on the top of the cliff, behind its edge
+  for (const [dx, y, h] of [[-560, 205, 110], [-470, 175, 90], [-330, 112, 120], [-230, 96, 100], [300, 112, 115], [420, 140, 95], [600, 215, 120]]) {
+    drawSpruce(c, x + dx, y + 14, h, 'mid');
+  }
   // the cliff
   c.fillStyle = LIMESTONE.mid;
-  c.beginPath();
-  c.moveTo(x - 900, g);
-  c.lineTo(x - 820, -400);
-  c.lineTo(x + 900, -400);
-  c.lineTo(x + 980, g);
-  c.closePath();
+  outlinePath(c, x, PORTAL_CLIFF);
   c.fill();
+  c.save();
+  c.clip();
   c.fillStyle = LIMESTONE.light;
+  outlinePath(c, x, PORTAL_LIGHT);
+  c.fill();
+  // the shaded right flank
+  c.fillStyle = LIMESTONE.shade;
   c.beginPath();
-  c.moveTo(x - 820, -400);
-  c.lineTo(x - 300, -400);
-  c.lineTo(x - 520, g);
-  c.lineTo(x - 900, g);
+  c.moveTo(x + 560, 180);
+  c.quadraticCurveTo(x + 600, 500, x + 700, g);
+  c.lineTo(x + 1100, g);
+  c.lineTo(x + 1100, 180);
   c.closePath();
   c.fill();
+  // streaks where the rain runs down the rock
+  c.strokeStyle = 'rgba(140,130,110,0.35)';
+  c.lineWidth = 10;
+  c.lineCap = 'round';
+  c.beginPath();
+  for (const [dx, top, len] of [[-820, 430, 220], [-700, 300, 300], [-560, 230, 190], [-360, 160, 260], [380, 150, 250], [480, 190, 330], [700, 320, 240], [860, 470, 150]]) {
+    c.moveTo(x + dx, top);
+    c.quadraticCurveTo(x + dx + 8, top + len / 2, x + dx - 4, top + len);
+  }
+  c.stroke();
+  // the ledges: thin cracks with moss and grass along them
   c.strokeStyle = LIMESTONE.crack;
   c.lineWidth = 3;
-  for (const [y, a, b] of [[180, -800, -380], [320, 380, 900], [40, 300, 820], [470, -860, -420], [560, 420, 940]]) {
+  c.beginPath();
+  for (const [a, b, y] of [[-880, -560, 470], [-760, -420, 330], [380, 700, 300], [560, 900, 500], [-600, -380, 600]]) {
+    c.moveTo(x + a, y);
+    c.quadraticCurveTo(x + (a + b) / 2, y + 10, x + b, y - 6);
+  }
+  c.stroke();
+  c.fillStyle = '#6f9a4c';
+  for (const [a, b, y] of [[-860, -600, 466], [-740, -470, 326], [400, 640, 296], [580, 860, 496], [-590, -400, 596]]) {
     c.beginPath();
     c.moveTo(x + a, y);
-    c.quadraticCurveTo(x + (a + b) / 2, y + 14, x + b, y + 4);
-    c.stroke();
-  }
-  // the arch: a dark opening, darker inside
-  const archW = 560;
-  const archH = 640;
-  c.fillStyle = '#3b352f';
-  c.beginPath();
-  c.moveTo(x - archW / 2, g);
-  c.lineTo(x - archW / 2, g - archH + archW / 2);
-  c.arc(x, g - archH + archW / 2, archW / 2, Math.PI, 0);
-  c.lineTo(x + archW / 2, g);
-  c.closePath();
-  c.fill();
-  c.fillStyle = '#1d1a17';
-  c.beginPath();
-  c.moveTo(x - archW * 0.34, g);
-  c.lineTo(x - archW * 0.34, g - archH * 0.62);
-  c.quadraticCurveTo(x, g - archH * 0.92, x + archW * 0.34, g - archH * 0.62);
-  c.lineTo(x + archW * 0.34, g);
-  c.closePath();
-  c.fill();
-  // mosses and spruces on the ledges
-  c.fillStyle = '#5f8f45';
-  for (const [dx, y, w] of [[-760, 120, 120], [520, 260, 160], [-560, 420, 140], [700, 520, 120]]) {
-    c.beginPath();
-    c.ellipse(x + dx, y, w / 2, 12, 0, 0, Math.PI * 2);
+    c.quadraticCurveTo(x + (a + b) / 2, y - 22, x + b, y - 6);
+    c.quadraticCurveTo(x + (a + b) / 2, y + 6, x + a, y);
     c.fill();
   }
+  c.restore();
+  // the arch: dark, darker deep inside, a lighter rim of rock round it
+  c.fillStyle = '#463f37';
+  outlinePath(c, x, PORTAL_ARCH);
+  c.fill();
+  const deep = c.createLinearGradient(0, 260, 0, g);
+  deep.addColorStop(0, '#15120f');
+  deep.addColorStop(1, '#2c2621');
+  c.fillStyle = deep;
+  c.beginPath();
+  c.moveTo(x - 200, g);
+  c.lineTo(x - 196, 520);
+  c.quadraticCurveTo(x - 150, 330, x + 10, 300);
+  c.quadraticCurveTo(x + 170, 330, x + 200, 520);
+  c.lineTo(x + 210, g);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = LIMESTONE.light;
+  c.lineWidth = 7;
+  c.lineJoin = 'round';
+  c.beginPath();
+  for (const [dx, y] of PORTAL_ARCH.slice(1, 8)) c.lineTo(x + dx - 4, y - 4);
+  c.stroke();
+  // fallen blocks and scree at its foot
+  c.fillStyle = 'rgba(207,201,185,0.9)';
+  c.beginPath();
+  c.moveTo(x - 520, g);
+  c.quadraticCurveTo(x - 440, g - 90, x - 360, g);
+  c.closePath();
+  c.fill();
+  drawBoulder(c, x - 700, g + 2, 150, 80);
+  drawBoulder(c, x + 420, g + 2, 120, 64);
+  drawBoulder(c, x + 620, g + 2, 190, 96);
 }
 
+/** The hill of the ice cave (dx, y). */
+const ICE_HILL = [
+  [-470, 0], [-430, -90], [-380, -170], [-300, -230], [-230, -300], [-140, -330], [-40, -350], [60, -342],
+  [150, -360], [240, -320], [320, -250], [380, -170], [430, -80], [470, 0],
+];
+
 /**
- * The mouth of the ice cave (Ghețarul Focul Viu): a rocky hill with a dark
- * opening, wooden stairs going down into it and a railing.
+ * The mouth of the ice cave (Ghețarul Focul Viu): a wooded limestone hill,
+ * its rock showing in layers, a dark opening with a breath of cold blue
+ * light deep inside, wooden stairs going down into it and a railing.
  */
 function drawIceCave(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x) {
   const g = EDGE_Y.near + 10;
-  c.fillStyle = LIMESTONE.shade;
-  c.beginPath();
-  c.moveTo(x - 420, g);
-  c.quadraticCurveTo(x - 300, g - 330, x, g - 360);
-  c.quadraticCurveTo(x + 320, g - 330, x + 440, g);
-  c.closePath();
-  c.fill();
+  // spruces on the hill, behind its top
+  for (const [dx, dy, h] of [[-300, -220, 150], [-180, -320, 130], [190, -340, 140], [320, -240, 150]]) {
+    drawSpruce(c, x + dx, g + dy + 20, h, 'mid');
+  }
+  c.save();
+  c.translate(0, g);
+  // the hill: limestone, its top and sides grassy
   c.fillStyle = LIMESTONE.mid;
+  outlinePath(c, x, ICE_HILL);
+  c.fill();
+  c.save();
+  c.clip();
+  c.fillStyle = LIMESTONE.shade;
+  c.fillRect(x + 140, -400, 400, 400);
+  c.fillStyle = LIMESTONE.light;
   c.beginPath();
-  c.moveTo(x - 420, g);
-  c.quadraticCurveTo(x - 300, g - 330, x, g - 360);
-  c.quadraticCurveTo(x - 120, g - 200, x - 160, g);
+  c.moveTo(x - 480, 0);
+  c.lineTo(x - 480, -400);
+  c.lineTo(x - 140, -400);
+  c.quadraticCurveTo(x - 260, -200, x - 220, 0);
   c.closePath();
   c.fill();
-  // the dark mouth, with a breath of cold blue light deep inside
+  // the layers of the rock
+  c.strokeStyle = LIMESTONE.crack;
+  c.lineWidth = 3;
+  c.beginPath();
+  for (const [y, a, b] of [[-90, -440, -170], [-170, -360, -150], [-120, 170, 420], [-230, 150, 330], [-40, 200, 460]]) {
+    c.moveTo(x + a, y);
+    c.quadraticCurveTo(x + (a + b) / 2, y + 8, x + b, y - 4);
+  }
+  c.stroke();
+  // the grass over the top of the hill
+  c.fillStyle = '#7fab55';
+  c.beginPath();
+  for (const [dx, y] of ICE_HILL) c.lineTo(x + dx, y - 2);
+  for (let i = ICE_HILL.length - 1; i >= 0; i--) {
+    const [dx, y] = ICE_HILL[i];
+    c.lineTo(x + dx, y + 26 + 10 * Math.sin(i * 1.9));
+  }
+  c.closePath();
+  c.fill();
+  c.restore();
+  // the dark mouth, uneven, with a breath of cold blue light deep inside
   c.fillStyle = '#1f2228';
   c.beginPath();
-  c.moveTo(x - 150, g);
-  c.quadraticCurveTo(x - 140, g - 190, x, g - 200);
-  c.quadraticCurveTo(x + 150, g - 190, x + 160, g);
+  c.moveTo(x - 160, 0);
+  c.quadraticCurveTo(x - 170, -120, x - 100, -180);
+  c.quadraticCurveTo(x - 20, -215, x + 60, -196);
+  c.quadraticCurveTo(x + 150, -160, x + 165, 0);
   c.closePath();
   c.fill();
   c.fillStyle = 'rgba(160,210,240,0.35)';
   c.beginPath();
-  c.ellipse(x + 10, g - 30, 80, 26, 0, 0, Math.PI * 2);
+  c.ellipse(x + 10, -30, 80, 26, 0, 0, Math.PI * 2);
   c.fill();
   // wooden stairs going down into it, with a railing
   c.fillStyle = '#8a5a35';
-  for (let k = 0; k < 6; k++) c.fillRect(x - 70 + k * 6, g - 18 - k * 0, 140 - k * 12, 7);
+  for (let k = 0; k < 6; k++) c.fillRect(x - 70 + k * 6, -18, 140 - k * 12, 7);
   c.fillStyle = '#6b4528';
-  c.fillRect(x - 120, g - 90, 8, 90);
-  c.fillRect(x - 120, g - 92, 90, 7);
-  // spruces on the hill
-  c.fillStyle = '#2f6e4f';
-  for (const dx of [-260, 230, 320]) {
-    c.beginPath();
-    c.moveTo(x + dx, g - 360 + Math.abs(dx) * 0.6 - 90);
-    c.lineTo(x + dx + 38, g - 300 + Math.abs(dx) * 0.6);
-    c.lineTo(x + dx - 38, g - 300 + Math.abs(dx) * 0.6);
-    c.closePath();
-    c.fill();
-  }
+  c.fillRect(x - 120, -90, 8, 90);
+  c.fillRect(x - 120, -92, 90, 7);
+  c.restore();
+  // boulders at the foot of the hill
+  drawBoulder(c, x - 360, g + 4, 110, 56);
+  drawBoulder(c, x + 300, g + 4, 90, 46);
 }
 
 /** The camping meadow of Glăvoi: two small tents and a wooden table, behind the trail. */
