@@ -7,7 +7,18 @@
 
 /** @type {import('../../shared/js/missions/director.js').MissionPlan} */
 export const PARANG_MISSIONS = {
-  travel: [],
+  travel: [
+    {
+      segment: 0, from: 0.05, to: 0.94, type: 'fog',
+      config: {
+        id: 'parang-ceata',
+        title: 'Ceața',
+        text: 'Un nor s-a lăsat pe creastă și ceața ascunde poteca. Atinge stâlpul cu banda roșie a marcajului, ca Bubu să nu se rătăcească.',
+        poles: 4,
+        fact: 'Pe crestele golașe, unde nu sunt copaci, marcajul e pictat pe stâlpi înalți și pe pietre. Pe ceață mergi doar până vezi următorul semn. Dacă nu-l mai vezi, te întorci la ultimul.',
+      },
+    },
+  ],
   stations: {
     telescaun: {
       type: 'chairlift',
