@@ -38,6 +38,15 @@ export const RETEZAT_MISSIONS = {
     },
   ],
   stations: {
+    'lacul-ana': {
+      type: 'drinking-water',
+      config: {
+        id: 'retezat-apa',
+        title: 'Apa de băut',
+        text: 'Sticla lui Bubu e goală, iar lângă potecă e Lacul Ana, cu apă limpede. Dar se poate bea așa? Ajut-o pe Bubu să aibă apă bună de băut.',
+        fact: 'Apa din lacuri și pâraie poate avea microbi pe care nu-i vezi, chiar dacă e limpede. Pe munte o filtrezi sau o fierbi câteva minute înainte s-o bei. Doar izvoarele care ies direct din stâncă au apă bună de băut.',
+      },
+    },
     'lacul-bucura': {
       type: 'rescue-call',
       config: {
