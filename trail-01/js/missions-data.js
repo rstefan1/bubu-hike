@@ -63,6 +63,15 @@ export const APUSENI_MISSIONS = {
     },
   ],
   stations: {
+    'focul-viu': {
+      type: 'sunbeam',
+      config: {
+        id: 'apuseni-raza',
+        title: 'Raza de soare',
+        text: 'În peștera cu gheață intră o rază de soare. Întoarce oglinzile ca raza să ajungă până la gheață.',
+        fact: 'Ghețarul Focul Viu e o peșteră în care gheața nu se topește nici vara. Când soarele intră pe deschiderea mare a peșterii, lumina se joacă pe gheață ca niște flăcări: de aici îi vine numele.',
+      },
+    },
     'poiana-glavoi': {
       type: 'tulnic',
       config: {
