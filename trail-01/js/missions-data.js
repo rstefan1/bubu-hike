@@ -7,7 +7,18 @@
 
 /** @type {import('../../shared/js/missions/director.js').MissionPlan} */
 export const APUSENI_MISSIONS = {
-  travel: [],
+  travel: [
+    {
+      segment: 0, from: 0.06, to: 0.94, type: 'blueberries',
+      config: {
+        id: 'apuseni-afine',
+        title: 'Afinele',
+        text: 'Pe lângă potecă cresc tufe de afine. La fiecare popas, atinge tufa cu afine coapte, albastre-închis. Pe cele verzi le lăsăm să se coacă.',
+        pairs: 4,
+        fact: 'Afinele cresc în tufe mici, cât până la genunchi, în pădurile de molid și în poienile de munte. Se coc vara, în iulie și august.',
+      },
+    },
+  ],
   stations: {
     'cabana-padis': {
       type: 'map',
