@@ -57,7 +57,7 @@ export const HIKES = [
   {
     number: 1,
     path: 'trail-01/',
-    ready: false,
+    ready: true,
     mountains: 'Munții Apuseni',
     title: 'Lumea de sub munte',
     from: 'Cabana Padiș',
