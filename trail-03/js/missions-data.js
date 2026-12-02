@@ -8,7 +8,17 @@
 
 /** @type {import('../../shared/js/missions/director.js').MissionPlan} */
 export const RETEZAT_MISSIONS = {
-  travel: [],
+  travel: [
+    {
+      segment: 0, from: 0.3, to: 0.92, type: 'vegetation',
+      config: {
+        id: 'retezat-etajele',
+        title: 'Etajele de vegetație',
+        text: 'Pe măsură ce urci, pădurea se schimbă. Un panou al parcului arată muntele tăiat în două: spune ce crește la fiecare înălțime, de jos în sus.',
+        fact: 'Cu cât urci mai sus, cu atât e mai frig și bate vântul mai tare. De aceea pădurile de fag lasă locul molizilor, apoi jnepenilor scunzi, iar sus de tot rămân doar iarba și florile mici ale pajiștilor alpine.',
+      },
+    },
+  ],
   stations: {
     'poiana-pelegii': {
       type: 'park-rules',
