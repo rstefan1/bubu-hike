@@ -82,6 +82,15 @@ export const PARANG_MISSIONS = {
         fact: 'Izvoarele de sus, de sub creste, au apă rece și curată, din zăpada topită. Pe munte bei des, câte puțin, chiar dacă nu ți-e sete: urcușul și soarele te usucă repede.',
       },
     },
+    {
+      segment: 5, from: 0.2, to: 0.9, type: 'cirque-lakes',
+      config: {
+        id: 'parang-lacurile',
+        title: 'Lacurile din căldare',
+        text: 'De pe marginea potecii se vede o căldare cu lacuri mici. Harta lui Bubu arată fiecare lac de sus, cu forma lui: găsește-l jos, în căldare, și atinge-l.',
+        fact: 'Căldarea e o groapă mare săpată de un ghețar care a stat aici acum mii de ani. Când ghețarul s-a topit, apa a umplut gropile și s-au făcut lacurile glaciare. Parângul are zeci de astfel de lacuri.',
+      },
+    },
   ],
   stations: {
     'lacul-mandra': {
