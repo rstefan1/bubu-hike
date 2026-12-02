@@ -54,6 +54,15 @@ export const RETEZAT_MISSIONS = {
         fact: 'Multe animale au în spatele ochilor un strat care reflectă lumina, ca o oglindă: așa văd noaptea, iar ochii lor strălucesc în lumina frontalei. Oamenii nu au acest strat.',
       },
     },
+    {
+      segment: 5, from: 0.06, to: 0.94, type: 'scree',
+      config: {
+        id: 'retezat-grohotisul',
+        title: 'Grohotișul',
+        text: 'Ultima urcare trece printr-un grohotiș, plin de pietre care se mișcă. Când Bubu se oprește, atinge piatra stabilă pe care poate păși.',
+        fact: 'Grohotișul se formează din bucățile de stâncă rupte de îngheț și dezgheț. Pietrele mari, lipite de pământ și acoperite cu licheni stau de mulți ani pe loc: pe ele se calcă în siguranță.',
+      },
+    },
   ],
   stations: {
     'curmatura-bucurei': {
