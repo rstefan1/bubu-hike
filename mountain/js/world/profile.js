@@ -71,7 +71,7 @@ export class TrailProfile {
     const last = p[p.length - 1];
     if (x <= p[0].x) return { h: p[0].h, alt: p[0].alt };
     if (x >= last.x) {
-      if (this.after === 'flat') return { h: last.h, alt: last.alt };
+      if (this.after === 'flat' || x === last.x) return { h: last.h, alt: last.alt };
       // a summit: the trail goes down the other side as it came up
       const m = this.at(Math.max(p[0].x, 2 * last.x - x));
       return { h: 2 * last.h - m.h, alt: 2 * last.alt - m.alt };
