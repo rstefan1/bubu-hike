@@ -54,6 +54,16 @@ export const APUSENI_MISSIONS = {
     },
   ],
   stations: {
+    'poiana-glavoi': {
+      type: 'tulnic',
+      config: {
+        id: 'apuseni-tulnic',
+        title: 'Tulnicul moților',
+        text: 'În poiană, o tulnicăreasă cântă la tulnic. Ascultă chemarea, apoi cânt-o și tu la fel, cu sunete lungi și scurte.',
+        calls: ['LSS', 'SLSL', 'LLSSL'],
+        fact: 'Tulnicul e un fel de bucium foarte lung, făcut din lemn de brad, al moților din Munții Apuseni. Demult, oamenii își trimiteau cu el vești de pe un deal pe altul.',
+      },
+    },
     portalul: {
       type: 'cave-memory',
       config: {
