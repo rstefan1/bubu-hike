@@ -20,6 +20,7 @@ import { ReflectionMission } from '../../mountain/js/missions/reflection-mission
 import { CirqueLakesMission } from '../../mountain/js/missions/cirque-lakes-mission.js';
 import { LunchMission } from '../../mountain/js/missions/lunch-mission.js';
 import { FootbridgeMission } from '../../mountain/js/missions/footbridge-mission.js';
+import { StampMission } from '../../mountain/js/missions/stamp-mission.js';
 import { ChairliftMission } from '../../mountain/js/missions/chairlift-mission.js';
 import { PARANG_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
 import { PARANG_CHAPTERS } from './chapters-data.js';
@@ -46,6 +47,7 @@ startHike({
     'cirque-lakes': CirqueLakesMission,
     lunch: LunchMission,
     footbridge: FootbridgeMission,
+    stamp: StampMission,
   },
   biomes: PARANG_BIOMES,
   hiker: new BubuHiker({ hat: true }),

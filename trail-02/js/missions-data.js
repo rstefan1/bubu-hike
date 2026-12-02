@@ -103,6 +103,15 @@ export const PARANG_MISSIONS = {
     },
   ],
   stations: {
+    'groapa-seaca': {
+      type: 'stamp',
+      config: {
+        id: 'parang-stampila',
+        title: 'Ștampila potrivită',
+        text: 'La Cabana Groapa Seacă, pe tejghea stau ștampilele locurilor din Parâng. Cabanierul îți dă indicii: pune deoparte ștampilele care nu se potrivesc, iar pe cea rămasă apas-o în carnetul lui Bubu.',
+        fact: 'Pe lângă Cabana Groapa Seacă trece Transalpina, cel mai înalt drum asfaltat din România: urcă până la 2145 m, în Pasul Urdele. Iarna drumul e închis, acoperit de zăpadă.',
+      },
+    },
     'zanoaga-stanei': {
       type: 'lunch',
       config: {
