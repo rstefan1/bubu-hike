@@ -24,6 +24,8 @@
 
 import { clamp } from '../../../../shared/js/core/math.js';
 import { drawTouchNote } from '../../../../shared/js/gfx/hints.js';
+import { fillRoundRect } from '../../../../shared/js/gfx/shapes.js';
+import { drawGlassBox } from '../../../../shared/js/gfx/ui-style.js';
 import { Particles, SPARKS } from '../../../../shared/js/gfx/particles.js';
 import { Mission } from '../../../../shared/js/missions/mission.js';
 import { TrainPace } from '../../../../shared/js/missions/pace.js';
@@ -79,6 +81,13 @@ export class TrailStopsMission extends Mission {
     this.endDelay = 1;
     /** The camera is moved in on a thing. */
     this.zoomed = false;
+    /**
+     * Buttons drawn under the HUD (answers to choose from), or null.
+     * @type {{labels: string[], onPick: (i: number) => void, wrong?: number, wrongT?: number} | null}
+     */
+    this.choices = null;
+    /** @type {Array<{x: number, y: number, w: number, h: number}>} where the buttons were drawn */
+    this.choiceBoxes = [];
   }
 
   /** @param {{window?: {from: number, to: number}}} hints */
@@ -112,6 +121,18 @@ export class TrailStopsMission extends Mission {
   /** @protected Updates the counter of the HUD (override to change its icon). */
   counter() {
     this.ctx.hud.setCounter(this.icon ?? '⭐', this.spots.filter(s => s.state === 'done').length, this.spots.length);
+  }
+
+  /**
+   * How far ahead of the hiker a thing stands when she stops by it: on
+   * narrow screens nearer, so the close-up box around it stays on screen.
+   */
+  get ahead() {
+    const want = this.options.ahead ?? 300;
+    const stage = this.ctx.stage;
+    const box = this.options.closeUp === undefined ? CLOSE_UP : this.options.closeUp;
+    if (!box || stage.viewRight - stage.viewLeft >= NARROW) return want;
+    return Math.max(180, Math.min(want, stage.viewRight - this.ctx.world.anchorX - box.right - 10));
   }
 
   /** Bigger touch targets and canvas texts on phones (see Stage#ui). */
@@ -164,10 +185,11 @@ export class TrailStopsMission extends Mission {
     this.time += dt;
     this.particles.update(dt);
     for (const s of this.spots) s.t += dt;
+    if (this.choices && this.choices.wrongT !== undefined) this.choices.wrongT += dt;
     const cur = this.current;
     const j = this.ctx.journey;
     if (cur && this.pace) {
-      const stopX = this.ctx.world.anchorX + (this.options.ahead ?? 300);
+      const stopX = this.ctx.world.anchorX + this.ahead;
       const gap = (this.screenX(cur.at) - stopX) / PACE;
       this.pace.stopAt(gap);
       if (cur.state === 'coming' && gap < 4 && j.speed < 5) {
@@ -240,6 +262,13 @@ export class TrailStopsMission extends Mission {
   /** @param {import('../../../../shared/js/core/input.js').PointerInfo} p */
   pointerDown(p) {
     if (this.phase !== 'running') return;
+    if (this.choices) {
+      const i = this.choiceBoxes.findIndex(b => p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6);
+      if (i >= 0) {
+        this.choices.onPick(i);
+        return;
+      }
+    }
     if (this.tapAny(p)) return;
     for (const s of this.spots) {
       if (s.state === 'done') continue;
@@ -282,6 +311,18 @@ export class TrailStopsMission extends Mission {
     }
     this.particles.draw(c);
     this.drawOver(c);
+    this.drawChoices(c);
+  }
+
+  /**
+   * Shows that an answer button was wrong (it shakes and flashes red).
+   * @protected
+   * @param {number} i
+   */
+  wrongChoice(i) {
+    if (!this.choices) return;
+    this.choices.wrong = i;
+    this.choices.wrongT = 0;
   }
 
   /**
@@ -309,10 +350,64 @@ export class TrailStopsMission extends Mission {
    * @param {string} text
    */
   note(c, x, y, text) {
-    const { stage, hud } = this.ctx;
-    const top = stage.toStage(0, hud.controlsBottom).y + 70 * stage.zoomedUi;
+    const stage = this.ctx.stage;
+    const top = this.skyTop() + (this.choices ? 100 : 0) * stage.zoomedUi + 70 * stage.zoomedUi;
     const bob = Math.sin(this.time * 4) * 4;
     drawTouchNote(c, stage, x, Math.max(top, y) + bob, text);
+  }
+
+  /**
+   * The top of the free screen (below the HUD, the "?" and the counter), in
+   * the units the missions draw in (through the camera's zoom).
+   */
+  skyTop() {
+    const { stage, hud, world } = this.ctx;
+    return world.unzoom({ x: 0, y: stage.toStage(0, Math.max(hud.controlsBottom, hud.cardBottom)).y }).y + 12 * stage.zoomedUi;
+  }
+
+  /**
+   * The visible width, in the units the missions draw in.
+   * @returns {{left: number, right: number}}
+   */
+  visibleX() {
+    const { stage, world } = this.ctx;
+    return { left: world.unzoom({ x: stage.viewLeft, y: 0 }).x, right: world.unzoom({ x: stage.viewRight, y: 0 }).x };
+  }
+
+  /**
+   * Draws the answer buttons in a row under the HUD.
+   * @private
+   * @param {CanvasRenderingContext2D} c
+   */
+  drawChoices(c) {
+    this.choiceBoxes = [];
+    const ch = this.choices;
+    if (!ch) return;
+    const k = this.ctx.stage.zoomedUi;
+    const { left, right } = this.visibleX();
+    c.font = `800 ${24 * k}px "Baloo 2", system-ui, sans-serif`;
+    const pad = 22 * k;
+    const gap = 12 * k;
+    const h = 60 * k;
+    const widths = ch.labels.map(l => Math.max(h, c.measureText(l).width + 2 * pad));
+    const total = widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1);
+    // never wider than the screen
+    const fit = Math.min(1, (right - left - 20 * k) / total);
+    let x = (left + right) / 2 - (total * fit) / 2;
+    const y = this.skyTop();
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    ch.labels.forEach((label, i) => {
+      const w = widths[i] * fit;
+      const shake = ch.wrong === i && (ch.wrongT ?? 9) < 0.45 ? Math.sin((ch.wrongT ?? 0) * 40) * 6 * k : 0;
+      const box = { x: x + shake, y, w, h: h * fit };
+      if (ch.wrong === i && (ch.wrongT ?? 9) < 1.2) fillRoundRect(c, box.x - 4 * k, box.y - 4 * k, box.w + 8 * k, box.h + 8 * k, 20 * k, '#e53935');
+      drawGlassBox(c, box.x, box.y, box.w, box.h, { radius: 18 * k, active: true });
+      c.fillStyle = '#ffffff';
+      c.fillText(label, box.x + box.w / 2, box.y + box.h / 2 + 2 * k);
+      this.choiceBoxes.push(box);
+      x += w + gap * fit;
+    });
   }
 
   dispose() {
