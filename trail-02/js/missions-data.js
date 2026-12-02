@@ -73,6 +73,15 @@ export const PARANG_MISSIONS = {
         fact: 'Câinii ciobănești carpatini sunt mari și curajoși: păzesc oile de lupi și urși. Pe lângă o stână treci încet, ocolești turma, nu fugi și nu ridici bățul. Ciobanul își cheamă câinii.',
       },
     },
+    {
+      segment: 4, from: 0.25, to: 0.9, type: 'spring',
+      config: {
+        id: 'parang-izvorul',
+        title: 'Izvorul',
+        text: 'Lângă potecă curge un izvor. Bubu își umple apa: ține apăsat ca să curgă apa și ia degetul când ajunge în zona verde.',
+        fact: 'Izvoarele de sus, de sub creste, au apă rece și curată, din zăpada topită. Pe munte bei des, câte puțin, chiar dacă nu ți-e sete: urcușul și soarele te usucă repede.',
+      },
+    },
   ],
   stations: {
     'saua-gruiu': {
