@@ -267,7 +267,8 @@ export class ChildHiker {
     const swing = (far ? 0.38 : -0.38) * Math.sin(ph) * w + (this.reaction === 'joy' ? -2.4 : 0);
     const ex = sx + Math.sin(swing) * UPPER_ARM;
     const ey = sy + Math.cos(swing) * UPPER_ARM;
-    const fore = swing - (0.35 + 0.25 * w);
+    // the elbow bends forward (never backwards), a little more while walking
+    const fore = Math.max(swing, 0) * 0.3 + swing + (0.15 + 0.3 * w);
     const hx = ex + Math.sin(fore) * FOREARM;
     const hy = ey + Math.cos(fore) * FOREARM;
     c.lineCap = 'round';
