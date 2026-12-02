@@ -10,6 +10,7 @@
 import { ChildHiker } from '../../mountain/js/hiker/child-hiker.js';
 import { startHike } from '../../mountain/js/game/hike-game.js';
 import { BlueberriesMission } from '../../mountain/js/missions/blueberries-mission.js';
+import { DolinesMission } from '../../mountain/js/missions/dolines-mission.js';
 import { DropPathMission } from '../../mountain/js/missions/drop-path-mission.js';
 import { MapMission } from '../../mountain/js/missions/map-mission.js';
 import { ChildChoice } from '../../mountain/js/ui/child-choice.js';
@@ -35,6 +36,7 @@ const { bubuLoaded } = startHike({
     map: MapMission,
     blueberries: BlueberriesMission,
     'drop-path': DropPathMission,
+    dolines: DolinesMission,
   },
   biomes: APUSENI_BIOMES,
   hiker,

@@ -18,6 +18,16 @@ export const APUSENI_MISSIONS = {
         fact: 'Afinele cresc în tufe mici, cât până la genunchi, în pădurile de molid și în poienile de munte. Se coc vara, în iulie și august.',
       },
     },
+    {
+      segment: 1, from: 0.05, to: 0.94, type: 'dolines',
+      config: {
+        id: 'apuseni-doline',
+        title: 'Dolinele',
+        text: 'O dolină e o groapă rotundă ca o pâlnie, făcută de apa care topește încet piatra de calcar. La fiecare popas, numără dolinele întregi din poiană.',
+        counts: [2, 3, 4],
+        fact: 'Pe platoul Padiș sunt foarte multe doline. Apa de ploaie se scurge prin fundul lor, în crăpăturile calcarului, și ajunge în peșteri.',
+      },
+    },
   ],
   stations: {
     'poiana-ponor': {
