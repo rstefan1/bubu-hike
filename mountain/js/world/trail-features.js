@@ -20,7 +20,7 @@
 import { fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { EDGE_Y } from '../../../shared/js/world/biomes/terrain.js';
 import { LIMESTONE, drawBoulder } from './biomes/summer.js';
-import { TRAIL_Y, trailYAt } from './trail.js';
+import { ALPINE_SLOPE, TRAIL_Y, trailYAt } from './trail.js';
 
 /**
  * A trail marking: a white square with a coloured sign.
@@ -158,7 +158,7 @@ export class TrailFeatures {
         case 'railing': drawRailing(c, at - 450, at + 450); break;
         case 'footbridge': drawStream(c, at); break;
         case 'chairlift': drawChairlift(c, at); break;
-        case 'lake': drawLake(c, at); break;
+        case 'lake': drawLake(c, at, !!v.profile && !v.profile.flat); break;
         case 'summit': drawSummit(c, at); break;
         case 'marker': drawMarkedRock(c, at, /** @type {Mark} */ (item.mark)); break;
         case 'sign': drawSign(c, at, /** @type {string} */ (item.name), /** @type {Mark} */ (item.mark), item.altitude, v.right); break;
@@ -620,10 +620,24 @@ function drawChairlift(/** @type {CanvasRenderingContext2D} */ c, /** @type {num
  * A glacial lake behind the trail, seen a little from above: dark, deep
  * water with the sky in it, a rocky shore and the far bank of grass.
  */
-function drawLake(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x) {
+function drawLake(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {boolean} */ sloped) {
   const y = TRAIL_Y - 30;
   const w = 620;
   const h = 70;
+  if (sloped) {
+    // a lake lies on the level floor of its cirque: on a sloping trail that
+    // floor goes on under it, its sides falling away to the slope (the trail's
+    // hillside covers what is below the trail)
+    c.fillStyle = ALPINE_SLOPE.back;
+    c.beginPath();
+    c.moveTo(x - w - 60, y - h);
+    c.lineTo(x + w + 60, y - h);
+    c.quadraticCurveTo(x + w + 160, y + 40, x + w + 420, y + 700);
+    c.lineTo(x - w - 420, y + 700);
+    c.quadraticCurveTo(x - w - 160, y + 40, x - w - 60, y - h);
+    c.closePath();
+    c.fill();
+  }
   // the far bank and the stones round the water
   c.fillStyle = '#8fae5c';
   c.beginPath();
