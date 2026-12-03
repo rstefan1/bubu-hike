@@ -101,13 +101,39 @@ export class MudTracksMission extends TrailStopsMission {
     c.translate(x, y);
     c.transform(1, slope, 0, 1, 0, 0);
     c.translate(-x, -y);
-    c.fillStyle = '#6b4a2e';
+    // the wet dark edge, the soft mud, a puddle shining with the sky, pebbles
+    c.fillStyle = '#5a3c24';
     c.beginPath();
-    c.ellipse(x, y + 4, 230, 30, 0, 0, Math.PI * 2);
+    c.ellipse(x, y + 4, 232, 31, 0, 0, Math.PI * 2);
     c.fill();
-    c.fillStyle = '#7d583a';
+    const mud = c.createRadialGradient(x - 40, y - 4, 20, x, y + 4, 220);
+    mud.addColorStop(0, '#94704c');
+    mud.addColorStop(0.7, '#7d583a');
+    mud.addColorStop(1, '#684629');
+    c.fillStyle = mud;
     c.beginPath();
-    c.ellipse(x - 20, y + 2, 196, 22, 0, 0, Math.PI * 2);
+    c.ellipse(x - 10, y + 2, 214, 25, 0, 0, Math.PI * 2);
+    c.fill();
+    const pool = c.createLinearGradient(0, y + 6, 0, y + 22);
+    pool.addColorStop(0, 'rgba(180,215,240,0.85)');
+    pool.addColorStop(1, 'rgba(90,110,120,0.8)');
+    c.fillStyle = pool;
+    c.beginPath();
+    c.ellipse(x + 175, y + 14, 34, 7, 0, 0, Math.PI * 2);
+    c.ellipse(x - 200, y + 10, 18, 5, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.6)';
+    c.fillRect(x + 160, y + 11, 18, 2);
+    for (const [px, py, r] of [[-210, -6, 5], [-120, 16, 4], [60, -12, 4], [200, -6, 6], [120, 18, 3]]) {
+      c.fillStyle = '#b9ae98';
+      c.beginPath();
+      c.ellipse(x + px, y + py, r * 1.4, r, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+    // a fallen leaf and grass at the edge
+    c.fillStyle = '#d98a2b';
+    c.beginPath();
+    c.ellipse(x - 60, y - 14, 9, 4, 0.6, 0, Math.PI * 2);
     c.fill();
     /** @type {TrackSpec} */
     const spec = spot.data.spec;
