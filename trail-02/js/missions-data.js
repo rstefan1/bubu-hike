@@ -15,7 +15,7 @@ export const PARANG_MISSIONS = {
         title: 'Ceața',
         text: 'Un nor s-a lăsat pe creastă și ceața ascunde poteca. Atinge stâlpul cu banda roșie a marcajului, ca Bubu să nu se rătăcească.',
         poles: 4,
-        fact: 'Pe crestele golașe, unde nu sunt copaci, marcajul e pictat pe stâlpi înalți și pe pietre. Pe ceață mergi doar până vezi următorul semn. Dacă nu-l mai vezi, te întorci la ultimul.',
+        fact: 'Pe creste, unde nu sunt copaci, marcajul e pictat pe stâlpi și pe pietre. Pe ceață mergi doar până vezi următorul semn. Dacă nu-l vezi, te întorci la ultimul.',
       },
     },
     {
@@ -30,7 +30,7 @@ export const PARANG_MISSIONS = {
           { kind: 'bellflower', name: 'Clopoțelul', says: 'Florile lui mov atârnă ca niște clopoței.' },
           { kind: 'arnica', name: 'Arnica', says: 'O floare galbenă de munte, din care se fac alifii pentru vânătăi.' },
         ],
-        fact: 'Smirdarul este un arbust mic care crește numai la munte, sus, deasupra pădurilor. Florile de munte sunt ocrotite: le fotografiem, dar nu le culegem.',
+        fact: 'Smirdarul e un tufiș mic care crește doar sus la munte, deasupra pădurilor. Florile de munte sunt ocrotite: le fotografiem, dar nu le culegem.',
       },
     },
     {
@@ -39,7 +39,7 @@ export const PARANG_MISSIONS = {
         id: 'parang-palaria',
         title: 'Pălăria luată de vânt',
         text: 'Pe creasta golașă bate vântul tare. Ține-te bine de pălărie, Bubu!',
-        fact: 'Pe creste vântul bate mult mai tare decât în vale, pentru că nu-l oprește nimic. Pălăriile de munte au un șnur pe care îl strângi sub bărbie, iar jnepenii cresc mici și deși, lipiți de pământ, ca să-i ferească vântul.',
+        fact: 'Pe creste vântul bate mult mai tare decât în vale, pentru că nu-l oprește nimic. De aceea pălăriile de munte au un șnur, pe care îl strângi sub bărbie.',
       },
     },
     {
@@ -70,7 +70,7 @@ export const PARANG_MISSIONS = {
             why: 'Câinii nu se joacă cu bețe. Salută-l pe cioban: el își cheamă câinii.',
           },
         ],
-        fact: 'Câinii ciobănești carpatini sunt mari și curajoși: păzesc oile de lupi și urși. Pe lângă o stână treci încet, ocolești turma, nu fugi și nu ridici bățul. Ciobanul își cheamă câinii.',
+        fact: 'Câinii ciobănești carpatini păzesc oile de lupi și de urși. Pe lângă o stână treci încet, ocolești turma, nu fugi și nu ridici bățul.',
       },
     },
     {
@@ -79,7 +79,7 @@ export const PARANG_MISSIONS = {
         id: 'parang-izvorul',
         title: 'Izvorul',
         text: 'Lângă potecă curge un izvor. Bubu își umple apa: ține apăsat ca să curgă apa și ia degetul când ajunge în zona verde.',
-        fact: 'Izvoarele de sus, de sub creste, au apă rece și curată, din zăpada topită. Pe munte bei des, câte puțin, chiar dacă nu ți-e sete: urcușul și soarele te usucă repede.',
+        fact: 'Pe munte bei des, câte puțin, chiar dacă nu ți-e sete: la urcuș și la soare corpul pierde repede apă.',
       },
     },
     {
@@ -87,8 +87,8 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-lacurile',
         title: 'Lacurile din căldare',
-        text: 'De pe marginea potecii se vede o căldare cu lacuri mici. Harta lui Bubu arată fiecare lac de sus, cu forma lui: găsește-l jos, în căldare, și atinge-l.',
-        fact: 'Căldarea e o groapă mare săpată de un ghețar care a stat aici acum mii de ani. Când ghețarul s-a topit, apa a umplut gropile și s-au făcut lacurile glaciare. Parângul are zeci de astfel de lacuri.',
+        text: 'De pe potecă se vede o căldare: o vale rotundă, ca un castron uriaș, cu lacuri mici pe fund. Harta lui Bubu arată fiecare lac de sus: găsește-l jos și atinge-l.',
+        fact: 'Căldarea a fost săpată de un ghețar, un râu uriaș de gheață, acum multe mii de ani. Când s-a topit, apa a umplut gropile: așa s-au făcut lacurile glaciare.',
       },
     },
     {
@@ -96,7 +96,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-podetul',
         title: 'Podețul',
-        text: 'Poteca trece un pârâu pe un podeț de lemn, dar apele de primăvară i-au luat câteva scânduri. Ajut-o pe Bubu să-l repare: pune scânduri noi și bate cuiele.',
+        text: 'Poteca trece peste un pârâu pe un podeț, un pod mic de lemn. Apele de primăvară i-au luat câteva scânduri: pune scânduri noi și bate cuiele.',
         holes: 4,
         fact: 'Podețele de pe potecile de munte sunt reparate de salvamontiști și de voluntari. Dacă vezi o scândură ruptă sau un marcaj șters, poți să-i anunți la cabană.',
       },
@@ -108,8 +108,8 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-stampila',
         title: 'Ștampila potrivită',
-        text: 'La Cabana Groapa Seacă, pe tejghea stau ștampilele locurilor din Parâng. Cabanierul îți dă indicii: pune deoparte ștampilele care nu se potrivesc, iar pe cea rămasă apas-o în carnetul lui Bubu.',
-        fact: 'Pe lângă Cabana Groapa Seacă trece Transalpina, cel mai înalt drum asfaltat din România: urcă până la 2145 m, în Pasul Urdele. Iarna drumul e închis, acoperit de zăpadă.',
+        text: 'La Cabana Groapa Seacă sunt ștampilele locurilor din Parâng. Cabanierul îți dă indicii: dă deoparte ștampilele care nu se potrivesc, iar pe cea rămasă pune-o în carnetul lui Bubu.',
+        fact: 'Pe lângă cabană trece Transalpina, cel mai înalt drum asfaltat din România: urcă până la 2145 m. Iarna e închisă, pentru că o acoperă zăpada.',
       },
     },
     'zanoaga-stanei': {
@@ -127,7 +127,7 @@ export const PARANG_MISSIONS = {
         id: 'parang-oglinda',
         title: 'Oglinda lacului',
         text: 'Lacul Mândra e atât de liniștit încât muntele se vede în apă, cu susul în jos. Dar oglinda are goluri: completeaz-o!',
-        fact: 'Lacul Mândra e cel mai înalt lac din Munții Parâng. E un lac glaciar: s-a format într-o groapă săpată de un ghețar, demult, iar apa lui e limpede și rece toată vara.',
+        fact: 'Lacul Mândra e cel mai înalt lac din Munții Parâng. E un lac glaciar: stă într-o groapă săpată demult de un ghețar, iar apa lui e rece toată vara.',
       },
     },
     'saua-gruiu': {
@@ -135,7 +135,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-indicatorul',
         title: 'Indicatorul de la șa',
-        text: 'La șa, potecile se despart. Pe stâlp sunt săgeți cu locul unde duce fiecare potecă, marcajul ei și cât durează drumul. Răspunde la întrebările lui Bubu atingând săgeata potrivită.',
+        text: 'La șa, locul cel mai jos dintre două vârfuri, potecile se despart. Fiecare săgeată arată unde duce poteca, ce marcaj are și cât durează drumul. Atinge săgeata potrivită.',
         fact: 'Pe indicatoarele de munte timpul e socotit pentru un drumeț obișnuit, fără pauze. Marcajul desenat pe săgeată e cel pe care îl urmezi apoi pe copaci și pe pietre.',
       },
     },
@@ -145,7 +145,7 @@ export const PARANG_MISSIONS = {
         id: 'parang-cat-de-sus',
         title: 'Cât de sus suntem?',
         text: 'Bubu a urcat pe Parângu Mare, la 2519 m! Oare cât de sus e, față de cele mai înalte vârfuri din România? Pune fiecare nume pe muntele lui.',
-        fact: 'Cele mai înalte trei vârfuri din România sunt în Munții Făgăraș: Moldoveanu (2544 m), Negoiu (2535 m) și Viștea Mare (2527 m). Imediat după ele vine Parângu Mare, cel mai înalt vârf din afara Făgărașului.',
+        fact: 'Cele mai înalte trei vârfuri din România sunt în Munții Făgăraș: Moldoveanu, Negoiu și Viștea Mare. Imediat după ele vine Parângu Mare.',
       },
     },
     carja: {
