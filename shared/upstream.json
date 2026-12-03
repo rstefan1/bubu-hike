@@ -1,7 +1,7 @@
 {
   "source": "bubu-train",
   "path": "../bubu-train",
-  "commit": "a2627f6b47b95ccd6a43bfea6d7e8e9261dce3ca",
+  "commit": "0fa588d53113cd68cec5a7156107c36be1164be7",
   "files": [
     "shared/assets/bubu.webp",
     "shared/assets/favicon.ico",
@@ -74,6 +74,7 @@
     "shared/js/ui/chapter-screens.js",
     "shared/js/ui/dom.js",
     "shared/js/ui/hud.js",
+    "shared/js/ui/icons.js",
     "shared/js/ui/mission-hud.js",
     "shared/js/ui/panel.js",
     "shared/js/ui/screens.js",
