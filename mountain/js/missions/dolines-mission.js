@@ -14,6 +14,7 @@
  * place), fact.
  */
 
+import { fillCircle } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
 import { shuffled } from './kit/shuffle.js';
@@ -151,20 +152,41 @@ export function drawDoline(c, x, y, w) {
   // the rim: light grass, with a soft shadow round it
   ring(x, y + 3, w / 2 + 12, h / 2 + 8, 'rgba(40,70,25,0.25)');
   ring(x, y, w / 2 + 10, h / 2 + 7, '#a6d477');
-  // the walls of the funnel, darker and darker, each step a little lower
-  // (the far wall shows, the near one is hidden behind the rim)
-  const steps = ['#5f9a3f', '#4c8233', '#3c6a29', '#2e5420'];
-  steps.forEach((colour, i) => {
-    const k = 1 - i * 0.22;
-    ring(x, y + h * 0.1 * i, (w / 2) * k, (h / 2) * k * 0.92, colour);
-  });
-  // the light on the far wall, as a crescent at the top
-  c.fillStyle = 'rgba(200,235,150,0.35)';
+  // the walls of the funnel: a smooth slope from sunny grass at the far rim
+  // down into the shadow at the bottom (the near wall is hidden behind the rim)
+  const funnel = c.createRadialGradient(x, y + h * 0.3, w * 0.04, x, y + h * 0.05, w * 0.52);
+  funnel.addColorStop(0, '#1d3814');
+  funnel.addColorStop(0.35, '#33602a');
+  funnel.addColorStop(0.75, '#5a9440');
+  funnel.addColorStop(1, '#7fb85a');
+  ring(x, y, w / 2, h / 2 * 0.95, /** @type {any} */ (funnel));
+  // the shade of the near rim falling on the far wall
+  c.save();
   c.beginPath();
-  c.ellipse(x, y, w / 2 - 2, h / 2 - 2, 0, Math.PI * 1.08, Math.PI * 1.92);
-  c.ellipse(x, y + h * 0.12, w * 0.4, h * 0.32, 0, Math.PI * 1.9, Math.PI * 1.1, true);
-  c.closePath();
+  c.ellipse(x, y, w / 2, h / 2 * 0.95, 0, 0, Math.PI * 2);
+  c.clip();
+  c.fillStyle = 'rgba(20,40,10,0.35)';
+  c.beginPath();
+  c.ellipse(x, y + h * 0.5, w * 0.52, h * 0.32, 0, 0, Math.PI * 2);
   c.fill();
+  // grass and a few flowers growing on the sunny far wall
+  c.strokeStyle = 'rgba(150,200,100,0.6)';
+  c.lineWidth = 2;
+  c.beginPath();
+  for (let k = 0; k < 14; k++) {
+    const a = Math.PI * (1.08 + 0.84 * ((k * 0.618) % 1));
+    const r = 0.62 + 0.3 * ((k * 0.382) % 1);
+    const gx = x + Math.cos(a) * (w / 2) * r;
+    const gy = y + Math.sin(a) * (h / 2) * r;
+    c.moveTo(gx, gy + 3);
+    c.lineTo(gx + 1.5, gy - 4);
+  }
+  c.stroke();
+  c.restore();
+  for (const [a, col] of [[1.25, '#f5f0ff'], [1.55, '#ffd23f'], [1.8, '#c792ea']]) {
+    c.fillStyle = /** @type {string} */ (col);
+    fillCircle(c, x + Math.cos(Math.PI * /** @type {number} */ (a)) * w * 0.36, y + Math.sin(Math.PI * /** @type {number} */ (a)) * h * 0.34, 2.6);
+  }
   // the bottom: dark, with stones of limestone where the water sinks
   const by = y + h * 0.3;
   ring(x, by, w * 0.15, h * 0.13, '#22401a');
