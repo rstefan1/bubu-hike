@@ -20,6 +20,8 @@ import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
+import { drawStone, drawTuft } from '../gfx/scenery.js';
+import { drawFlowerClump, toneOf } from '../world/biomes/summer.js';
 import { HikeScene } from './kit/hike-scene.js';
 
 const W = 1000;
@@ -131,38 +133,125 @@ export class BootsMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    c.fillStyle = '#8fb46e';
+    c.fillStyle = '#86b25e';
     c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
-    c.fillStyle = 'rgba(255,255,255,0.08)';
-    for (let i = 0; i < 40; i++) c.fillRect(r.left + ((i * 211) % (r.right - r.left)), r.top + ((i * 137) % (r.bottom - r.top)), 6, 18);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
-    // the boot, seen from above: the sole's edge, the leather, the tongue
-    c.fillStyle = '#3b2b20';
+    const t = this.time;
+    const box = this.visible();
+    drawGroundFromAbove(c, box, t);
+    // the boot, seen from above: the shadow, the rubber sole with its lugs
+    c.fillStyle = 'rgba(20,35,10,0.35)';
+    c.beginPath();
+    c.ellipse(BX + 16, 380, 206, 272, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#2b2622';
     c.beginPath();
     c.ellipse(BX, 360, 200, 270, 0, 0, Math.PI * 2);
     c.fill();
-    c.fillStyle = '#8a5a34';
+    c.fillStyle = '#4a423b';
+    for (let k = 0; k < 28; k++) {
+      const a = (k / 28) * Math.PI * 2;
+      c.beginPath();
+      c.ellipse(BX + Math.cos(a) * 188, 360 + Math.sin(a) * 258, 9, 6, a, 0, Math.PI * 2);
+      c.fill();
+    }
+    // the leather upper: brown, lit from the left, its seams stitched
+    const leather = c.createLinearGradient(BX - 190, 0, BX + 190, 0);
+    leather.addColorStop(0, '#b27a46');
+    leather.addColorStop(0.5, '#8f5a2f');
+    leather.addColorStop(1, '#5e3a1c');
+    c.fillStyle = leather;
     c.beginPath();
     c.moveTo(BX - 170, 600);
     c.quadraticCurveTo(BX - 190, 240, BX - 120, 70);
     c.lineTo(BX + 120, 70);
     c.quadraticCurveTo(BX + 190, 240, BX + 170, 600);
+    c.quadraticCurveTo(BX, 650, BX - 170, 600);
     c.closePath();
     c.fill();
-    fillRoundRect(c, BX - 55, 40, 110, 520, 40, '#a8743f');
-    // the red collar at the top
+    // the suede toe cap, darker, with its stitched edge (within the upper)
+    c.save();
+    c.beginPath();
+    c.moveTo(BX - 170, 600);
+    c.quadraticCurveTo(BX - 190, 240, BX - 120, 70);
+    c.lineTo(BX + 120, 70);
+    c.quadraticCurveTo(BX + 190, 240, BX + 170, 600);
+    c.quadraticCurveTo(BX, 650, BX - 170, 600);
+    c.clip();
+    c.fillStyle = '#6e4526';
+    c.beginPath();
+    c.moveTo(BX - 172, 560);
+    c.quadraticCurveTo(BX, 500, BX + 172, 560);
+    c.lineTo(BX + 168, 610);
+    c.quadraticCurveTo(BX, 640, BX - 168, 610);
+    c.closePath();
+    c.fill();
+    c.restore();
+    c.strokeStyle = 'rgba(255,230,190,0.55)';
+    c.lineWidth = 2.5;
+    c.setLineDash([7, 6]);
+    c.beginPath();
+    c.moveTo(BX - 166, 552);
+    c.quadraticCurveTo(BX, 492, BX + 166, 552);
+    c.moveTo(BX - 156, 590);
+    c.quadraticCurveTo(BX - 176, 260, BX - 110, 90);
+    c.moveTo(BX + 156, 590);
+    c.quadraticCurveTo(BX + 176, 260, BX + 110, 90);
+    c.stroke();
+    c.setLineDash([]);
+    // the padded tongue, lighter, with its own seams and a little badge
+    const tongue = c.createLinearGradient(BX - 55, 0, BX + 55, 0);
+    tongue.addColorStop(0, '#c48a52');
+    tongue.addColorStop(1, '#94602f');
+    fillRoundRect(c, BX - 55, 40, 110, 520, 40, /** @type {any} */ (tongue));
+    c.strokeStyle = 'rgba(80,45,15,0.35)';
+    c.lineWidth = 2;
+    for (let y = 120; y < 540; y += 26) {
+      c.beginPath();
+      c.moveTo(BX - 44, y);
+      c.quadraticCurveTo(BX, y + 6, BX + 44, y);
+      c.stroke();
+    }
+    // the padded red collar at the top, quilted
     fillRoundRect(c, BX - 135, 50, 270, 46, 20, '#b23a2a');
+    fillRoundRect(c, BX - 135, 50, 270, 16, 12, '#d14a38');
+    c.strokeStyle = 'rgba(80,15,10,0.4)';
+    c.lineWidth = 2;
+    for (let x = BX - 110; x <= BX + 110; x += 36) {
+      c.beginPath();
+      c.moveTo(x, 54);
+      c.lineTo(x, 92);
+      c.stroke();
+    }
+    fillRoundRect(c, BX - 26, 18, 52, 40, 8, '#2f5a46');
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.moveTo(BX - 14, 48);
+    c.lineTo(BX - 2, 28);
+    c.lineTo(BX + 4, 38);
+    c.lineTo(BX + 8, 32);
+    c.lineTo(BX + 16, 48);
+    c.closePath();
+    c.fill();
     // the eyelets
     for (let row = 0; row < this.rows; row++) {
       for (let side = 0; side < 2; side++) {
         const e = this.eyelet(side, row);
         const wrong = this.wrong && this.wrong.side === side && this.wrong.row === row && this.wrong.t < 0.8;
-        c.fillStyle = wrong ? '#e53935' : '#c8ccd0';
+        // a brass eyelet: a ring with a bright edge, dark inside
+        c.fillStyle = 'rgba(40,20,5,0.35)';
+        fillCircle(c, e.x + 2, e.y + 3, 19);
+        c.fillStyle = wrong ? '#e53935' : '#c9a24a';
         fillCircle(c, e.x, e.y, 18);
-        c.fillStyle = '#2b2f33';
+        c.fillStyle = wrong ? '#ff8a80' : '#f2d78a';
+        c.beginPath();
+        c.arc(e.x, e.y, 15, Math.PI * 0.9, Math.PI * 1.6);
+        c.arc(e.x, e.y, 11, Math.PI * 1.6, Math.PI * 0.9, true);
+        c.fill();
+        c.fillStyle = '#2b2018';
         fillCircle(c, e.x, e.y, 9);
         if (row === this.nextRow && !this.laced(side, row)) {
           // the empty eyelets of the next row glow: that is where the lace goes
@@ -182,14 +271,17 @@ export class BootsMission extends HikeScene {
     const piece = (s0, r0, s1, r1) => {
       const a = this.eyelet(s0, r0);
       const b = this.eyelet(s1, r1);
-      for (const [colour, width] of [['#a87f0a', 14], ['#f2c014', 9]]) {
+      for (const [colour, width, dash] of [['#a87f0a', 14, 0], ['#f2c014', 9, 0], ['#ffe27a', 3, 1]]) {
         c.strokeStyle = /** @type {string} */ (colour);
         c.lineWidth = /** @type {number} */ (width);
+        // the braid of the lace: short light strokes along it
+        c.setLineDash(dash ? [6, 6] : []);
         c.beginPath();
         c.moveTo(a.x, a.y);
         c.lineTo(b.x, b.y);
         c.stroke();
       }
+      c.setLineDash([]);
     };
     piece(0, 0, 1, 0);
     for (const q of this.path) if (q.row > 0) piece(1 - q.side, q.row - 1, q.side, q.row);
@@ -217,14 +309,73 @@ export class BootsMission extends HikeScene {
       }
     }
     // Bubu watches, sitting on a rock on the left
-    c.fillStyle = '#7f858b';
-    c.beginPath();
-    c.ellipse(170, 560, 120, 50, 0, Math.PI, 0);
-    c.fill();
+    drawStone(c, 170, 572, 250, 110, { tone: 'granite', moss: true });
     drawBubu(c, 170, 470, 160, Math.sin(this.time * 1.5) * 0.05);
     c.save();
     c.translate(170, 470);
     drawMountainHat(c, 160);
     c.restore();
+  }
+}
+
+/**
+ * The ground of the summit, seen from above: short alpine grass in two
+ * greens, pebbles and flat stones, lichens, little flowers and tufts
+ * stirring in the wind.
+ * @param {CanvasRenderingContext2D} c
+ * @param {{left: number, right: number, top: number, bottom: number}} box
+ * @param {number} t
+ */
+function drawGroundFromAbove(c, box, t) {
+  const L = box.left - 10;
+  const R = box.right + 10;
+  const T = box.top - 10;
+  const B = box.bottom + 10;
+  const g = c.createRadialGradient(BX, 320, 100, BX, 320, Math.max(R - L, B - T) * 0.7);
+  g.addColorStop(0, '#9ccb6c');
+  g.addColorStop(1, '#6a9c48');
+  c.fillStyle = g;
+  c.fillRect(L, T, R - L, B - T);
+  // blades of grass seen from above: short strokes in two greens, all over
+  c.lineCap = 'round';
+  c.lineWidth = 2.5;
+  for (let k = 0; k < 600; k++) {
+    const x = L + ((k * 0.618034) % 1) * (R - L);
+    const y = T + ((k * 0.414214) % 1) * (B - T);
+    const a = k * 2.4;
+    c.strokeStyle = k % 3 ? 'rgba(60,110,40,0.35)' : 'rgba(210,240,150,0.4)';
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8);
+    c.stroke();
+  }
+  // pebbles and flat stones, with lichen
+  for (let k = 0; k < 30; k++) {
+    const x = L + ((k * 0.7548777) % 1) * (R - L);
+    const y = T + ((k * 0.5698403) % 1) * (B - T);
+    if (Math.abs(x - BX) < 230 && y > 60 && y < 650) continue;
+    const r = 6 + (k % 5) * 5;
+    c.fillStyle = 'rgba(30,40,20,0.3)';
+    c.beginPath();
+    c.ellipse(x + 3, y + 4, r * 1.3, r, k, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = k % 3 ? '#a9aba6' : '#c3c1b8';
+    c.beginPath();
+    c.ellipse(x, y, r * 1.3, r, k, 0, Math.PI * 2);
+    c.fill();
+    if (k % 4 === 0) {
+      c.fillStyle = 'rgba(220,200,80,0.7)';
+      fillCircle(c, x - r * 0.3, y - r * 0.2, r * 0.35);
+    }
+  }
+  // tufts and flowers
+  for (let k = 0; k < 70; k++) {
+    const x = L + ((k * 0.381966 + 0.1) % 1) * (R - L);
+    const y = T + 30 + ((k * 0.2360679) % 1) * (B - T);
+    if (Math.abs(x - BX) < 220 && y > 40 && y < 660) continue;
+    if (Math.abs(x - 170) < 140 && Math.abs(y - 520) < 110) continue;
+    const sway = Math.sin(t * 1.8 + k) * 2;
+    if (k % 4 === 0) drawFlowerClump(c, x + sway, y, 18, toneOf(k));
+    else drawTuft(c, x, y, 14, sway);
   }
 }
