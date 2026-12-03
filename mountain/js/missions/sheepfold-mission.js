@@ -31,8 +31,17 @@ import { TrailStopsMission } from './kit/trail-stops.js';
  * @property {string} why      why the others are not
  */
 
-/** The sheep of a place: offsets from it (x, a little up the slope), size, facing. */
-const FLOCK = [[40, -30, 100, false], [150, -46, 96, true], [250, -24, 104, false], [330, -50, 92, true], [200, 10, 100, false], [90, 14, 96, true]];
+/**
+ * The sheep of a place: offsets from it (x, and y from the trail's middle:
+ * negative is the grass just behind the trail, positive the meadow in front
+ * of it), size, facing. Sorted from the back to the front, so that a sheep
+ * in front covers the ones behind. The grass behind a sloping trail reaches
+ * only a little above it (trail.js: HALF + 14), so nothing stands higher
+ * than BEHIND, or on a slope it would hang in the air above the hillside.
+ */
+const FLOCK = [[150, -18, 92, true], [330, -16, 90, true], [40, -14, 96, false], [250, 44, 104, false], [90, 58, 98, true], [200, 70, 100, false]];
+/** Where something stands just behind the trail: its far edge, on the grass. */
+const BEHIND = -14;
 
 export class SheepfoldMission extends TrailStopsMission {
   /**
@@ -119,22 +128,22 @@ export class SheepfoldMission extends TrailStopsMission {
     const across = spec.kind === 'flock' && !spot.data.calm;
     for (const [dx, dy, size, flip] of FLOCK) {
       const sx = x + 60 + /** @type {number} */ (dx);
-      const gy = this.groundY(sx) + (across ? /** @type {number} */ (dy) * 0.3 + 6 : /** @type {number} */ (dy) - 70);
+      const gy = this.groundY(sx) + (across ? /** @type {number} */ (dy) * 0.3 + 6 : /** @type {number} */ (dy));
       drawSheep(c, sx, gy, /** @type {number} */ (size), { flip: /** @type {boolean} */ (flip), t: t + /** @type {number} */ (dx) });
     }
     if (spec.kind === 'lamb') {
       // the lamb, close to the trail, then going back to its mother
       const lx = x + (spot.data.calm ? 120 + Math.min(80, spot.t * 60) : 40);
-      drawSheep(c, lx, this.groundY(lx) - (spot.data.calm ? 40 : 4), 58, { flip: !spot.data.calm, t: t * 2 });
+      drawSheep(c, lx, this.groundY(lx) + (spot.data.calm ? BEHIND : 4), 58, { flip: !spot.data.calm, t: t * 2 });
     }
     // the dogs: lying calm, or standing and barking
     const dogX = x + 10;
     drawSheepdog(c, dogX, this.groundY(dogX) - 6, 130, { flip: false, alert });
     if (spec.kind !== 'lamb') {
       const d2 = x + 400;
-      drawSheepdog(c, d2, this.groundY(d2) - 40, 120, { flip: true, alert: alert * 0.8 });
+      drawSheepdog(c, d2, this.groundY(d2) + BEHIND, 120, { flip: true, alert: alert * 0.8 });
     }
-    if (spec.kind === 'shepherd') drawShepherd(c, x + 300, this.groundY(x + 300) - 60, spot.data.calm ? 1 : 0, t);
+    if (spec.kind === 'shepherd') drawShepherd(c, x + 300, this.groundY(x + 300) + BEHIND, spot.data.calm ? 1 : 0, t);
   }
 
   /** @param {CanvasRenderingContext2D} c */
