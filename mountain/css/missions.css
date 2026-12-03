@@ -70,6 +70,9 @@
   color: #9a8f7c;
 }
 .hike-order li.is-filled { border-style: solid; border-color: var(--green); color: var(--ink); background: #e9f7ee; }
+.hike-order li.is-current { border-style: solid; border-color: var(--gold); color: var(--ink); background: #fff6d6; }
+/* the steps of a mission done one after the other (the chairlift): done, now, next */
+.hike-steps li.is-filled::after { content: " ✓"; color: var(--green); }
 
 /* a column panel at the side of the scene would hide it on phones: the
    panels stay at the bottom, and get tighter where the screen is low */
