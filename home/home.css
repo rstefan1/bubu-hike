@@ -198,7 +198,7 @@ body {
   text-decoration: none;
   box-shadow: 0 5px 0 #5a3a1e, 0 10px 18px rgba(20, 40, 20, .3);
 }
-.gear-link-icon { font-size: 34px; line-height: 1; }
+.gear-link-icon { flex: none; width: 42px; height: 42px; }
 .gear-link-words { display: flex; flex-direction: column; line-height: 1.15; }
 .gear-link-words strong { font-size: 21px; font-weight: 800; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
 .gear-link-words span { font-size: 15px; font-weight: 700; color: #ffe9c4; }
@@ -209,7 +209,7 @@ body {
 @media (orientation: landscape) and (max-height: 520px) {
   .home-gear { margin-top: 12px; }
   .gear-link { padding: 4px 16px 6px 10px; gap: 8px; }
-  .gear-link-icon { font-size: 24px; }
+  .gear-link-icon { width: 30px; height: 30px; }
   .gear-link-words strong { font-size: 16px; }
   .gear-link-words span { font-size: 12px; }
 }

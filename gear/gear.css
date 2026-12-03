@@ -72,7 +72,8 @@ body.gear {
   cursor: pointer;
   box-shadow: 0 3px 0 #e6dcc4;
 }
-.tool-emoji { font-size: 28px; line-height: 1; }
+.tool-emoji { display: block; width: 34px; height: 34px; }
+.tool-emoji svg { display: block; width: 100%; height: 100%; }
 .tool[aria-selected="true"] { border-color: var(--gold); background: #fff6d6; box-shadow: 0 3px 0 #d9a91f; }
 .tool:focus-visible, .choice:focus-visible { outline: 4px solid var(--station-blue); outline-offset: 2px; }
 
@@ -154,7 +155,7 @@ body.gear {
 @media (max-width: 520px) {
   .tools { gap: 5px; }
   .tool { min-height: 62px; font-size: 14px; }
-  .tool-emoji { font-size: 24px; }
+  .tool-emoji { width: 30px; height: 30px; }
   .choices { gap: 7px; }
   .choice { min-width: 66px; min-height: 54px; border-width: 3px; }
   .choice.swatch-choice { width: 44px; height: 44px; }
@@ -183,7 +184,7 @@ body.gear {
   .workshop-where { margin: 4px 0 0; font-size: 12px; }
   .tools { gap: 5px; margin-bottom: 8px; }
   .tool { min-height: 0; padding: 4px 2px 3px; font-size: 13px; box-shadow: 0 2px 0 #e6dcc4; }
-  .tool-emoji { font-size: 20px; }
+  .tool-emoji { width: 24px; height: 24px; }
   .tool-panel { gap: 8px; padding: 8px 6px; }
   .choice-label { font-size: 14px; }
   .choices { gap: 6px; }

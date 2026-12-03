@@ -28,11 +28,11 @@ import { BREEDS } from '../mountain/js/hiker/dog-breeds.js';
 
 const workshop = /** @type {HTMLElement} */ (document.getElementById('workshop'));
 
-/** The tabs: what is chosen in each, and where it is seen. */
+/** The tabs: what is chosen in each, its drawing (SVG shapes) and where it is seen. */
 const TABS = [
-  { id: 'pack', icon: '🎒', label: 'Rucsacul', where: 'Rucsacul copilului (Apuseni) și al lui Bubu (Parâng, Retezat)' },
-  { id: 'hat', icon: '👒', label: 'Pălăria', where: 'Pălăria lui Bubu, pe creasta Parângului' },
-  { id: 'dog', icon: '🐾', label: 'Cățelul', where: 'Bujor, cățelul lui Bubu, în Munții Retezat' },
+  { id: 'pack', icon: '<rect x="9" y="9" width="22" height="26" rx="6" fill="#d7372d"/><path d="M14 9a6 6 0 0 1 12 0" fill="none" stroke="#8a2a20" stroke-width="3"/><rect x="11" y="7" width="18" height="8" rx="4" fill="#a82920"/><rect x="13" y="21" width="14" height="10" rx="3" fill="#a82920"/><rect x="17" y="23" width="6" height="2" rx="1" fill="#f2c230"/>', label: 'Rucsacul', where: 'Rucsacul copilului (Apuseni) și al lui Bubu (Parâng, Retezat)' },
+  { id: 'hat', icon: '<ellipse cx="20" cy="27" rx="17" ry="5" fill="#577040"/><path d="M10 27q0-15 10-15t10 15z" fill="#6f8c50"/><path d="M17 12q3 3 6 0" fill="#577040"/><rect x="10" y="22" width="20" height="3.5" fill="#c62828"/><circle cx="26" cy="23.5" r="2.4" fill="#f6f4ec"/><circle cx="26" cy="23.5" r="1" fill="#e0b52c"/>', label: 'Pălăria', where: 'Pălăria lui Bubu, pe creasta Parângului' },
+  { id: 'dog', icon: '<g fill="#8a5a33"><ellipse cx="20" cy="27" rx="8" ry="7"/><ellipse cx="10" cy="17" rx="3.5" ry="4.5"/><ellipse cx="16.5" cy="11" rx="3.5" ry="4.5"/><ellipse cx="23.5" cy="11" rx="3.5" ry="4.5"/><ellipse cx="30" cy="17" rx="3.5" ry="4.5"/></g>', label: 'Cățelul', where: 'Bujor, cățelul lui Bubu, în Munții Retezat' },
 ];
 
 let tab = 'pack';
@@ -278,6 +278,18 @@ function change(next) {
   drawPicture();
 }
 
+/**
+ * A tab's picture: a small drawing (never an emoji, which looks different,
+ * or is missing, on every system). The SVG is one of the fixed drawings of
+ * TABS: no text from outside goes into it.
+ * @param {string} shapes  the SVG shapes, in a 40 × 40 box
+ */
+function tabIcon(shapes) {
+  const span = el('span', { class: 'tool-emoji', 'aria-hidden': 'true' });
+  span.innerHTML = `<svg viewBox="0 0 40 40" focusable="false">${shapes}</svg>`;
+  return span;
+}
+
 const tabs = TABS.map(t => el('button', {
   class: 'tool', type: 'button', role: 'tab', 'aria-selected': String(t.id === tab), 'data-tool': t.id,
   onclick: () => {
@@ -286,7 +298,7 @@ const tabs = TABS.map(t => el('button', {
     showPanel();
     drawPicture();
   },
-}, [el('span', { class: 'tool-emoji', 'aria-hidden': 'true' }, [t.icon]), el('span', {}, [t.label])]));
+}, [tabIcon(t.icon), el('span', {}, [t.label])]));
 
 /** The choices of the open tab. */
 function showPanel() {
@@ -316,7 +328,7 @@ workshop.replaceChildren(
       el('div', { class: 'tools', role: 'tablist', 'aria-label': 'Ce alegi' }, tabs),
       panel,
       saved,
-      el('div', { class: 'workshop-actions' }, [reset, el('a', { class: 'workshop-other', href: '../' }, ['🥾 La drumeții'])]),
+      el('div', { class: 'workshop-actions' }, [reset, el('a', { class: 'workshop-other', href: '../' }, ['La drumeții ▶'])]),
     ]),
   ]),
 );
