@@ -14,6 +14,7 @@ import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
+import { drawButterfly, drawCrest, drawDriftingClouds, drawHaze, drawMeadow, drawMeadowLife, drawSky, drawSparkles, drawStone, drawSun, drawTuft } from '../gfx/scenery.js';
 import { HikeScene } from './kit/hike-scene.js';
 import { shuffled } from './kit/shuffle.js';
 
@@ -141,64 +142,88 @@ export class LunchMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    const v = this.view;
-    const shore = v.y + 120 * v.k;
-    const lake = shore - 70 * v.k;
-    const g = c.createLinearGradient(0, r.top, 0, lake);
-    g.addColorStop(0, '#5aa0de');
-    g.addColorStop(1, '#d6ecf7');
-    c.fillStyle = g;
-    c.fillRect(r.left, r.top, r.right - r.left, lake - r.top);
-    // the rocky crest round the lake
-    c.fillStyle = '#8a9097';
-    c.beginPath();
-    c.moveTo(r.left, lake);
-    const n = 9;
-    for (let i = 0; i <= n; i++) {
-      const x = r.left + ((r.right - r.left) * i) / n;
-      c.lineTo(x, lake - (i % 2 ? 150 : 80) * v.k);
-    }
-    c.lineTo(r.right, lake);
-    c.closePath();
-    c.fill();
-    c.fillStyle = '#2f6f9f';
-    c.fillRect(r.left, lake, r.right - r.left, shore - lake);
-    c.fillStyle = 'rgba(255,255,255,0.3)';
-    for (let i = 0; i < 8; i++) c.fillRect(r.left + ((r.right - r.left) * i) / 8 + 20, lake + (20 + (i % 3) * 14) * v.k, 60 * v.k, 3 * v.k);
-    c.fillStyle = '#86a86a';
-    c.fillRect(r.left, shore, r.right - r.left, r.bottom - shore);
+    c.fillStyle = '#7cb153';
+    c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
-    // the flat stone the food lies on
-    c.fillStyle = '#8d949b';
+    const t = this.time;
+    const box = this.visible();
+    const L = box.left - 10;
+    const R = box.right + 10;
+    // the glacial cirque: rocky crests round a lake, a meadow with the sheep down to us
+    drawSky(c, L, R, box.top, 60, 'day');
+    drawSun(c, R - 160, Math.max(box.top + 70, -80), 32);
+    drawDriftingClouds(c, L, R, box.top, t, { count: 4, band: 60 });
+    drawCrest(c, L, R, 70, 230, { seed: 5, snow: true, step: 190 });
+    drawHaze(c, L, R, -80, 60);
+    drawCrest(c, L, R, 80, 120, { seed: 11, lit: '#a3b88f', shade: '#7f9a72', step: 150 });
+    // the lake, with the crest mirrored in it and sparkles
+    const lake = c.createLinearGradient(0, 50, 0, 120);
+    lake.addColorStop(0, '#3e7fb8');
+    lake.addColorStop(1, '#2a6496');
+    c.fillStyle = lake;
     c.beginPath();
-    c.ellipse(345, 350, 340, 210, 0, 0, Math.PI * 2);
+    c.moveTo(L, 62);
+    for (let x = L; x <= R; x += 30) c.lineTo(x, 56 + 4 * Math.sin(x / 70));
+    c.lineTo(R, 124);
+    c.lineTo(L, 124);
+    c.closePath();
     c.fill();
-    c.fillStyle = '#a3a9ae';
+    // the crest's light mirrored at the far edge of the water
+    const mirror = c.createLinearGradient(0, 58, 0, 96);
+    mirror.addColorStop(0, 'rgba(190,210,225,0.55)');
+    mirror.addColorStop(1, 'rgba(190,210,225,0)');
+    c.fillStyle = mirror;
+    c.fillRect(L, 58, R - L, 38);
+    drawSparkles(c, (L + R) / 2, 90, (R - L) / 2, 22, t, 18);
+    // the shore and the meadow
+    drawMeadow(c, L, R, x => 118 + 5 * Math.sin(x / 90), { colours: ['#a8d474', '#86bd57', '#5e9a3f'], bottom: H });
+    for (const [x, w, h] of [[-60, 70, 34], [120, 46, 22], [700, 60, 30], [980, 80, 40], [560, 34, 16]]) drawStone(c, x, 130, w, h, { tone: 'granite', moss: true });
+    // the sheepfold far on the shore, and the sheep grazing
+    drawSheepfold(c, 640, 120);
+    for (const [x, y, s, dir] of [[480, 150, 0.7, 1], [540, 160, 0.8, -1], [760, 150, 0.65, 1], [70, 160, 0.75, -1], [-140, 150, 0.7, 1], [1060, 160, 0.8, -1]]) drawSheep(c, x, y, s, dir, t + x);
+    drawMeadowLife(c, L, R, 150, H + 40, t, { count: 70, keep: (x, y) => ((x - 345) / 360) ** 2 + ((y - 350) / 230) ** 2 > 1 && Math.abs(x - BAG.x) > 120 });
+    drawButterfly(c, 760, 560, t, '#ffb300', 70);
+    // the flat stone the food lies on: grey granite, lit from above, with lichen and moss at its foot
+    c.fillStyle = 'rgba(30,50,20,0.3)';
     c.beginPath();
-    c.ellipse(335, 335, 315, 185, 0, 0, Math.PI * 2);
+    c.ellipse(360, 372, 345, 205, 0, 0, Math.PI * 2);
     c.fill();
+    const side = c.createLinearGradient(0, 300, 0, 560);
+    side.addColorStop(0, '#80868c');
+    side.addColorStop(1, '#5e6469');
+    c.fillStyle = side;
+    c.beginPath();
+    c.ellipse(345, 352, 340, 205, 0, 0, Math.PI * 2);
+    c.fill();
+    const top = c.createRadialGradient(260, 250, 30, 335, 335, 330);
+    top.addColorStop(0, '#c9ced2');
+    top.addColorStop(1, '#9aa1a7');
+    c.fillStyle = top;
+    c.beginPath();
+    c.ellipse(335, 332, 315, 182, 0, 0, Math.PI * 2);
+    c.fill();
+    for (const [x, y, r, col] of [[110, 300, 16, 'rgba(210,190,90,0.55)'], [560, 260, 12, 'rgba(160,180,120,0.55)'], [600, 420, 20, 'rgba(210,190,90,0.45)'], [180, 450, 10, 'rgba(230,230,220,0.6)'], [430, 200, 9, 'rgba(160,180,120,0.5)']]) {
+      c.fillStyle = /** @type {string} */ (col);
+      c.beginPath();
+      c.ellipse(/** @type {number} */ (x), /** @type {number} */ (y), /** @type {number} */ (r) * 1.5, /** @type {number} */ (r), 0.3, 0, Math.PI * 2);
+      c.fill();
+    }
+    // tufts of grass growing at its foot
+    for (let k = 0; k < 16; k++) {
+      const a = Math.PI * (0.1 + (k / 15) * 0.8);
+      drawTuft(c, 345 + Math.cos(a) * 338, 360 + Math.sin(a) * 200, 16 + (k % 3) * 5, Math.sin(t * 1.8 + k) * 2);
+    }
     // Bubu, sitting by her bag
     drawBubu(c, 870, 220, 140, Math.sin(this.time * 1.4) * 0.04);
     c.save();
     c.translate(870, 220);
     drawMountainHat(c, 140);
     c.restore();
-    // the bag: open, a little bigger each time
-    const full = this.packed / 4;
-    fillRoundRect(c, BAG.x - 90, BAG.y - 30, 180, 170 + full * 10, 40, '#a0522d');
-    c.fillStyle = '#5e2f17';
-    c.beginPath();
-    c.ellipse(BAG.x, BAG.y - 26, 86, 26, 0, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = '#d9b382';
-    c.lineWidth = 5;
-    c.beginPath();
-    c.moveTo(BAG.x - 60, BAG.y + 40);
-    c.lineTo(BAG.x + 60, BAG.y + 40);
-    c.stroke();
+    // the bag: a woven traistă, open, a little bigger each time
+    drawTraista(c, BAG.x, BAG.y, this.packed / 4);
     // the foods packed peek out of the bag
     this.items.forEach((it, i) => {
       if (!it.packed) return;
@@ -735,4 +760,161 @@ function drawWater(c) {
     c.lineTo(i, -45);
   }
   c.stroke();
+}
+
+/**
+ * A traistă: the woven bag of the shepherds, red with black and white
+ * bands of little diamonds, its fringe at the bottom and its strap; open,
+ * its mouth dark.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y  its mouth
+ * @param {number} full  0…1
+ */
+function drawTraista(c, x, y, full) {
+  const w = 180;
+  const h = 170 + full * 10;
+  c.fillStyle = 'rgba(30,40,20,0.3)';
+  c.beginPath();
+  c.ellipse(x + 8, y + h - 24, 100, 16, 0, 0, Math.PI * 2);
+  c.fill();
+  // the strap, behind
+  c.strokeStyle = '#8f1d1d';
+  c.lineWidth = 14;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(x - 80, y - 20);
+  c.quadraticCurveTo(x, y - 170, x + 80, y - 20);
+  c.stroke();
+  // the body, red wool
+  c.save();
+  c.beginPath();
+  c.moveTo(x - w / 2, y - 26);
+  c.lineTo(x + w / 2, y - 26);
+  c.quadraticCurveTo(x + w / 2 + 8, y + h * 0.6, x + w / 2 - 10, y + h - 30);
+  c.lineTo(x - w / 2 + 10, y + h - 30);
+  c.quadraticCurveTo(x - w / 2 - 8, y + h * 0.6, x - w / 2, y - 26);
+  c.closePath();
+  const wool = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  wool.addColorStop(0, '#a3201f');
+  wool.addColorStop(0.4, '#d23a2c');
+  wool.addColorStop(1, '#8a1a18');
+  c.fillStyle = wool;
+  c.fill();
+  c.clip();
+  // the bands: black, with white diamonds
+  for (const by of [y + 30, y + 92]) {
+    c.fillStyle = '#1e1a1a';
+    c.fillRect(x - w, by, w * 2, 26);
+    c.fillStyle = '#f4ead2';
+    for (let dx = -w / 2 + 6; dx < w / 2; dx += 22) {
+      c.beginPath();
+      c.moveTo(x + dx, by + 13);
+      c.lineTo(x + dx + 8, by + 5);
+      c.lineTo(x + dx + 16, by + 13);
+      c.lineTo(x + dx + 8, by + 21);
+      c.closePath();
+      c.fill();
+    }
+    c.fillStyle = '#f2b81f';
+    c.fillRect(x - w, by - 4, w * 2, 3);
+    c.fillRect(x - w, by + 27, w * 2, 3);
+  }
+  // the weave, fine lines
+  c.strokeStyle = 'rgba(0,0,0,0.08)';
+  c.lineWidth = 2;
+  for (let dx = -w / 2; dx < w / 2; dx += 8) {
+    c.beginPath();
+    c.moveTo(x + dx, y - 30);
+    c.lineTo(x + dx, y + h);
+    c.stroke();
+  }
+  c.restore();
+  // the fringe
+  c.strokeStyle = '#b02a22';
+  c.lineWidth = 4;
+  for (let dx = -w / 2 + 16; dx <= w / 2 - 16; dx += 10) {
+    c.beginPath();
+    c.moveTo(x + dx, y + h - 32);
+    c.lineTo(x + dx + 2, y + h - 10);
+    c.stroke();
+  }
+  // the open mouth
+  c.fillStyle = '#4a1210';
+  c.beginPath();
+  c.ellipse(x, y - 26, 86, 24, 0, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = '#1e1a1a';
+  c.lineWidth = 6;
+  c.stroke();
+}
+
+/**
+ * A sheepfold: a low hut of stone and wood with a shingle roof, a fence
+ * of poles beside it, and smoke from its chimney.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y  its foot
+ */
+function drawSheepfold(c, x, y) {
+  c.fillStyle = '#8a6a48';
+  c.fillRect(x - 40, y - 26, 80, 26);
+  c.fillStyle = '#5a3a22';
+  c.beginPath();
+  c.moveTo(x - 50, y - 24);
+  c.lineTo(x, y - 52);
+  c.lineTo(x + 50, y - 24);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#3a2412';
+  c.fillRect(x - 8, y - 16, 12, 16);
+  c.strokeStyle = '#7a5534';
+  c.lineWidth = 3;
+  c.beginPath();
+  for (let k = 0; k < 6; k++) {
+    c.moveTo(x + 50 + k * 14, y);
+    c.lineTo(x + 50 + k * 14, y - 16);
+  }
+  c.moveTo(x + 48, y - 12);
+  c.lineTo(x + 124, y - 12);
+  c.stroke();
+}
+
+/**
+ * A sheep grazing: a cloud of wool, a dark face going down to the grass
+ * and up again, thin dark legs.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y  its feet
+ * @param {number} s
+ * @param {number} dir  1 facing right, −1 left
+ * @param {number} t
+ */
+function drawSheep(c, x, y, s, dir, t) {
+  c.save();
+  c.translate(x, y);
+  c.scale(s * dir, s);
+  c.fillStyle = 'rgba(30,50,20,0.25)';
+  c.beginPath();
+  c.ellipse(0, 0, 40, 7, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#3a3030';
+  for (const lx of [-22, -10, 12, 24]) c.fillRect(lx - 2.5, -22, 5, 22);
+  c.fillStyle = '#d8d2c4';
+  for (const [dx, dy, r] of [[-22, -34, 16], [-6, -40, 18], [12, -38, 17], [24, -30, 14], [0, -26, 18], [-18, -24, 14]]) fillCircle(c, dx, dy, r);
+  c.fillStyle = '#f6f2e8';
+  for (const [dx, dy, r] of [[-20, -38, 12], [-4, -44, 13], [12, -42, 12]]) fillCircle(c, dx, dy, r);
+  const graze = (Math.sin(t * 0.7) + 1) / 2;
+  const hx = 38;
+  const hy = -32 + graze * 22;
+  c.fillStyle = '#3a3030';
+  c.beginPath();
+  c.ellipse(hx, hy, 10, 14, 0.6 + graze * 0.6, 0, Math.PI * 2);
+  c.fill();
+  c.beginPath();
+  c.ellipse(hx - 8, hy - 10, 7, 3, -0.5, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#ffffff';
+  fillCircle(c, hx + 3, hy - 5, 2);
+  c.restore();
 }
