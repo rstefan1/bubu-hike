@@ -140,7 +140,7 @@ export class MarmotsMission extends TrailStopsMission {
   result() {
     return {
       stars: starsForMistakes(this.mistakes, 2, 0),
-      text: this.mistakes === 0 ? 'Ai găsit fiecare marmotă după fluierat!' : 'Ai găsit toate marmotele santinelă!',
+      text: this.mistakes === 0 ? 'Ai găsit fiecare marmotă după fluierat!' : 'Ai găsit toate marmotele de pază!',
     };
   }
 

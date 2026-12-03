@@ -150,7 +150,7 @@ export class WindyHatMission extends TrailStopsMission {
     this.stageT += dt;
     if (this.stage === 'fly' && this.stageT > FLY) {
       this.go('search');
-      this.ctx.hud.instruct('Pălăria a zburat!', 'Vântul i-a luat pălăria lui Bubu și a dus-o printre jnepeni. Atinge jnepenii ca să te uiți sub crengi.');
+      this.ctx.hud.instruct('Pălăria a zburat!', 'Vântul i-a luat pălăria lui Bubu și a dus-o printre jnepeni, pinii mici și deși de pe creastă. Atinge-i ca să te uiți sub crengi.');
     } else if (this.stage === 'back' && this.stageT > 0.8) {
       this.hiker.hat = true;
       this.hiker.react('joy');
