@@ -478,7 +478,7 @@ export function drawStone(c, x, y, w, h, o = {}) {
 export function drawLake(c, x, y, rx, ry, t) {
   c.fillStyle = '#9a9a86';
   c.beginPath();
-  c.ellipse(x, y + 3, rx + 10, ry + 7, 0, 0, TAU);
+  c.ellipse(x, y + ry * 0.12, rx * 1.05, ry * 1.12, 0, 0, TAU);
   c.fill();
   const g = c.createRadialGradient(x, y + ry * 0.2, ry * 0.2, x, y, rx);
   g.addColorStop(0, '#1f5f9e');

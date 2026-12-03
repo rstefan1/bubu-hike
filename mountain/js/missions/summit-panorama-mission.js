@@ -21,6 +21,7 @@ import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
 import { Bujor } from '../hiker/bujor.js';
+import { drawBirds, drawCrest, drawDriftingClouds, drawHaze, drawLake, drawSky, drawSoftCloud, drawSun } from '../gfx/scenery.js';
 import { HikeScene } from './kit/hike-scene.js';
 import { shuffled } from './kit/shuffle.js';
 
@@ -163,87 +164,132 @@ export class SummitPanoramaMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    const v = this.view;
-    const y = (/** @type {number} */ n) => v.y + n * v.k;
-    const g = c.createLinearGradient(0, r.top, 0, y(330));
-    g.addColorStop(0, '#6aa6e0');
-    g.addColorStop(1, '#ffd6a0');
-    c.fillStyle = g;
-    c.fillRect(r.left, r.top, r.right - r.left, y(330) - r.top);
-    c.fillStyle = '#6f7d72';
-    c.fillRect(r.left, y(330), r.right - r.left, r.bottom - y(330));
+    c.fillStyle = '#5f7a5c';
+    c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
-    // the rising sun, over the Parâng
-    c.fillStyle = '#ffe08a';
-    fillCircle(c, 930, 200, 34);
-    // the Parâng, far away: a pale blue crest on the horizon
-    c.fillStyle = '#a8b8d8';
+    const t = this.time;
+    const box = this.visible();
+    const L = box.left - 10;
+    const R = box.right + 10;
+    // the morning sky, the sun rising over the Parâng, a few birds
+    drawSky(c, L, R, box.top, 330, 'morning');
+    drawSun(c, 930, 200, 34, '#ffe08a');
+    drawDriftingClouds(c, L, R, box.top, t, { count: 4, band: 90, tone: '#fff6ea' });
+    drawBirds(c, L, R, Math.max(box.top + 60, 60), t, 3);
+    // the Parâng, far away: a pale blue crest on the horizon, in the haze
+    c.fillStyle = '#a9b8d6';
     c.beginPath();
     c.moveTo(640, 290);
-    for (const [px, py] of [[700, 250], [760, 262], [820, 222], [880, 248], [940, 230], [1000, 262], [3000, 290]]) c.lineTo(px, py);
-    c.lineTo(3000, 330);
+    for (const [px, py] of [[700, 250], [760, 262], [820, 222], [880, 248], [940, 230], [1000, 262], [1100, 240], [1200, 266], [R, 280]]) c.lineTo(px, py);
+    c.lineTo(R, 330);
     c.lineTo(640, 330);
     c.closePath();
     c.fill();
-    // the near ridges of the Retezat
-    c.fillStyle = '#7d8590';
-    c.beginPath();
-    c.moveTo(-3000, 400);
-    c.lineTo(-3000, 300);
-    c.lineTo(60, 330);
-    // Vârful Retezat, its top cut off
-    c.lineTo(170, 150);
-    c.lineTo(250, 145);
-    c.lineTo(340, 330);
-    // the pointed peak
-    c.lineTo(470, 190);
-    c.lineTo(560, 330);
-    c.lineTo(700, 320);
-    c.lineTo(3000, 340);
-    c.lineTo(3000, 400);
-    c.closePath();
-    c.fill();
-    c.fillStyle = '#939aa4';
-    c.beginPath();
-    c.moveTo(170, 150);
-    c.lineTo(250, 145);
-    c.lineTo(220, 240);
-    c.closePath();
-    c.fill();
-    // the cirque below, and its lakes
-    c.fillStyle = '#5f7a5c';
-    c.beginPath();
-    c.moveTo(-3000, 400);
-    c.quadraticCurveTo(450, 330, 3000, 400);
-    c.lineTo(3000, 620);
-    c.lineTo(-3000, 620);
-    c.closePath();
-    c.fill();
-    for (const id of ['bucura', 'lia', 'ana']) {
-      const s = SIGHTS[/** @type {'bucura' | 'lia' | 'ana'} */ (id)];
-      const shake = this.wrong === id && this.wrongT < 0.45 ? Math.sin(this.wrongT * 40) * 5 : 0;
-      c.fillStyle = '#3b78b0';
-      c.beginPath();
-      c.ellipse(s.x + shake, s.y, s.rx * 0.9, s.ry * 0.75, 0, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = 'rgba(255,255,255,0.3)';
-      c.fillRect(s.x - s.rx * 0.4 + shake, s.y - 3, s.rx * 0.5, 4);
+    drawHaze(c, L, R, 200, 330, '255,236,214');
+    // a sea of clouds lying in the valleys between
+    for (let k = 0; k < 7; k++) {
+      const x = ((k * 230 + t * 6) % (R - L + 400)) + L - 200;
+      drawSoftCloud(c, x, 318 + (k % 2) * 8, 0.7, '#fff8ee');
     }
-    // the summit rock in front, its cross, Bubu with her hat and Bujor
-    c.fillStyle = '#5a5e66';
+    // more crests of the Retezat on the left, a little farther (the right is left open: the Parâng is to be found there)
+    c.save();
+    c.beginPath();
+    c.rect(L, box.top, 60 - L, 600);
+    c.clip();
+    drawCrest(c, L, R, 360, 150, { seed: 17, snow: true, step: 160, lit: '#b9c2cd', shade: '#8e98a5' });
+    c.restore();
+    // the near ridges of the Retezat: rock in the morning sun, snow in the gullies
+    const ridge = [[L, 300], [60, 330], [170, 150], [250, 145], [340, 330], [470, 190], [560, 330], [700, 320], [R, 340]];
+    const rock = c.createLinearGradient(0, 140, 0, 400);
+    rock.addColorStop(0, '#9aa1ab');
+    rock.addColorStop(1, '#6b737e');
+    c.fillStyle = rock;
+    c.beginPath();
+    c.moveTo(L, 420);
+    for (const [x, y] of ridge) c.lineTo(x, y);
+    c.lineTo(R, 420);
+    c.closePath();
+    c.fill();
+    // the faces lit by the sun (it rises on the right)
+    c.fillStyle = 'rgba(255,225,180,0.35)';
+    for (const pts of [[[250, 145], [340, 330], [270, 330], [225, 230]], [[470, 190], [560, 330], [500, 330], [480, 260]], [[170, 150], [250, 145], [220, 240]]]) {
+      c.beginPath();
+      pts.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.closePath();
+      c.fill();
+    }
+    c.strokeStyle = 'rgba(50,55,65,0.3)';
+    c.lineWidth = 2.5;
+    for (const [x0, y0, x1, y1] of [[200, 170, 170, 300], [230, 160, 250, 300], [470, 200, 440, 320], [120, 250, 100, 320], [600, 330, 640, 324]]) {
+      c.beginPath();
+      c.moveTo(x0, y0);
+      c.lineTo(x1, y1);
+      c.stroke();
+    }
+    c.fillStyle = '#f5f8fb';
+    for (const [x, y, w] of [[205, 156, 26], [474, 196, 14], [150, 230, 12], [236, 200, 10]]) {
+      c.beginPath();
+      c.moveTo(x - w, y + w * 0.6);
+      c.lineTo(x, y);
+      c.lineTo(x + w, y + w * 0.7);
+      c.lineTo(x, y + w * 1.6);
+      c.closePath();
+      c.fill();
+    }
+    // the cirque below: green, with stones, and its lakes shining
+    const cirque = c.createLinearGradient(0, 360, 0, 620);
+    cirque.addColorStop(0, '#7fa36a');
+    cirque.addColorStop(1, '#4f7448');
+    c.fillStyle = cirque;
+    c.beginPath();
+    c.moveTo(L, 400);
+    c.quadraticCurveTo(450, 330, R, 400);
+    c.lineTo(R, Math.max(box.bottom, 620) + 10);
+    c.lineTo(L, Math.max(box.bottom, 620) + 10);
+    c.closePath();
+    c.fill();
+    for (let k = 0; k < 40; k++) {
+      const x = L + ((k * 0.618034) % 1) * (R - L);
+      const y = 400 + ((k * 0.414214) % 1) * 200;
+      c.fillStyle = k % 2 ? 'rgba(160,160,150,0.7)' : 'rgba(120,150,90,0.5)';
+      c.beginPath();
+      c.ellipse(x, y, 6 + (k % 4) * 3, 3 + (k % 3), 0, 0, Math.PI * 2);
+      c.fill();
+    }
+    for (const id of ['bucura', 'lia', 'ana']) {
+      const sg = SIGHTS[/** @type {'bucura' | 'lia' | 'ana'} */ (id)];
+      const shake = this.wrong === id && this.wrongT < 0.45 ? Math.sin(this.wrongT * 40) * 5 : 0;
+      drawLake(c, sg.x + shake, sg.y, sg.rx * 0.9, sg.ry * 0.75, t + sg.x);
+    }
+    // the summit rock in front: granite, its lichens, the iron cross
+    c.fillStyle = 'rgba(20,30,20,0.3)';
+    c.beginPath();
+    c.ellipse(840, 610, 280, 30, 0, 0, Math.PI * 2);
+    c.fill();
+    const top = c.createLinearGradient(700, 500, 900, 620);
+    top.addColorStop(0, '#8d929a');
+    top.addColorStop(1, '#4a4e56');
+    c.fillStyle = top;
     c.beginPath();
     c.moveTo(560, 620);
+    c.lineTo(640, 560);
     c.lineTo(700, 520);
+    c.lineTo(800, 506);
     c.lineTo(900, 500);
+    c.lineTo(1000, 550);
     c.lineTo(1100, 620);
     c.closePath();
     c.fill();
-    c.fillStyle = '#4a3a2c';
+    c.fillStyle = 'rgba(220,200,90,0.6)';
+    for (const [x, y] of [[700, 545], [860, 520], [960, 570], [760, 590]]) fillCircle(c, x, y, 7);
+    c.fillStyle = '#3a3a3e';
     c.fillRect(905, 380, 10, 130);
     c.fillRect(880, 410, 60, 10);
+    c.fillStyle = 'rgba(255,255,255,0.35)';
+    c.fillRect(905, 380, 3, 130);
     drawBubu(c, 790, 470, 100, 0);
     c.save();
     c.translate(790, 470);
