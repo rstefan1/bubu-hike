@@ -190,35 +190,53 @@ export function drawCrest(c, L, R, base, height, o = {}) {
     const r = frac(Math.sin((i + seed * 13) * 12.9898) * 43758.5453);
     pts.push([x + (r - 0.5) * step * 0.5, base - height * (0.35 + 0.65 * r)]);
   }
-  // the whole crest in its shaded colour
-  c.fillStyle = o.shade ?? '#8d9fb6';
-  c.beginPath();
-  c.moveTo(pts[0][0], base + 2000);
-  for (let k = 0; k < pts.length - 1; k++) {
+  /** The saddle between two peaks. @param {number} k */
+  const saddle = k => {
     const [x0, y0] = pts[k];
     const [x1, y1] = pts[k + 1];
-    c.lineTo(x0, y0);
-    // a saddle between two peaks
-    c.lineTo((x0 + x1) / 2, Math.max(y0, y1) + (base - Math.max(y0, y1)) * 0.35);
-  }
-  c.lineTo(pts[pts.length - 1][0], base + 2000);
-  c.closePath();
+    return [(x0 + x1) / 2, Math.max(y0, y1) + (base - Math.max(y0, y1)) * 0.35];
+  };
+  const outline = () => {
+    c.beginPath();
+    c.moveTo(pts[0][0], base + 2000);
+    for (let k = 0; k < pts.length - 1; k++) {
+      c.lineTo(pts[k][0], pts[k][1]);
+      const [sx, sy] = saddle(k);
+      c.lineTo(sx, sy);
+    }
+    c.lineTo(pts[pts.length - 1][0], base + 2000);
+    c.closePath();
+  };
+  // the whole crest in its shaded colour
+  c.fillStyle = o.shade ?? '#8d9fb6';
+  outline();
   c.fill();
-  // the lit face of every peak (the sun from the left)
+  // the lit face of every peak (the sun from the left): from its top down
+  // its ridge to the foot, and across to the saddle on its left
+  c.save();
+  outline();
+  c.clip();
   c.fillStyle = o.lit ?? '#b8c6d6';
-  for (let k = 0; k < pts.length - 1; k++) {
+  for (let k = 1; k < pts.length - 1; k++) {
     const [x0, y0] = pts[k];
-    const [xp] = pts[Math.max(0, k - 1)];
-    const sx = (xp + x0) / 2;
-    const sy = Math.max(y0, pts[Math.max(0, k - 1)][1]) + (base - Math.max(y0, pts[Math.max(0, k - 1)][1])) * 0.35;
+    const [sx, sy] = saddle(k - 1);
+    const r = frac(Math.sin((k + seed * 7) * 78.233) * 12345.678);
     c.beginPath();
     c.moveTo(x0, y0);
     c.lineTo(sx, sy);
-    c.lineTo(sx + (x0 - sx) * 0.4, base + 2000);
-    c.lineTo(x0 + 6, base + 2000);
+    c.lineTo(sx - step * 0.1, base + 10);
+    c.lineTo(x0 + step * (0.05 + r * 0.2), base + 10);
     c.closePath();
     c.fill();
+    // a gully down the lit face
+    c.strokeStyle = 'rgba(60,70,90,0.18)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(x0 - (x0 - sx) * 0.3, y0 + (sy - y0) * 0.4);
+    c.lineTo(x0 - (x0 - sx) * 0.2, base - (base - y0) * 0.2);
+    c.stroke();
   }
+  c.restore();
   if (o.snow) {
     c.fillStyle = '#f7fbff';
     for (const [x, y] of pts) {
