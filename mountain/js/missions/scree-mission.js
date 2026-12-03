@@ -15,6 +15,7 @@
 
 import { fillCircle } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
+import { drawStone as paintStone } from '../gfx/scenery.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
 
 /** Where the stones of a place are (x from it), and which one is stable. */
@@ -141,16 +142,20 @@ export class ScreeMission extends TrailStopsMission {
   drawSpotBehind(c, spot, x) {
     const d = spot.data;
     // the scree all round: small grey stones on the slope
-    c.fillStyle = '#9aa0a7';
-    for (let i = 0; i < 14; i++) {
-      const px = x - 120 + i * 30;
-      fillCircle(c, px, this.groundY(px) + 6 + (i % 3) * 5, 6 + (i % 4) * 2);
+    for (let i = 0; i < 22; i++) {
+      const px = x - 160 + i * 22 + ((i * 13) % 9);
+      const w = 12 + ((i * 7) % 5) * 4;
+      paintStone(c, px, this.groundY(px) + 10 + (i % 3) * 6, w, w * 0.6, { tone: i % 3 ? 'grey' : 'granite' });
     }
     if (spot.index === ROCK) {
       // a step of granite across the trail, behind the stones
       const rx = x + 110;
       const ry = this.groundY(rx);
-      c.fillStyle = '#545962';
+      const face = c.createLinearGradient(rx - 200, ry - 210, rx + 220, ry);
+      face.addColorStop(0, '#8d939b');
+      face.addColorStop(0.5, '#676d76');
+      face.addColorStop(1, '#4a4f57');
+      c.fillStyle = face;
       c.beginPath();
       c.moveTo(rx - 200, ry + 10);
       c.lineTo(rx - 160, ry - 190);
@@ -158,8 +163,33 @@ export class ScreeMission extends TrailStopsMission {
       c.lineTo(rx + 220, ry + 10);
       c.closePath();
       c.fill();
-      c.fillStyle = '#7e848d';
-      c.fillRect(rx - 120, ry - 180, 220, 14);
+      // its ledges, cracks, lichen and a tuft in a crack
+      c.fillStyle = '#9aa0a8';
+      c.fillRect(rx - 150, ry - 190, 300, 10);
+      c.fillRect(rx - 120, ry - 110, 200, 7);
+      c.strokeStyle = 'rgba(30,30,35,0.45)';
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.moveTo(rx - 60, ry - 180);
+      c.lineTo(rx - 40, ry - 120);
+      c.lineTo(rx - 55, ry - 50);
+      c.moveTo(rx + 90, ry - 200);
+      c.lineTo(rx + 110, ry - 130);
+      c.lineTo(rx + 100, ry - 20);
+      c.stroke();
+      c.fillStyle = 'rgba(205,200,90,0.8)';
+      fillCircle(c, rx - 100, ry - 150, 9);
+      fillCircle(c, rx + 40, ry - 60, 7);
+      c.fillStyle = 'rgba(230,150,60,0.8)';
+      fillCircle(c, rx + 130, ry - 160, 6);
+      c.strokeStyle = '#5a9a3c';
+      c.lineWidth = 3;
+      c.beginPath();
+      for (const dx of [-6, 0, 6]) {
+        c.moveTo(rx - 42, ry - 112);
+        c.lineTo(rx - 42 + dx * 2, ry - 134);
+      }
+      c.stroke();
     }
     for (let i = 0; i < STONES.length; i++) {
       const s = this.stoneAt(x, i);
@@ -186,7 +216,10 @@ export class ScreeMission extends TrailStopsMission {
     {
       if (stable) {
         // a big flat slab, set in the ground, lichen on it
-        c.fillStyle = '#7b8189';
+        const slab = c.createLinearGradient(s.x - 64, s.y - 30, s.x + 66, s.y + 14);
+        slab.addColorStop(0, '#a3a9b0');
+        slab.addColorStop(1, '#5f656d');
+        c.fillStyle = slab;
         c.beginPath();
         c.moveTo(s.x - 64, s.y + 14);
         c.lineTo(s.x - 52, s.y - 26);
@@ -221,10 +254,19 @@ export class ScreeMission extends TrailStopsMission {
       c.save();
       c.translate(s.x, s.y + 4);
       c.rotate(rock);
-      c.fillStyle = d.tried.has(i) ? '#8a7f7a' : '#868c94';
+      const rg = c.createRadialGradient(-14, -44, 4, 0, -30, 44);
+      rg.addColorStop(0, d.tried.has(i) ? '#b5a8a2' : '#b6bcc3');
+      rg.addColorStop(1, d.tried.has(i) ? '#6e625d' : '#646a72');
+      c.fillStyle = rg;
       c.beginPath();
       c.ellipse(0, -30, 40, 32, 0.3, 0, Math.PI * 2);
       c.fill();
+      c.strokeStyle = 'rgba(40,40,45,0.3)';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(-6, -58);
+      c.quadraticCurveTo(4, -36, -2, -8);
+      c.stroke();
       c.fillStyle = 'rgba(255,255,255,0.18)';
       c.beginPath();
       c.ellipse(-10, -42, 14, 8, 0.3, 0, Math.PI * 2);
