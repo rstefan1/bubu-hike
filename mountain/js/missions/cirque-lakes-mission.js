@@ -122,14 +122,36 @@ export class CirqueLakesMission extends TrailStopsMission {
    */
   drawSpot(c, spot, x, y) {
     // the bowl of the cirque: rocky rim, grassy floor
-    c.fillStyle = '#8d949b';
+    const rim = c.createLinearGradient(0, y + 12, 0, y + 180);
+    rim.addColorStop(0, '#b3b9bf');
+    rim.addColorStop(1, '#6f767d');
+    c.fillStyle = rim;
     c.beginPath();
     c.ellipse(x + 80, y + 96, 320, 84, 0, 0, Math.PI * 2);
     c.fill();
-    c.fillStyle = '#7da062';
+    const floor = c.createRadialGradient(x + 60, y + 90, 30, x + 80, y + 100, 300);
+    floor.addColorStop(0, '#9cc479');
+    floor.addColorStop(1, '#5f8a4a');
+    c.fillStyle = floor;
     c.beginPath();
     c.ellipse(x + 80, y + 100, 294, 68, 0, 0, Math.PI * 2);
     c.fill();
+    // boulders on the rim, little flowers and tufts on the floor
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2 + 0.2;
+      const bx = x + 80 + Math.cos(a) * 306;
+      const by = y + 98 + Math.sin(a) * 76;
+      c.fillStyle = k % 2 ? '#c9ced3' : '#959ca3';
+      c.beginPath();
+      c.ellipse(bx, by, 9 + (k % 3) * 3, 6 + (k % 2) * 2, a, 0, Math.PI * 2);
+      c.fill();
+    }
+    for (let k = 0; k < 26; k++) {
+      const fx = x + 80 + (((k * 0.618) % 1) - 0.5) * 520;
+      const fy = y + 100 + (((k * 0.414) % 1) - 0.5) * 110;
+      c.fillStyle = ['#ffffff', '#ffd23f', '#e57399', '#4f8a3c', '#4f8a3c'][k % 5];
+      fillCircle(c, fx, fy, k % 5 > 2 ? 3 : 2.2);
+    }
     for (let i = 0; i < LAKES.length; i++) {
       const p = this.lakeAt(x, i);
       const shake = this.wrong && this.wrong.i === i && this.wrong.t < 0.45 ? Math.sin(this.wrong.t * 40) * 4 : 0;
@@ -162,6 +184,7 @@ export class CirqueLakesMission extends TrailStopsMission {
     const w = 150 * k;
     const h = 150 * k;
     const cx = (left + right) / 2;
+    fillRoundRect(c, cx - w / 2 + 4 * k, top + 5 * k, w, h, 14 * k, 'rgba(0,0,0,0.25)');
     fillRoundRect(c, cx - w / 2, top, w, h, 14 * k, '#f3ead2');
     c.strokeStyle = '#8a6a3a';
     c.lineWidth = 3 * k;
@@ -211,21 +234,40 @@ function lakePath(c, shape, s) {
  * @param {string} color
  */
 function drawLake(c, shape, s, color) {
-  c.fillStyle = '#c9b98f';
+  // a shore of pale pebbles, then the water: shallow and green-blue at the edge, deep in the middle
+  c.fillStyle = '#d4c7a2';
   c.save();
-  c.scale(1.08, 1.08);
+  c.scale(1.1, 1.1);
   lakePath(c, shape, s);
   c.fill();
   c.restore();
-  c.fillStyle = color;
+  const deep = c.createRadialGradient(-s * 0.15, -s * 0.15, s * 0.1, 0, 0, s * 1.3);
+  deep.addColorStop(0, color);
+  deep.addColorStop(0.6, color);
+  deep.addColorStop(1, '#7cc4c8');
+  c.fillStyle = deep;
   lakePath(c, shape, s);
   c.fill();
+  // the sky's light on the water
+  c.save();
+  lakePath(c, shape, s);
+  c.clip();
+  c.fillStyle = 'rgba(255,255,255,0.28)';
+  c.beginPath();
+  c.ellipse(-s * 0.35, -s * 0.35, s * 0.5, s * 0.14, -0.3, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
   if (shape === 'island') {
+    c.fillStyle = '#d4c7a2';
+    c.beginPath();
+    c.ellipse(s * 0.1, 0, s * 0.36, s * 0.28, 0, 0, Math.PI * 2);
+    c.fill();
     c.fillStyle = '#5c8a46';
     c.beginPath();
     c.ellipse(s * 0.1, 0, s * 0.32, s * 0.24, 0, 0, Math.PI * 2);
     c.fill();
     c.fillStyle = '#2f5a2e';
     fillCircle(c, s * 0.1, -s * 0.05, s * 0.12);
+    fillCircle(c, s * 0.22, s * 0.02, s * 0.08);
   }
 }
