@@ -4,17 +4,17 @@
  * rain that slowly dissolves the limestone. At three places the hiker
  * stops, the child counts the dolines in the meadow and picks the number.
  *
- * Only whole dolines count: at every place one more doline is mostly
- * hidden behind a bush (as the arches of the train's viaducts, which had
- * to be whole to be counted). A wrong number is a gentle mistake, with a
- * reminder to count only the whole ones.
+ * So that the child knows which things are dolines, every doline of the
+ * place gets a golden rim that pulses while the hiker waits there. No
+ * doline is half hidden (a doline behind a bush that must not be counted
+ * only confused the children): every one seen is counted. A wrong number
+ * is a gentle mistake, with a reminder to count the golden rims.
  *
- * Configuration (besides id/title/text): counts (whole dolines at every
+ * Configuration (besides id/title/text): counts (dolines at every
  * place), fact.
  */
 
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
-import { drawBush } from '../world/biomes/summer.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
 
 /** Where the dolines of a place can lie: [dx from the place, dy below the trail, width]. */
@@ -37,10 +37,9 @@ export class DolinesMission extends TrailStopsMission {
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   makeSpot(spot) {
     const whole = this.config.counts[spot.index];
-    // which of the places hold a doline, and which one hides behind a bush
+    // which of the places hold a doline
     const order = [[0, 2, 3, 1, 4], [1, 3, 0, 4, 2], [2, 0, 4, 3, 1]][spot.index % 3];
     spot.data.whole = order.slice(0, whole);
-    spot.data.hidden = order[whole];
     return spot;
   }
 
@@ -68,7 +67,7 @@ export class DolinesMission extends TrailStopsMission {
     this.mistakes += 1;
     this.wrongChoice(n - 1);
     this.oops();
-    this.ctx.hud.announce('Mai numără o dată', 'Numără numai dolinele întregi, nu și pe cea ascunsă după tufă.', 'Dolinele', 4);
+    this.ctx.hud.announce('Mai numără o dată', 'Numără gropile cu contur auriu din iarba de sub potecă.', 'Dolinele', 4);
   }
 
   result() {
@@ -85,14 +84,12 @@ export class DolinesMission extends TrailStopsMission {
    * @param {number} y
    */
   drawSpot(c, spot, x, y) {
+    const pulse = spot.state === 'here' ? 0.55 + 0.45 * Math.sin(this.time * 5) : 0;
     for (const i of spot.data.whole) {
       const [dx, dy, w] = SPOTS[i];
       drawDoline(c, x + dx, y + dy, w);
+      if (pulse) dolineRim(c, x + dx, y + dy, w, pulse);
     }
-    const [dx, dy, w] = SPOTS[spot.data.hidden];
-    drawDoline(c, x + dx, y + dy, w);
-    // the bush in front hides most of it
-    drawBush(c, x + dx - w * 0.15, y + dy + w * 0.22, w * 1.1, 0.4);
     if (spot.state === 'done' && spot.t < 2) {
       // a tick on every doline counted
       c.fillStyle = '#2e9d57';
@@ -107,8 +104,26 @@ export class DolinesMission extends TrailStopsMission {
     const s = this.current;
     if (!s || s.state !== 'here') return;
     const x = this.screenX(s.at);
-    this.note(c, x, this.groundY(x) + 40, 'Câte doline întregi vezi?');
+    this.note(c, x, this.groundY(x) + 40, 'Câte doline vezi?');
   }
+}
+
+/**
+ * The golden rim round a doline, showing the child that this is one.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} w
+ * @param {number} alpha
+ */
+function dolineRim(c, x, y, w, alpha) {
+  c.strokeStyle = `rgba(255,207,63,${alpha})`;
+  c.lineWidth = 5;
+  c.setLineDash([12, 8]);
+  c.beginPath();
+  c.ellipse(x, y, w / 2 + 18, w * 0.2 + 14, 0, 0, Math.PI * 2);
+  c.stroke();
+  c.setLineDash([]);
 }
 
 /**
