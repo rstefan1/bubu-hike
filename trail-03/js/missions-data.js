@@ -65,6 +65,15 @@ export const RETEZAT_MISSIONS = {
     },
   ],
   stations: {
+    peleaga: {
+      type: 'summit-panorama',
+      config: {
+        id: 'retezat-panorama',
+        title: 'Panorama finală',
+        text: 'Am ajuns pe Vârful Peleaga, la răsărit! Uită-te în jur și găsește ce îți arată Bubu. Apoi pune ștampila vârfului în carnet.',
+        fact: 'Vârful Peleaga, 2509 m, e cel mai înalt din Munții Retezat. Pe vreme senină se văd de aici zeci de lacuri glaciare și, departe, Parângul, Godeanu și Țarcu.',
+      },
+    },
     'curmatura-bucurei': {
       type: 'weather',
       config: {
