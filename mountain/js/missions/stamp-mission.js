@@ -161,6 +161,9 @@ export class StampMission extends HikeScene {
     fillRoundRect(c, 24, 100, 572, 492, 16, '#2f5a46');
     c.fillStyle = 'rgba(255,255,255,0.04)';
     for (let k = 0; k < 220; k++) fillCircle(c, 30 + ((k * 0.618034) % 1) * 560, 106 + ((k * 0.414214) % 1) * 480, 2);
+    // on the sides of the counter (seen on wide screens): a lantern burning and a pot of geraniums
+    if (box.left < -120) drawLantern(c, Math.max(box.left + 90, -200), 330, t, true);
+    if (box.right > W + 120) drawGeraniums(c, Math.min(box.right - 110, W + 200), 520, t);
     // the ink pad, by the carnet
     drawInkPad(c, CARNET.x + CARNET.w - 90, CARNET.y + CARNET.h + 34);
     // the carnet: a leather cover under the page
@@ -477,8 +480,9 @@ function drawHutWindow(c, x, y, t, _left) {
  * @param {number} x
  * @param {number} y  the hook
  * @param {number} t
+ * @param {boolean} [standing]  on the counter rather than hanging
  */
-function drawLantern(c, x, y, t) {
+function drawLantern(c, x, y, t, standing = false) {
   const fl = 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 5.3);
   const g = c.createRadialGradient(x, y + 90, 10, x, y + 90, 220 * fl);
   g.addColorStop(0, 'rgba(255,214,120,0.45)');
@@ -487,10 +491,17 @@ function drawLantern(c, x, y, t) {
   c.fillRect(x - 230, y - 140, 460, 460);
   c.strokeStyle = '#2b2b2b';
   c.lineWidth = 3;
-  c.beginPath();
-  c.moveTo(x, y);
-  c.lineTo(x, y + 40);
-  c.stroke();
+  if (standing) {
+    c.fillStyle = 'rgba(30,15,5,0.35)';
+    c.beginPath();
+    c.ellipse(x + 6, y + 136, 40, 8, 0, 0, Math.PI * 2);
+    c.fill();
+  } else {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x, y + 40);
+    c.stroke();
+  }
   c.beginPath();
   c.arc(x, y + 50, 12, Math.PI, 0);
   c.stroke();
@@ -530,4 +541,42 @@ function drawInkPad(c, x, y) {
   fillRoundRect(c, x - 52, y - 21, 104, 38, 6, '#24467a');
   c.fillStyle = 'rgba(255,255,255,0.2)';
   c.fillRect(x - 46, y - 17, 50, 4);
+}
+
+/**
+ * A clay pot of red geraniums standing on the counter.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y  its foot
+ * @param {number} t
+ */
+function drawGeraniums(c, x, y, t) {
+  c.fillStyle = 'rgba(30,15,5,0.35)';
+  c.beginPath();
+  c.ellipse(x + 8, y + 4, 70, 14, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#3f8a30';
+  for (const [dx, dy, r] of [[-40, -130, 30], [0, -150, 34], [40, -128, 30], [-20, -110, 28], [24, -108, 28]]) fillCircle(c, x + dx, y + dy, r);
+  c.fillStyle = '#5aa83f';
+  for (const [dx, dy, r] of [[-30, -140, 14], [10, -162, 14], [44, -138, 12]]) fillCircle(c, x + dx, y + dy, r);
+  for (const [dx, dy] of [[-44, -150], [-6, -178], [36, -156], [12, -128], [-28, -118], [50, -118]]) {
+    const sw = Math.sin(t * 1.6 + dx) * 1.5;
+    c.fillStyle = '#d32f2f';
+    fillCircle(c, x + dx + sw, y + dy, 13);
+    c.fillStyle = '#f05545';
+    for (let k = 0; k < 5; k++) fillCircle(c, x + dx + sw + Math.cos(k * 1.256) * 8, y + dy + Math.sin(k * 1.256) * 8, 6);
+  }
+  const pot = c.createLinearGradient(x - 50, 0, x + 50, 0);
+  pot.addColorStop(0, '#a5502e');
+  pot.addColorStop(0.4, '#d77a4a');
+  pot.addColorStop(1, '#8a3f22');
+  c.fillStyle = pot;
+  c.beginPath();
+  c.moveTo(x - 52, y - 96);
+  c.lineTo(x + 52, y - 96);
+  c.lineTo(x + 40, y);
+  c.lineTo(x - 40, y);
+  c.closePath();
+  c.fill();
+  fillRoundRect(c, x - 58, y - 104, 116, 18, 6, '#b8603a');
 }
