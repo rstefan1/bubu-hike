@@ -18,6 +18,7 @@ import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { Bujor } from '../hiker/bujor.js';
 import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
+import { drawCrest, drawDriftingClouds, drawHaze, drawMeadow, drawMeadowLife, drawSky, drawSparkles, drawStone, drawSun } from '../gfx/scenery.js';
 import { HikeScene } from './kit/hike-scene.js';
 import { shuffled } from './kit/shuffle.js';
 
@@ -145,44 +146,93 @@ export class DrinkingWaterMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    const v = this.view;
-    const shore = v.y + 330 * v.k;
-    const g = c.createLinearGradient(0, r.top, 0, shore);
-    g.addColorStop(0, '#5aa0de');
-    g.addColorStop(1, '#d6ecf7');
-    c.fillStyle = g;
-    c.fillRect(r.left, r.top, r.right - r.left, shore - r.top);
-    c.fillStyle = '#8a9097';
-    c.beginPath();
-    c.moveTo(r.left, shore - 120 * v.k);
-    for (let i = 0; i <= 8; i++) c.lineTo(r.left + ((r.right - r.left) * i) / 8, shore - (i % 2 ? 260 : 170) * v.k);
-    c.lineTo(r.right, shore - 120 * v.k);
-    c.closePath();
-    c.fill();
-    c.fillStyle = '#2f6f9f';
-    c.fillRect(r.left, shore - 120 * v.k, r.right - r.left, 120 * v.k);
-    c.fillStyle = '#86a86a';
-    c.fillRect(r.left, shore, r.right - r.left, r.bottom - shore);
+    c.fillStyle = '#7fb153';
+    c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
+    const t = this.time;
+    const box = this.visible();
+    const L = box.left - 10;
+    const R = box.right + 10;
+    // Lacul Ana under the crests of the Retezat
+    drawSky(c, L, R, box.top, 210, 'day');
+    drawSun(c, L + 160, Math.max(box.top + 70, -40), 30);
+    drawDriftingClouds(c, L, R, box.top, t, { count: 4, band: 70 });
+    drawCrest(c, L, R, 220, 220, { seed: 51, snow: true, step: 180 });
+    drawHaze(c, L, R, 60, 220);
+    drawCrest(c, L, R, 226, 90, { seed: 53, lit: '#9fb88c', shade: '#7b9a6e', step: 140 });
+    // the water: the crests mirrored, deep blue, sparkles
+    const lake = c.createLinearGradient(0, 210, 0, 334);
+    lake.addColorStop(0, '#7aa6c6');
+    lake.addColorStop(0.3, '#3f82b8');
+    lake.addColorStop(1, '#2a6496');
+    c.fillStyle = lake;
+    c.fillRect(L, 212, R - L, 124);
+    c.save();
+    c.beginPath();
+    c.rect(L, 214, R - L, 120);
+    c.clip();
+    c.translate(0, 440);
+    c.scale(1, -1);
+    c.globalAlpha = 0.22;
+    drawCrest(c, L, R, 226, 90, { seed: 53, lit: '#9fb88c', shade: '#7b9a6e', step: 140 });
+    c.restore();
+    drawSparkles(c, (L + R) / 2, 274, (R - L) / 2, 50, t, 20);
+    // the shore and the meadow, stones and flowers
+    drawMeadow(c, L, R, x => 330 + 4 * Math.sin(x / 70), { colours: ['#a6d36f', '#86bd57', '#5e9a3f'], bottom: Math.max(box.bottom, H) });
+    c.fillStyle = '#b3ab96';
+    c.beginPath();
+    c.moveTo(L, 334);
+    for (let x = L; x <= R; x += 40) c.lineTo(x, 332 + 3 * Math.sin(x / 50));
+    c.lineTo(R, 342);
+    c.lineTo(L, 342);
+    c.closePath();
+    c.fill();
+    for (const [x, w, h] of [[-60, 60, 28], [60, 36, 16], [300, 30, 14], [760, 50, 24], [960, 70, 34], [-220, 44, 20]]) drawStone(c, x, 346, w, h, { tone: 'granite', moss: true });
+    drawMeadowLife(c, L, R, 360, Math.max(box.bottom, H), t, { count: 50, keep: x => x < 60 || x > 900 || (x > 230 && x < 330) });
     // the hose from the lake to the pump, and from the pump down to the vessel
-    c.strokeStyle = '#3f7fbf';
-    c.lineWidth = 8;
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(PUMP.x - 20, PUMP.top + PUMP.h - 10);
-    c.quadraticCurveTo(PUMP.x - 120, 330, PUMP.x - 200, 230);
-    c.stroke();
     const vx = PUMP.x + 150;
-    c.beginPath();
-    c.moveTo(PUMP.x + 26, PUMP.top + 30);
-    c.quadraticCurveTo(vx, PUMP.top + 10, vx, GROUND - 120);
-    c.stroke();
+    c.lineCap = 'round';
+    for (const [col, wd] of [['#2a5f96', 10], ['#5aa0de', 6], ['rgba(255,255,255,0.5)', 2]]) {
+      c.strokeStyle = /** @type {string} */ (col);
+      c.lineWidth = /** @type {number} */ (wd);
+      c.beginPath();
+      c.moveTo(PUMP.x - 20, PUMP.top + PUMP.h - 10);
+      c.quadraticCurveTo(PUMP.x - 120, 330, PUMP.x - 200, 260);
+      c.moveTo(PUMP.x + 26, PUMP.top + 30);
+      c.quadraticCurveTo(vx, PUMP.top + 10, vx, GROUND - 120);
+      c.stroke();
+    }
+    // the end of the hose in the lake, with its float and ripples
+    c.fillStyle = '#f2c230';
+    fillCircle(c, PUMP.x - 200, 258, 8);
+    for (let k = 0; k < 2; k++) {
+      const rr = ((t * 0.7 + k / 2) % 1) * 30;
+      c.strokeStyle = `rgba(255,255,255,${0.6 * (1 - rr / 30)})`;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.ellipse(PUMP.x - 200, 262, rr, rr * 0.3, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
     // the pump: its body, the rod and the handle
-    fillRoundRect(c, PUMP.x - 26, PUMP.top, 52, PUMP.h, 14, '#2e9d57');
+    c.fillStyle = 'rgba(20,40,20,0.3)';
+    c.beginPath();
+    c.ellipse(PUMP.x + 8, PUMP.top + PUMP.h + 2, 46, 8, 0, 0, Math.PI * 2);
+    c.fill();
+    const body = c.createLinearGradient(PUMP.x - 26, 0, PUMP.x + 26, 0);
+    body.addColorStop(0, '#5fcf86');
+    body.addColorStop(0.45, '#2e9d57');
+    body.addColorStop(1, '#1d6b3a');
+    fillRoundRect(c, PUMP.x - 26, PUMP.top, 52, PUMP.h, 14, /** @type {any} */ (body));
+    // the window on the filter, the water inside it clear
     fillRoundRect(c, PUMP.x - 18, PUMP.top + 30, 36, 60, 8, '#dfe8ef');
+    c.fillStyle = 'rgba(90,170,230,0.6)';
+    c.fillRect(PUMP.x - 14, PUMP.top + 60, 28, 26);
+    c.fillStyle = 'rgba(255,255,255,0.7)';
+    c.fillRect(PUMP.x - 12, PUMP.top + 34, 4, 50);
+    fillRoundRect(c, PUMP.x - 30, PUMP.top + PUMP.h - 20, 60, 20, 6, '#1d6b3a');
     const hy = this.handleY();
     c.fillStyle = '#9aa0a6';
     c.fillRect(PUMP.x - 5, hy, 10, PUMP.top - hy + 10);
@@ -210,6 +260,8 @@ export class DrinkingWaterMission extends HikeScene {
     const bowlFull = this.vessel > 1 ? 1 : this.vessel === 1 ? this.pushes / PUSHES[1] : 0;
     const bottleX = this.vessel === 0 ? vx : vx - 110;
     fillRoundRect(c, bottleX - 26, GROUND - 120, 52, 120, 12, 'rgba(255,255,255,0.6)');
+    c.fillStyle = 'rgba(255,255,255,0.8)';
+    c.fillRect(bottleX - 18, GROUND - 110, 5, 90);
     c.fillStyle = 'rgba(56,140,220,0.8)';
     c.fillRect(bottleX - 22, GROUND - 4 - 112 * bottleFull, 44, 112 * bottleFull);
     fillRoundRect(c, bottleX - 12, GROUND - 136, 24, 16, 4, '#2b6fd1');
