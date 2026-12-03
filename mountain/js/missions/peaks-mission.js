@@ -18,6 +18,7 @@
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
+import { drawBirds, drawCrest, drawDriftingClouds, drawHaze, drawMeadow, drawMeadowLife, drawSky, drawSun } from '../gfx/scenery.js';
 import { HikeScene } from './kit/hike-scene.js';
 import { shuffled } from './kit/shuffle.js';
 
@@ -131,19 +132,25 @@ export class PeaksMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    const g = c.createLinearGradient(0, r.top, 0, r.bottom);
-    g.addColorStop(0, '#4f93d6');
-    g.addColorStop(1, '#cfe6f5');
-    c.fillStyle = g;
+    c.fillStyle = '#7fae5c';
     c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
-    const v = this.view;
-    const ground = v.y + GROUND * v.k;
-    c.fillStyle = '#6f8a5c';
-    c.fillRect(r.left, ground, r.right - r.left, r.bottom - ground);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
+    const time = this.time;
+    const box = this.visible();
+    const L = box.left - 10;
+    const R = box.right + 10;
+    // the sky over the crest, far ridges in the haze, and the meadow at the foot of the peaks
+    drawSky(c, L, R, box.top, GROUND, 'day');
+    drawSun(c, R - 120, Math.max(box.top + 80, 0), 30);
+    drawDriftingClouds(c, L, R, box.top, time, { count: 5, band: 100 });
+    drawBirds(c, L, R, Math.max(box.top + 70, 20), time, 3);
+    drawCrest(c, L, R, GROUND - 30, 160, { seed: 21, lit: '#cdd7e3', shade: '#b3c0d0', snow: true, step: 150 });
+    drawHaze(c, L, R, GROUND - 200, GROUND - 20);
+    drawMeadow(c, L, R, x => GROUND - 4 + 4 * Math.sin(x / 60), { colours: ['#9ccb6a', '#7fb153', '#5a913c'], bottom: Math.max(box.bottom, H) });
+    drawMeadowLife(c, L, R, GROUND + 14, Math.max(box.bottom, H), time, { count: 40 });
     // the altitude ruler on the left, with lines across at every 20 m
     this.font(c, 12, 700);
     c.textAlign = 'right';
@@ -158,6 +165,9 @@ export class PeaksMission extends HikeScene {
       c.lineTo(W, y);
       c.stroke();
       c.setLineDash([]);
+      // the altitude on a dark tag, readable over the sky and the far crests
+      const tw = c.measureText(`${a} m`).width + this.px(12);
+      fillRoundRect(c, 116 - tw, y - this.px(11), tw, this.px(22), this.px(11), 'rgba(30,50,70,0.7)');
       c.fillStyle = '#ffffff';
       c.fillText(`${a} m`, 110, y);
     }
@@ -251,29 +261,72 @@ export class PeaksMission extends HikeScene {
  * @param {string} color
  */
 function drawPeak(c, x, top, color) {
-  c.fillStyle = color;
+  const here = color === '#7e8b78';
+  // the scree at its foot
+  c.fillStyle = '#a7a59a';
+  c.beginPath();
+  c.ellipse(x, GROUND - 2, 100, 14, 0, Math.PI, 0);
+  c.fill();
+  // the rock: lit from the left, darker towards the foot
+  const g = c.createLinearGradient(0, top, 0, GROUND);
+  g.addColorStop(0, here ? '#9aa894' : '#a3a9b0');
+  g.addColorStop(1, here ? '#5f7258' : '#6d747c');
+  c.fillStyle = g;
   c.beginPath();
   c.moveTo(x - 85, GROUND);
+  c.lineTo(x - 52, (top + GROUND) / 2 + 10);
   c.lineTo(x - 20, top + 20);
   c.lineTo(x, top);
   c.lineTo(x + 24, top + 26);
+  c.lineTo(x + 48, (top + GROUND) / 2);
   c.lineTo(x + 85, GROUND);
   c.closePath();
   c.fill();
-  c.fillStyle = 'rgba(0,0,0,0.12)';
+  // the shaded face on the right
+  c.fillStyle = 'rgba(20,25,35,0.22)';
   c.beginPath();
   c.moveTo(x, top);
   c.lineTo(x + 24, top + 26);
+  c.lineTo(x + 48, (top + GROUND) / 2);
   c.lineTo(x + 85, GROUND);
-  c.lineTo(x + 10, GROUND);
+  c.lineTo(x + 6, GROUND);
+  c.lineTo(x - 4, (top + GROUND) / 2);
   c.closePath();
   c.fill();
-  c.fillStyle = '#f4f7fa';
+  // ledges of rock across it
+  c.strokeStyle = 'rgba(40,40,40,0.18)';
+  c.lineWidth = 2;
+  for (let k = 1; k < 4; k++) {
+    const y = top + ((GROUND - top) * k) / 4;
+    const half = 20 + ((GROUND - top) * k) / 4 * 0.42;
+    c.beginPath();
+    c.moveTo(x - half * 0.8, y);
+    c.lineTo(x - half * 0.2, y - 6);
+    c.lineTo(x + half * 0.5, y + 2);
+    c.stroke();
+  }
+  // grass climbing its lower slopes
+  c.fillStyle = 'rgba(110,160,70,0.6)';
   c.beginPath();
-  c.moveTo(x - 12, top + 12);
+  c.moveTo(x - 85, GROUND);
+  c.quadraticCurveTo(x - 50, GROUND - 40, x - 20, GROUND - 22);
+  c.quadraticCurveTo(x + 20, GROUND - 46, x + 85, GROUND);
+  c.closePath();
+  c.fill();
+  // snow on the top and in a gully
+  c.fillStyle = '#f6f9fc';
+  c.beginPath();
+  c.moveTo(x - 16, top + 16);
   c.lineTo(x, top);
-  c.lineTo(x + 14, top + 15);
-  c.lineTo(x + 2, top + 10);
+  c.lineTo(x + 18, top + 20);
+  c.lineTo(x + 6, top + 14);
+  c.lineTo(x - 2, top + 22);
+  c.closePath();
+  c.fill();
+  c.beginPath();
+  c.moveTo(x - 30, top + 44);
+  c.lineTo(x - 24, top + 40);
+  c.lineTo(x - 30, top + 66);
   c.closePath();
   c.fill();
 }
