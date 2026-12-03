@@ -13,6 +13,7 @@ import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { Bujor } from '../hiker/bujor.js';
 import { HikeScene } from './kit/hike-scene.js';
+import { shuffled } from './kit/shuffle.js';
 
 const W = 1000;
 const H = 620;
@@ -43,7 +44,9 @@ export class LitterMission extends HikeScene {
    */
   constructor(ctx, config) {
     super(ctx, config, { width: W, height: H });
-    this.items = LITTER.map(l => ({ x: l.x, y: l.y, in: false, back: 0 }));
+    // each piece lies in a new place every time (the places are mixed)
+    this.homes = shuffled(LITTER.map(l => ({ x: l.x, y: l.y })));
+    this.items = this.homes.map(h => ({ x: h.x, y: h.y, in: false, back: 0 }));
     /** @type {{i: number, dx: number, dy: number, moved: boolean} | null} */
     this.held = null;
     /** @type {number} a piece picked by a touch, waiting for its bag, or −1 */
@@ -140,7 +143,7 @@ export class LitterMission extends HikeScene {
     this.dog.update(dt, 0, 0);
     this.items.forEach((it, i) => {
       if (it.in || (this.held && this.held.i === i)) return;
-      const l = LITTER[i];
+      const l = this.homes[i];
       it.x += (l.x - it.x) * Math.min(1, dt * 8);
       it.y += (l.y - it.y) * Math.min(1, dt * 8);
       it.back = Math.max(0, it.back - dt * 2);

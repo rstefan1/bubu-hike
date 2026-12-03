@@ -15,6 +15,7 @@
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
+import { shuffled } from './kit/shuffle.js';
 
 /** The flowers of each place, in order. */
 const LAYOUTS = [
@@ -38,7 +39,9 @@ export class EdelweissMission extends TrailStopsMission {
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   makeSpot(spot) {
-    spot.data.layout = LAYOUTS[spot.index % LAYOUTS.length];
+    // the places come in a new order, and their shapes stand in a new order, every time
+    this.layouts ??= shuffled(LAYOUTS);
+    spot.data.layout = shuffled(this.layouts[spot.index % this.layouts.length]);
     spot.data.wrong = -1;
     spot.data.wrongT = 9;
     return spot;

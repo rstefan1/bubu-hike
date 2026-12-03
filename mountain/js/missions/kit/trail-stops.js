@@ -30,6 +30,7 @@ import { Particles, SPARKS } from '../../../../shared/js/gfx/particles.js';
 import { Mission } from '../../../../shared/js/missions/mission.js';
 import { TrainPace } from '../../../../shared/js/missions/pace.js';
 import { PACE } from '../../world/trail-view.js';
+import { shuffled } from './shuffle.js';
 import { TRAIL_Y } from '../../world/trail.js';
 
 /** The hiker's walking pace between the things (journey units/s, as the train's). */
@@ -83,7 +84,7 @@ export class TrailStopsMission extends Mission {
     this.zoomed = false;
     /**
      * Buttons drawn under the HUD (answers to choose from), or null.
-     * @type {{labels: string[], onPick: (i: number) => void, wrong?: number, wrongT?: number} | null}
+     * @type {{labels: string[], onPick: (i: number) => void, order?: number[], wrong?: number, wrongT?: number} | null}
      */
     this.choices = null;
     /** @type {Array<{x: number, y: number, w: number, h: number}>} where the buttons were drawn */
@@ -325,8 +326,22 @@ export class TrailStopsMission extends Mission {
    */
   wrongChoice(i) {
     if (!this.choices) return;
-    this.choices.wrong = i;
+    // (with the answers mixed by offer, the answer i stands somewhere else)
+    this.choices.wrong = this.choices.order ? this.choices.order.indexOf(i) : i;
     this.choices.wrongT = 0;
+  }
+
+  /**
+   * Offers answers to choose from, in a new order every time, so that a
+   * child who plays again cannot learn where the right one stands. `onPick`
+   * (and wrongChoice) still get the answer's index in `labels`.
+   * @protected
+   * @param {readonly string[]} labels
+   * @param {(i: number) => void} onPick
+   */
+  offer(labels, onPick) {
+    const order = shuffled(labels.map((_, i) => i));
+    this.choices = { labels: order.map(k => labels[k]), onPick: i => onPick(order[i]), order };
   }
 
   /**

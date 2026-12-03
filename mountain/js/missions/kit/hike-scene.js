@@ -253,17 +253,4 @@ export class HikeScene extends SceneMission {
  */
 export const inBox = (p, b, m = 0) => p.x >= b.x - m && p.x <= b.x + b.w + m && p.y >= b.y - m && p.y <= b.y + b.h + m;
 
-/**
- * Shuffles a copy of a list.
- * @template T
- * @param {readonly T[]} list
- * @returns {T[]}
- */
-export function shuffled(list) {
-  const a = list.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+export { shuffled } from './shuffle.js';

@@ -16,6 +16,7 @@ import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
 import { HikeScene } from './kit/hike-scene.js';
+import { shuffled } from './kit/shuffle.js';
 
 const W = 760;
 const H = 640;
@@ -51,6 +52,8 @@ export class SignpostMission extends HikeScene {
     /** @type {{i: number, t: number} | null} */
     this.flashArm = null;
     this.walkT = -1;
+    /** Which height on the post each arrow has: a new order every time. */
+    this.slots = shuffled(ARMS.map((_, i) => i));
   }
 
   begin() {
@@ -61,7 +64,7 @@ export class SignpostMission extends HikeScene {
   /** A plate's box. @param {number} i */
   plate(i) {
     const a = ARMS[i];
-    return { x: a.left ? POST - 14 - PLATE_W : POST + 14, y: TOP + i * STEP, w: PLATE_W, h: PLATE_H };
+    return { x: a.left ? POST - 14 - PLATE_W : POST + 14, y: TOP + this.slots[i] * STEP, w: PLATE_W, h: PLATE_H };
   }
 
   /** @param {{x: number, y: number}} p */

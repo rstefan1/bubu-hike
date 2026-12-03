@@ -19,6 +19,7 @@ import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { Bujor } from '../hiker/bujor.js';
 import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
 import { HikeScene } from './kit/hike-scene.js';
+import { shuffled } from './kit/shuffle.js';
 
 const W = 900;
 const H = 560;
@@ -51,11 +52,11 @@ export class DrinkingWaterMission extends HikeScene {
   }
 
   begin() {
-    const opts = [
+    const opts = shuffled([
       choiceButton('Bem direct din lac', { onPick: b => this.choose(0, b) }),
       choiceButton('Filtrăm apa', { onPick: b => this.choose(1, b) }),
       choiceButton('O fierbem', { onPick: b => this.choose(2, b) }),
-    ];
+    ]);
     this.say('Apa lacului e limpede și rece. Cum o bem?', [choiceRow(opts)]);
     this.ctx.hud.setCounter('💧', 0, PUSHES.length);
   }

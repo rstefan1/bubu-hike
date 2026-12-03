@@ -17,6 +17,7 @@ import { el } from '../../../shared/js/ui/dom.js';
 import { showPanel } from '../../../shared/js/ui/panel.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { choiceButton, choiceCanvas, shakeWrong } from './kit/choices.js';
+import { shuffled } from './kit/shuffle.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
 import { drawTinySpruce } from './drop-path-mission.js';
 
@@ -59,7 +60,7 @@ export class StormMission extends TrailStopsMission {
    */
   ask(spot) {
     if (spot.state !== 'here') return;
-    const buttons = SHELTERS.map(s => choiceButton(s.label, { canvas: choiceCanvas(c => drawShelter(c, s.id)), onPick: b => this.pick(spot, s, b) }));
+    const buttons = shuffled(SHELTERS).map(s => choiceButton(s.label, { canvas: choiceCanvas(c => drawShelter(c, s.id)), onPick: b => this.pick(spot, s, b) }));
     this.reply = el('span', {}, ['Vine furtuna! Unde ne adăpostim?']);
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide hike-says-panel' }, [
       el('p', { class: 'bubu-says' }, [el('img', { src: '../shared/assets/bubu.webp', alt: '', width: '48', height: '48' }), this.reply]),

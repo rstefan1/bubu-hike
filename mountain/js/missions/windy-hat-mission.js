@@ -20,6 +20,7 @@ import { fillCircle } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { BUBU_SIZE, drawMountainHat } from '../hiker/bubu-hiker.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
+import { shuffled } from './kit/shuffle.js';
 
 /** The dwarf pines below the trail: offsets from the spot, and what each hides. */
 const PINES = [
@@ -52,6 +53,9 @@ export class WindyHatMission extends TrailStopsMission {
     this.beadFrom = null;
     /** Where the hat flew from (screen), for the flight. */
     this.from = { x: 0, y: 0 };
+    /** The dwarf pines and what hides under each: the hat is under a new one every time. */
+    const finds = shuffled(PINES);
+    this.pines = PINES.map((p, i) => ({ ...finds[i], dx: p.dx }));
   }
 
   /** The hiker. */
@@ -67,7 +71,7 @@ export class WindyHatMission extends TrailStopsMission {
 
   /** A dwarf pine's place. @param {number} x the spot @param {number} i */
   pineAt(x, i) {
-    const px = x + PINES[i].dx;
+    const px = x + this.pines[i].dx;
     return { x: px, y: this.groundY(px) + BELOW };
   }
 
@@ -100,12 +104,12 @@ export class WindyHatMission extends TrailStopsMission {
       if (this.opened.has(i)) return true;
       this.opened.add(i);
       this.sound('brush', q.x);
-      if (PINES[i].finds === 'hat') {
+      if (this.pines[i].finds === 'hat') {
         this.from = { x: q.x, y: q.y - 50 };
         this.go('back');
       } else {
         this.mistakes += 1;
-        this.ctx.hud.announce(PINES[i].name, 'Pălăria nu e aici. Uită-te după banda ei roșie.', 'Printre jnepeni', 3.2);
+        this.ctx.hud.announce(this.pines[i].name, 'Pălăria nu e aici. Uită-te după banda ei roșie.', 'Printre jnepeni', 3.2);
       }
       return true;
     }
@@ -183,12 +187,12 @@ export class WindyHatMission extends TrailStopsMission {
     for (let i = 0; i < PINES.length; i++) {
       const q = this.pineAt(x, i);
       const open = this.opened.has(i);
-      const finds = PINES[i].finds;
+      const finds = this.pines[i].finds;
       // what hides there (in front of the opened pine)
       drawDwarfPine(c, q.x, q.y, open, sway);
       if (open && finds !== 'hat') drawFind(c, finds, q.x, q.y - 10, this.time);
     }
-    const hat = PINES.findIndex(p => p.finds === 'hat');
+    const hat = this.pines.findIndex(p => p.finds === 'hat');
     if (this.stage === 'search' && !this.opened.has(hat)) {
       // the crown and the red band of the hat peek out over the branches
       const q = this.pineAt(x, hat);
@@ -209,7 +213,7 @@ export class WindyHatMission extends TrailStopsMission {
     if (this.stage === 'fly' || this.stage === 'back') {
       const s = this.current;
       if (!s) return;
-      const pine = this.pineAt(this.screenX(s.at), PINES.findIndex(p => p.finds === 'hat'));
+      const pine = this.pineAt(this.screenX(s.at), this.pines.findIndex(p => p.finds === 'hat'));
       const u = Math.min(1, this.stageT / (this.stage === 'fly' ? FLY : 0.8));
       const a = this.from;
       const b = this.stage === 'fly' ? { x: pine.x + 34, y: pine.y - 30 } : h;

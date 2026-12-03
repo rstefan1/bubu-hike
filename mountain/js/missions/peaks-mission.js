@@ -19,6 +19,7 @@ import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
 import { HikeScene } from './kit/hike-scene.js';
+import { shuffled } from './kit/shuffle.js';
 
 const W = 1000;
 const H = 600;
@@ -62,7 +63,9 @@ export class PeaksMission extends HikeScene {
   }
 
   begin() {
-    this.buttons = CARDS.map(i => choiceButton(`${PEAKS[i].name} · ${PEAKS[i].alt} m`, { onPick: b => this.pick(i, b) }));
+    // the names come in a new order every time
+    this.cards = shuffled(CARDS);
+    this.buttons = this.cards.map(i => choiceButton(`${PEAKS[i].name} · ${PEAKS[i].alt} m`, { onPick: b => this.pick(i, b) }));
     // on wide screens the four cards go in one row, leaving the peaks more room
     const wide = window.innerWidth > window.innerHeight * 1.2;
     this.say('Alege un vârf de jos, apoi atinge muntele care are acea înălțime.', [choiceRow(this.buttons, wide ? 4 : 2)]);
@@ -89,7 +92,7 @@ export class PeaksMission extends HikeScene {
       this.sayAgain('Mai întâi alege un nume de jos.');
       return;
     }
-    const b = this.buttons[CARDS.indexOf(this.picked)];
+    const b = this.buttons[this.cards.indexOf(this.picked)];
     if (i !== this.picked) {
       this.mistakes += 1;
       this.wrong = { i, t: 0 };

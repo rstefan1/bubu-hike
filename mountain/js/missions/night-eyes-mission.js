@@ -16,6 +16,7 @@ import { drawAnimal } from '../../../shared/js/gfx/animals.js';
 import { fillCircle } from '../../../shared/js/gfx/shapes.js';
 import { drawChamois } from '../gfx/mountain-animals.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
+import { shuffled } from './kit/shuffle.js';
 
 /**
  * The animals: where (from the place: x, up the slope), how big, where
@@ -46,7 +47,9 @@ export class NightEyesMission extends TrailStopsMission {
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   makeSpot(spot) {
-    spot.data.animal = ANIMALS[spot.index % ANIMALS.length];
+    // the animals come in a new order every time
+    this.order ??= shuffled(ANIMALS);
+    spot.data.animal = this.order[spot.index % this.order.length];
     spot.data.found = -1;
     return spot;
   }

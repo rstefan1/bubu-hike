@@ -37,8 +37,6 @@ const BURROW_HALF = 80;
 const SPACING = { max: 160, min: 105 };
 /** The order they are drawn in: the ones behind the trail first. */
 const DRAW_ORDER = [0, 2, 1];
-/** Which burrow the sentry is in, at each place. */
-const SENTRY = [1, 2, 0, 2];
 /** Seconds between two whistles while the child looks. */
 const EVERY = 2.6;
 
@@ -57,7 +55,11 @@ export class MarmotsMission extends TrailStopsMission {
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   makeSpot(spot) {
-    spot.data.sentry = SENTRY[spot.index % SENTRY.length];
+    // the sentry is in a new burrow every time (never twice in a row in the same one)
+    const before = this.lastSentry ?? -1;
+    const free = Array.from({ length: BURROWS }, (_, k) => k).filter(k => k !== before);
+    spot.data.sentry = free[Math.floor(Math.random() * free.length)];
+    this.lastSentry = spot.data.sentry;
     /** @type {Set<number>} burrows looked into */
     spot.data.empty = new Set();
     spot.data.foundT = -1;

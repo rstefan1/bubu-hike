@@ -27,6 +27,7 @@ import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { Bujor } from '../hiker/bujor.js';
 import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
 import { HikeScene } from './kit/hike-scene.js';
+import { shuffled } from './kit/shuffle.js';
 
 const W = 800;
 const H = 500;
@@ -75,7 +76,7 @@ export class RescueCallMission extends HikeScene {
 
   /** @private */
   showMessage() {
-    const buttons = CARDS.map((card, i) => choiceButton(card.text, { onPick: b => this.card(i, b) }));
+    const buttons = shuffled(CARDS.map((card, i) => choiceButton(card.text, { onPick: b => this.card(i, b) })));
     this.say('Pregătim mesajul pentru salvamontiști. Alege ce le spunem: unde suntem, ce s-a întâmplat, câți suntem.', [choiceRow(buttons, this.wide ? 4 : 2)]);
   }
 
@@ -123,7 +124,7 @@ export class RescueCallMission extends HikeScene {
     this.sound('ding');
     if (this.dialled.length < NUMBER.length) return;
     this.next('wait');
-    const opts = WAIT.map((w, i) => choiceButton(w.text, { onPick: wb => this.wait(i, wb) }));
+    const opts = shuffled(WAIT.map((w, i) => choiceButton(w.text, { onPick: wb => this.wait(i, wb) })));
     this.say('„Salvamont, vă ascultăm.” Bubu citește mesajul. Ajutorul vine! Ce facem până atunci?', [choiceRow(opts)]);
   }
 

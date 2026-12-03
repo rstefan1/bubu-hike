@@ -18,6 +18,7 @@ import { el } from '../../../shared/js/ui/dom.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { choiceButton, shakeWrong } from './kit/choices.js';
 import { HikeScene } from './kit/hike-scene.js';
+import { shuffled } from './kit/shuffle.js';
 
 const W = 900;
 const H = 620;
@@ -51,20 +52,22 @@ export class ParkRulesMission extends HikeScene {
     this.cardT = 0;
     /** @type {{allow: HTMLButtonElement, forbid: HTMLButtonElement} | null} */
     this.buttons = null;
+    /** The rules, in a new order every time. */
+    this.rules = shuffled(RULES);
   }
 
   begin() {
     const allow = choiceButton('Voie', { icon: '✅', onPick: () => this.answer(true) });
     const forbid = choiceButton('Interzis', { icon: '⛔', onPick: () => this.answer(false) });
     this.buttons = { allow, forbid };
-    this.say(`Ai voie în parc? ${RULES[0].text}.`, [el('div', { class: 'hike-choices' }, [allow, forbid])]);
+    this.say(`Ai voie în parc? ${this.rules[0].text}.`, [el('div', { class: 'hike-choices' }, [allow, forbid])]);
     this.ctx.hud.setCounter('🌲', 0, RULES.length);
   }
 
   /** @private @param {boolean} ok */
   answer(ok) {
     if (this.locked || this.index >= RULES.length) return;
-    const r = RULES[this.index];
+    const r = this.rules[this.index];
     if (ok !== r.ok) {
       this.mistakes += 1;
       this.oops();
@@ -77,7 +80,7 @@ export class ParkRulesMission extends HikeScene {
     this.cardT = 0;
     this.ctx.hud.setCounter('🌲', this.index, RULES.length);
     if (this.index < RULES.length) {
-      this.sayAgain(`${r.why} Și acum: ${RULES[this.index].text.toLowerCase()}?`);
+      this.sayAgain(`${r.why} Și acum: ${this.rules[this.index].text.toLowerCase()}?`);
       return;
     }
     this.sayAgain(`${r.why} Acum știm regulile parcului!`);
@@ -141,7 +144,7 @@ export class ParkRulesMission extends HikeScene {
     c.fillText('✗ Interzis', colX[1], 150);
     const placed = { true: 0, false: 0 };
     for (let i = 0; i < this.index; i++) {
-      const rule = RULES[i];
+      const rule = this.rules[i];
       const n = placed[String(rule.ok)]++;
       const x = colX[rule.ok ? 0 : 1];
       const y = 210 + n * 100;
@@ -150,7 +153,7 @@ export class ParkRulesMission extends HikeScene {
     }
     // the card asked about, in the middle, coming in
     if (this.index < RULES.length) {
-      const rule = RULES[this.index];
+      const rule = this.rules[this.index];
       const u = Math.min(1, this.cardT * 4);
       const y = 330 + (1 - u) * 40;
       c.globalAlpha = u;

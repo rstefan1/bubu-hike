@@ -18,6 +18,7 @@
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { HikeScene } from './kit/hike-scene.js';
+import { shuffled } from './kit/shuffle.js';
 
 const W = 1000;
 const H = 640;
@@ -56,6 +57,8 @@ export class StampMission extends HikeScene {
    */
   constructor(ctx, config) {
     super(ctx, config, { width: W, height: H });
+    /** Where each stamp lies on the counter: a new place every time. */
+    this.slots = shuffled(STAMPS.map((_, i) => i));
     this.clue = 0;
     /** @type {number[]} when each stamp was put away (seconds), or −1 */
     this.away = STAMPS.map(() => -1);
@@ -76,14 +79,14 @@ export class StampMission extends HikeScene {
     const r = 70 + this.px(6);
     if (this.clue >= CLUES.length) {
       // the last stamp, or the carnet: press it in
-      const s = slot(3);
+      const s = slot(this.slots[STAMPS.findIndex(st => st.out < 0)]);
       if (Math.hypot(p.x - s.x, p.y - s.y) < r || (p.x > CARNET.x && p.x < CARNET.x + CARNET.w && p.y > CARNET.y && p.y < CARNET.y + CARNET.h)) {
         this.press = 0;
         this.sound('whoosh');
       }
       return;
     }
-    const i = STAMPS.findIndex((st, k) => this.away[k] < 0 && Math.hypot(p.x - slot(k).x, p.y - slot(k).y) < r);
+    const i = STAMPS.findIndex((st, k) => this.away[k] < 0 && Math.hypot(p.x - slot(this.slots[k]).x, p.y - slot(this.slots[k]).y) < r);
     if (i < 0) return;
     if (STAMPS[i].out !== this.clue) {
       this.mistakes += 1;
@@ -170,7 +173,7 @@ export class StampMission extends HikeScene {
     }
     // the stamps
     STAMPS.forEach((st, i) => {
-      const s = slot(i);
+      const s = slot(this.slots[i]);
       if (this.away[i] >= 0) {
         const u = Math.min(1, (this.time - this.away[i]) * 3);
         if (u >= 1) {

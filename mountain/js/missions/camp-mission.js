@@ -28,6 +28,7 @@ import { bark } from '../audio/hike-sounds.js';
 import { Bujor } from '../hiker/bujor.js';
 import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
 import { HikeScene } from './kit/hike-scene.js';
+import { shuffled } from './kit/shuffle.js';
 
 const W = 1000;
 const H = 600;
@@ -116,10 +117,10 @@ export class CampMission extends HikeScene {
       this.sound('hammer');
       if (this.pegs.every(Boolean)) {
         this.next('fire', 2);
-        const opts = [
+        const opts = shuffled([
           choiceButton('Facem un foc de tabără', { onPick: b => this.fire(false, b) }),
           choiceButton('Folosim arzătorul', { onPick: b => this.fire(true, b) }),
-        ];
+        ]);
         this.say('Cortul e gata! Acum gătim cina. Cum?', [choiceRow(opts)]);
       }
     }
@@ -208,7 +209,7 @@ export class CampMission extends HikeScene {
       if (this.boil >= 1) {
         this.next('food', 3);
         this.sound('cup');
-        const opts = FOOD.map((f, i) => choiceButton(f.text, { onPick: b => this.food(i, b) }));
+        const opts = shuffled(FOOD.map((f, i) => choiceButton(f.text, { onPick: b => this.food(i, b) })));
         this.say('Ce bună e supa! Unde ținem mâncarea rămasă peste noapte?', [choiceRow(opts)]);
       }
     }

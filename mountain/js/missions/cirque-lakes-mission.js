@@ -16,6 +16,7 @@
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
+import { shuffled } from './kit/shuffle.js';
 
 /** @typedef {'round' | 'long' | 'island' | 'heart'} LakeShape */
 
@@ -43,6 +44,8 @@ export class CirqueLakesMission extends TrailStopsMission {
    */
   constructor(ctx, config) {
     super(ctx, config, { count: 1, ahead: 200, closeUp: { left: -300, right: 380, top: -260, bottom: 190 } });
+    /** The lakes the map asks for, in a new order every time. */
+    this.asks = shuffled(ASKS);
     this.icon = '🗺️';
     this.ask = 0;
     this.misses = 0;
@@ -77,7 +80,7 @@ export class CirqueLakesMission extends TrailStopsMission {
       const s = LAKES[i].s;
       if (Math.abs(p.x - c.x) > s * 1.2 * k || Math.abs(p.y - c.y) > s * 0.9 * k) continue;
       if (this.found.has(i)) return true;
-      const want = ASKS[this.ask];
+      const want = this.asks[this.ask];
       if (i === want.lake) {
         this.found.add(i);
         this.ask += 1;
@@ -135,7 +138,7 @@ export class CirqueLakesMission extends TrailStopsMission {
       c.scale(1, SQUASH);
       drawLake(c, LAKES[i].shape, LAKES[i].s, this.found.has(i) ? '#57a9e6' : '#2f6f9f');
       // a hint after two misses: the right lake outlined
-      if (this.misses >= 2 && this.ask < ASKS.length && ASKS[this.ask].lake === i) {
+      if (this.misses >= 2 && this.ask < ASKS.length && this.asks[this.ask].lake === i) {
         c.strokeStyle = `rgba(255,207,63,${0.6 + 0.4 * Math.sin(this.time * 6)})`;
         c.lineWidth = 8;
         lakePath(c, LAKES[i].shape, LAKES[i].s * 1.15);
@@ -165,7 +168,7 @@ export class CirqueLakesMission extends TrailStopsMission {
     c.strokeRect(cx - w / 2 + 6 * k, top + 6 * k, w - 12 * k, h - 12 * k);
     c.save();
     c.translate(cx, top + h * 0.45);
-    drawLake(c, LAKES[ASKS[this.ask].lake].shape, 40 * k, '#3f87c8');
+    drawLake(c, LAKES[this.asks[this.ask].lake].shape, 40 * k, '#3f87c8');
     c.restore();
     c.fillStyle = '#5a4a3a';
     c.font = `800 ${16 * k}px "Baloo 2", system-ui, sans-serif`;

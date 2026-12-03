@@ -22,6 +22,7 @@ import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { Bujor } from '../hiker/bujor.js';
 import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
 import { HikeScene } from './kit/hike-scene.js';
+import { shuffled } from './kit/shuffle.js';
 
 const W = 900;
 const H = 540;
@@ -73,10 +74,10 @@ export class WeatherMission extends HikeScene {
   /** @private */
   ask() {
     const sky = SKIES[this.round];
-    const opts = [
+    const opts = shuffled([
       choiceButton('Urcăm spre vârf', { onPick: b => this.choose(true, b) }),
       choiceButton('Așteptăm la adăpost', { onPick: b => this.choose(false, b) }),
-    ];
+    ]);
     this.say(sky.ask, [choiceRow(opts, 2)]);
   }
 

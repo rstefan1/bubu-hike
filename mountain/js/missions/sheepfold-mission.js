@@ -20,6 +20,7 @@ import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { bark } from '../audio/hike-sounds.js';
 import { drawSheep, drawSheepdog } from '../gfx/mountain-animals.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
+import { shuffled } from './kit/shuffle.js';
 
 /**
  * @typedef {object} Situation
@@ -56,7 +57,9 @@ export class SheepfoldMission extends TrailStopsMission {
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   makeSpot(spot) {
-    spot.data.spec = this.config.situations[spot.index];
+    // the situations come in a new order every time the hike is played
+    this.order ??= shuffled(this.config.situations);
+    spot.data.spec = this.order[spot.index];
     /** how alert the dogs are, 0..1 */
     spot.data.alert = 0;
     spot.data.calm = false;
@@ -72,7 +75,7 @@ export class SheepfoldMission extends TrailStopsMission {
       bark(this.ctx.audio, 0.3);
       setTimeout(() => bark(this.ctx.audio, 0.4), 450);
     }
-    this.choices = { labels: spec.labels, onPick: i => this.answer(spot, i) };
+    this.offer(spec.labels, i => this.answer(spot, i));
   }
 
   /**

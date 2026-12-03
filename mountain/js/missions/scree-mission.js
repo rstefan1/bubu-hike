@@ -21,7 +21,8 @@ import { TrailStopsMission } from './kit/trail-stops.js';
 const STONES = [0, 140, 280];
 /** How much bigger than drawn the stones are. */
 const BIG = 1.5;
-const STABLE = [1, 0, 2, 1];
+/** How many places with stones there are. */
+const PLACES = 4;
 /** The place where the trail climbs a step of rock. */
 const ROCK = 2;
 const CLIMB = [
@@ -36,13 +37,17 @@ export class ScreeMission extends TrailStopsMission {
    * @param {import('../../../shared/js/missions/mission.js').MissionConfig} config
    */
   constructor(ctx, config) {
-    super(ctx, config, { count: STABLE.length, ahead: 180, minSpacing: 2000, closeUp: { left: -240, right: 390, top: -300, bottom: 150 } });
+    super(ctx, config, { count: PLACES, ahead: 180, minSpacing: 2000, closeUp: { left: -240, right: 390, top: -300, bottom: 150 } });
     this.icon = '🪨';
   }
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   makeSpot(spot) {
-    spot.data.stable = STABLE[spot.index % STABLE.length];
+    // the stable stone stands in a new place every time (never twice in a row in the same one)
+    const before = this.lastStable ?? -1;
+    const free = [0, 1, 2].filter(k => k !== before);
+    spot.data.stable = free[Math.floor(Math.random() * free.length)];
+    this.lastStable = spot.data.stable;
     spot.data.wrong = -1;
     spot.data.wrongT = 9;
     /** @type {Set<number>} loose stones already touched */
@@ -56,10 +61,7 @@ export class ScreeMission extends TrailStopsMission {
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   reach(spot) {
     if (spot.data.climbed) return;
-    this.choices = {
-      labels: CLIMB.map(c => c.text),
-      onPick: i => this.climb(spot, i),
-    };
+    this.offer(CLIMB.map(c => c.text), i => this.climb(spot, i));
   }
 
   /** @private @param {import('./kit/trail-stops.js').Spot} spot @param {number} i */

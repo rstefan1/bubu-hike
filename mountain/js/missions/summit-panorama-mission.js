@@ -22,6 +22,7 @@ import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
 import { Bujor } from '../hiker/bujor.js';
 import { HikeScene } from './kit/hike-scene.js';
+import { shuffled } from './kit/shuffle.js';
 
 const W = 1000;
 const H = 600;
@@ -48,6 +49,8 @@ export class SummitPanoramaMission extends HikeScene {
    */
   constructor(ctx, config) {
     super(ctx, config, { width: W, height: H });
+    /** The sights to find, in a new order every time. */
+    this.steps = shuffled(STEPS);
     this.sight = 0;
     /** @type {string[]} sights found */
     this.found = [];
@@ -62,7 +65,7 @@ export class SummitPanoramaMission extends HikeScene {
 
   begin() {
     this.ctx.hud.setCounter('🏔️', 0, STEPS.length + 1);
-    this.say(STEPS[0].ask);
+    this.say(this.steps[0].ask);
   }
 
   /** @param {{x: number, y: number}} p */
@@ -80,7 +83,7 @@ export class SummitPanoramaMission extends HikeScene {
       return Math.abs(p.x - s.x) < s.rx + pad && Math.abs(p.y - s.y) < s.ry + pad;
     });
     if (!hit || this.found.includes(hit)) return;
-    const step = STEPS[this.sight];
+    const step = this.steps[this.sight];
     if (hit !== step.id) {
       this.mistakes += 1;
       this.wrong = hit;
@@ -94,7 +97,7 @@ export class SummitPanoramaMission extends HikeScene {
     this.sight += 1;
     this.ctx.hud.setCounter('🏔️', this.sight, STEPS.length + 1);
     if (this.sight < STEPS.length) {
-      this.say(STEPS[this.sight].ask);
+      this.say(this.steps[this.sight].ask);
       return;
     }
     this.stage = 'stamp';

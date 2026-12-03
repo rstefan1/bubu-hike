@@ -30,8 +30,11 @@ export class BlueberriesMission extends TrailStopsMission {
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   makeSpot(spot) {
-    // the ripe bush is on the left or on the right, never the same way three times
-    spot.data.ripe = [1, 0, 0, 1, 0, 1][spot.index % 6];
+    // the ripe bush is on the left or on the right, by chance every time, but never the same way three times
+    /** @type {number[]} */
+    const last2 = (this.ripes ??= []).slice(-2);
+    spot.data.ripe = last2.length === 2 && last2[0] === last2[1] ? 1 - last2[0] : Math.round(Math.random());
+    this.ripes.push(spot.data.ripe);
     spot.data.wrong = -1;
     spot.data.wrongT = 0;
     spot.data.seed = spot.index * 7 + 3;

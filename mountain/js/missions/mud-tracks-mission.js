@@ -18,6 +18,7 @@
 import { fillCircle } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
+import { shuffled } from './kit/shuffle.js';
 
 /** The animals to choose from (one more than the tracks). */
 const ANIMALS = [
@@ -44,14 +45,16 @@ export class MudTracksMission extends TrailStopsMission {
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   makeSpot(spot) {
-    spot.data.spec = this.config.tracks[spot.index];
+    // the animals come in a new order every time the hike is played
+    this.order ??= shuffled(this.config.tracks);
+    spot.data.spec = this.order[spot.index];
     spot.data.wrong = 0;
     return spot;
   }
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   reach(spot) {
-    this.choices = { labels: ANIMALS.map(a => a.label), onPick: i => this.answer(spot, i) };
+    this.offer(ANIMALS.map(a => a.label), i => this.answer(spot, i));
   }
 
   /**

@@ -49,7 +49,7 @@ export class VegetationMission extends TrailStopsMission {
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   reach(spot) {
-    this.choices = { labels: LABELS, onPick: i => this.answer(spot, i) };
+    this.offer(LABELS, i => this.answer(spot, i));
   }
 
   /**

@@ -16,6 +16,7 @@
 
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
+import { shuffled } from './kit/shuffle.js';
 
 /** Where the dolines of a place can lie: [dx from the place, dy below the trail, width]. */
 const SPOTS = [[-260, 92, 146], [-95, 106, 140], [70, 92, 150], [235, 106, 142], [400, 92, 146]];
@@ -36,7 +37,9 @@ export class DolinesMission extends TrailStopsMission {
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */
   makeSpot(spot) {
-    const whole = this.config.counts[spot.index];
+    // the numbers come in a new order every time the hike is played
+    this.counts ??= shuffled(this.config.counts);
+    const whole = this.counts[spot.index];
     // which of the places hold a doline
     const order = [[0, 2, 3, 1, 4], [1, 3, 0, 4, 2], [2, 0, 4, 3, 1]][spot.index % 3];
     spot.data.whole = order.slice(0, whole);

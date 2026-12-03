@@ -15,6 +15,7 @@ import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
 import { HikeScene } from './kit/hike-scene.js';
+import { shuffled } from './kit/shuffle.js';
 
 const W = 1000;
 const H = 600;
@@ -49,7 +50,9 @@ export class LunchMission extends HikeScene {
   constructor(ctx, config) {
     super(ctx, config, { width: W, height: H });
     /** where each food is now, and whether it is in the bag */
-    this.items = FOODS.map((f, i) => ({ ...home(i), packed: false, t: 9, back: 0 }));
+    // each food lies in a new place on the stone every time
+    this.slots = shuffled(FOODS.map((_, i) => i));
+    this.items = FOODS.map((f, i) => ({ ...home(this.slots[i]), packed: false, t: 9, back: 0 }));
     /** @type {{i: number, dx: number, dy: number, moved: boolean} | null} */
     this.held = null;
     this.packed = 0;
@@ -122,12 +125,12 @@ export class LunchMission extends HikeScene {
       it.t += dt;
       if (it.back > 0) {
         // a wrong food jumps back to its place on the stone
-        const h = home(i);
+        const h = home(this.slots[i]);
         it.x += (h.x - it.x) * Math.min(1, dt * 8);
         it.y += (h.y - it.y) * Math.min(1, dt * 8);
         it.back = Math.max(0, it.back - dt * 2);
       } else if (!it.packed && !(this.held && this.held.i === i)) {
-        const h = home(i);
+        const h = home(this.slots[i]);
         if (Math.hypot(h.x - it.x, h.y - it.y) > 1) {
           it.x += (h.x - it.x) * Math.min(1, dt * 8);
           it.y += (h.y - it.y) * Math.min(1, dt * 8);
