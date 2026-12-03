@@ -13,11 +13,12 @@
  * Configuration (besides id/title/text): fact.
  */
 
-import { fillCircle } from '../../../shared/js/gfx/shapes.js';
+import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { el } from '../../../shared/js/ui/dom.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawChamois } from '../gfx/mountain-animals.js';
 import { choiceButton } from './kit/choices.js';
+import { drawCrest, drawDriftingClouds, drawDwarfPine, drawHaze, drawMeadow, drawMeadowLife, drawSky, drawSun } from '../gfx/scenery.js';
 import { HikeScene } from './kit/hike-scene.js';
 
 const W = 1000;
@@ -124,12 +125,8 @@ export class ChamoisMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    c.fillStyle = '#8cc3ea';
+    c.fillStyle = '#6fa04c';
     c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
-    const v = this.view;
-    const foot = v.y + 520 * v.k;
-    c.fillStyle = '#7a8f6a';
-    c.fillRect(r.left, foot, r.right - r.left, r.bottom - foot);
   }
 
   /** @param {CanvasRenderingContext2D} c */
@@ -147,10 +144,21 @@ export class ChamoisMission extends HikeScene {
     c.translate(-x, -y);
     this.drawCrags(c);
     c.restore();
+    // the rim of the lens: black metal with a bright edge and a glint on the glass
     c.strokeStyle = '#1f2329';
-    c.lineWidth = 14;
+    c.lineWidth = 16;
     c.beginPath();
-    c.arc(x, y, LENS, 0, Math.PI * 2);
+    c.arc(x, y, LENS + 2, 0, Math.PI * 2);
+    c.stroke();
+    c.strokeStyle = '#6b737c';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(x, y, LENS + 9, 0, Math.PI * 2);
+    c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.35)';
+    c.lineWidth = 6;
+    c.beginPath();
+    c.arc(x, y, LENS - 12, Math.PI * 1.1, Math.PI * 1.4);
     c.stroke();
     c.strokeStyle = 'rgba(255,255,255,0.8)';
     c.lineWidth = 3;
@@ -174,58 +182,82 @@ export class ChamoisMission extends HikeScene {
    * @param {CanvasRenderingContext2D} c
    */
   drawCrags(c) {
-    c.fillStyle = '#8cc3ea';
-    c.fillRect(-3000, -3000, W + 6000, H + 6000);
-    // the far ridge
-    c.fillStyle = '#9aa7b0';
+    const t = this.time;
+    // the sky, clouds drifting, an eagle soaring high
+    drawSky(c, -3000, 4000, -400, 300, 'day');
+    drawSun(c, 140, 40, 30);
+    drawDriftingClouds(c, -800, 1800, -300, t, { count: 6, band: 160 });
+    const ex = 500 + Math.cos(t * 0.3) * 260;
+    const ey = 30 + Math.sin(t * 0.6) * 20;
+    c.fillStyle = '#3a2e24';
     c.beginPath();
-    c.moveTo(-3000, 300);
-    c.lineTo(-600, 260);
-    c.lineTo(80, 120);
-    c.lineTo(300, 170);
-    c.lineTo(560, 60);
-    c.lineTo(780, 150);
-    c.lineTo(1100, 90);
-    c.lineTo(1600, 260);
-    c.lineTo(4000, 300);
+    c.moveTo(ex - 34, ey - 4 + Math.sin(t * 2) * 3);
+    c.quadraticCurveTo(ex - 14, ey - 10, ex, ey);
+    c.quadraticCurveTo(ex + 14, ey - 10, ex + 34, ey - 4 + Math.sin(t * 2) * 3);
+    c.quadraticCurveTo(ex + 12, ey + 2, ex, ey + 6);
+    c.quadraticCurveTo(ex - 12, ey + 2, ex - 34, ey - 4 + Math.sin(t * 2) * 3);
+    c.fill();
+    // the far ridge, snowy, in the haze
+    drawCrest(c, -3000, 4000, 300, 220, { seed: 13, snow: true, step: 200, lit: '#c7d2de', shade: '#a6b4c4' });
+    drawHaze(c, -3000, 4000, 80, 300);
+    // the near crags: granite, lit from the left, cut by ledges and fissures
+    const crag = [[-3000, 560], [-600, 500], [-100, 330], [120, 260], [260, 300], [420, 230], [600, 180], [720, 260], [880, 340], [1100, 300], [1600, 500], [4000, 560]];
+    const rock = c.createLinearGradient(0, 180, 0, 560);
+    rock.addColorStop(0, '#a7adb3');
+    rock.addColorStop(0.5, '#868d94');
+    rock.addColorStop(1, '#646b72');
+    c.fillStyle = rock;
+    c.beginPath();
+    c.moveTo(-3000, 3000);
+    for (const [x, y] of crag) c.lineTo(x, y);
     c.lineTo(4000, 3000);
-    c.lineTo(-3000, 3000);
     c.closePath();
     c.fill();
-    // the near crags: grey granite with ledges
-    c.fillStyle = '#7d848b';
-    c.beginPath();
-    c.moveTo(-3000, 560);
-    c.lineTo(-600, 500);
-    c.lineTo(-100, 330);
-    c.lineTo(120, 260);
-    c.lineTo(260, 300);
-    c.lineTo(420, 230);
-    c.lineTo(600, 180);
-    c.lineTo(720, 260);
-    c.lineTo(880, 340);
-    c.lineTo(1100, 300);
-    c.lineTo(1600, 500);
-    c.lineTo(4000, 560);
-    c.lineTo(4000, 3000);
-    c.lineTo(-3000, 3000);
-    c.closePath();
-    c.fill();
-    c.strokeStyle = '#626970';
+    c.save();
+    c.clip();
+    // big slabs of granite: lighter faces turned to the sun, darker in shade
+    for (let k = 1; k < crag.length - 2; k++) {
+      const [x0, y0] = crag[k];
+      const [x1, y1] = crag[k + 1];
+      c.fillStyle = y1 < y0 ? 'rgba(255,250,235,0.18)' : 'rgba(20,25,35,0.16)';
+      c.beginPath();
+      c.moveTo(x0, y0);
+      c.lineTo(x1, y1);
+      c.lineTo(x1 - 30, 560);
+      c.lineTo(x0 - 40, 560);
+      c.closePath();
+      c.fill();
+    }
+    c.strokeStyle = 'rgba(50,55,60,0.5)';
     c.lineWidth = 3;
     c.beginPath();
-    for (const [x0, y0, x1, y1] of [[120, 262, 220, 330], [420, 232, 380, 330], [600, 182, 650, 300], [880, 342, 820, 430], [260, 300, 300, 420]]) {
+    for (const [x0, y0, x1, y1] of [[120, 262, 220, 330], [420, 232, 380, 330], [600, 182, 650, 300], [880, 342, 820, 430], [260, 300, 300, 420], [-60, 360, 20, 480], [1000, 330, 980, 470], [500, 300, 540, 440]]) {
       c.moveTo(x0, y0);
+      c.lineTo((x0 + x1) / 2 + 8, (y0 + y1) / 2);
       c.lineTo(x1, y1);
     }
     c.stroke();
-    // the ledges the chamois stand on (lighter), grass and dwarf pine low down
-    c.fillStyle = '#a3a9ae';
-    for (const ch of CHAMOIS) c.fillRect(ch.x - 30, ch.y - 2, 60, 6);
-    c.fillStyle = '#6f9a50';
-    c.fillRect(-3000, 520, W + 6000, 3000);
-    c.fillStyle = '#3f6e35';
-    for (let i = 0; i < 140; i++) fillCircle(c, -3000 + i * 50, 522 + (i % 3) * 6, 26);
+    // patches of snow in the shaded gullies, tufts of grass on the steps
+    c.fillStyle = 'rgba(245,250,255,0.7)';
+    for (const [x, y, w] of [[650, 230, 18], [300, 330, 12], [930, 370, 15]]) {
+      c.beginPath();
+      c.ellipse(x, y, w, w * 0.35, 0.4, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+    // the ledges the chamois stand on (lighter, with grass)
+    for (const ch of CHAMOIS) {
+      fillRoundRect(c, ch.x - 36, ch.y - 3, 72, 9, 4, '#b5bbc0');
+      c.fillStyle = '#7aa556';
+      c.beginPath();
+      c.ellipse(ch.x - 22, ch.y - 1, 12, 4, 0, Math.PI, 0);
+      c.ellipse(ch.x + 26, ch.y - 1, 9, 3, 0, Math.PI, 0);
+      c.fill();
+    }
+    // the meadow at the foot, dwarf pines and flowers
+    drawMeadow(c, -3000, 4000, x => 520 + 6 * Math.sin(x / 70), { colours: ['#8fc062', '#74a84f', '#4f8a38'], bottom: 900 });
+    for (let i = -8; i < 26; i++) drawDwarfPine(c, i * 70 + ((i * 37) % 30), 540 + (i % 3) * 8, 0.6 + (i % 4) * 0.12);
+    drawMeadowLife(c, -400, 1400, 560, 700, t, { count: 40 });
     for (const [i, ch] of CHAMOIS.entries()) {
       drawChamois(c, ch.x, ch.y, ch.size, { flip: ch.flip, t: this.time + i });
       if (this.taken.has(i)) {
