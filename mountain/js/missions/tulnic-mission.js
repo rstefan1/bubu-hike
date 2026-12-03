@@ -29,6 +29,10 @@ const H = 580;
 const LONG = 1.0;
 const SHORT = 0.35;
 const GAP = 0.35;
+/** Seconds between closing the mission's text and the first note. */
+const START_AFTER_BRIEFING = 0.8;
+/** Seconds of play after which she starts even if no text was shown. */
+const NO_BRIEFING = 2;
 
 export class TulnicMission extends HikeScene {
   /**
@@ -49,6 +53,10 @@ export class TulnicMission extends HikeScene {
     this.queue = [];
     /** Seconds since the child's last note (the bell of Bubu's horn glows). */
     this.mineT = 9;
+    /** Until the mission's text was read and closed, she does not play yet. */
+    this.waitBriefing = true;
+    this.briefingSeen = false;
+    this.startIn = START_AFTER_BRIEFING;
     /** @type {HTMLButtonElement[]} */
     this.buttons = [];
   }
@@ -64,7 +72,7 @@ export class TulnicMission extends HikeScene {
     this.buttons = [long, short];
     this.say('Ascultă chemarea tulnicului…', [el('div', { class: 'hike-choices' }, this.buttons)]);
     this.ctx.hud.setCounter('🎺', 0, this.config.calls.length);
-    this.later(() => this.playCall(), 600);
+    for (const b of this.buttons) b.disabled = true;
   }
 
   /** @private She plays the call of the round. */
@@ -127,7 +135,20 @@ export class TulnicMission extends HikeScene {
 
   /** @param {number} dt */
   step(dt) {
+    // the mission's text opens a moment after the scene: she starts only
+    // once it was opened and closed again (the game is paused meanwhile)
+    if (this.ctx.hud.briefingOpen || this.time > NO_BRIEFING) this.briefingSeen = true;
+    // nothing goes on while the game waits (a text open over the scene)
+    if (dt <= 0) return;
     this.mineT += dt;
+    if (this.waitBriefing) {
+      if (!this.briefingSeen) return;
+      this.startIn -= dt;
+      if (this.startIn > 0) return;
+      this.waitBriefing = false;
+      this.playCall();
+      return;
+    }
     if (!this.playing) return;
     this.noteLeft -= dt;
     if (this.noteLeft > 0) return;
