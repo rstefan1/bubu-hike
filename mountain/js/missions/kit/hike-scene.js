@@ -84,6 +84,22 @@ export class HikeScene extends SceneMission {
   }
 
   /**
+   * The whole screen, in design units: where a landscape behind the scene
+   * has to reach so that it fills the screen past the design box.
+   * @protected
+   */
+  visible() {
+    const { stage } = this.ctx;
+    const v = this.view;
+    return {
+      left: (stage.viewLeft - v.x) / v.k,
+      right: (stage.viewRight - v.x) / v.k,
+      top: (stage.viewTop - v.y) / v.k,
+      bottom: (stage.viewBottom - v.y) / v.k,
+    };
+  }
+
+  /**
    * Design units for a length of `n` CSS pixels on screen (text, lines, touch margins).
    * @param {number} n
    */
