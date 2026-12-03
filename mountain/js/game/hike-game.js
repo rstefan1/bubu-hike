@@ -29,6 +29,7 @@ import { Route } from '../../../shared/js/journey/route.js';
 import { loadBubu } from '../../../shared/js/train/bubu.js';
 import { MissionHud } from '../../../shared/js/ui/mission-hud.js';
 import { AudioEngine, setupSoundButton } from '../../../shared/js/audio/audio.js';
+import { SceneMission } from '../../../shared/js/missions/scene-mission.js';
 import { balanceSounds, clickSound, finaleSound, playSound } from '../../../shared/js/audio/effects.js';
 import { setupExitButton, setupFullscreen, showOverlay } from '../../../shared/js/ui/screens.js';
 import { keepScreenAwake } from '../../../shared/js/ui/wake-lock.js';
@@ -111,8 +112,11 @@ export function startHike(setup) {
   const input = new PointerInput(stage);
   input.on('down', (/** @type {import('../../../shared/js/core/input.js').PointerInfo} */ p) => {
     world.train.lookAt(p.x - world.anchorX);
-    // a tap on Bubu: she spins, with her "wheee … boing"
-    if (world.bubuAtStage(world.unzoom(p)) && world.train.spin()) playSound(audio, 'bubuSpin');
+    // a tap on Bubu: she spins, with her "wheee … boing"; not while a
+    // stop's scene covers the trail (Bubu is hidden behind it, and a tap
+    // there belongs to the scene)
+    const covered = [...director.active, ...director.closing].some(m => m instanceof SceneMission);
+    if (!covered && world.bubuAtStage(world.unzoom(p)) && world.train.spin()) playSound(audio, 'bubuSpin');
     director.pointerDown(p);
   });
   input.on('move', (/** @type {import('../../../shared/js/core/input.js').PointerInfo} */ p) => director.pointerMove(p));
