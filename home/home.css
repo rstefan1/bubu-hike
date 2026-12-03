@@ -182,6 +182,38 @@ body {
 }
 .hike-list > li { flex: 0 1 380px; min-width: min(100%, 330px); }
 
+/* the way to Bubu's gear, under the signs: a wooden board with a word */
+.home-gear { margin: clamp(18px, 3vw, 30px) 0 0; text-align: center; }
+.gear-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  padding: 8px 22px 10px 14px;
+  border: 4px solid #6b4423;
+  border-radius: var(--radius-s);
+  background: linear-gradient(#b9814c, #9a6638);
+  color: #fff;
+  text-align: left;
+  text-decoration: none;
+  box-shadow: 0 5px 0 #5a3a1e, 0 10px 18px rgba(20, 40, 20, .3);
+}
+.gear-link-icon { font-size: 34px; line-height: 1; }
+.gear-link-words { display: flex; flex-direction: column; line-height: 1.15; }
+.gear-link-words strong { font-size: 21px; font-weight: 800; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+.gear-link-words span { font-size: 15px; font-weight: 700; color: #ffe9c4; }
+.gear-link:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .gear-link:hover { filter: brightness(1.08); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .home-gear { margin-top: 12px; }
+  .gear-link { padding: 4px 16px 6px 10px; gap: 8px; }
+  .gear-link-icon { font-size: 24px; }
+  .gear-link-words strong { font-size: 16px; }
+  .gear-link-words span { font-size: 12px; }
+}
+
 /* A hike's card is a trail sign: an enamelled plate with a dark green
    edge, whose right end is an arrow pointing the way. The arrow is cut out
    of the card (clip-path), so the shadow is drawn around the cut shape
