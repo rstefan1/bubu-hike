@@ -16,6 +16,7 @@
 
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
+import { drawStone } from '../gfx/scenery.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
 
 /** The vessels: name, size, the green band (fraction of full) and how fast they fill (fraction/s). */
@@ -115,7 +116,12 @@ export class SpringMission extends TrailStopsMission {
     // the rock the spring comes out of, high enough for the tallest vessel, and the wooden spout
     const k = Math.max(1, this.ui * 0.7);
     const top = y - 170 * k - 40;
-    c.fillStyle = '#6a7078';
+    // the rock: a mossy granite block, lit from the left, wet and darker where the water seeps
+    const face = c.createLinearGradient(x - 190, top - 60, x - 10, y);
+    face.addColorStop(0, '#a3a9b0');
+    face.addColorStop(0.5, '#767c85');
+    face.addColorStop(1, '#4f555d');
+    c.fillStyle = face;
     c.beginPath();
     c.moveTo(x - 190, y);
     c.lineTo(x - 150, top - 30);
@@ -124,7 +130,7 @@ export class SpringMission extends TrailStopsMission {
     c.lineTo(x - 20, y);
     c.closePath();
     c.fill();
-    c.fillStyle = '#8d949b';
+    c.fillStyle = 'rgba(255,255,255,0.18)';
     c.beginPath();
     c.moveTo(x - 150, top - 30);
     c.lineTo(x - 60, top - 60);
@@ -132,16 +138,58 @@ export class SpringMission extends TrailStopsMission {
     c.lineTo(x - 140, top + 60);
     c.closePath();
     c.fill();
-    for (const [dx, dy, r] of [[-110, -10, 40], [-40, -10, 36]]) {
-      c.fillStyle = '#6a7078';
-      fillCircle(c, x + dx, y + dy, r);
-      c.fillStyle = '#8d949b';
-      fillCircle(c, x + dx - r * 0.25, y + dy - r * 0.3, r * 0.55);
+    c.fillStyle = 'rgba(40,60,80,0.35)';
+    c.beginPath();
+    c.moveTo(x - 40, top + 14);
+    c.quadraticCurveTo(x - 30, top + 80, x - 22, y);
+    c.lineTo(x - 60, y);
+    c.quadraticCurveTo(x - 56, top + 80, x - 48, top + 20);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(30,30,35,0.4)';
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.moveTo(x - 120, top);
+    c.lineTo(x - 100, top + 70);
+    c.lineTo(x - 112, y - 40);
+    c.stroke();
+    // moss and ferns over the rock
+    c.fillStyle = 'rgba(95,150,55,0.85)';
+    c.beginPath();
+    c.ellipse(x - 100, top - 40, 40, 12, -0.3, 0, Math.PI * 2);
+    c.ellipse(x - 150, y - 50, 24, 40, 0.2, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#3f7a2e';
+    c.lineWidth = 3;
+    c.lineCap = 'round';
+    for (const [fx, dir] of [[-182, -1], [-10, 1]]) {
+      for (let k2 = 0; k2 < 3; k2++) {
+        c.beginPath();
+        c.moveTo(x + fx, y - 4);
+        c.quadraticCurveTo(x + fx + dir * (10 + k2 * 8), y - 40 - k2 * 8, x + fx + dir * (24 + k2 * 10), y - 30 - k2 * 12);
+        c.stroke();
+      }
     }
+    drawStone(c, x - 110, y + 20, 84, 62, { tone: 'granite', moss: true });
+    drawStone(c, x - 40, y + 18, 72, 54, { tone: 'granite' });
+    // the little pool at its foot, rippling
     c.fillStyle = '#4f8a3c';
     c.beginPath();
     c.ellipse(x - 40, y - 4, 110, 12, 0, 0, Math.PI * 2);
     c.fill();
+    c.fillStyle = 'rgba(90,160,220,0.75)';
+    c.beginPath();
+    c.ellipse(x + 20, y + 2, 50, 8, 0, 0, Math.PI * 2);
+    c.fill();
+    for (let r2 = 0; r2 < 2; r2++) {
+      const rr = ((this.time * 0.8 + r2 / 2) % 1) * 36;
+      c.strokeStyle = `rgba(255,255,255,${0.6 * (1 - rr / 36)})`;
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.ellipse(x + 20, y + 2, rr, rr * 0.2, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
+    // the wooden spout: a split log with its groove
     c.fillStyle = '#7a5a3a';
     c.beginPath();
     c.moveTo(x - 40, top + 14);
@@ -150,9 +198,15 @@ export class SpringMission extends TrailStopsMission {
     c.lineTo(x - 38, top + 26);
     c.closePath();
     c.fill();
+    c.strokeStyle = '#4a3420';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(x - 36, top + 18);
+    c.lineTo(x + 54, top - 1);
+    c.stroke();
     const vs = this.vesselAt(x);
     // the running water: a thin trickle, and the full stream while pouring
-    c.strokeStyle = 'rgba(120,190,240,0.9)';
+    c.strokeStyle = 'rgba(150,205,245,0.9)';
     c.lineWidth = this.pouring ? 10 : 3;
     c.beginPath();
     c.moveTo(x + 52, top);
@@ -177,6 +231,8 @@ export class SpringMission extends TrailStopsMission {
     const left = x - w / 2 + 12;
     const top = y - h;
     fillRoundRect(c, left, top, w, h, 14, 'rgba(255,255,255,0.55)');
+    c.fillStyle = 'rgba(255,255,255,0.7)';
+    c.fillRect(left + 7, top + 10, 5, h - 24);
     // the green band
     c.fillStyle = 'rgba(46,157,87,0.45)';
     c.fillRect(left, y - h * v.band[1], w, h * (v.band[1] - v.band[0]));
@@ -185,7 +241,10 @@ export class SpringMission extends TrailStopsMission {
     c.strokeRect(left, y - h * v.band[1], w, h * (v.band[1] - v.band[0]));
     // the water
     const lv = Math.min(1, this.level);
-    c.fillStyle = 'rgba(56,140,220,0.75)';
+    const water = c.createLinearGradient(0, y - h * lv, 0, y);
+    water.addColorStop(0, 'rgba(110,185,240,0.8)');
+    water.addColorStop(1, 'rgba(40,110,190,0.85)');
+    c.fillStyle = water;
     c.fillRect(left + 4, y - h * lv, w - 8, h * lv - 4);
     c.strokeStyle = '#5a6a78';
     c.lineWidth = 4;
