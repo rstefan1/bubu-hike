@@ -19,8 +19,24 @@ import { marmotWhistle } from '../audio/hike-sounds.js';
 import { drawMarmot } from '../gfx/mountain-animals.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
 
-/** The burrows of a place: offsets from it (x, up the slope). */
-const BURROWS = [[-30, -34], [130, -52], [290, -30]];
+/**
+ * The burrows of a place, from left to right: the first and the last on
+ * the grass just behind the trail, the middle one on the meadow in front of
+ * it (y from the trail's middle). Nothing stands higher than the grass
+ * behind a sloping trail reaches (trail.js: HALF + 14), or on a slope it
+ * would hang in the air.
+ */
+const BURROW_Y = [-12, 58, -12];
+/** Number of burrows at a place. */
+const BURROWS = BURROW_Y.length;
+/** x of the first burrow from the place. */
+const FIRST_X = -40;
+/** Room for the stones round a burrow, from its middle. */
+const BURROW_HALF = 80;
+/** Spacing of the burrows: wide on wide screens, closer on a phone held upright. */
+const SPACING = { max: 160, min: 105 };
+/** The order they are drawn in: the ones behind the trail first. */
+const DRAW_ORDER = [0, 2, 1];
 /** Which burrow the sentry is in, at each place. */
 const SENTRY = [1, 2, 0, 2];
 /** Seconds between two whistles while the child looks. */
@@ -53,10 +69,20 @@ export class MarmotsMission extends TrailStopsMission {
     this.whistleT = 0.4;
   }
 
+  /**
+   * How far apart the burrows are: all three must fit between the place
+   * (where the hiker stops, `ahead` of her) and the right edge of the
+   * screen, which on a phone held upright is near.
+   */
+  get spacing() {
+    const room = this.ctx.stage.viewRight - this.ctx.world.anchorX - this.ahead - FIRST_X - BURROW_HALF;
+    return Math.max(SPACING.min, Math.min(SPACING.max, room / (BURROWS - 1)));
+  }
+
   /** A burrow on screen. @param {number} x @param {number} i */
   burrowAt(x, i) {
-    const bx = x + BURROWS[i][0];
-    return { x: bx, y: this.groundY(bx) + BURROWS[i][1] };
+    const bx = x + FIRST_X + i * this.spacing;
+    return { x: bx, y: this.groundY(bx) + BURROW_Y[i] };
   }
 
   /** @private @param {number} x the burrow's screen x */
@@ -75,7 +101,7 @@ export class MarmotsMission extends TrailStopsMission {
   tapSpot(spot, p, x) {
     if (spot.data.foundT >= 0) return false;
     const k = Math.max(1, this.ui * 0.8);
-    for (let i = 0; i < BURROWS.length; i++) {
+    for (let i = 0; i < BURROWS; i++) {
       const b = this.burrowAt(x, i);
       if (Math.abs(p.x - b.x) > 60 * k || Math.abs(p.y - (b.y - 20)) > 60 * k) continue;
       if (i === spot.data.sentry) {
@@ -125,7 +151,7 @@ export class MarmotsMission extends TrailStopsMission {
    * @param {number} x
    */
   drawSpot(c, spot, x) {
-    for (let i = 0; i < BURROWS.length; i++) {
+    for (const i of DRAW_ORDER) {
       const b = this.burrowAt(x, i);
       // the mound of earth dug out, the stones round it, the dark hole
       c.fillStyle = '#9a7a52';
