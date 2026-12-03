@@ -3,7 +3,8 @@
  * summit live chamois. They are shy: walking up to them would send them
  * running, so Bubu watches them from where she is, through the zoom of her
  * camera. The child moves the camera's round lens over the crags (touch or
- * drag): what is under the lens is seen magnified, and the chamois, tiny
+ * drag; with a mouse, a click or a drag with the button down): what is
+ * under the lens is seen magnified, and the chamois, tiny
  * without it, show plainly. With one in the lens, "Fotografiază" takes its
  * picture. Three chamois hide on the ledges.
  *
@@ -50,7 +51,7 @@ export class ChamoisMission extends HikeScene {
   begin() {
     const shoot = choiceButton('Fotografiază', { icon: '📸', onPick: () => this.shoot() });
     shoot.classList.add('is-picked');
-    this.say('Mută lupa aparatului peste stânci și caută caprele negre.', [el('div', { class: 'hike-choices' }, [shoot])]);
+    this.say('Atinge stâncile ca să muți lupa peste o capră neagră, apoi apasă „Fotografiază”.', [el('div', { class: 'hike-choices' }, [shoot])]);
     this.ctx.hud.setCounter('📷', 0, CHAMOIS.length);
   }
 
@@ -61,12 +62,13 @@ export class ChamoisMission extends HikeScene {
   }
 
   /**
-   * The lens follows a finger while it touches, and a mouse even without a press.
+   * The lens follows a finger, or the mouse, only while it presses: on a
+   * laptop the mouse goes down to the "Fotografiază" button afterwards, and
+   * a lens following it would leave the chamois just before the photo.
    * @param {{x: number, y: number}} p
-   * @param {import('../../../shared/js/core/input.js').PointerInfo} raw
    */
-  drag(p, raw) {
-    if (this.dragging || raw.type === 'mouse') this.moveLens(p);
+  drag(p) {
+    if (this.dragging) this.moveLens(p);
   }
 
   release() {
