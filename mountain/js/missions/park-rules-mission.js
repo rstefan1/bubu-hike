@@ -17,6 +17,7 @@ import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { el } from '../../../shared/js/ui/dom.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { choiceButton, shakeWrong } from './kit/choices.js';
+import { drawLandscape } from '../gfx/scenery.js';
 import { HikeScene } from './kit/hike-scene.js';
 import { shuffled } from './kit/shuffle.js';
 
@@ -99,55 +100,95 @@ export class ParkRulesMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    const v = this.view;
-    const ground = v.y + 580 * v.k;
-    const g = c.createLinearGradient(0, r.top, 0, ground);
-    g.addColorStop(0, '#5aa0de');
-    g.addColorStop(1, '#d6ecf7');
-    c.fillStyle = g;
-    c.fillRect(r.left, r.top, r.right - r.left, ground - r.top);
-    // the spruce forest behind the board
-    c.fillStyle = '#2f5a3a';
-    const step = 70 * v.k;
-    for (let x = r.left - step; x < r.right + step; x += step) {
-      const h = (180 + ((x / step) % 3) * 30) * v.k;
-      c.beginPath();
-      c.moveTo(x - step * 0.6, ground);
-      c.lineTo(x, ground - h);
-      c.lineTo(x + step * 0.6, ground);
-      c.closePath();
-      c.fill();
-    }
     c.fillStyle = '#6f9a50';
-    c.fillRect(r.left, ground, r.right - r.left, r.bottom - ground);
+    c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
-    // the board on its two posts, with its title
-    c.fillStyle = '#5e4128';
-    c.fillRect(110, 60, 26, 540);
-    c.fillRect(W - 136, 60, 26, 540);
-    fillRoundRect(c, 70, 40, W - 140, 520, 16, '#8a5a32');
-    fillRoundRect(c, 90, 60, W - 180, 480, 10, '#f3ead2');
-    c.fillStyle = '#2f5a2e';
+    const t = this.time;
+    const box = this.visible();
+    // Poiana Pelegii: the crests of the Retezat over the spruce forest, the meadow at the entrance of the park
+    drawLandscape(c, { L: box.left - 10, R: box.right + 10, top: box.top, horizon: 560, t, alpine: true, sun: [box.right - 120, Math.max(box.top + 80, -40)], lifeTo: Math.max(box.bottom, H), keep: x => x < 60 || x > W - 60 });
+    // the board's little roof of shingles, its two posts of round logs
+    for (const px of [110, W - 136]) {
+      const post = c.createLinearGradient(px, 0, px + 26, 0);
+      post.addColorStop(0, '#8a6038');
+      post.addColorStop(0.5, '#6b4526');
+      post.addColorStop(1, '#4a2e17');
+      c.fillStyle = post;
+      c.fillRect(px, 20, 26, 580);
+      c.fillStyle = 'rgba(20,30,10,0.3)';
+      c.beginPath();
+      c.ellipse(px + 13, 600, 30, 7, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.fillStyle = 'rgba(0,0,0,0.25)';
+    c.beginPath();
+    c.moveTo(40, 40);
+    c.lineTo(W / 2, -10);
+    c.lineTo(W - 40, 40);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#5a3a22';
+    c.beginPath();
+    c.moveTo(40, 34);
+    c.lineTo(W / 2, -24);
+    c.lineTo(W - 40, 34);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(30,15,5,0.4)';
+    c.lineWidth = 2;
+    for (let k = 1; k < 4; k++) {
+      c.beginPath();
+      c.moveTo(40 + ((W / 2 - 40) * k) / 4, 34 - (58 * k) / 4);
+      c.lineTo(W - 40 - ((W / 2 - 40) * k) / 4, 34 - (58 * k) / 4);
+      c.stroke();
+    }
+    // the board: a wooden frame round a panel, a green band at its top
+    fillRoundRect(c, 78, 50, W - 140, 520, 16, 'rgba(0,0,0,0.25)');
+    const frame = c.createLinearGradient(0, 40, 0, 560);
+    frame.addColorStop(0, '#a06a3a');
+    frame.addColorStop(1, '#6f4524');
+    fillRoundRect(c, 70, 40, W - 140, 520, 16, /** @type {any} */ (frame));
+    fillRoundRect(c, 90, 60, W - 180, 480, 10, '#f6efdb');
+    fillRoundRect(c, 90, 60, W - 180, 76, 10, '#2f6a3e');
+    c.fillStyle = '#2f6a3e';
+    c.fillRect(90, 110, W - 180, 26);
+    // the emblem of the park: a chamois on a peak, in a ring
+    c.strokeStyle = '#f6efdb';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(132, 98, 24, 0, Math.PI * 2);
+    c.stroke();
+    c.fillStyle = '#f6efdb';
+    c.beginPath();
+    c.moveTo(114, 112);
+    c.lineTo(128, 88);
+    c.lineTo(136, 98);
+    c.lineTo(142, 92);
+    c.lineTo(150, 112);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#ffffff';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `800 ${Math.max(30, this.px(14))}px "Baloo 2", system-ui, sans-serif`;
-    c.fillText('Parcul Național Retezat', W / 2, 100, W - 220);
+    c.fillText('Parcul Național Retezat', W / 2 + 20, 98, W - 300);
     // the two columns: allowed and forbidden
     const colX = [210, W - 210];
     c.font = `800 ${Math.max(24, this.px(12))}px "Baloo 2", system-ui, sans-serif`;
     c.fillStyle = '#2e9d57';
-    c.fillText('✓ Voie', colX[0], 150);
+    c.fillText('✓ Voie', colX[0], 164);
     c.fillStyle = '#d32f2f';
-    c.fillText('✗ Interzis', colX[1], 150);
+    c.fillText('✗ Interzis', colX[1], 164);
     const placed = { true: 0, false: 0 };
     for (let i = 0; i < this.index; i++) {
       const rule = this.rules[i];
       const n = placed[String(rule.ok)]++;
       const x = colX[rule.ok ? 0 : 1];
       const y = 210 + n * 100;
+      fillRoundRect(c, x - 42, y - 40, 88, 88, 14, 'rgba(0,0,0,0.15)');
       fillRoundRect(c, x - 44, y - 44, 88, 88, 14, '#ffffff');
       drawPic(c, rule.pic, x, y, 36, rule.ok);
     }
@@ -157,6 +198,7 @@ export class ParkRulesMission extends HikeScene {
       const u = Math.min(1, this.cardT * 4);
       const y = 330 + (1 - u) * 40;
       c.globalAlpha = u;
+      fillRoundRect(c, W / 2 - 104, y - 122, 220, 260, 18, 'rgba(0,0,0,0.2)');
       fillRoundRect(c, W / 2 - 110, y - 130, 220, 260, 18, '#ffffff');
       c.strokeStyle = '#c9b98f';
       c.lineWidth = 4;
