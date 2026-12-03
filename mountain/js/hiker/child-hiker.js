@@ -367,11 +367,14 @@ export class ChildHiker {
   drawArm(c, look, ph, w, side, hipY, far) {
     const sy = hipY - 80;
     const sx = far ? -2 : 6;
-    const swing = (far ? 0.38 : -0.38) * Math.sin(ph) * w + (this.reaction === 'joy' ? -2.4 : 0);
+    const joy = this.reaction === 'joy';
+    // (angles from straight down; a positive one goes forward, the way the child faces)
+    const swing = (far ? 0.38 : -0.38) * Math.sin(ph) * w + (joy ? (far ? 2.25 : 2.0) : 0);
     const ex = sx + Math.sin(swing) * UPPER_ARM;
     const ey = sy + Math.cos(swing) * UPPER_ARM;
-    // the elbow bends forward (never backwards), a little more while walking
-    const fore = Math.max(swing, 0) * 0.3 + swing + (0.15 + 0.3 * w);
+    // the elbow bends forward (never backwards), a little more while walking;
+    // in joy the arm is raised in front, the forearm up, the hand over the head
+    const fore = joy ? swing + 0.75 : Math.max(swing, 0) * 0.3 + swing + (0.15 + 0.3 * w);
     const hx = ex + Math.sin(fore) * FOREARM;
     const hy = ey + Math.cos(fore) * FOREARM;
     const skin = far ? SKIN_SHADE : SKIN;
