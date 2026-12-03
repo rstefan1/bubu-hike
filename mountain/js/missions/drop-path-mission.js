@@ -17,6 +17,8 @@ import { TAU, clamp } from '../../../shared/js/core/math.js';
 import { fillCircle, roundRectPath } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
+import { drawBirds, drawDriftingClouds, drawForest, drawHaze, drawMeadowLife, drawSky, drawSoftCloud, drawSparkles, drawStone, drawSun, fillProfile, waves } from '../gfx/scenery.js';
+import { drawSpruce } from '../world/biomes/summer.js';
 import { HikeScene, shuffled } from './kit/hike-scene.js';
 
 /** The design box of the scene. */
@@ -99,52 +101,112 @@ export class DropPathMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    c.fillStyle = '#9fd3f2';
+    c.fillStyle = '#d9cdb2';
     c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
-    const v = this.view;
-    // the rock goes on beyond the picture, to the edges of the screen
-    c.fillStyle = '#d9d2bf';
-    const ground = v.y + 230 * v.k;
-    c.fillRect(r.left, ground, r.right - r.left, r.bottom - ground);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
     const t = this.time;
-    // the limestone, in layers
-    c.fillStyle = '#d9d2bf';
-    c.fillRect(-2000, 230, W + 4000, H + 2000);
-    c.strokeStyle = 'rgba(120,105,80,0.25)';
-    c.lineWidth = 3;
-    for (let y = 280; y < H + 300; y += 55) {
+    const box = this.visible();
+    const L = box.left - 10;
+    const R = box.right + 10;
+    // the sky over the plateau, the far hills and their forests
+    drawSky(c, L, R, box.top, 470, 'day');
+    drawSun(c, 560, Math.max(box.top + 70, 40), 30);
+    drawDriftingClouds(c, L, R, box.top, t, { count: 4, band: 60, size: 0.8 });
+    fillProfile(c, L, R, waves(150, [[22, 180, 1], [10, 61, 0.3]]), '#a9c9da');
+    drawHaze(c, L, R, 110, 214);
+    fillProfile(c, L, R, waves(190, [[14, 140, 2], [6, 47, 1]]), '#7fae84');
+    drawBirds(c, L, R, Math.max(box.top + 60, 30), t, 3);
+    // the rock under the ground, cut open: layers of limestone, warmer the deeper
+    const rock = c.createLinearGradient(0, 214, 0, Math.max(H + 100, box.bottom));
+    rock.addColorStop(0, '#e6dcc4');
+    rock.addColorStop(0.5, '#d4c6a6');
+    rock.addColorStop(1, '#b8a682');
+    c.fillStyle = rock;
+    c.fillRect(L, 222, R - L, box.bottom - 200);
+    for (let k = 0, y = 262; y < box.bottom + 60; y += 48, k++) {
+      c.fillStyle = k % 2 ? 'rgba(160,140,100,0.16)' : 'rgba(255,250,235,0.18)';
       c.beginPath();
-      c.moveTo(-2000, y);
-      c.lineTo(W + 2000, y + 8);
+      c.moveTo(L, y);
+      for (let x = L; x <= R; x += 40) c.lineTo(x, y + 6 * Math.sin(x / 90 + k));
+      c.lineTo(R, y + 26);
+      for (let x = R; x >= L; x -= 40) c.lineTo(x, y + 26 + 6 * Math.sin(x / 90 + k + 1));
+      c.closePath();
+      c.fill();
+    }
+    // cracks where the water seeps
+    c.strokeStyle = 'rgba(110,90,60,0.35)';
+    c.lineWidth = 2;
+    for (const [x, y] of [[120, 260], [240, 300], [330, 380], [700, 280], [900, 540], [150, 470], [480, 520]]) {
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + 10, y + 26);
+      c.lineTo(x + 2, y + 48);
+      c.lineTo(x + 14, y + 70);
       c.stroke();
     }
-    // the meadow on the plateau, and the valley lower down on the right
-    c.fillStyle = '#7fbf5a';
-    c.fillRect(-2000, 214, 2000 + 385, 22);
-    c.fillRect(428, 214, 352, 22);
-    c.fillStyle = '#9fd3f2';
-    c.fillRect(780, -2000, 2000, 2000 + 470);
-    c.fillStyle = '#d9d2bf';
+    // fossil shells in the stone, as in real limestone
+    c.strokeStyle = 'rgba(140,120,90,0.4)';
+    c.lineWidth = 2;
+    for (const [x, y] of [[90, 330], [270, 520], [640, 560], [960, 380], [520, 280]]) {
+      c.beginPath();
+      for (let a = 0; a < 9; a += 0.3) c.lineTo(x + Math.cos(a) * a * 1.4, y + Math.sin(a) * a * 1.4);
+      c.stroke();
+    }
+    // the meadow on the plateau, with grass on its edge, and the valley lower down on the right
+    const meadow = c.createLinearGradient(0, 206, 0, 236);
+    meadow.addColorStop(0, '#9ed06a');
+    meadow.addColorStop(1, '#5f9c3f');
+    c.fillStyle = meadow;
+    c.fillRect(L, 210, 385 - L, 24);
+    c.fillRect(428, 210, 352, 24);
+    // the valley, cut out of the rock: the sky down to it, far hills and a forest on its floor
+    c.save();
+    c.beginPath();
+    c.moveTo(780, box.top - 10);
+    c.lineTo(780, 214);
+    c.lineTo(800, 300);
+    c.lineTo(790, 400);
+    c.lineTo(812, 470);
+    c.lineTo(R, 470);
+    c.lineTo(R, box.top - 10);
+    c.closePath();
+    c.clip();
+    drawSky(c, 780, R, box.top, 470, 'day');
+    drawSun(c, 560, Math.max(box.top + 70, 40), 30);
+    fillProfile(c, 780, R, waves(150, [[22, 180, 1], [10, 61, 0.3]]), '#a9c9da');
+    drawHaze(c, 780, R, 110, 390);
+    fillProfile(c, 780, R, waves(380, [[16, 120, 1]]), '#9cc2d2');
+    drawHaze(c, 780, R, 330, 460);
+    drawForest(c, 780, R, waves(456, [[4, 60, 0]]), { h: 70, depth: 'mid' });
+    c.restore();
+    // the cliff's lit face
+    c.fillStyle = 'rgba(255,250,235,0.35)';
     c.beginPath();
     c.moveTo(780, 214);
     c.lineTo(800, 300);
     c.lineTo(790, 400);
     c.lineTo(812, 470);
-    c.lineTo(W + 2000, 470);
-    c.lineTo(W + 2000, H + 2000);
-    c.lineTo(780, H + 2000);
+    c.lineTo(796, 470);
+    c.lineTo(776, 400);
+    c.lineTo(786, 300);
+    c.lineTo(768, 214);
     c.closePath();
     c.fill();
-    c.fillStyle = '#7fbf5a';
-    c.fillRect(812, 462, 2000, 14);
-    // spruces on the plateau and in the valley
-    for (const [x, y, h] of [[60, 216, 120], [110, 216, 90], [690, 216, 110], [740, 216, 80], [930, 464, 100]]) drawTinySpruce(c, x, y, h);
-    // the cave: a winding tunnel from the ponor down to the izbuc
-    c.fillStyle = '#4b4236';
+    c.fillStyle = meadow;
+    c.fillRect(812, 460, R - 812, 16);
+    // spruces, stones and flowers on the plateau and in the valley
+    for (const [x, y, h] of [[40, 216, 120], [92, 216, 95], [-40, 216, 140], [690, 216, 110], [740, 216, 84], [640, 216, 70], [930, 464, 100], [985, 464, 76]]) drawSpruce(c, x, y, h, 'near');
+    for (const [x, w, h] of [[300, 40, 22], [470, 30, 16], [370, 26, 14]]) drawStone(c, x, 216, w, h, { tone: 'lime', moss: true });
+    drawMeadowLife(c, L, 780, 208, 222, t, { count: 30, flowers: 2, keep: (x) => x < 380 || x > 440 });
+    drawMeadowLife(c, 830, R, 462, 470, t, { count: 10, flowers: 2 });
+    // the cave: a winding tunnel from the ponor down to the izbuc, dark inside
+    const cave = c.createLinearGradient(400, 240, 800, 500);
+    cave.addColorStop(0, '#3b3228');
+    cave.addColorStop(1, '#55493b');
+    c.fillStyle = cave;
     c.beginPath();
     c.moveTo(385, 236);
     c.bezierCurveTo(390, 340, 460, 400, 560, 430);
@@ -156,41 +218,94 @@ export class DropPathMission extends HikeScene {
     c.bezierCurveTo(490, 305, 445, 285, 430, 236);
     c.closePath();
     c.fill();
-    // stalactites
-    c.fillStyle = '#e8e2d2';
-    for (const [x, y] of [[520, 316], [565, 330], [615, 340], [705, 348]]) {
+    c.strokeStyle = 'rgba(30,22,15,0.6)';
+    c.lineWidth = 4;
+    c.stroke();
+    // stalactites from the roof of the tunnel, stalagmites from its floor
+    for (const [x, y, len] of [[520, 314, 26], [548, 322, 16], [585, 332, 30], [625, 340, 20], [705, 350, 26], [735, 368, 14]]) {
+      const g = c.createLinearGradient(x - 6, 0, x + 6, 0);
+      g.addColorStop(0, '#f4eee0');
+      g.addColorStop(1, '#bfb398');
+      c.fillStyle = g;
       c.beginPath();
-      c.moveTo(x - 6, y);
-      c.lineTo(x + 6, y);
-      c.lineTo(x, y + 22);
+      c.moveTo(x - 7, y - 4);
+      c.quadraticCurveTo(x - 2, y + len * 0.6, x, y + len);
+      c.quadraticCurveTo(x + 2, y + len * 0.6, x + 7, y - 4);
       c.closePath();
       c.fill();
     }
-    // the brook on the meadow, flowing to the ponor
-    c.strokeStyle = '#3d8fd6';
-    c.lineWidth = 9;
-    c.lineCap = 'round';
+    for (const [x, y, len] of [[505, 412, 16], [600, 440, 22], [690, 440, 14]]) {
+      c.fillStyle = '#d8cdb3';
+      c.beginPath();
+      c.moveTo(x - 9, y + 4);
+      c.quadraticCurveTo(x - 2, y - len * 0.6, x, y - len);
+      c.quadraticCurveTo(x + 2, y - len * 0.6, x + 9, y + 4);
+      c.closePath();
+      c.fill();
+    }
+    // a bat asleep under the roof
+    c.fillStyle = '#1a1410';
     c.beginPath();
-    c.moveTo(160, 222);
-    c.quadraticCurveTo(280, 214, 395, 226);
-    c.stroke();
+    c.ellipse(660, 356, 7, 11, 0, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.moveTo(653, 350);
+    c.quadraticCurveTo(642, 360, 650, 372);
+    c.lineTo(660, 362);
+    c.lineTo(670, 372);
+    c.quadraticCurveTo(678, 360, 667, 350);
+    c.fill();
+    // the ponor: the hole in the meadow, with stones round its mouth
+    c.fillStyle = '#2a221a';
+    c.beginPath();
+    c.ellipse(407, 222, 28, 10, 0, 0, Math.PI * 2);
+    c.fill();
+    for (const [x, w] of [[376, 18], [440, 16], [392, 10], [428, 12]]) drawStone(c, x, 226, w, w * 0.6, { tone: 'lime' });
+    // the brook on the meadow, flowing to the ponor: a band of water with sparkles
+    c.lineCap = 'round';
+    for (const [w, col] of [[13, '#2c74b6'], [8, '#5aaee6']]) {
+      c.strokeStyle = /** @type {string} */ (col);
+      c.lineWidth = /** @type {number} */ (w);
+      c.beginPath();
+      c.moveTo(150, 222);
+      c.quadraticCurveTo(280, 214, 392, 224);
+      c.stroke();
+    }
+    drawSparkles(c, 270, 219, 110, 2, t, 6);
     // water in the cave once the drop has gone in, and the stream out of the izbuc
     if (this.done >= 3) {
-      c.strokeStyle = 'rgba(61,143,214,0.8)';
+      c.strokeStyle = 'rgba(80,160,225,0.85)';
       c.lineWidth = 7;
       c.beginPath();
       c.moveTo(430, 360);
       c.bezierCurveTo(540, 420, 660, 430, 806, 490);
       c.stroke();
     }
-    c.strokeStyle = '#3d8fd6';
-    c.lineWidth = 9;
+    // the izbuc: a pool welling up at the foot of the cliff, then the stream down the valley
+    c.fillStyle = '#3f93d6';
     c.beginPath();
-    c.moveTo(814, 486);
-    c.quadraticCurveTo(900, 470, W + 60, 474);
-    c.stroke();
+    c.ellipse(842, 474, 34, 9, 0, 0, Math.PI * 2);
+    c.fill();
+    for (let k = 0; k < 3; k++) {
+      const rr = ((t * 0.8 + k / 3) % 1) * 30;
+      c.strokeStyle = `rgba(255,255,255,${0.6 * (1 - rr / 30)})`;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.ellipse(838, 474, rr, rr * 0.28, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
+    for (const [w, col] of [[13, '#2c74b6'], [8, '#5aaee6']]) {
+      c.strokeStyle = /** @type {string} */ (col);
+      c.lineWidth = /** @type {number} */ (w);
+      c.beginPath();
+      c.moveTo(860, 476);
+      c.quadraticCurveTo(940, 468, R, 474);
+      c.stroke();
+    }
+    drawSparkles(c, 940, 472, 60, 2, t + 1, 5);
     // the cloud and its rain
-    drawCloud(c, 190, 70, 1);
+    drawSoftCloud(c, 190, 70, 1, '#e3e9f0');
+    drawSoftCloud(c, 240, 58, 0.6, '#eef2f6');
     if (this.done <= 1 || this.travel < 1) {
       c.strokeStyle = 'rgba(61,143,214,0.6)';
       c.lineWidth = 3;
