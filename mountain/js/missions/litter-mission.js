@@ -12,6 +12,7 @@
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { Bujor } from '../hiker/bujor.js';
+import { drawButterfly, drawCrest, drawDriftingClouds, drawHaze, drawMeadow, drawMeadowLife, drawSky, drawSparkles, drawStone, drawSun } from '../gfx/scenery.js';
 import { HikeScene } from './kit/hike-scene.js';
 import { shuffled } from './kit/shuffle.js';
 
@@ -152,30 +153,54 @@ export class LitterMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    const v = this.view;
-    const shore = v.y + 200 * v.k;
-    const g = c.createLinearGradient(0, r.top, 0, shore);
-    g.addColorStop(0, '#5aa0de');
-    g.addColorStop(1, '#d6ecf7');
-    c.fillStyle = g;
-    c.fillRect(r.left, r.top, r.right - r.left, shore - 110 * v.k - r.top);
-    c.fillStyle = '#8a9097';
-    c.beginPath();
-    c.moveTo(r.left, shore - 110 * v.k);
-    for (let i = 0; i <= 8; i++) c.lineTo(r.left + ((r.right - r.left) * i) / 8, shore - (110 + (i % 2 ? 90 : 30)) * v.k);
-    c.lineTo(r.right, shore - 110 * v.k);
-    c.closePath();
-    c.fill();
-    c.fillStyle = '#2f6f9f';
-    c.fillRect(r.left, shore - 110 * v.k, r.right - r.left, 110 * v.k);
-    c.fillStyle = '#b9ad8e';
-    c.fillRect(r.left, shore, r.right - r.left, 60 * v.k);
-    c.fillStyle = '#86a86a';
-    c.fillRect(r.left, shore + 60 * v.k, r.right - r.left, r.bottom - shore - 60 * v.k);
+    c.fillStyle = '#7fb153';
+    c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
+    const t = this.time;
+    const box = this.visible();
+    const L = box.left - 10;
+    const R = box.right + 10;
+    // Lacul Lia under the crests, its gravel shore, the meadow
+    drawSky(c, L, R, box.top, 90, 'day');
+    drawSun(c, L + 150, Math.max(box.top + 60, -80), 28);
+    drawDriftingClouds(c, L, R, box.top, t, { count: 4, band: 60 });
+    drawCrest(c, L, R, 96, 190, { seed: 71, snow: true, step: 170 });
+    drawHaze(c, L, R, -60, 96);
+    drawCrest(c, L, R, 100, 70, { seed: 73, lit: '#9fb88c', shade: '#7b9a6e', step: 130 });
+    const lake = c.createLinearGradient(0, 90, 0, 204);
+    lake.addColorStop(0, '#79a5c6');
+    lake.addColorStop(0.35, '#3f82b8');
+    lake.addColorStop(1, '#2a6496');
+    c.fillStyle = lake;
+    c.fillRect(L, 90, R - L, 114);
+    drawSparkles(c, (L + R) / 2, 150, (R - L) / 2, 44, t, 18);
+    // the gravel of the shore: pebbles of many greys, wet and darker by the water
+    const shore = c.createLinearGradient(0, 196, 0, 264);
+    shore.addColorStop(0, '#9a917c');
+    shore.addColorStop(1, '#c9bf9f');
+    c.fillStyle = shore;
+    c.beginPath();
+    c.moveTo(L, 200);
+    for (let x = L; x <= R; x += 40) c.lineTo(x, 198 + 4 * Math.sin(x / 60));
+    c.lineTo(R, 266);
+    c.lineTo(L, 266);
+    c.closePath();
+    c.fill();
+    for (let k = 0; k < 90; k++) {
+      const x = L + ((k * 0.618034) % 1) * (R - L);
+      const y = 206 + ((k * 0.414214) % 1) * 56;
+      c.fillStyle = ['#b9b09a', '#8e877a', '#d8d0bb', '#a39a88'][k % 4];
+      c.beginPath();
+      c.ellipse(x, y, 5 + (k % 3) * 2, 3 + (k % 2), k, 0, Math.PI * 2);
+      c.fill();
+    }
+    drawMeadow(c, L, R, x => 260 + 5 * Math.sin(x / 70), { colours: ['#a6d36f', '#86bd57', '#5e9a3f'], bottom: Math.max(box.bottom, H) });
+    for (const [x, w, h] of [[-80, 60, 30], [960, 70, 32], [520, 30, 14], [-200, 44, 20], [1120, 50, 24]]) drawStone(c, x, 264, w, h, { tone: 'granite', moss: true });
+    drawMeadowLife(c, L, R, 280, Math.max(box.bottom, H), t, { count: 50, keep: (x, y) => !BAGS.some(b => Math.abs(x - b.x) < 100 && y > BAG_Y - 130) && (x < 160 || x > 880 || y > 380) });
+    drawButterfly(c, 900, 330, t, '#ffb300', 60);
     // Bujor watching from the side
     c.save();
     c.translate(80, 430);
@@ -184,16 +209,49 @@ export class LitterMission extends HikeScene {
     c.restore();
     // the bags, open
     for (const b of BAGS) {
-      fillRoundRect(c, b.x - 80, BAG_Y - 110, 160, 180, 30, b.color);
-      c.fillStyle = 'rgba(0,0,0,0.25)';
+      // a big sack, open at the top, its folds, its rim rolled down
+      c.fillStyle = 'rgba(20,40,10,0.3)';
       c.beginPath();
-      c.ellipse(b.x, BAG_Y - 104, 72, 18, 0, 0, Math.PI * 2);
+      c.ellipse(b.x + 8, BAG_Y + 72, 92, 14, 0, 0, Math.PI * 2);
       c.fill();
-      c.fillStyle = '#ffffff';
+      c.fillStyle = b.color;
+      c.beginPath();
+      c.moveTo(b.x - 76, BAG_Y - 100);
+      c.quadraticCurveTo(b.x - 92, BAG_Y - 10, b.x - 74, BAG_Y + 66);
+      c.quadraticCurveTo(b.x, BAG_Y + 80, b.x + 74, BAG_Y + 66);
+      c.quadraticCurveTo(b.x + 92, BAG_Y - 10, b.x + 76, BAG_Y - 100);
+      c.closePath();
+      c.fill();
+      const sheen = c.createLinearGradient(b.x - 80, 0, b.x + 80, 0);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.28)');
+      sheen.addColorStop(0.4, 'rgba(255,255,255,0)');
+      sheen.addColorStop(1, 'rgba(0,0,0,0.25)');
+      c.fillStyle = sheen;
+      c.fill();
+      c.strokeStyle = 'rgba(0,0,0,0.18)';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(b.x - 40, BAG_Y - 80);
+      c.quadraticCurveTo(b.x - 50, BAG_Y, b.x - 34, BAG_Y + 60);
+      c.moveTo(b.x + 30, BAG_Y - 84);
+      c.quadraticCurveTo(b.x + 44, BAG_Y - 10, b.x + 36, BAG_Y + 62);
+      c.stroke();
+      c.fillStyle = 'rgba(0,0,0,0.35)';
+      c.beginPath();
+      c.ellipse(b.x, BAG_Y - 102, 74, 18, 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = b.color;
+      c.lineWidth = 10;
+      c.beginPath();
+      c.ellipse(b.x, BAG_Y - 104, 78, 20, 0, 0, Math.PI * 2);
+      c.stroke();
+      // its label
+      fillRoundRect(c, b.x - 70, BAG_Y + 2, 140, 36, 10, 'rgba(255,255,255,0.92)');
+      c.fillStyle = '#1f2a24';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.font = `800 ${Math.max(22, this.px(11))}px "Baloo 2", system-ui, sans-serif`;
-      c.fillText(b.name, b.x, BAG_Y + 20, 150);
+      c.fillText(b.name, b.x, BAG_Y + 21, 130);
     }
     // the litter (the held or picked piece on top, a little bigger)
     this.items.forEach((it, i) => {
