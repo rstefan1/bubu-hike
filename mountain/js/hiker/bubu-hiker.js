@@ -4,7 +4,7 @@
  * a plush toy would: a small jump at every step, squashed a little as she
  * lands, stretched a little as she takes off. A small red backpack on her
  * back (seen behind her, with a strap over her shoulder) and, if wanted, a
- * mountain hat against the sun.
+ * hat against the sun; both as chosen on the gear page (mountain/js/gear/).
  *
  * The hops are driven by the distance walked (so she never slides on the
  * trail), with the same interface as the child (child-hiker.js): react,
@@ -13,6 +13,8 @@
  */
 
 import { drawBubu } from '../../../shared/js/train/bubu.js';
+import { hatLook, packLook } from '../gear/gear.js';
+import { drawCharm } from './child-hiker.js';
 
 /** Bubu's size on the trail (stage units): big enough to be seen, small next to a dog. */
 export const BUBU_SIZE = 150;
@@ -41,6 +43,14 @@ export class BubuHiker {
     this.length = 80;
     /** How dark it is, 0..1: at night she carries a lit lantern (set by the trail view). */
     this.lamp = 0;
+    /** The backpack, as decorated on the gear page (her red one by default). */
+    const look = packLook();
+    this.pack = {
+      main: look?.main || '#c0392b',
+      shade: look?.shade || '#962d22',
+      pattern: look?.pattern ?? 'none',
+      charm: look?.charm ?? 'none',
+    };
   }
 
   /**
@@ -123,12 +133,26 @@ export class BubuHiker {
     c.translate(x, cy);
     c.rotate(tilt);
     // the backpack behind her, peeking out on the left, its top flap and a rolled mat
-    c.fillStyle = '#c0392b';
+    const pack = this.pack;
+    c.fillStyle = pack.main;
     roundRect(c, -s * 0.62, -s * 0.2, s * 0.34, s * 0.5, s * 0.08);
     c.fill();
-    c.fillStyle = '#962d22';
+    if (pack.pattern && pack.pattern !== 'none') {
+      // a few marks of the pattern, on the part of the pack that shows
+      c.fillStyle = 'rgba(255,255,255,0.32)';
+      for (let i = 0; i < 3; i++) {
+        if (pack.pattern === 'stripes' || pack.pattern === 'checks') c.fillRect(-s * 0.62, -s * 0.06 + i * s * 0.11, s * 0.34, s * 0.04);
+        else {
+          c.beginPath();
+          c.arc(-s * 0.52, -s * 0.04 + i * s * 0.12, s * 0.025, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+    }
+    c.fillStyle = pack.shade;
     roundRect(c, -s * 0.64, -s * 0.24, s * 0.3, s * 0.14, s * 0.05);
     c.fill();
+    if (pack.charm) drawCharm(c, pack.charm, -s * 0.6, s * 0.0, this.time + this.phase);
     c.fillStyle = '#3f7fbf';
     roundRect(c, -s * 0.6, -s * 0.36, s * 0.3, s * 0.12, s * 0.06);
     c.fill();
@@ -229,35 +253,155 @@ function drawLantern(c, x, y, k) {
 }
 
 /**
- * A mountain hat: a soft felt hat with a wide brim, a red band and a small
- * edelweiss flower on the side (for a Bubu `s` units wide, centred at 0, 0).
+ * Bubu's hat, as chosen on the gear page (for a Bubu `s` units wide,
+ * centred at 0, 0): the felt mountain hat (a wide brim, a band and a small
+ * edelweiss), a soft sun hat, a cap with its visor to the front, a straw
+ * hat with a ribbon, or a bandana tied on top.
  * @param {CanvasRenderingContext2D} c
  * @param {number} s
+ * @param {{kind: string, main: string, shade: string}} [look]
  */
-export function drawMountainHat(c, s) {
+export function drawMountainHat(c, s, look = hatLook()) {
   const y = -s * 0.3;
-  // the brim
-  c.fillStyle = '#5f7a45';
+  const { main, shade } = look;
+  if (look.kind === 'bucket') {
+    // the crown, then the soft brim drooping all round
+    c.fillStyle = main;
+    c.beginPath();
+    c.moveTo(-s * 0.22, y + s * 0.01);
+    c.quadraticCurveTo(-s * 0.23, y - s * 0.24, 0, y - s * 0.24);
+    c.quadraticCurveTo(s * 0.23, y - s * 0.24, s * 0.22, y + s * 0.01);
+    c.closePath();
+    c.fill();
+    c.fillStyle = shade;
+    c.beginPath();
+    c.moveTo(-s * 0.24, y - s * 0.02);
+    c.quadraticCurveTo(0, y - s * 0.05, s * 0.24, y - s * 0.02);
+    c.quadraticCurveTo(s * 0.36, y + s * 0.03, s * 0.38, y + s * 0.07);
+    c.quadraticCurveTo(0, y + s * 0.03, -s * 0.38, y + s * 0.07);
+    c.quadraticCurveTo(-s * 0.36, y + s * 0.03, -s * 0.24, y - s * 0.02);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.35)';
+    c.lineWidth = s * 0.012;
+    c.beginPath();
+    c.moveTo(-s * 0.2, y - s * 0.08);
+    c.quadraticCurveTo(0, y - s * 0.1, s * 0.2, y - s * 0.08);
+    c.stroke();
+    return;
+  }
+  if (look.kind === 'cap') {
+    // the round crown with its seams and button, the visor to the right
+    c.fillStyle = main;
+    c.beginPath();
+    c.moveTo(-s * 0.24, y + s * 0.02);
+    c.quadraticCurveTo(-s * 0.25, y - s * 0.22, 0, y - s * 0.22);
+    c.quadraticCurveTo(s * 0.25, y - s * 0.22, s * 0.24, y + s * 0.02);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = shade;
+    c.lineWidth = s * 0.012;
+    c.beginPath();
+    c.moveTo(0, y - s * 0.22);
+    c.quadraticCurveTo(-s * 0.06, y - s * 0.1, -s * 0.08, y + s * 0.01);
+    c.moveTo(0, y - s * 0.22);
+    c.quadraticCurveTo(s * 0.06, y - s * 0.1, s * 0.08, y + s * 0.01);
+    c.stroke();
+    c.fillStyle = shade;
+    c.beginPath();
+    c.moveTo(s * 0.12, y + s * 0.0);
+    c.quadraticCurveTo(s * 0.34, y - s * 0.01, s * 0.42, y + s * 0.05);
+    c.quadraticCurveTo(s * 0.3, y + s * 0.07, s * 0.12, y + s * 0.04);
+    c.closePath();
+    c.fill();
+    c.beginPath();
+    c.arc(0, y - s * 0.22, s * 0.02, 0, Math.PI * 2);
+    c.fill();
+    return;
+  }
+  if (look.kind === 'straw') {
+    // the wide straw brim and crown, a ribbon in the chosen colour
+    c.fillStyle = '#e3c27a';
+    c.beginPath();
+    c.ellipse(0, y, s * 0.5, s * 0.09, -0.04, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#ecd08e';
+    c.beginPath();
+    c.moveTo(-s * 0.22, y);
+    c.quadraticCurveTo(-s * 0.22, y - s * 0.22, 0, y - s * 0.22);
+    c.quadraticCurveTo(s * 0.22, y - s * 0.22, s * 0.22, y);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(160,120,50,0.45)';
+    c.lineWidth = s * 0.008;
+    c.beginPath();
+    for (let i = 1; i < 4; i++) {
+      c.moveTo(-s * 0.22 + i * 0.01 * s, y - s * 0.05 * i);
+      c.lineTo(s * 0.22 - i * 0.01 * s, y - s * 0.05 * i);
+    }
+    c.stroke();
+    c.fillStyle = main;
+    c.fillRect(-s * 0.22, y - s * 0.07, s * 0.44, s * 0.05);
+    c.beginPath();
+    c.moveTo(-s * 0.2, y - s * 0.05);
+    c.lineTo(-s * 0.3, y + s * 0.06);
+    c.lineTo(-s * 0.24, y + s * 0.07);
+    c.lineTo(-s * 0.17, y - s * 0.03);
+    c.closePath();
+    c.fill();
+    return;
+  }
+  if (look.kind === 'bandana') {
+    // the scarf over the top of the head, white dots, the knot and its ends at the back
+    c.fillStyle = main;
+    c.beginPath();
+    c.moveTo(-s * 0.27, y + s * 0.06);
+    c.quadraticCurveTo(-s * 0.26, y - s * 0.2, 0, y - s * 0.2);
+    c.quadraticCurveTo(s * 0.26, y - s * 0.2, s * 0.27, y + s * 0.06);
+    c.quadraticCurveTo(0, y - s * 0.01, -s * 0.27, y + s * 0.06);
+    c.closePath();
+    c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.75)';
+    for (const [dx, dy] of [[-0.14, -0.08], [0, -0.13], [0.14, -0.08], [-0.06, -0.03], [0.08, -0.02]]) {
+      c.beginPath();
+      c.arc(dx * s, y + dy * s, s * 0.014, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.fillStyle = shade;
+    c.beginPath();
+    c.arc(-s * 0.27, y + s * 0.04, s * 0.04, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.moveTo(-s * 0.28, y + s * 0.04);
+    c.lineTo(-s * 0.4, y + s * 0.12);
+    c.lineTo(-s * 0.34, y + s * 0.15);
+    c.closePath();
+    c.moveTo(-s * 0.27, y + s * 0.05);
+    c.lineTo(-s * 0.32, y + s * 0.2);
+    c.lineTo(-s * 0.26, y + s * 0.19);
+    c.closePath();
+    c.fill();
+    return;
+  }
+  // the felt mountain hat: the brim, the crown with its dent, the band, the edelweiss
+  c.fillStyle = shade;
   c.beginPath();
   c.ellipse(0, y, s * 0.42, s * 0.08, -0.05, 0, Math.PI * 2);
   c.fill();
-  // the crown
-  c.fillStyle = '#6f8c50';
+  c.fillStyle = main;
   c.beginPath();
   c.moveTo(-s * 0.24, y);
   c.quadraticCurveTo(-s * 0.24, y - s * 0.28, 0, y - s * 0.27);
   c.quadraticCurveTo(s * 0.24, y - s * 0.28, s * 0.24, y);
   c.closePath();
   c.fill();
-  c.fillStyle = '#577040';
+  c.fillStyle = shade;
   c.beginPath();
   c.moveTo(-s * 0.06, y - s * 0.27);
   c.quadraticCurveTo(0, y - s * 0.2, s * 0.06, y - s * 0.27);
   c.fill();
-  // the band
-  c.fillStyle = '#c62828';
+  c.fillStyle = look.main === '#d0392f' ? '#2f5a99' : '#c62828';
   c.fillRect(-s * 0.24, y - s * 0.08, s * 0.48, s * 0.06);
-  // the edelweiss: white woolly petals round a yellow heart
   const fx = s * 0.17;
   const fy = y - s * 0.07;
   c.fillStyle = '#f6f4ec';

@@ -22,6 +22,7 @@
  */
 
 import { drawBubu } from '../../../shared/js/train/bubu.js';
+import { packLook } from '../gear/gear.js';
 
 /** @typedef {'girl' | 'boy'} ChildKind */
 
@@ -111,7 +112,7 @@ export class ChildHiker {
     /** The length of "the train" for the shared code (the child is short). */
     this.length = 120;
     /** @type {PackLook | null} the backpack as the player decorated it (null: the child's own colours) */
-    this.packLook = null;
+    this.packLook = packLook();
   }
 
   /** @param {PackLook | null} look */
@@ -122,7 +123,9 @@ export class ChildHiker {
   /** The backpack's look now. @returns {PackLook} */
   get pack() {
     const look = LOOKS[this.kind];
-    return this.packLook ?? { main: look.pack, shade: look.packShade };
+    const p = this.packLook;
+    if (!p) return { main: look.pack, shade: look.packShade };
+    return { main: p.main || look.pack, shade: p.shade || look.packShade, pattern: p.pattern, charm: p.charm };
   }
 
   /** @param {ChildKind} kind */
