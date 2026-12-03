@@ -43,6 +43,7 @@ export class HikeScene extends SceneMission {
     this.H = size.height;
     /** @type {SceneView} */
     this.view = { x: 0, y: 0, k: 1 };
+    this.freeTop = 0;
     this.time = 0;
     /** Touches are ignored (between two steps, or once the scene is done). */
     this.locked = false;
@@ -81,6 +82,8 @@ export class HikeScene extends SceneMission {
     const right = stage.viewRight - MARGIN * unit;
     const k = Math.max(0.05, Math.min((right - left) / this.W, (bottom - top) / this.H));
     this.view = { x: (left + right - this.W * k) / 2, y: (top + bottom - this.H * k) / 2, k };
+    /** The top of the free part of the screen (under the HUD), in design units. */
+    this.freeTop = (top - this.view.y) / k;
   }
 
   /**

@@ -17,6 +17,7 @@
 
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
+import { drawLandscape } from '../gfx/scenery.js';
 import { HikeScene } from './kit/hike-scene.js';
 import { shuffled } from './kit/shuffle.js';
 
@@ -124,25 +125,55 @@ export class StampMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    // the hut's wooden wall and counter
-    c.fillStyle = '#b07a48';
+    c.fillStyle = '#9a6a3c';
     c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
-    c.strokeStyle = 'rgba(80,50,25,0.35)';
-    c.lineWidth = 3;
-    const v = this.view;
-    for (let y = r.top + ((v.y - r.top) % (60 * v.k)); y < r.bottom; y += 60 * v.k) {
-      c.beginPath();
-      c.moveTo(r.left, y);
-      c.lineTo(r.right, y);
-      c.stroke();
-    }
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
-    fillRoundRect(c, 10, 80, 600, 520, 20, '#8a5a32');
+    const box = this.visible();
+    const t = this.time;
+    // the hut inside: a wall of round logs, a window onto the mountains, a lantern, a shelf
+    drawLogWall(c, box.left, box.right, box.top, box.bottom);
+    // (only where the wall shows enough under the HUD: on a screen held upright)
+    const room = 60 - this.freeTop;
+    if (room >= 180) {
+      drawHutWindow(c, 20, this.freeTop + (room - 170) / 2, t, box.left);
+      drawLantern(c, Math.min(box.right - 60, W - 80), this.freeTop + room / 2 - 150, t);
+    }
+    // the counter, its wood lit from above, and a felt tray for the stamps
+    const top = c.createLinearGradient(0, 60, 0, H + 200);
+    top.addColorStop(0, '#b98552');
+    top.addColorStop(1, '#7a4c28');
+    c.fillStyle = top;
+    c.fillRect(box.left - 10, 60, box.right - box.left + 20, box.bottom - 40);
+    c.fillStyle = 'rgba(255,230,190,0.35)';
+    c.fillRect(box.left - 10, 60, box.right - box.left + 20, 6);
+    c.strokeStyle = 'rgba(70,40,15,0.2)';
+    c.lineWidth = 2;
+    for (let k = 1; k < 12; k++) {
+      c.beginPath();
+      for (let x = box.left; x <= box.right; x += 30) c.lineTo(x, 60 + k * 50 + 5 * Math.sin(x / 70 + k));
+      c.stroke();
+    }
+    fillRoundRect(c, 18, 96, 600, 520, 22, 'rgba(30,15,5,0.35)');
+    fillRoundRect(c, 10, 86, 600, 520, 22, '#6b4224');
+    fillRoundRect(c, 24, 100, 572, 492, 16, '#2f5a46');
+    c.fillStyle = 'rgba(255,255,255,0.04)';
+    for (let k = 0; k < 220; k++) fillCircle(c, 30 + ((k * 0.618034) % 1) * 560, 106 + ((k * 0.414214) % 1) * 480, 2);
+    // the ink pad, by the carnet
+    drawInkPad(c, CARNET.x + CARNET.w - 90, CARNET.y + CARNET.h + 34);
+    // the carnet: a leather cover under the page
+    fillRoundRect(c, CARNET.x - 8 + 8, CARNET.y - 8 + 12, CARNET.w + 16, CARNET.h + 16, 16, 'rgba(30,15,5,0.35)');
+    fillRoundRect(c, CARNET.x - 8, CARNET.y - 8, CARNET.w + 16, CARNET.h + 16, 16, '#7a3b22');
     // the carnet, open on the counter
     fillRoundRect(c, CARNET.x, CARNET.y, CARNET.w, CARNET.h, 12, '#fbf6e6');
+    // the stamps of the other huts, faded, in the corners of the page
+    c.save();
+    c.globalAlpha = 0.28;
+    drawFace(c, 'peak', CARNET.x + 62, CARNET.y + CARNET.h - 60, 34, '#3a7a3a', true);
+    drawFace(c, 'lake', CARNET.x + CARNET.w - 60, CARNET.y + CARNET.h - 52, 30, '#8a3a7a', true);
+    c.restore();
     c.strokeStyle = '#c9b98f';
     c.lineWidth = 3;
     c.strokeRect(CARNET.x + 14, CARNET.y + 14, CARNET.w - 28, CARNET.h - 28);
@@ -219,12 +250,40 @@ export class StampMission extends HikeScene {
  * @param {StampMission} m
  */
 function drawStamp(c, st, x, y, m) {
-  fillRoundRect(c, x - 18, y - 76, 36, 30, 10, '#6b4a2e');
-  fillCircle(c, x, y - 82, 18);
-  c.fillStyle = '#3b2b20';
-  c.fillRect(x - 54, y - 48, 108, 12);
+  // its shadow on the felt
+  c.fillStyle = 'rgba(0,0,0,0.3)';
+  c.beginPath();
+  c.ellipse(x + 6, y + 58, 58, 12, 0, 0, Math.PI * 2);
+  c.fill();
+  // the varnished wooden knob and its neck
+  const wood = c.createLinearGradient(x - 20, 0, x + 20, 0);
+  wood.addColorStop(0, '#8a5a32');
+  wood.addColorStop(0.4, '#c48a52');
+  wood.addColorStop(1, '#5e3a1e');
+  c.fillStyle = wood;
+  c.beginPath();
+  c.moveTo(x - 12, y - 46);
+  c.quadraticCurveTo(x - 8, y - 66, x - 16, y - 78);
+  c.lineTo(x + 16, y - 78);
+  c.quadraticCurveTo(x + 8, y - 66, x + 12, y - 46);
+  c.closePath();
+  c.fill();
+  c.beginPath();
+  c.ellipse(x, y - 86, 22, 16, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = 'rgba(255,240,210,0.6)';
+  c.beginPath();
+  c.ellipse(x - 7, y - 92, 7, 4, -0.4, 0, Math.PI * 2);
+  c.fill();
+  // the block, and the rubber face turned up with its drawing
+  const block = c.createLinearGradient(0, y - 50, 0, y - 34);
+  block.addColorStop(0, '#6b4224');
+  block.addColorStop(1, '#3b2414');
+  fillRoundRect(c, x - 56, y - 50, 112, 16, 4, /** @type {any} */ (block));
   drawFace(c, st.draw, x, y + 6, 52, '#7a2a2a', false);
-  fillRoundRect(c, x - 80, y + 64, 160, 54, 10, 'rgba(255,255,255,0.92)');
+  // the name and the altitude, on a paper label
+  fillRoundRect(c, x - 80 + 3, y + 64 + 4, 160, 54, 10, 'rgba(0,0,0,0.25)');
+  fillRoundRect(c, x - 80, y + 64, 160, 54, 10, '#fbf4e2');
   c.fillStyle = '#1f1f1f';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
@@ -247,7 +306,13 @@ function drawStamp(c, st, x, y, m) {
  */
 function drawFace(c, draw, x, y, r, ink, printed) {
   if (!printed) {
-    c.fillStyle = '#f2e6d0';
+    // the rubber: a reddish-brown disc, the drawing raised on it in ink
+    c.fillStyle = '#5a2a1e';
+    fillCircle(c, x, y + 3, r + 3);
+    const g = c.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    g.addColorStop(0, '#fbf1dc');
+    g.addColorStop(1, '#e6d2ae');
+    c.fillStyle = g;
     fillCircle(c, x, y, r);
   }
   c.strokeStyle = ink;
@@ -329,4 +394,140 @@ function drawFace(c, draw, x, y, r, ink, printed) {
     c.stroke();
   }
   c.restore();
+}
+
+/**
+ * The wall of the hut: round logs laid one on another, each lit on top and
+ * shaded below, with the dark seam between them.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} L
+ * @param {number} R
+ * @param {number} T
+ * @param {number} B
+ */
+function drawLogWall(c, L, R, T, B) {
+  const log = 56;
+  for (let y = Math.floor((T - 20) / log) * log, k = 0; y < 80; y += log, k++) {
+    const g = c.createLinearGradient(0, y, 0, y + log);
+    g.addColorStop(0, '#c8925a');
+    g.addColorStop(0.35, '#ab7643');
+    g.addColorStop(1, '#6f4524');
+    c.fillStyle = g;
+    c.fillRect(L - 10, y, R - L + 20, log);
+    c.strokeStyle = 'rgba(70,40,15,0.25)';
+    c.lineWidth = 2;
+    c.beginPath();
+    for (let x = L; x <= R; x += 40) c.lineTo(x, y + log * 0.5 + 3 * Math.sin(x / 60 + k));
+    c.stroke();
+    c.fillStyle = '#3a2412';
+    c.fillRect(L - 10, y + log - 4, R - L + 20, 4);
+  }
+}
+
+/**
+ * A small window of the hut, its frame of wood with a cross, through it
+ * the crest of the Parâng in the sun, and a pot of red flowers on the sill.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} t
+ * @param {number} _left
+ */
+function drawHutWindow(c, x, y, t, _left) {
+  const w = 220;
+  const h = 150;
+  c.save();
+  c.beginPath();
+  c.rect(x, y, w, h);
+  c.clip();
+  drawLandscape(c, { L: x - 40, R: x + w + 40, top: y, horizon: y + h * 0.72, t, alpine: true, sun: [x + 40, y + 30], clouds: 2, butterflies: false, birds: false, life: false });
+  c.restore();
+  c.strokeStyle = '#5a3418';
+  c.lineWidth = 14;
+  c.strokeRect(x, y, w, h);
+  c.lineWidth = 8;
+  c.beginPath();
+  c.moveTo(x + w / 2, y);
+  c.lineTo(x + w / 2, y + h);
+  c.moveTo(x, y + h / 2);
+  c.lineTo(x + w, y + h / 2);
+  c.stroke();
+  // light on the glass
+  c.fillStyle = 'rgba(255,255,255,0.15)';
+  c.beginPath();
+  c.moveTo(x + 20, y + 10);
+  c.lineTo(x + 60, y + 10);
+  c.lineTo(x + 20, y + 60);
+  c.closePath();
+  c.fill();
+  // the sill and a pot of geraniums
+  fillRoundRect(c, x - 16, y + h + 2, w + 32, 14, 4, '#7a4c28');
+  fillRoundRect(c, x + w - 70, y + h - 30, 40, 32, 6, '#c0603a');
+  c.fillStyle = '#3f8a30';
+  fillCircle(c, x + w - 58, y + h - 38, 12);
+  fillCircle(c, x + w - 40, y + h - 40, 12);
+  c.fillStyle = '#e53935';
+  for (const [dx, dy] of [[-64, -46], [-50, -54], [-36, -48], [-44, -40]]) fillCircle(c, x + w + dx, y + h + dy + Math.sin(t * 2 + dx) * 0.8, 6);
+}
+
+/**
+ * A storm lantern hanging from a hook, its flame flickering and a warm
+ * glow round it.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y  the hook
+ * @param {number} t
+ */
+function drawLantern(c, x, y, t) {
+  const fl = 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 5.3);
+  const g = c.createRadialGradient(x, y + 90, 10, x, y + 90, 220 * fl);
+  g.addColorStop(0, 'rgba(255,214,120,0.45)');
+  g.addColorStop(1, 'rgba(255,214,120,0)');
+  c.fillStyle = g;
+  c.fillRect(x - 230, y - 140, 460, 460);
+  c.strokeStyle = '#2b2b2b';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(x, y + 40);
+  c.stroke();
+  c.beginPath();
+  c.arc(x, y + 50, 12, Math.PI, 0);
+  c.stroke();
+  fillRoundRect(c, x - 26, y + 52, 52, 12, 4, '#3a3a3a');
+  c.fillStyle = 'rgba(255,240,200,0.55)';
+  c.beginPath();
+  c.ellipse(x, y + 92, 22, 30, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#ffb020';
+  c.beginPath();
+  c.ellipse(x, y + 96, 6 * fl, 13 * fl, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#fff3c0';
+  c.beginPath();
+  c.ellipse(x, y + 99, 3, 6, 0, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = '#3a3a3a';
+  c.lineWidth = 4;
+  for (const dx of [-22, 22]) {
+    c.beginPath();
+    c.moveTo(x + dx, y + 64);
+    c.lineTo(x + dx, y + 122);
+    c.stroke();
+  }
+  fillRoundRect(c, x - 28, y + 120, 56, 14, 4, '#3a3a3a');
+}
+
+/**
+ * The ink pad: a tin box, its lid open, the blue felt soaked in ink.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ */
+function drawInkPad(c, x, y) {
+  fillRoundRect(c, x - 56, y - 22, 120, 52, 8, 'rgba(0,0,0,0.3)');
+  fillRoundRect(c, x - 60, y - 28, 120, 52, 8, '#8a949c');
+  fillRoundRect(c, x - 52, y - 21, 104, 38, 6, '#24467a');
+  c.fillStyle = 'rgba(255,255,255,0.2)';
+  c.fillRect(x - 46, y - 17, 50, 4);
 }
