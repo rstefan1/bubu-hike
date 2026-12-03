@@ -125,21 +125,22 @@ export function loadGear() {
   };
 }
 
+/** The gear of this page, read once (the hikes and the missions share it). */
+let current = /** @type {Gear | null} */ (null);
+
 /**
- * Keeps the gear in this browser (silently does nothing where storage is
- * not allowed).
+ * Keeps the gear in this browser (and for the drawings of this page); where storage is
+ * not allowed, it lasts until the page is closed.
  * @param {Gear} gear
  */
 export function saveGear(gear) {
+  current = gear;
   try {
     localStorage.setItem(GEAR_KEY, JSON.stringify(gear));
   } catch {
     // storage not allowed: the choice lasts until the page is closed
   }
 }
-
-/** The gear of this page, read once (the hikes and the missions share it). */
-let current = /** @type {Gear | null} */ (null);
 
 /** @returns {Gear} */
 export function gear() {
