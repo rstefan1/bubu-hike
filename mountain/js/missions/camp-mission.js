@@ -27,6 +27,7 @@ import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { bark } from '../audio/hike-sounds.js';
 import { Bujor } from '../hiker/bujor.js';
 import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
+import { drawCrest, drawDriftingClouds, drawHaze, drawMeadow, drawMeadowLife, drawNightSky, drawSky, drawSparkles, drawStone } from '../gfx/scenery.js';
 import { HikeScene } from './kit/hike-scene.js';
 import { shuffled } from './kit/shuffle.js';
 
@@ -233,36 +234,48 @@ export class CampMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    const v = this.view;
-    const y = (/** @type {number} */ n) => v.y + n * v.k;
-    const g = c.createLinearGradient(0, r.top, 0, y(330));
-    g.addColorStop(0, '#2c3470');
-    g.addColorStop(1, '#c58f9a');
-    c.fillStyle = g;
-    c.fillRect(r.left, r.top, r.right - r.left, y(330) - r.top);
-    c.fillStyle = 'rgba(255,255,255,0.8)';
-    for (let i = 0; i < 40; i++) fillCircle(c, r.left + ((i * 397) % 1000) / 1000 * (r.right - r.left), r.top + ((i * 211) % 260) / 260 * (y(220) - r.top), 1.6 * v.k);
-    // the granite ridges round the cirque
-    c.fillStyle = '#5d5f78';
-    c.beginPath();
-    c.moveTo(r.left, y(330));
-    for (let i = 0; i <= 10; i++) c.lineTo(r.left + ((r.right - r.left) * i) / 10, y(i % 2 ? 170 : 240));
-    c.lineTo(r.right, y(330));
-    c.closePath();
-    c.fill();
-    c.fillStyle = '#5f8a5a';
-    c.fillRect(r.left, y(330), r.right - r.left, r.bottom - y(330));
+    c.fillStyle = '#4f7a4c';
+    c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
-    // the lake, on the left
-    c.fillStyle = '#35618f';
+    const t = this.time;
+    const box = this.visible();
+    const L = box.left - 10;
+    const R = box.right + 10;
+    const B = Math.max(box.bottom, H) + 10;
+    // the evening sky: deep blue above, pink and gold by the crests, the first stars
+    drawSky(c, L, R, box.top, 330, 'dusk');
+    for (let k = 0; k < 60; k++) {
+      const x = L + ((k * 0.618034) % 1) * (R - L);
+      const y = box.top + ((k * 0.414214) % 1) * Math.max(40, 200 - box.top);
+      c.fillStyle = `rgba(255,255,240,${0.4 + 0.5 * Math.max(0, Math.sin(t * 1.5 + k))})`;
+      fillCircle(c, x, y, k % 7 ? 1.4 : 2.2);
+    }
+    drawDriftingClouds(c, L, R, Math.max(box.top, -40) + 40, t, { count: 3, band: 60, tone: '#f6b9a6', size: 0.8 });
+    // the granite ridges round the cirque, in the evening light
+    drawCrest(c, L, R, 300, 170, { seed: 41, snow: true, step: 170, lit: '#a58aa6', shade: '#6d607f' });
+    drawHaze(c, L, R, 200, 300, '230,170,170');
+    drawCrest(c, L, R, 340, 90, { seed: 43, step: 140, lit: '#6f7f74', shade: '#55665c' });
+    // the meadow of the cirque, darkening
+    drawMeadow(c, L, R, x => 330 + 4 * Math.sin(x / 80), { colours: ['#7fa06a', '#5f8a55', '#3f6a40'], bottom: B });
+    // the lake, on the left: the sunset's colours in it, little ripples
+    const lake = c.createLinearGradient(0, 312, 0, 408);
+    lake.addColorStop(0, '#e6a28f');
+    lake.addColorStop(0.4, '#6f6f9f');
+    lake.addColorStop(1, '#2f4f7f');
+    c.fillStyle = '#7d7a6e';
+    c.beginPath();
+    c.ellipse(60, 362, 240, 54, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = lake;
     c.beginPath();
     c.ellipse(60, 360, 230, 48, 0, 0, Math.PI * 2);
     c.fill();
-    // the dry stream bed, from the slope down to the lake
-    c.fillStyle = '#9b9180';
+    drawSparkles(c, 60, 360, 180, 30, t, 10);
+    // the dry stream bed, from the slope down to the lake: pebbles and sand
+    c.fillStyle = '#a49a86';
     c.beginPath();
     c.moveTo(430, 330);
     c.quadraticCurveTo(380, 420, 410, 520);
@@ -270,16 +283,24 @@ export class CampMission extends HikeScene {
     c.quadraticCurveTo(330, 420, 395, 330);
     c.closePath();
     c.fill();
-    c.fillStyle = '#c3baa8';
-    for (let i = 0; i < 12; i++) fillCircle(c, 370 + ((i * 37) % 40), 345 + i * 14, 5);
-    // the knoll, on the right
-    c.fillStyle = '#6e9563';
+    for (let i = 0; i < 22; i++) {
+      c.fillStyle = i % 2 ? '#c9c0ac' : '#8e8576';
+      c.beginPath();
+      c.ellipse(368 + ((i * 37) % 44), 340 + i * 8, 6, 4, i, 0, Math.PI * 2);
+      c.fill();
+    }
+    // the knoll, on the right: grass on its rounded top, a few stones
+    const knoll = c.createRadialGradient(850, GROUND - 100, 20, 880, GROUND + 20, 200);
+    knoll.addColorStop(0, '#8fb27a');
+    knoll.addColorStop(1, '#55804f');
+    c.fillStyle = knoll;
     c.beginPath();
     c.ellipse(880, GROUND + 20, 170, 150, 0, Math.PI, 0);
     c.fill();
-    c.fillStyle = '#8d949b';
-    fillCircle(c, 830, 360, 16);
-    fillCircle(c, 935, 380, 12);
+    drawStone(c, 830, 372, 34, 22, { tone: 'granite' });
+    drawStone(c, 935, 388, 26, 16, { tone: 'granite' });
+    // tufts and flowers over the meadow, closing in the dusk
+    drawMeadowLife(c, L, R, 340, B, t, { count: 50, flowers: 4, keep: (x, y) => Math.abs(x - 390) > 60 && (x - 60) ** 2 / 250 ** 2 + (y - 360) ** 2 / 60 ** 2 > 1 && Math.abs(x - TENT.x) > 150 && (x - 880) ** 2 / 180 ** 2 + (y - GROUND) ** 2 / 160 ** 2 > 1 });
     // the places to choose, ringed
     if (this.stage === 'place') {
       for (const q of PLACES) {
@@ -300,10 +321,7 @@ export class CampMission extends HikeScene {
     // the food bag, carried away to a boulder by the stream
     if (this.stage === 'night') {
       const bx = 700 - this.bag * 450;
-      c.fillStyle = '#7d848b';
-      c.beginPath();
-      c.ellipse(250, GROUND + 70, 70, 34, 0, Math.PI, 0);
-      c.fill();
+      drawStone(c, 250, GROUND + 72, 150, 46, { tone: 'granite', moss: true });
       fillRoundRect(c, bx - 22, GROUND + 70 - 34 * this.bag - 44, 44, 48, 12, '#d1342f');
     }
     // Bubu (asleep in the tent at night) and Bujor
@@ -327,8 +345,10 @@ export class CampMission extends HikeScene {
         c.closePath();
         c.fill();
       }
-      c.fillStyle = '#fff6cf';
-      fillCircle(c, 860, 90, 26);
+      c.save();
+      c.globalAlpha *= this.dark;
+      drawNightSky(c, L, R, box.top, 200, 860, 90, this.time);
+      c.restore();
       const t = this.stageT;
       if (t > 2.4) {
         const leaving = t > 5.6;
@@ -353,23 +373,63 @@ export class CampMission extends HikeScene {
   drawTent(c) {
     const { x, y, w } = TENT;
     const h = 30 + 120 * this.rise;
-    c.fillStyle = '#e07a2e';
+    const r = this.rise;
+    // its shadow on the grass
+    c.fillStyle = 'rgba(20,30,20,0.3)';
+    c.beginPath();
+    c.ellipse(x + 10, y + 12, w * 0.6, 14, 0, 0, Math.PI * 2);
+    c.fill();
+    // the guy ropes, from the pegs to the fly
+    if (r > 0.5) {
+      c.strokeStyle = 'rgba(240,240,230,0.8)';
+      c.lineWidth = 2;
+      c.beginPath();
+      for (const [dx, dy] of [PEGS[0], PEGS[3]]) {
+        c.moveTo(x + dx, y + dy - 8);
+        c.lineTo(x + Math.sign(dx) * (w / 2 - 30 * r), y - h * 0.6);
+      }
+      c.stroke();
+    }
+    // the fly: orange, lit on the left, in shade on the right, its seams
+    const fly = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    fly.addColorStop(0, '#f39a4a');
+    fly.addColorStop(0.5, '#e07a2e');
+    fly.addColorStop(1, '#a8521c');
+    c.fillStyle = fly;
     c.beginPath();
     c.moveTo(x - w / 2, y + 10);
-    c.lineTo(x - w / 2 + 30 * this.rise, y - h * 0.6);
-    c.lineTo(x, y - h);
-    c.lineTo(x + w / 2 - 30 * this.rise, y - h * 0.6);
-    c.lineTo(x + w / 2, y + 10);
+    c.quadraticCurveTo(x - w / 2 + 10 * r, y - h * 0.5, x, y - h);
+    c.quadraticCurveTo(x + w / 2 - 10 * r, y - h * 0.5, x + w / 2, y + 10);
     c.closePath();
     c.fill();
-    if (this.rise > 0.5) {
-      c.fillStyle = '#7a3a12';
+    if (r > 0.2) {
+      c.strokeStyle = 'rgba(90,40,10,0.35)';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(x, y - h);
+      c.quadraticCurveTo(x - w * 0.22, y - h * 0.4, x - w * 0.3, y + 10);
+      c.moveTo(x, y - h);
+      c.quadraticCurveTo(x + w * 0.22, y - h * 0.4, x + w * 0.3, y + 10);
+      c.stroke();
+    }
+    if (r > 0.5) {
+      // the door, open, its zip and the dark inside
+      c.fillStyle = '#3a1e0e';
       c.beginPath();
       c.moveTo(x - 40, y + 10);
-      c.lineTo(x, y - h * 0.75);
-      c.lineTo(x + 40, y + 10);
+      c.quadraticCurveTo(x - 6, y - h * 0.4, x, y - h * 0.75);
+      c.quadraticCurveTo(x + 6, y - h * 0.4, x + 40, y + 10);
       c.closePath();
       c.fill();
+      c.strokeStyle = '#f2c230';
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.moveTo(x, y - h * 0.75);
+      c.lineTo(x, y - h * 0.62);
+      c.stroke();
+      // the pole's tip at the top
+      c.fillStyle = '#3a3a3a';
+      fillCircle(c, x, y - h, 4);
     }
     // the pegs: glowing while they wait for the hammer
     PEGS.forEach(([dx, dy], i) => {
@@ -392,9 +452,28 @@ export class CampMission extends HikeScene {
   drawStove(c) {
     const { x, y } = STOVE;
     // the gas canister and the burner
-    fillRoundRect(c, x - 30, y - 50, 60, 50, 12, '#2b6fd1');
+    c.fillStyle = 'rgba(20,30,20,0.3)';
+    c.beginPath();
+    c.ellipse(x + 6, y + 2, 50, 9, 0, 0, Math.PI * 2);
+    c.fill();
+    const can = c.createLinearGradient(x - 30, 0, x + 30, 0);
+    can.addColorStop(0, '#5a9bf0');
+    can.addColorStop(0.45, '#2b6fd1');
+    can.addColorStop(1, '#1a4a94');
+    fillRoundRect(c, x - 30, y - 50, 60, 50, 12, /** @type {any} */ (can));
+    fillRoundRect(c, x - 22, y - 36, 44, 16, 4, '#ffffff');
+    c.fillStyle = '#d1342f';
+    c.fillRect(x - 18, y - 31, 36, 6);
     c.fillStyle = '#9aa0a6';
     c.fillRect(x - 34, y - 58, 68, 8);
+    c.strokeStyle = '#6a7076';
+    c.lineWidth = 4;
+    c.beginPath();
+    for (const dx of [-30, 30]) {
+      c.moveTo(x + dx, y - 58);
+      c.lineTo(x + dx * 1.3, y - 70);
+    }
+    c.stroke();
     // the flame
     if (this.stage === 'cook') {
       const f = this.flame / FLAME_MAX;
@@ -410,9 +489,18 @@ export class CampMission extends HikeScene {
       c.fill();
     }
     // the pot, steaming when it boils
-    fillRoundRect(c, x - 46, y - 128, 92, 60, 10, '#7d848b');
+    const pot = c.createLinearGradient(x - 46, 0, x + 46, 0);
+    pot.addColorStop(0, '#b8bec4');
+    pot.addColorStop(0.4, '#8d949b');
+    pot.addColorStop(1, '#5c6268');
+    fillRoundRect(c, x - 46, y - 128, 92, 60, 10, /** @type {any} */ (pot));
     c.fillStyle = '#5c6268';
     c.fillRect(x - 52, y - 132, 104, 10);
+    c.strokeStyle = '#3a3f44';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.arc(x, y - 132, 40, Math.PI * 1.15, Math.PI * 1.85);
+    c.stroke();
     if (this.boil > 0.3) {
       c.strokeStyle = `rgba(255,255,255,${Math.min(0.8, this.boil)})`;
       c.lineWidth = 5;
