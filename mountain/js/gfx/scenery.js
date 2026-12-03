@@ -270,6 +270,10 @@ export function drawHaze(c, L, R, from, to, rgb = '230,242,250') {
   g.addColorStop(1, `rgba(${rgb},0.55)`);
   c.fillStyle = g;
   c.fillRect(L, from, R - L, to - from);
+  // below, the haze goes on evenly (what is drawn next, nearer, covers it):
+  // no edge shows where the far layer comes out under a nearer one
+  c.fillStyle = `rgba(${rgb},0.55)`;
+  c.fillRect(L, to, R - L, 1500);
 }
 
 /**
@@ -510,6 +514,36 @@ export function drawSparkles(c, x, y, rx, ry, t, n = 14) {
     c.beginPath();
     c.moveTo(sx - 9, sy);
     c.lineTo(sx + 9, sy);
+    c.stroke();
+  }
+}
+
+/**
+ * A dwarf pine (jneapăn): a low, wide bush of dark needles, branches
+ * crawling over the ground.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y  its foot
+ * @param {number} s
+ */
+export function drawDwarfPine(c, x, y, s) {
+  c.fillStyle = 'rgba(30,50,20,0.25)';
+  c.beginPath();
+  c.ellipse(x, y + 2, 80 * s, 12 * s, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#5a3a22';
+  c.fillRect(x - 40 * s, y - 10 * s, 80 * s, 6 * s);
+  for (const [dx, dy, r, col] of [[-50, -18, 26, '#1f5530'], [-16, -30, 32, '#245f36'], [24, -24, 30, '#1f5530'], [56, -14, 22, '#245f36'], [-30, -40, 20, '#2f7343'], [10, -46, 22, '#2f7343'], [40, -34, 18, '#3a8550']]) {
+    c.fillStyle = /** @type {string} */ (col);
+    fillCircle(c, x + /** @type {number} */ (dx) * s, y + /** @type {number} */ (dy) * s, /** @type {number} */ (r) * s);
+  }
+  c.strokeStyle = 'rgba(150,210,140,0.35)';
+  c.lineWidth = 2 * s;
+  for (let k = 0; k < 8; k++) {
+    const a = -Math.PI * (0.15 + (k / 7) * 0.7);
+    c.beginPath();
+    c.moveTo(x + Math.cos(a) * 30 * s, y - 20 * s + Math.sin(a) * 20 * s);
+    c.lineTo(x + Math.cos(a) * 46 * s, y - 20 * s + Math.sin(a) * 30 * s);
     c.stroke();
   }
 }
