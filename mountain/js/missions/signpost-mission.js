@@ -11,7 +11,8 @@
  * Configuration (besides id/title/text): fact.
  */
 
-import { fillRoundRect } from '../../../shared/js/gfx/shapes.js';
+import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
+import { drawButterfly, drawLandscape, drawMeadow, drawMeadowLife, drawStone, fillProfile } from '../gfx/scenery.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
@@ -109,36 +110,82 @@ export class SignpostMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    const v = this.view;
-    const ground = v.y + 600 * v.k;
-    const g = c.createLinearGradient(0, r.top, 0, ground);
-    g.addColorStop(0, '#5aa0de');
-    g.addColorStop(1, '#d6ecf7');
-    c.fillStyle = g;
-    c.fillRect(r.left, r.top, r.right - r.left, ground - r.top);
-    // the grassy saddle between two slopes
-    c.fillStyle = '#86a86a';
-    c.beginPath();
-    c.moveTo(r.left, ground - 160 * v.k);
-    c.quadraticCurveTo((r.left + r.right) / 2, ground + 40 * v.k, r.right, ground - 200 * v.k);
-    c.lineTo(r.right, r.bottom);
-    c.lineTo(r.left, r.bottom);
-    c.closePath();
-    c.fill();
+    c.fillStyle = '#86b85a';
+    c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
-    // the post
-    fillRoundRect(c, POST - 14, TOP - 30, 28, 600 - TOP + 30, 6, '#7a5a3a');
+    const t = this.time;
+    const box = this.visible();
+    const L = box.left - 10;
+    const R = box.right + 10;
+    // the saddle of Gruiu: the high crests on both sides, the meadow dipping between them
+    drawLandscape(c, { L, R, top: box.top, horizon: 470, t, alpine: true, sun: [R - 140, Math.max(box.top + 90, -60)], forest: false, meadow: false, butterflies: false });
+    const saddle = (/** @type {number} */ x) => 520 - 120 * Math.cos(((x - POST) / Math.max(600, R - L)) * Math.PI * 1.6) + 40;
+    fillProfile(c, L, R, x => saddle(x) - 60, '#7aa860');
+    drawMeadow(c, L, R, saddle, { colours: ['#a6d36f', '#86bd57', '#5e9a3f'], bottom: Math.max(box.bottom, H) });
+    // dwarf pines and stones on the slopes
+    for (const [x, s] of [[-120, 1], [60, 0.8], [640, 0.9], [820, 1.1], [-300, 1.2], [1000, 1]]) drawDwarfPine(c, x, saddle(x) + 30, s);
+    for (const [x, w, h] of [[300, 60, 30], [470, 44, 22], [560, 30, 16], [120, 40, 20]]) drawStone(c, x, Math.max(600, saddle(x) + 40), w, h, { tone: 'granite', moss: true });
+    drawMeadowLife(c, L, R, 580, Math.max(box.bottom, H), t, { count: 50, keep: (x, y) => Math.abs(x - POST) > 40 || y > 640 });
+    drawButterfly(c, 560, 560, t, '#ffb300', 80);
+    // the post: a squared beam of larch, its grain, a little roof on top, stones round its foot
+    const wood = c.createLinearGradient(POST - 16, 0, POST + 16, 0);
+    wood.addColorStop(0, '#9a7048');
+    wood.addColorStop(0.45, '#7a5432');
+    wood.addColorStop(1, '#4e331c');
+    fillRoundRect(c, POST - 16, TOP - 30, 32, 600 - TOP + 34, 4, /** @type {any} */ (wood));
+    c.strokeStyle = 'rgba(40,20,5,0.3)';
+    c.lineWidth = 2;
+    for (const dx of [-8, 2, 9]) {
+      c.beginPath();
+      c.moveTo(POST + dx, TOP - 20);
+      for (let y = TOP; y < 600; y += 40) c.lineTo(POST + dx + 2 * Math.sin(y / 30 + dx), y);
+      c.stroke();
+    }
+    c.fillStyle = '#5a3a22';
+    c.beginPath();
+    c.moveTo(POST - 30, TOP - 26);
+    c.lineTo(POST, TOP - 52);
+    c.lineTo(POST + 30, TOP - 26);
+    c.closePath();
+    c.fill();
+    for (const [dx, w] of [[-34, 30], [30, 34], [-8, 26], [12, 22]]) drawStone(c, POST + dx, 606, w, w * 0.55, { tone: 'granite' });
     ARMS.forEach((a, i) => {
       const b = this.plate(i);
       const f = this.flashArm && this.flashArm.i === i && this.flashArm.t < 0.9 ? this.flashArm : null;
       const shake = f && !f.ok ? Math.sin(f.t * 40) * 5 * (1 - f.t / 0.9) : 0;
       const tip = 26;
-      // the arrow-shaped plate, pointing its way
-      c.fillStyle = f ? (f.ok ? '#c8f0cf' : '#ffd0cc') : '#fbf7ec';
-      c.strokeStyle = '#5a4a3a';
+      // the arrow-shaped plate, pointing its way: enamelled metal with a shadow on the post
+      const plate = () => {
+        c.beginPath();
+        if (a.left) {
+          c.moveTo(b.x + shake, b.y + b.h / 2);
+          c.lineTo(b.x + tip + shake, b.y);
+          c.lineTo(b.x + b.w + shake, b.y);
+          c.lineTo(b.x + b.w + shake, b.y + b.h);
+          c.lineTo(b.x + tip + shake, b.y + b.h);
+        } else {
+          c.moveTo(b.x + shake, b.y);
+          c.lineTo(b.x + b.w - tip + shake, b.y);
+          c.lineTo(b.x + b.w + shake, b.y + b.h / 2);
+          c.lineTo(b.x + b.w - tip + shake, b.y + b.h);
+          c.lineTo(b.x + shake, b.y + b.h);
+        }
+        c.closePath();
+      };
+      c.save();
+      c.translate(5, 7);
+      c.fillStyle = 'rgba(20,30,10,0.3)';
+      plate();
+      c.fill();
+      c.restore();
+      const face = c.createLinearGradient(0, b.y, 0, b.y + b.h);
+      face.addColorStop(0, f ? (f.ok ? '#d9f7de' : '#ffe0dc') : '#ffffff');
+      face.addColorStop(1, f ? (f.ok ? '#a8e4b3' : '#ffb8b0') : '#e9e4d6');
+      c.fillStyle = face;
+      c.strokeStyle = '#6a5a4a';
       c.lineWidth = 3;
       c.beginPath();
       if (a.left) {
@@ -157,6 +204,14 @@ export class SignpostMission extends HikeScene {
       c.closePath();
       c.fill();
       c.stroke();
+      // the two bolts holding it to the post
+      c.fillStyle = '#8a8f94';
+      const bx0 = a.left ? b.x + b.w - 10 : b.x + 10;
+      for (const by0 of [b.y + 12, b.y + b.h - 12]) {
+        c.beginPath();
+        c.arc(bx0 + shake, by0, 4, 0, Math.PI * 2);
+        c.fill();
+      }
       // the marking, the name and the time
       const mx = a.left ? b.x + b.w - 40 : b.x + 40;
       drawMark(c, mx + shake, b.y + b.h / 2, a.mark);
@@ -209,5 +264,35 @@ function drawMark(c, x, y, mark) {
     c.lineTo(x - 15, y + 12);
     c.closePath();
     c.fill();
+  }
+}
+
+/**
+ * A dwarf pine (jneapăn): a low, wide bush of dark needles, branches
+ * crawling over the ground.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y  its foot
+ * @param {number} s
+ */
+export function drawDwarfPine(c, x, y, s) {
+  c.fillStyle = 'rgba(30,50,20,0.25)';
+  c.beginPath();
+  c.ellipse(x, y + 2, 80 * s, 12 * s, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#5a3a22';
+  c.fillRect(x - 40 * s, y - 10 * s, 80 * s, 6 * s);
+  for (const [dx, dy, r, col] of [[-50, -18, 26, '#1f5530'], [-16, -30, 32, '#245f36'], [24, -24, 30, '#1f5530'], [56, -14, 22, '#245f36'], [-30, -40, 20, '#2f7343'], [10, -46, 22, '#2f7343'], [40, -34, 18, '#3a8550']]) {
+    c.fillStyle = /** @type {string} */ (col);
+    fillCircle(c, x + /** @type {number} */ (dx) * s, y + /** @type {number} */ (dy) * s, /** @type {number} */ (r) * s);
+  }
+  c.strokeStyle = 'rgba(150,210,140,0.35)';
+  c.lineWidth = 2 * s;
+  for (let k = 0; k < 8; k++) {
+    const a = -Math.PI * (0.15 + (k / 7) * 0.7);
+    c.beginPath();
+    c.moveTo(x + Math.cos(a) * 30 * s, y - 20 * s + Math.sin(a) * 20 * s);
+    c.lineTo(x + Math.cos(a) * 46 * s, y - 20 * s + Math.sin(a) * 30 * s);
+    c.stroke();
   }
 }
