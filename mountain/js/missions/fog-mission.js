@@ -1,30 +1,51 @@
 /**
  * @file Travel mission "Ceața" (the chairlift → Parângul Mic): a cloud
  * sits on the crest and the fog hides the way. The crest of the Parâng is
- * marked with tall poles painted with the trail's red band; at every place
- * where the way is lost in the fog, three shapes loom out of it: the
- * marked pole, a dry stump and a boulder. The child touches the pole with
- * the red band and Bubu walks on to it.
+ * marked with the trail's sign (a white square with a red band), painted on
+ * tall poles or on rocks; at every place where the way is lost in the fog,
+ * three shapes loom out of it, and only one of them carries the sign: a
+ * marked pole or a marked rock, beside a dry stump, a bare rock or an old
+ * pole without paint. The child touches the thing with the sign, whatever
+ * it is painted on (as on the real crest), and Bubu walks on to it. The
+ * places pair a marked thing with a bare one of the same kind, so that the
+ * sign is what counts, not the shape.
+ *
+ * The rocks with the sign that stand along the whole trail are left out
+ * round these places, so that the only signs there are the mission's.
  *
  * The fog is a white veil over the world, thinner where the shapes stand,
- * so they can be seen but not too plainly. A wrong shape is a gentle
- * mistake; after it, the right pole is shown a little clearer.
+ * so they can be seen but not too plainly; the signs show through it. A
+ * wrong shape is a gentle mistake; after it, the right one is shown a
+ * little clearer.
  *
  * Configuration (besides id/title/text): poles, fact.
  */
 
 import { fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
+import { PACE } from '../world/trail-view.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
 
-/** The three shapes of a place, in an order that changes: their x from the place. */
+/**
+ * The three shapes of a place, in an order that changes: their x from the
+ * place. One carries the sign (a marked pole, or a marked rock); the
+ * others are a dry stump, a bare rock or an old pole without paint.
+ */
 const LAYOUTS = [
   ['pole', 'stump', 'rock'],
-  ['rock', 'pole', 'stump'],
-  ['stump', 'rock', 'pole'],
-  ['rock', 'stump', 'pole'],
+  ['rock', 'markedRock', 'stump'],
+  ['barePole', 'rock', 'pole'],
+  ['stump', 'barePole', 'markedRock'],
 ];
 const SPREAD = 190;
+/** The shapes with the sign painted on them. */
+const MARKED = new Set(['pole', 'markedRock']);
+/** What Bubu says about a shape without the sign. */
+const NOT_IT = {
+  rock: 'Pe bolovanul ăsta nu e niciun semn.',
+  stump: 'E doar un ciot uscat, fără semn.',
+  barePole: 'Stâlpul ăsta e vechi și nu are semnul.',
+};
 
 export class FogMission extends TrailStopsMission {
   /**
@@ -44,6 +65,9 @@ export class FogMission extends TrailStopsMission {
     spot.data.wrong = -1;
     spot.data.wrongT = 9;
     spot.data.help = false;
+    // no rock of the trail's own markings round this place: the only signs are the mission's
+    const from = spot.at * PACE - 260;
+    this.ctx.world.places.quiet.push([from, from + 2 * SPREAD + 520]);
     return spot;
   }
 
@@ -68,7 +92,7 @@ export class FogMission extends TrailStopsMission {
       const sx = this.shapeX(x, i);
       const sy = this.groundY(sx) - 30;
       if (Math.abs(p.x - sx) > 70 * k || p.y < sy - 200 || p.y > sy + 40) continue;
-      if (spot.data.layout[i] === 'pole') {
+      if (MARKED.has(spot.data.layout[i])) {
         this.done(spot);
         this.ctx.world.train.react('joy');
       } else {
@@ -77,7 +101,8 @@ export class FogMission extends TrailStopsMission {
         spot.data.wrongT = 0;
         spot.data.help = true;
         this.oops();
-        this.ctx.hud.announce(spot.data.layout[i] === 'rock' ? 'E doar un bolovan' : 'E doar un ciot', 'Caută stâlpul cu banda roșie a marcajului.', 'Ceața', 3.5);
+        const kind = /** @type {keyof typeof NOT_IT} */ (spot.data.layout[i]);
+        this.ctx.hud.announce(NOT_IT[kind], 'Caută pătratul alb cu banda roșie. Poate fi pictat pe un stâlp sau pe o piatră.', 'Ceața', 4);
       }
       return true;
     }
@@ -109,10 +134,7 @@ export class FogMission extends TrailStopsMission {
       const sx = this.shapeX(x, i);
       const gy = this.groundY(sx) - 26;
       const shake = spot.data.wrong === i && spot.data.wrongT < 0.45 ? Math.sin(spot.data.wrongT * 40) * 5 : 0;
-      const kind = spot.data.layout[i];
-      if (kind === 'pole') drawMarkedPole(c, sx + shake, gy);
-      else if (kind === 'stump') drawStump(c, sx + shake, gy);
-      else drawRock(c, sx + shake, gy + 6);
+      drawShape(c, spot.data.layout[i], sx + shake, gy);
     }
   }
 
@@ -131,11 +153,13 @@ export class FogMission extends TrailStopsMission {
           const sx = this.shapeX(x, i);
           const gy = this.groundY(sx) - 26;
           c.save();
-          c.globalAlpha = (s.data.help && s.data.layout[i] === 'pole' ? 0.75 : 0.45) * this.fog;
           const kind = s.data.layout[i];
-          if (kind === 'pole') drawMarkedPole(c, sx, gy);
-          else if (kind === 'stump') drawStump(c, sx, gy);
-          else drawRock(c, sx, gy + 6);
+          c.globalAlpha = (s.data.help && MARKED.has(kind) ? 0.75 : 0.45) * this.fog;
+          drawShape(c, kind, sx, gy);
+          // the sign itself shows through the fog: it is what to look for
+          c.globalAlpha = 0.85 * this.fog;
+          if (kind === 'pole') drawSign(c, sx - 13, gy - 168, 26, 46);
+          else if (kind === 'markedRock') drawSign(c, sx - 34, gy - 82, 32, 32);
           c.restore();
         }
       }
@@ -143,8 +167,60 @@ export class FogMission extends TrailStopsMission {
     const s = this.current;
     if (!s || s.state !== 'here') return;
     const x = this.screenX(s.at) + SPREAD;
-    this.note(c, x, this.groundY(x) - 250, 'Unde e marcajul?');
+    this.note(c, x, this.groundY(x) - 250, 'Atinge semnul roșu!');
   }
+}
+
+/**
+ * One of the shapes of a place.
+ * @param {CanvasRenderingContext2D} c
+ * @param {string} kind
+ * @param {number} x
+ * @param {number} y  its foot
+ */
+function drawShape(c, kind, x, y) {
+  if (kind === 'pole') drawMarkedPole(c, x, y);
+  else if (kind === 'barePole') drawBarePole(c, x, y);
+  else if (kind === 'stump') drawStump(c, x, y);
+  else if (kind === 'markedRock') {
+    drawRock(c, x, y + 6);
+    drawSign(c, x - 34, y - 82, 32, 32);
+  } else drawRock(c, x, y + 6);
+}
+
+/**
+ * The trail's sign: a white square (or upright oblong) with a red band across it.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} w
+ * @param {number} h
+ */
+function drawSign(c, x, y, w, h) {
+  c.fillStyle = '#ffffff';
+  c.fillRect(x, y, w, h);
+  c.fillStyle = '#d32f2f';
+  c.fillRect(x, y + h * 0.31, w, h * 0.38);
+}
+
+/**
+ * An old pole of the crest without any paint, weathered grey, a little crooked.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y  its foot
+ */
+function drawBarePole(c, x, y) {
+  c.fillStyle = '#9e9a90';
+  c.beginPath();
+  c.ellipse(x, y, 30, 12, 0, Math.PI, 0);
+  c.fill();
+  c.save();
+  c.translate(x, y);
+  c.rotate(0.06);
+  fillRoundRect(c, -8, -190, 16, 190, 4, '#8a8279');
+  c.fillStyle = '#6f685f';
+  c.fillRect(2, -186, 4, 182);
+  c.restore();
 }
 
 /**
@@ -161,10 +237,7 @@ export function drawMarkedPole(c, x, y) {
   c.fill();
   fillRoundRect(c, x - 8, y - 200, 16, 200, 4, '#7a5a3a');
   // the marking: a white square with the red band across it
-  c.fillStyle = '#ffffff';
-  c.fillRect(x - 13, y - 168, 26, 46);
-  c.fillStyle = '#d32f2f';
-  c.fillRect(x - 13, y - 154, 26, 18);
+  drawSign(c, x - 13, y - 168, 26, 46);
 }
 
 /**

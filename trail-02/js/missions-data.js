@@ -13,7 +13,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-ceata',
         title: 'Ceața',
-        text: 'Un nor s-a lăsat pe creastă și ceața ascunde poteca. Atinge stâlpul cu banda roșie a marcajului, ca Bubu să nu se rătăcească.',
+        text: 'Un nor s-a lăsat pe creastă și ceața ascunde poteca. Ca să nu ne rătăcim, mergem din semn în semn. La fiecare oprire, atinge lucrul pe care e pictat marcajul: un pătrat alb cu o bandă roșie. Poate fi pe un stâlp sau pe o piatră.',
         poles: 4,
         fact: 'Pe creste, unde nu sunt copaci, marcajul e pictat pe stâlpi și pe pietre. Pe ceață mergi doar până vezi următorul semn. Dacă nu-l vezi, te întorci la ultimul.',
       },

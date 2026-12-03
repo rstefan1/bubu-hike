@@ -81,6 +81,12 @@ export class TrailFeatures {
     this.route = route;
     /** @type {Placed[]} */
     this.items = [];
+    /**
+     * Stretches of the trail (from, to, in view units) where the rocks with
+     * the trail's markings are left out: a mission puts signs of its own there.
+     * @type {Array<[number, number]>}
+     */
+    this.quiet = [];
     // a trail sign a little ahead of every stop, with the stop's name and the marking that leads on
     route.stations.forEach((st, i) => {
       const mark = data.marks[Math.min(i, data.marks.length - 1)];
@@ -159,7 +165,9 @@ export class TrailFeatures {
         case 'chairlift': drawChairlift(c, at); break;
         case 'lake': drawLake(c, at, !!v.profile && !v.profile.flat); break;
         case 'summit': drawSummit(c, at); break;
-        case 'marker': drawMarkedRock(c, at, /** @type {Mark} */ (item.mark)); break;
+        case 'marker':
+          if (!this.quiet.some(([a, b]) => item.x >= a && item.x <= b)) drawMarkedRock(c, at, /** @type {Mark} */ (item.mark));
+          break;
         case 'sign': drawSign(c, at, /** @type {string} */ (item.name), /** @type {Mark} */ (item.mark), item.altitude, v.right); break;
         default: break;
       }
