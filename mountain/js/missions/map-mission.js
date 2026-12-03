@@ -24,6 +24,13 @@ const N = 1;
 const E = 2;
 const S = 4;
 const W = 8;
+/**
+ * Free room round the map, in stage units. On a screen held upright it is
+ * wider than the shared maze's, so that the paths (and the hut at the
+ * start, in the bottom-left corner) are not pressed against the edges of
+ * the screen; on a wide screen it is the shared maze's own.
+ */
+const MARGIN = { upright: { side: 140, bottom: 120 }, wide: { side: 70, bottom: 50 } };
 
 export class MapMission extends MazeMission {
   /**
@@ -48,6 +55,19 @@ export class MapMission extends MazeMission {
     super.update(dt);
     this.walked.add(this.at);
     if (this.found !== before) this.ctx.hud.setCounter('💧', this.found, this.hiddenTotal);
+  }
+
+  /**
+   * The free rectangle of the screen below a given top edge (the shared
+   * maze's, with wider margins: see MARGIN).
+   * @param {number} top
+   */
+  area(top) {
+    const stage = this.ctx.stage;
+    const m = stage.viewBottom - stage.viewTop > stage.viewRight - stage.viewLeft ? MARGIN.upright : MARGIN.wide;
+    const left = stage.viewLeft + m.side;
+    const bottom = stage.viewBottom - m.bottom;
+    return { left, top, w: stage.viewRight - m.side - left, h: bottom - top };
   }
 
   /** Bubu is at Poiana Ponor: the way is traced. */
