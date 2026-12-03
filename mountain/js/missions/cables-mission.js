@@ -85,7 +85,11 @@ export class CablesMission extends TrailStopsMission {
   drawSpotBehind(c, spot, x, y) {
     // the rock the anchor is bolted to, by the trail: its foot follows the
     // slope, so that it stands on the ground on both sides
-    c.fillStyle = LIMESTONE.mid;
+    const face = c.createLinearGradient(x - 60, y - CABLE_UP - 60, x + 66, y);
+    face.addColorStop(0, LIMESTONE.light);
+    face.addColorStop(0.45, LIMESTONE.mid);
+    face.addColorStop(1, '#9c9482');
+    c.fillStyle = face;
     c.beginPath();
     c.moveTo(x - 60, this.groundY(x - 60) + 4);
     c.lineTo(x - 48, y - CABLE_UP - 40);
@@ -101,10 +105,40 @@ export class CablesMission extends TrailStopsMission {
     c.lineTo(x + 20, y - CABLE_UP + 10);
     c.lineTo(x - 40, y - 40);
     c.closePath();
+    c.globalAlpha *= 0.55;
     c.fill();
+    c.globalAlpha /= 0.55;
+    // the karst: rain grooves, cracks, a dark streak, lichen and a tuft on a ledge
+    c.strokeStyle = 'rgba(90,80,65,0.35)';
+    c.lineWidth = 2;
+    c.beginPath();
+    for (const gx of [-36, -20, 30, 44]) {
+      c.moveTo(x + gx, y - CABLE_UP - 30);
+      c.quadraticCurveTo(x + gx + 4, y - CABLE_UP + 40, x + gx - 2, y - 20);
+    }
+    c.stroke();
+    c.fillStyle = 'rgba(70,70,70,0.18)';
+    c.fillRect(x + 22, y - CABLE_UP - 10, 10, CABLE_UP - 10);
+    c.fillStyle = 'rgba(210,190,80,0.75)';
+    fillCircle(c, x - 30, y - 60, 7);
+    fillCircle(c, x + 40, y - CABLE_UP - 18, 5);
+    c.fillStyle = 'rgba(230,140,60,0.7)';
+    fillCircle(c, x - 18, y - CABLE_UP - 30, 4);
+    c.strokeStyle = '#5a9a3c';
+    c.lineWidth = 3;
+    c.lineCap = 'round';
+    c.beginPath();
+    for (const dx of [-6, 0, 6]) {
+      c.moveTo(x + 46, y - 30);
+      c.lineTo(x + 46 + dx * 1.6, y - 50);
+    }
+    c.stroke();
     // the bolt and its ring
     const ay = y - CABLE_UP;
     fillRoundRect(c, x - 14, ay - 14, 28, 28, 6, '#5f6770');
+    c.fillStyle = '#8a929b';
+    fillCircle(c, x - 8, ay - 8, 3);
+    fillCircle(c, x + 8, ay + 8, 3);
     c.strokeStyle = '#c3c9cf';
     c.lineWidth = 6;
     c.beginPath();
