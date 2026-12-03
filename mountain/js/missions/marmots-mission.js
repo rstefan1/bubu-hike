@@ -17,6 +17,7 @@ import { fillCircle } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { marmotWhistle } from '../audio/hike-sounds.js';
 import { drawMarmot } from '../gfx/mountain-animals.js';
+import { drawStone as paintStone } from '../gfx/scenery.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
 
 /**
@@ -176,18 +177,23 @@ export class MarmotsMission extends TrailStopsMission {
    */
   drawBurrow(c, spot, x, i) {
     const b = this.burrowAt(x, i);
-    // the mound of earth dug out, the stones round it, the dark hole
-    c.fillStyle = '#9a7a52';
+    // the mound of earth dug out, with crumbs of soil, the stones round it, the dark hole
+    const mound = c.createLinearGradient(0, b.y - 24, 0, b.y + 6);
+    mound.addColorStop(0, '#b8946a');
+    mound.addColorStop(1, '#7a5a38');
+    c.fillStyle = mound;
     c.beginPath();
-    c.ellipse(b.x, b.y + 4, 64, 24, 0, Math.PI, 0);
+    c.ellipse(b.x, b.y + 4, 66, 26, 0, Math.PI, 0);
     c.fill();
-    for (const [dx, dy, r] of [[-60, -6, 26], [58, -2, 22]]) {
-      c.fillStyle = '#6a7078';
-      fillCircle(c, b.x + dx, b.y + dy, r);
-      c.fillStyle = '#8d949b';
-      fillCircle(c, b.x + dx - r * 0.25, b.y + dy - r * 0.3, r * 0.5);
-    }
-    c.fillStyle = '#2b1d14';
+    c.fillStyle = '#8a6a44';
+    for (let k = 0; k < 7; k++) fillCircle(c, b.x - 50 + k * 17, b.y - 6 - ((k * 7) % 11), 2.5);
+    paintStone(c, b.x - 60, b.y + 14, 50, 40, { tone: 'granite', moss: true });
+    paintStone(c, b.x + 60, b.y + 16, 42, 32, { tone: 'granite' });
+    const hole = c.createRadialGradient(b.x, b.y + 4, 4, b.x, b.y, 40);
+    hole.addColorStop(0, '#0c0705');
+    hole.addColorStop(0.7, '#2b1d14');
+    hole.addColorStop(1, '#4a3322');
+    c.fillStyle = hole;
     c.beginPath();
     c.ellipse(b.x, b.y, 38, 16, 0, 0, Math.PI * 2);
     c.fill();
@@ -204,10 +210,10 @@ export class MarmotsMission extends TrailStopsMission {
     // the grass tufts by it, quivering at the sentry's whistle
     const quiver = i === spot.data.sentry && spot.state === 'here' && !found && this.since < 0.8 ? Math.sin(this.since * 50) * 6 * (1 - this.since / 0.8) : 0;
     c.strokeStyle = '#4c8c3a';
-    c.lineWidth = 4;
+    c.lineWidth = 3;
     c.lineCap = 'round';
     c.beginPath();
-    for (const dx of [-34, -26, 28, 36]) {
+    for (const dx of [-36, -31, -25, 26, 31, 37]) {
       c.moveTo(b.x + dx, b.y - 4);
       c.lineTo(b.x + dx + quiver + (dx < 0 ? -5 : 5), b.y - 40);
     }
