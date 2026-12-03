@@ -26,6 +26,7 @@ import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { Bujor } from '../hiker/bujor.js';
 import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
+import { drawBirds, drawCrest, drawDriftingClouds, drawHaze, drawMeadow, drawMeadowLife, drawSky, drawSparkles, drawStone, drawSun } from '../gfx/scenery.js';
 import { HikeScene } from './kit/hike-scene.js';
 import { shuffled } from './kit/shuffle.js';
 
@@ -160,33 +161,50 @@ export class RescueCallMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    const v = this.view;
-    const lake = v.y + 300 * v.k;
-    const g = c.createLinearGradient(0, r.top, 0, lake);
-    g.addColorStop(0, '#5aa0de');
-    g.addColorStop(1, '#d6ecf7');
-    c.fillStyle = g;
-    c.fillRect(r.left, r.top, r.right - r.left, lake - r.top);
-    c.fillStyle = '#8a9097';
-    c.beginPath();
-    c.moveTo(r.left, lake);
-    for (let i = 0; i <= 8; i++) c.lineTo(r.left + ((r.right - r.left) * i) / 8, lake - (i % 2 ? 170 : 90) * v.k);
-    c.lineTo(r.right, lake);
-    c.closePath();
-    c.fill();
-    c.fillStyle = '#2f6f9f';
-    c.fillRect(r.left, lake, r.right - r.left, 90 * v.k);
-    c.fillStyle = '#86a86a';
-    c.fillRect(r.left, lake + 90 * v.k, r.right - r.left, r.bottom - lake - 90 * v.k);
+    c.fillStyle = '#7fb153';
+    c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
-    // the hiker, sitting on a rock, holding his ankle; Bujor lying by him
-    c.fillStyle = '#7d848b';
+    const t = this.time;
+    const box = this.visible();
+    const L = box.left - 10;
+    const R = box.right + 10;
+    // Lacul Bucura, the biggest glacial lake, under the crests; the rescue post on its shore
+    drawSky(c, L, R, box.top, 300, 'day');
+    drawSun(c, R - 140, Math.max(box.top + 70, -60), 30);
+    drawDriftingClouds(c, L, R, box.top, t, { count: 4, band: 70 });
+    drawBirds(c, L, R, Math.max(box.top + 50, 20), t, 2);
+    drawCrest(c, L, R, 300, 210, { seed: 61, snow: true, step: 170 });
+    drawHaze(c, L, R, 150, 300);
+    drawCrest(c, L, R, 306, 80, { seed: 63, lit: '#9fb88c', shade: '#7b9a6e', step: 130 });
+    const lake = c.createLinearGradient(0, 300, 0, 392);
+    lake.addColorStop(0, '#79a5c6');
+    lake.addColorStop(0.35, '#3f82b8');
+    lake.addColorStop(1, '#2a6496');
+    c.fillStyle = lake;
+    c.fillRect(L, 300, R - L, 92);
+    drawSparkles(c, (L + R) / 2, 346, (R - L) / 2, 36, t, 18);
+    // the rescue post on the far shore: a small red hut with a white cross
+    const px = Math.min(R - 90, 720);
+    c.fillStyle = '#c62828';
+    c.fillRect(px - 26, 282, 52, 22);
+    c.fillStyle = '#7a1f1f';
     c.beginPath();
-    c.ellipse(450, GROUND, 110, 50, 0, Math.PI, 0);
+    c.moveTo(px - 32, 284);
+    c.lineTo(px, 266);
+    c.lineTo(px + 32, 284);
+    c.closePath();
     c.fill();
+    c.fillStyle = '#ffffff';
+    c.fillRect(px - 3, 286, 6, 14);
+    c.fillRect(px - 8, 291, 16, 5);
+    drawMeadow(c, L, R, x => 388 + 4 * Math.sin(x / 60), { colours: ['#a6d36f', '#86bd57', '#5e9a3f'], bottom: Math.max(box.bottom, H) });
+    for (const [x, w, h] of [[40, 50, 24], [700, 40, 18], [-120, 60, 30], [860, 70, 34], [300, 28, 12]]) drawStone(c, x, 400, w, h, { tone: 'granite', moss: true });
+    drawMeadowLife(c, L, R, 404, Math.max(box.bottom, H), t, { count: 40, keep: x => x < 120 || x > 680 });
+    // the hiker, sitting on a rock, holding his ankle; Bujor lying by him
+    drawStone(c, 450, GROUND + 4, 230, 66, { tone: 'granite', moss: true });
     drawHiker(c, 450, GROUND - 40, this.time);
     if (this.blanket > 0) {
       // the gold survival blanket round his shoulders
@@ -220,7 +238,17 @@ export class RescueCallMission extends HikeScene {
     if (this.lines.length && this.stage === 'message') {
       const fs = Math.max(20, this.px(11));
       const h = 26 + this.lines.length * fs * 1.25;
-      fillRoundRect(c, 10, 10, 380, h, 12, 'rgba(255,255,255,0.94)');
+      // a page torn from a notebook, its blue lines
+      fillRoundRect(c, 14, 15, 380, h, 6, 'rgba(0,0,0,0.25)');
+      fillRoundRect(c, 10, 10, 380, h, 6, '#fffdf3');
+      c.strokeStyle = 'rgba(80,130,200,0.25)';
+      c.lineWidth = 1.5;
+      for (let ly = 10 + 20 + fs * 0.6 + fs * 0.55; ly < 10 + h; ly += fs * 1.25) {
+        c.beginPath();
+        c.moveTo(20, ly);
+        c.lineTo(380, ly);
+        c.stroke();
+      }
       c.fillStyle = '#1f3a24';
       c.textAlign = 'left';
       c.font = `700 ${fs}px "Baloo 2", system-ui, sans-serif`;
