@@ -1,12 +1,15 @@
 /**
  * @file Entry point of the Retezat hike (Poiana Pelegii → Lacul Bucura →
- * Vârful Peleaga): Bubu walks with Bujor, the Carpathian shepherd dog.
+ * Vârful Peleaga): Bubu walks with Bujor, her dog (a Carpathian shepherd, or the breed
+ * chosen on the gear page).
  * Everything else is the common start of a hike
  * (mountain/js/game/hike-game.js, where the testing parameters are listed).
  */
 
 import { startHike } from '../../mountain/js/game/hike-game.js';
+import { gear } from '../../mountain/js/gear/gear.js';
 import { TrailParty } from '../../mountain/js/hiker/bujor.js';
+import { breedOf } from '../../mountain/js/hiker/dog-breeds.js';
 import { ParkRulesMission } from '../../mountain/js/missions/park-rules-mission.js';
 import { VegetationMission } from '../../mountain/js/missions/vegetation-mission.js';
 import { LitterMission } from '../../mountain/js/missions/litter-mission.js';
@@ -24,6 +27,10 @@ import { RETEZAT_BIOMES } from '../../mountain/js/world/biomes/alpine.js';
 import { RETEZAT_CHAPTERS } from './chapters-data.js';
 import { RETEZAT_MISSIONS } from './missions-data.js';
 import { RETEZAT_ROUTE, RETEZAT_TRAIL } from './route-data.js';
+
+// Bujor's breed, as chosen on the gear page, in Bubu's words of the intro
+const dogIntro = document.getElementById('dogIntro');
+if (dogIntro) dogIntro.textContent = breedOf(gear().dog).intro;
 
 startHike({
   route: RETEZAT_ROUTE,
