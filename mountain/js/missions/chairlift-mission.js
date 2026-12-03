@@ -12,7 +12,7 @@
  *   4. pull the safety bar down (drag it, or touch it).
  *
  * So that no child is left guessing, the four steps are listed on the
- * panel (done, now, next), and a yellow note points at the thing to touch,
+ * panel (done, now, next), and a yellow oval label stands over the thing to touch,
  * saying what to do with it. Then the chair rises along the cable. A touch
  * on something else than the step asks for is a gentle mistake, with what
  * comes first.
@@ -25,10 +25,10 @@
  * Configuration (besides id/title/text): fact.
  */
 
-import { drawTouchNote } from '../../../shared/js/gfx/hints.js';
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { el } from '../../../shared/js/ui/dom.js';
+import { drawHintPill } from '../gfx/hint-pill.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
 import { drawCloud } from './drop-path-mission.js';
 import { HikeScene, inBox } from './kit/hike-scene.js';
@@ -283,7 +283,7 @@ export class ChairliftMission extends HikeScene {
   }
 
   /**
-   * What to touch now: the thing glows, and a yellow note points at it.
+   * What to touch now: the thing glows, and a yellow oval label stands over it.
    * @private
    * @param {CanvasRenderingContext2D} c
    * @param {{x: number, y: number, w: number, h: number}} pb
@@ -316,7 +316,7 @@ export class ChairliftMission extends HikeScene {
     if (!tip) return;
     const v = this.view;
     const bob = Math.sin(this.time * 4) * 6;
-    drawTouchNote(c, this.ctx.stage, tip[0], tip[1] + bob, NOTE[s], false, { size: 1 / v.k });
+    drawHintPill(c, this.ctx.stage, tip[0], tip[1] + bob, NOTE[s], { size: 1 / v.k });
   }
 }
 

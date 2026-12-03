@@ -23,9 +23,9 @@
  */
 
 import { clamp } from '../../../../shared/js/core/math.js';
-import { drawTouchNote } from '../../../../shared/js/gfx/hints.js';
 import { fillRoundRect } from '../../../../shared/js/gfx/shapes.js';
 import { drawGlassBox } from '../../../../shared/js/gfx/ui-style.js';
+import { drawHintPill } from '../../gfx/hint-pill.js';
 import { Particles, SPARKS } from '../../../../shared/js/gfx/particles.js';
 import { Mission } from '../../../../shared/js/missions/mission.js';
 import { TrainPace } from '../../../../shared/js/missions/pace.js';
@@ -373,7 +373,7 @@ export class TrailStopsMission extends Mission {
   drawOver(c) {}
 
   /**
-   * A hint note with its tip on a point, kept below the HUD.
+   * A hint label (a yellow oval) just above a point, kept below the HUD.
    * @protected
    * @param {CanvasRenderingContext2D} c
    * @param {number} x
@@ -384,7 +384,7 @@ export class TrailStopsMission extends Mission {
     const stage = this.ctx.stage;
     const top = this.skyTop() + (this.choices ? 100 : 0) * stage.zoomedUi + 70 * stage.zoomedUi;
     const bob = Math.sin(this.time * 4) * 4;
-    drawTouchNote(c, stage, x, Math.max(top, y) + bob, text);
+    drawHintPill(c, stage, x, Math.max(top, y) + bob, text);
   }
 
   /**
