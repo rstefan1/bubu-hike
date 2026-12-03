@@ -162,7 +162,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-bocancii',
         title: 'Bocancii',
-        text: 'Înainte de creastă, Bubu își leagă bine bocancii. Trece șiretul încrucișat, din gaură în gaură, până sus.',
+        text: 'Înainte de creastă, Bubu își leagă bine bocancii. Cele două capete ale șiretului urcă încrucișat, prin toate găurile, până sus.',
         rows: 5,
         fact: 'Bocancii de munte țin glezna strânsă și au talpa groasă, cu crestături, ca să nu aluneci pe pietre. Legați bine, nu lasă piciorul să alunece în față la coborâre.',
       },

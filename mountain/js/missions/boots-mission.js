@@ -2,13 +2,16 @@
  * @file Stop mission "Bocancii" (Vârful Parângul Mic): before the long
  * crest, Bubu ties her boots well. A big hiking boot, seen from above,
  * with two rows of eyelets; the lace already goes across the lowest pair.
- * The child laces it crosswise: each touch takes the lace to an eyelet,
- * always on the other side and one row higher. An eyelet on the same side,
- * or one that skips a row, is a gentle mistake (the lace would not hold the
+ * The child laces it crosswise, as boots are really laced: both ends of
+ * the lace go up, each one crossing to the other side one row higher, so
+ * that they make an X between every two rows and go through every eyelet.
+ * A touch on an eyelet of the next row takes the end from the other side
+ * of the row below to it (the two eyelets of a row in any order). An
+ * eyelet that skips a row is a gentle mistake (the lace would not hold the
  * foot evenly). At the top, a touch on the two ends ties the bow.
  *
- * The rule is never written as numbers on the eyelets: the child sees it
- * from the first crossing and keeps it going.
+ * The eyelets of the next row glow softly, so the child always sees where
+ * the lace goes; the rule is never written as numbers on the eyelets.
  *
  * Configuration (besides id/title/text): rows, fact.
  */
@@ -36,7 +39,7 @@ export class BootsMission extends HikeScene {
   constructor(ctx, config) {
     super(ctx, config, { width: W, height: H });
     this.rows = config.rows ?? 5;
-    /** @type {Array<{side: number, row: number}>} the eyelets the lace goes through, in order */
+    /** @type {Array<{side: number, row: number}>} the eyelets the lace goes through (the lowest pair from the start) */
     this.path = [{ side: 0, row: 0 }, { side: 1, row: 0 }];
     /** @type {{side: number, row: number, t: number} | null} the last wrong eyelet */
     this.wrong = null;
@@ -45,8 +48,25 @@ export class BootsMission extends HikeScene {
   }
 
   begin() {
-    this.say('Leagă bocancul! Șiretul trece mereu pe partea cealaltă, cu un rând mai sus.');
+    this.say('Leagă bocancul încrucișat! Fiecare capăt al șiretului trece pe partea cealaltă, cu un rând mai sus. Atinge găurile care strălucesc.');
     this.ctx.hud.setCounter('🥾', 0, this.rows - 1);
+  }
+
+  /** Has the lace gone through an eyelet? @param {number} side @param {number} row */
+  laced(side, row) {
+    return this.path.some(q => q.side === side && q.row === row);
+  }
+
+  /** The lowest row with an eyelet still empty, or null when all are laced. */
+  get nextRow() {
+    for (let row = 1; row < this.rows; row++) if (!this.laced(0, row) || !this.laced(1, row)) return row;
+    return null;
+  }
+
+  /** How many rows are laced on both sides (above the lowest pair). */
+  get rowsDone() {
+    const next = this.nextRow;
+    return (next ?? this.rows) - 1;
   }
 
   /** An eyelet's place. @param {number} side 0 left, 1 right @param {number} row */
@@ -55,17 +75,10 @@ export class BootsMission extends HikeScene {
     return { x: BX + (side ? GAP / 2 - narrow : -GAP / 2 + narrow), y: BOTTOM - row * ROW };
   }
 
-  /** The next eyelet the lace should go to, or null at the top. */
-  get wanted() {
-    const last = this.path[this.path.length - 1];
-    const row = this.path.length - 1;
-    return row < this.rows ? { side: 1 - last.side, row } : null;
-  }
-
   /** @param {{x: number, y: number}} p */
   tap(p) {
-    const want = this.wanted;
-    if (!want) {
+    const want = this.nextRow;
+    if (want === null) {
       // the bow: a touch on the ends of the lace, at the top
       const top = this.eyelet(0, this.rows - 1);
       if (Math.abs(p.x - BX) < GAP && Math.abs(p.y - (top.y - 40)) < 90 + this.px(10)) this.tie();
@@ -76,17 +89,19 @@ export class BootsMission extends HikeScene {
       for (let side = 0; side < 2; side++) {
         const e = this.eyelet(side, row);
         if (Math.hypot(p.x - e.x, p.y - e.y) > r) continue;
-        if (this.path.some(q => q.side === side && q.row === row)) return;
-        if (side === want.side && row === want.row) {
+        if (this.laced(side, row)) return;
+        if (row === want) {
           this.path.push({ side, row });
           this.sound('brush');
-          this.ctx.hud.setCounter('🥾', this.path.length - 2, this.rows - 1);
-          if (!this.wanted) this.sayAgain('Am ajuns sus! Atinge capetele șiretului ca să faci fundă.');
+          this.ctx.hud.setCounter('🥾', this.rowsDone, this.rows - 1);
+          if (this.nextRow === null) this.sayAgain('Am ajuns sus! Atinge capetele șiretului ca să faci fundă.');
+          else if (this.laced(1 - side, row)) this.sayAgain('Bravo, un X! Acum rândul de mai sus.');
+          else this.sayAgain('Acum celălalt capăt, în gaura de alături.');
         } else {
           this.mistakes += 1;
           this.wrong = { side, row, t: 0 };
           this.oops();
-          this.sayAgain(side !== want.side ? 'Pe partea cealaltă! Așa șiretul se încrucișează.' : 'Câte un rând, de jos în sus, fără să sari peste.');
+          this.sayAgain('Câte un rând, de jos în sus, fără să sari peste.');
         }
         return;
       }
@@ -144,39 +159,42 @@ export class BootsMission extends HikeScene {
     for (let row = 0; row < this.rows; row++) {
       for (let side = 0; side < 2; side++) {
         const e = this.eyelet(side, row);
-        const want = this.wanted;
         const wrong = this.wrong && this.wrong.side === side && this.wrong.row === row && this.wrong.t < 0.8;
         c.fillStyle = wrong ? '#e53935' : '#c8ccd0';
         fillCircle(c, e.x, e.y, 18);
         c.fillStyle = '#2b2f33';
         fillCircle(c, e.x, e.y, 9);
-        if (want && row === 1 && this.path.length === 2) {
-          // the first time, the next eyelet glows: the rule is then plain
-          if (side === want.side) {
-            c.strokeStyle = `rgba(255,207,63,${0.55 + 0.45 * Math.sin(this.time * 6)})`;
-            c.lineWidth = 6;
-            c.beginPath();
-            c.arc(e.x, e.y, 28, 0, Math.PI * 2);
-            c.stroke();
-          }
+        if (row === this.nextRow && !this.laced(side, row)) {
+          // the empty eyelets of the next row glow: that is where the lace goes
+          c.strokeStyle = `rgba(255,207,63,${0.55 + 0.45 * Math.sin(this.time * 6)})`;
+          c.lineWidth = 6;
+          c.beginPath();
+          c.arc(e.x, e.y, 28, 0, Math.PI * 2);
+          c.stroke();
         }
       }
     }
-    // the lace, through the eyelets so far
-    c.strokeStyle = '#f2c014';
-    c.lineWidth = 12;
+    // the lace: across the lowest pair, then from every laced eyelet down to
+    // the other side of the row below (so the two ends cross in an X)
     c.lineCap = 'round';
     c.lineJoin = 'round';
-    c.beginPath();
-    this.path.forEach((q, i) => {
-      const e = this.eyelet(q.side, q.row);
-      if (i) c.lineTo(e.x, e.y);
-      else c.moveTo(e.x, e.y);
-    });
-    c.stroke();
-    // the loose end, hanging from the last eyelet, and the bow at the end
-    const last = this.path[this.path.length - 1];
-    const e = this.eyelet(last.side, last.row);
+    /** @param {number} s0 @param {number} r0 @param {number} s1 @param {number} r1 */
+    const piece = (s0, r0, s1, r1) => {
+      const a = this.eyelet(s0, r0);
+      const b = this.eyelet(s1, r1);
+      for (const [colour, width] of [['#a87f0a', 14], ['#f2c014', 9]]) {
+        c.strokeStyle = /** @type {string} */ (colour);
+        c.lineWidth = /** @type {number} */ (width);
+        c.beginPath();
+        c.moveTo(a.x, a.y);
+        c.lineTo(b.x, b.y);
+        c.stroke();
+      }
+    };
+    piece(0, 0, 1, 0);
+    for (const q of this.path) if (q.row > 0) piece(1 - q.side, q.row - 1, q.side, q.row);
+    c.strokeStyle = '#f2c014';
+    c.lineWidth = 12;
     if (this.tied) {
       const top = this.eyelet(0, this.rows - 1);
       const k = Math.min(1, this.tieT * 3);
@@ -185,16 +203,18 @@ export class BootsMission extends HikeScene {
       c.ellipse(BX + 40 * k, top.y - 34, 40 * k, 20 * k, 0.3, 0, Math.PI * 2);
       c.stroke();
     } else {
-      c.beginPath();
-      c.moveTo(e.x, e.y);
-      c.quadraticCurveTo(e.x + (last.side ? 80 : -80), e.y + 30, e.x + (last.side ? 60 : -60), e.y + 110);
-      c.stroke();
-      // the other end, from the first eyelet
-      const f = this.eyelet(0, 0);
-      c.beginPath();
-      c.moveTo(f.x, f.y);
-      c.quadraticCurveTo(f.x - 70, f.y + 40, f.x - 40, f.y + 120);
-      c.stroke();
+      // the two loose ends, each hanging from the highest eyelet its half of the lace has reached
+      // (one half starts on the left of the lowest pair, the other on the right, and they swap sides every row)
+      for (const start of [0, 1]) {
+        let top = { side: start, row: 0 };
+        for (const q of this.path) if (q.row > top.row && q.side === (start + q.row) % 2) top = q;
+        const e = this.eyelet(top.side, top.row);
+        const out = top.side ? 1 : -1;
+        c.beginPath();
+        c.moveTo(e.x, e.y);
+        c.quadraticCurveTo(e.x + out * 80, e.y + 30, e.x + out * 60, e.y + 110);
+        c.stroke();
+      }
     }
     // Bubu watches, sitting on a rock on the left
     c.fillStyle = '#7f858b';
