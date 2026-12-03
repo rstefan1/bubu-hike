@@ -14,13 +14,13 @@
  */
 
 import { approach } from '../../../shared/js/core/math.js';
-import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
+import { fillCircle, fillRoundRect, roundRectPath } from '../../../shared/js/gfx/shapes.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { el } from '../../../shared/js/ui/dom.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
-import { LIMESTONE } from '../world/biomes/summer.js';
+import { LIMESTONE, drawSpruce } from '../world/biomes/summer.js';
+import { drawDriftingClouds, drawLandscape, drawMeadow, drawMeadowLife, drawSky, drawSparkles, drawStone, fillProfile } from '../gfx/scenery.js';
 import { choiceButton } from './kit/choices.js';
-import { drawTinySpruce } from './drop-path-mission.js';
 import { HikeScene } from './kit/hike-scene.js';
 
 const W = 1000;
@@ -110,14 +110,18 @@ export class PortalPhotoMission extends HikeScene {
 
   /** @param {CanvasRenderingContext2D} c @param {{left: number, top: number, right: number, bottom: number}} r */
   drawBack(c, r) {
-    c.fillStyle = '#2b3a2f';
+    c.fillStyle = '#86c3f0';
     c.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
   }
 
   /** @param {CanvasRenderingContext2D} c */
   drawScene(c) {
-    // the camera's body round the viewfinder
-    fillRoundRect(c, 0, 0, W, H, 40, '#1f2329');
+    const box = this.visible();
+    const time = this.time;
+    // the view from the balcony: the plateau of Padiș with its spruce forests, round the camera
+    drawLandscape(c, { L: box.left, R: box.right, top: box.top, horizon: H * 0.55, t: time, sun: [box.left + 140, box.top + 120], lifeTo: box.bottom });
+    drawBalcony(c, box.left, box.right, H - 30);
+    drawCameraBody(c, time);
     c.save();
     c.beginPath();
     c.rect(FRAME.x, FRAME.y, FRAME.w, FRAME.h);
@@ -127,7 +131,7 @@ export class PortalPhotoMission extends HikeScene {
     // zoomed in, the camera points at the rock beside the portal; it turns to the portal as it zooms out
     const t = Math.max(0, Math.min(1, (this.scale - ZOOMS[3]) / (ZOOMS[0] - ZOOMS[3])));
     c.translate(-380 * t, 120 * t);
-    drawPortalView(c);
+    drawPortalView(c, time);
     c.restore();
     // the viewfinder's corners and its middle cross
     c.strokeStyle = 'rgba(255,255,255,0.9)';
@@ -167,33 +171,52 @@ export class PortalPhotoMission extends HikeScene {
 
 /**
  * The cliff of Cetățile Ponorului with its portal, seen from the balcony,
- * in picture units round the portal's middle: the white limestone, the
- * dark opening (about 720 units tall: some 70 m), the brook coming out
- * of it, spruces and boulders at its foot, and a hiker (1.7 m) for scale.
+ * in picture units round the portal's middle: the white limestone in the
+ * sun, with grey and ochre streaks, ledges of moss and small trees; the
+ * dark opening (about 720 units tall: some 70 m) with the cold mist of the
+ * cave in it; the brook coming out, sparkling; spruces, boulders and
+ * flowers at its foot, and a hiker (1.7 m) for scale.
  * @param {CanvasRenderingContext2D} c
+ * @param {number} t
  */
-function drawPortalView(c) {
-  // the sky and the forest over the cliff
-  c.fillStyle = '#9fd3f2';
-  c.fillRect(-1500, -1500, 3000, 1100);
-  for (let i = -30; i <= 30; i++) drawTinySpruce(c, i * 48, -410 + Math.abs(i % 3) * 6, 90 + (i % 4) * 12);
-  // the cliff, with uneven vertical streaks and the wavy lines of its layers
-  c.fillStyle = LIMESTONE.light;
-  c.fillRect(-1500, -420, 3000, 780);
-  c.fillStyle = LIMESTONE.mid;
-  for (let i = 0; i < 22; i++) {
-    const x = -1450 + i * 137 + ((i * 53) % 61);
-    const w = 18 + ((i * 29) % 46);
+function drawPortalView(c, t) {
+  // the sky, with clouds drifting, and the forest over the cliff
+  drawSky(c, -1500, 1500, -1500, -380, 'day');
+  drawDriftingClouds(c, -1500, 1500, -900, t, { count: 7, band: 300, size: 1.3 });
+  fillProfile(c, -1500, 1500, x => -450 + 18 * Math.sin(x / 120), '#3c7a45');
+  for (let i = -32; i <= 32; i++) drawSpruce(c, i * 46 + ((i * 17) % 13), -404 + Math.abs(i % 3) * 6, 110 + ((i * 37) % 50), i % 3 ? 'mid' : 'near');
+  // the cliff: limestone lit from the left, shading to the right
+  const rock = c.createLinearGradient(-1500, 0, 1500, 0);
+  rock.addColorStop(0, '#f2eee4');
+  rock.addColorStop(0.45, LIMESTONE.light);
+  rock.addColorStop(1, '#bdb5a2');
+  c.fillStyle = rock;
+  c.beginPath();
+  c.moveTo(-1500, -420);
+  for (let x = -1500; x <= 1500; x += 40) c.lineTo(x, -420 + 10 * Math.sin(x / 37));
+  c.lineTo(1500, 360);
+  c.lineTo(-1500, 360);
+  c.closePath();
+  c.fill();
+  // streaks running down the rock: grey where water runs, ochre where iron stains it
+  for (let i = 0; i < 26; i++) {
+    const x = -1450 + i * 116 + ((i * 53) % 61);
+    const w = 14 + ((i * 29) % 44);
     const top = -420 + ((i * 71) % 140);
+    const g = c.createLinearGradient(0, top, 0, 360);
+    const col = i % 4 === 0 ? '196,160,110' : i % 3 === 0 ? '120,120,115' : '170,162,145';
+    g.addColorStop(0, `rgba(${col},0.75)`);
+    g.addColorStop(1, `rgba(${col},0.1)`);
+    c.fillStyle = g;
     c.beginPath();
     c.moveTo(x, top);
-    c.lineTo(x + w, top + 30);
-    c.lineTo(x + w * 0.7, 360);
+    c.quadraticCurveTo(x + w, top + 120, x + w * 0.7, 360);
     c.lineTo(x - w * 0.3, 360);
     c.closePath();
     c.fill();
   }
-  c.strokeStyle = LIMESTONE.crack;
+  // the layers of the rock
+  c.strokeStyle = 'rgba(120,110,95,0.45)';
   c.lineWidth = 3;
   for (let y = -360; y < 340; y += 95) {
     c.beginPath();
@@ -201,37 +224,65 @@ function drawPortalView(c) {
     for (let x = -1500; x <= 1500; x += 60) c.lineTo(x, y + Math.sin(x * 0.011 + y) * 14);
     c.stroke();
   }
-  // the portal: the shadow round its rim, then the dark opening
-  c.fillStyle = LIMESTONE.shade;
+  // ledges with moss, grass and small spruces clinging to the rock
+  for (const [x, y, w] of [[-760, -230, 120], [-520, 60, 90], [420, -280, 110], [640, -40, 140], [-980, 150, 130], [900, 180, 120], [-340, -330, 70]]) {
+    c.fillStyle = '#6aa548';
+    c.beginPath();
+    c.ellipse(x, y, w, 14, 0, Math.PI, 0);
+    c.fill();
+    c.fillStyle = 'rgba(70,120,50,0.5)';
+    c.beginPath();
+    c.ellipse(x, y + 4, w * 0.9, 8, 0, 0, Math.PI);
+    c.fill();
+    drawSpruce(c, x - w * 0.4, y, 50 + (w % 30), 'near');
+    drawSpruce(c, x + w * 0.3, y, 34 + (w % 20), 'mid');
+  }
+  // the portal: the deep shade round its rim, then the dark opening
+  c.fillStyle = 'rgba(120,108,88,0.85)';
   portalPath(c, 1.12);
   c.fill();
   const g = c.createLinearGradient(0, -360, 0, 330);
-  g.addColorStop(0, '#1d1a16');
-  g.addColorStop(1, '#3b342a');
+  g.addColorStop(0, '#120f0c');
+  g.addColorStop(0.7, '#2a241d');
+  g.addColorStop(1, '#4a4033');
   c.fillStyle = g;
   portalPath(c, 1);
   c.fill();
-  // the brook coming out of the cave
-  c.fillStyle = '#4c9ad9';
+  // inside: a lit edge on the left, the boulders on the cave floor, the cold mist moving
+  c.save();
+  portalPath(c, 1);
+  c.clip();
+  c.fillStyle = 'rgba(230,220,200,0.18)';
   c.beginPath();
-  c.moveTo(-60, 330);
-  c.quadraticCurveTo(-10, 300, 50, 330);
-  c.lineTo(120, 360);
-  c.lineTo(-140, 360);
-  c.closePath();
+  c.ellipse(-190, 0, 60, 380, 0, 0, Math.PI * 2);
   c.fill();
-  // the ground at the foot: boulders and spruces
-  c.fillStyle = '#7fae5c';
-  c.fillRect(-1500, 340, 3000, 700);
-  c.fillStyle = '#4c9ad9';
-  c.fillRect(-150, 345, 260, 22);
-  for (const [x, s] of [[-420, 80], [-330, 60], [330, 70], [430, 90], [-620, 110], [620, 100]]) drawTinySpruce(c, x, 350, s);
-  c.fillStyle = LIMESTONE.mid;
-  for (const [x, w] of [[-230, 40], [200, 34], [260, 22]]) {
+  for (const [x, w] of [[-120, 60], [-20, 40], [90, 70], [150, 40]]) drawStone(c, x, 336, w * 1.4, w * 0.8, { tone: 'lime' });
+  for (let i = 0; i < 4; i++) {
+    const mx = ((t * 14 + i * 120) % 500) - 250;
+    c.fillStyle = 'rgba(220,230,240,0.10)';
     c.beginPath();
-    c.ellipse(x, 340, w, w * 0.55, 0, Math.PI, 0);
+    c.ellipse(mx, 250 - i * 60, 160, 40, 0, 0, Math.PI * 2);
     c.fill();
   }
+  c.restore();
+  // the ground at the foot, the brook coming out of the cave and running to us
+  drawMeadow(c, -1500, 1500, x => 340 + 6 * Math.sin(x / 80), { colours: ['#9ccc66', '#79b34f', '#4f8f3a'], bottom: 900 });
+  const brook = c.createLinearGradient(0, 330, 0, 700);
+  brook.addColorStop(0, '#5fb0e6');
+  brook.addColorStop(1, '#2f7fc0');
+  c.fillStyle = brook;
+  c.beginPath();
+  c.moveTo(-60, 332);
+  c.quadraticCurveTo(-10, 318, 50, 332);
+  c.bezierCurveTo(140, 420, 60, 520, 200, 700);
+  c.lineTo(-120, 700);
+  c.bezierCurveTo(-60, 520, -180, 420, -60, 332);
+  c.closePath();
+  c.fill();
+  drawSparkles(c, 20, 470, 70, 120, t, 10);
+  for (const [x, w, h] of [[-250, 90, 60], [210, 80, 48], [290, 50, 30], [-330, 50, 30], [120, 60, 34], [-150, 48, 26]]) drawStone(c, x, 352, w, h, { tone: 'lime', moss: true });
+  for (const [x, s] of [[-430, 110], [-520, 150], [-640, 130], [380, 120], [470, 160], [600, 140], [-760, 170], [760, 170]]) drawSpruce(c, x, 360, s, 'near');
+  drawMeadowLife(c, -900, 900, 370, 640, t, { count: 50, keep: (x, y) => Math.abs(x - (y - 330) * 0.1 - 30) > 140 });
   // a hiker by the brook, in a red jacket: tiny next to a portal over 70 m tall
   c.fillStyle = '#e53935';
   c.fillRect(-186, 318, 10, 13);
@@ -240,6 +291,83 @@ function drawPortalView(c) {
   c.fillRect(-180, 331, 4, 11);
   c.fillStyle = '#f2c9a0';
   fillCircle(c, -181, 313, 5);
+  c.fillStyle = '#ffb300';
+  c.fillRect(-190, 316, 4, 10);
+}
+
+/**
+ * The wooden railing of the balcony, in front of everything: posts, two
+ * rails, the grain of the wood, and the planks of the floor below.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} L
+ * @param {number} R
+ * @param {number} y  the top of the rail
+ */
+function drawBalcony(c, L, R, y) {
+  const deck = c.createLinearGradient(0, y + 60, 0, y + 400);
+  deck.addColorStop(0, '#a87a4c');
+  deck.addColorStop(1, '#6f4a2a');
+  c.fillStyle = deck;
+  c.fillRect(L, y + 60, R - L, 400);
+  c.strokeStyle = 'rgba(60,35,15,0.45)';
+  c.lineWidth = 3;
+  for (let k = 0; k < 6; k++) {
+    c.beginPath();
+    c.moveTo(L, y + 80 + k * 30);
+    c.lineTo(R, y + 80 + k * 30);
+    c.stroke();
+  }
+  for (let x = Math.floor(L / 120) * 120; x < R + 120; x += 120) {
+    fillRoundRect(c, x - 9, y - 10, 18, 80, 4, '#7a5030');
+    c.fillStyle = 'rgba(255,230,190,0.25)';
+    c.fillRect(x - 7, y - 8, 4, 76);
+  }
+  for (const [dy, h] of [[0, 16], [34, 12]]) {
+    fillRoundRect(c, L - 10, y + dy, R - L + 20, h, 6, '#946238');
+    c.fillStyle = 'rgba(255,230,190,0.3)';
+    c.fillRect(L, y + dy + 2, R - L, 3);
+  }
+}
+
+/**
+ * The camera held up: a black body with a leather grip, a lens ring
+ * round the viewfinder, the brand plate and the round shutter button.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} t
+ */
+function drawCameraBody(c, t) {
+  c.fillStyle = 'rgba(0,0,0,0.3)';
+  c.beginPath();
+  roundRectPath(c, 8, 14, W, H, 44);
+  c.fill();
+  const body = c.createLinearGradient(0, 0, 0, H);
+  body.addColorStop(0, '#3a4048');
+  body.addColorStop(0.5, '#23272d');
+  body.addColorStop(1, '#16191d');
+  fillRoundRect(c, 0, 0, W, H, 40, /** @type {any} */ (body));
+  // the leather of the grip, dotted
+  c.fillStyle = 'rgba(255,255,255,0.05)';
+  for (let y = 20; y < H - 20; y += 10) for (let x = 6 + ((y / 10) % 2) * 5; x < 34; x += 10) fillCircle(c, x, y, 1.6);
+  // the silver top edge and the brand plate
+  fillRoundRect(c, 60, -22, 220, 30, 10, '#9aa3ad');
+  fillRoundRect(c, 60, -22, 220, 12, 8, '#c9d0d7');
+  c.fillStyle = '#2b2f35';
+  c.font = '800 16px "Baloo 2", system-ui, sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('BUBU · FOTO', 170, -6);
+  // the shutter button, red, with a soft blink
+  fillRoundRect(c, W - 150, -26, 90, 30, 10, '#9aa3ad');
+  c.fillStyle = '#d93a2f';
+  fillCircle(c, W - 105, -26, 16);
+  c.fillStyle = 'rgba(255,255,255,0.45)';
+  fillCircle(c, W - 110, -31, 5);
+  c.fillStyle = `rgba(255,80,60,${0.5 + 0.5 * Math.sin(t * 4)})`;
+  fillCircle(c, W - 40, 18, 5);
+  // the ring round the viewfinder
+  c.strokeStyle = '#4c535c';
+  c.lineWidth = 10;
+  c.strokeRect(FRAME.x - 6, FRAME.y - 6, FRAME.w + 12, FRAME.h + 12);
 }
 
 /**
