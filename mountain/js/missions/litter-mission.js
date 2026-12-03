@@ -212,52 +212,352 @@ export class LitterMission extends HikeScene {
   }
 }
 
+/** Outline colour shared by all the litter. */
+const INK = 'rgba(40,40,40,0.55)';
+
+/** @param {CanvasRenderingContext2D} c @param {number} [w] */
+function outline(c, w = 3) {
+  c.strokeStyle = INK;
+  c.lineWidth = w;
+  c.stroke();
+}
+
 /**
- * A piece of litter, round its middle, about 90 units across.
+ * A piece of litter, round its middle, about 90 units across. Each piece
+ * is drawn with what a child knows it by (the crushed ridges and the cap of
+ * a plastic bottle, the columns and the headline of a newspaper, the screw
+ * lid of a jar, the dented rim and ring pull of a can, the flaps and tape of
+ * a cardboard box, the long neck of a glass bottle), in flat colours with a
+ * light outline, so it stands out on the shore. Only paths and fills: no
+ * gradients, nothing allocated while the scene is drawn.
  * @param {CanvasRenderingContext2D} c
  * @param {string} kind
  * @param {number} x
  * @param {number} y
  * @param {number} s
  */
-function drawLitter(c, kind, x, y, s) {
+export function drawLitter(c, kind, x, y, s) {
   c.save();
   c.translate(x, y);
   c.scale(s, s);
-  if (kind === 'bottle') {
-    c.rotate(-1.1);
-    fillRoundRect(c, -18, -40, 36, 80, 12, 'rgba(150,205,240,0.95)');
-    fillRoundRect(c, -8, -54, 16, 16, 4, '#2b6fd1');
-  } else if (kind === 'paper') {
-    c.rotate(0.2);
-    fillRoundRect(c, -40, -30, 80, 60, 4, '#efeae0');
-    c.fillStyle = '#9a9a9a';
-    for (let i = 0; i < 4; i++) c.fillRect(-32, -20 + i * 12, 64 - (i % 2) * 20, 5);
-  } else if (kind === 'jar') {
-    fillRoundRect(c, -26, -30, 52, 64, 10, 'rgba(190,230,205,0.9)');
-    fillRoundRect(c, -22, -40, 44, 12, 3, '#9aa0a6');
-  } else if (kind === 'can') {
-    c.rotate(1.3);
-    fillRoundRect(c, -18, -34, 36, 68, 6, '#b8bdc2');
-    c.fillStyle = '#d1342f';
-    c.fillRect(-18, -12, 36, 24);
-  } else if (kind === 'box') {
-    c.fillStyle = '#c69c6d';
-    c.fillRect(-36, -24, 72, 50);
-    c.fillStyle = '#a97f52';
-    c.beginPath();
-    c.moveTo(-36, -24);
-    c.lineTo(-20, -40);
-    c.lineTo(52, -40);
-    c.lineTo(36, -24);
-    c.closePath();
-    c.fill();
-  } else {
-    c.rotate(0.9);
-    fillRoundRect(c, -16, -30, 32, 62, 10, 'rgba(60,140,80,0.9)');
-    fillRoundRect(c, -7, -48, 14, 20, 4, 'rgba(60,140,80,0.9)');
-    c.fillStyle = 'rgba(255,255,255,0.4)';
-    fillCircle(c, -6, -10, 4);
-  }
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  (LITTER_PAINTERS[kind] ?? LITTER_PAINTERS.glass)(c);
   c.restore();
 }
+
+/** @type {Record<string, (c: CanvasRenderingContext2D) => void>} */
+const LITTER_PAINTERS = {
+  /** a crushed plastic bottle lying on its side: dented body, label, blue cap */
+  bottle(c) {
+    c.rotate(-0.25);
+    // the body, its outline dented where it was squeezed
+    c.beginPath();
+    c.moveTo(-46, -16);
+    c.lineTo(-22, -18);
+    c.lineTo(-14, -11);
+    c.lineTo(-4, -17);
+    c.lineTo(10, -14);
+    c.lineTo(20, -17);
+    c.bezierCurveTo(30, -17, 34, -8, 44, -7);
+    c.lineTo(44, 7);
+    c.bezierCurveTo(34, 8, 30, 17, 20, 17);
+    c.lineTo(8, 13);
+    c.lineTo(-6, 18);
+    c.lineTo(-16, 12);
+    c.lineTo(-24, 18);
+    c.lineTo(-46, 16);
+    c.quadraticCurveTo(-52, 0, -46, -16);
+    c.closePath();
+    c.fillStyle = 'rgba(190,225,248,0.95)';
+    c.fill();
+    outline(c);
+    // a label round it, and the crumpled creases
+    c.fillStyle = '#4aa3df';
+    c.beginPath();
+    c.moveTo(-26, -17);
+    c.lineTo(0, -16);
+    c.lineTo(0, 17);
+    c.lineTo(-26, 17);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(-22, 2);
+    c.quadraticCurveTo(-13, -4, -4, 2);
+    c.stroke();
+    c.strokeStyle = 'rgba(60,110,150,0.45)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(-14, -11);
+    c.lineTo(-10, 4);
+    c.moveTo(10, -14);
+    c.lineTo(6, 6);
+    c.lineTo(10, 13);
+    c.moveTo(-36, -14);
+    c.lineTo(-40, 10);
+    c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.6)';
+    c.fillRect(6, -10, 14, 3);
+    // the neck ring and the cap
+    fillRoundRect(c, 44, -9, 5, 18, 2, '#9fc9e6');
+    fillRoundRect(c, 49, -10, 12, 20, 3, '#2b6fd1');
+    c.strokeStyle = '#1d4f99';
+    c.lineWidth = 1.5;
+    c.beginPath();
+    for (let k = -6; k <= 6; k += 4) {
+      c.moveTo(50, k);
+      c.lineTo(60, k);
+    }
+    c.stroke();
+  },
+
+  /** an old newspaper, folded, with a dog-eared corner */
+  paper(c) {
+    c.rotate(0.15);
+    c.beginPath();
+    c.moveTo(-44, -32);
+    c.lineTo(30, -32);
+    c.lineTo(44, -18);
+    c.lineTo(44, 32);
+    c.lineTo(-44, 32);
+    c.closePath();
+    c.fillStyle = '#efeadd';
+    c.fill();
+    outline(c);
+    // the fold down the middle
+    c.strokeStyle = 'rgba(120,110,90,0.35)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(0, -32);
+    c.lineTo(0, 32);
+    c.stroke();
+    // the headline, a photo, and columns of print
+    c.fillStyle = '#3a3a3a';
+    c.fillRect(-38, -26, 32, 7);
+    c.fillRect(6, -26, 22, 7);
+    c.fillStyle = '#8aa1b4';
+    c.fillRect(-38, -14, 18, 14);
+    c.fillStyle = '#a5a29a';
+    for (let i = 0; i < 5; i++) {
+      c.fillRect(-16, -14 + i * 6, 12, 3);
+      if (i > 2) c.fillRect(-38, -14 + i * 6, 18, 3);
+      c.fillRect(6, -14 + i * 6, 15, 3);
+      c.fillRect(24, -14 + i * 6, 14, 3);
+    }
+    c.fillRect(-38, 18, 76, 3);
+    c.fillRect(-38, 24, 60, 3);
+    // the dog-eared corner
+    c.beginPath();
+    c.moveTo(30, -32);
+    c.lineTo(30, -18);
+    c.lineTo(44, -18);
+    c.closePath();
+    c.fillStyle = '#d6cfbd';
+    c.fill();
+    outline(c, 2);
+  },
+
+  /** an empty glass jar with its screw lid, a torn label */
+  jar(c) {
+    c.beginPath();
+    c.moveTo(-24, -28);
+    c.lineTo(24, -28);
+    c.quadraticCurveTo(30, -26, 30, -16);
+    c.lineTo(30, 30);
+    c.quadraticCurveTo(30, 38, 22, 38);
+    c.lineTo(-22, 38);
+    c.quadraticCurveTo(-30, 38, -30, 30);
+    c.lineTo(-30, -16);
+    c.quadraticCurveTo(-30, -26, -24, -28);
+    c.closePath();
+    c.fillStyle = 'rgba(215,240,235,0.9)';
+    c.fill();
+    outline(c);
+    // a torn paper label
+    c.beginPath();
+    c.moveTo(-30, 0);
+    c.lineTo(30, 0);
+    c.lineTo(30, 14);
+    c.lineTo(20, 20);
+    c.lineTo(12, 14);
+    c.lineTo(4, 22);
+    c.lineTo(-6, 16);
+    c.lineTo(-30, 22);
+    c.closePath();
+    c.fillStyle = '#f4e3b5';
+    c.fill();
+    c.fillStyle = '#d0573f';
+    c.fillRect(-18, 5, 30, 4);
+    // the glass shines
+    c.fillStyle = 'rgba(255,255,255,0.75)';
+    c.fillRect(-22, -16, 5, 14);
+    c.fillRect(-22, 26, 5, 6);
+    c.fillRect(18, -14, 3, 10);
+    // the screw lid with its ridges
+    fillRoundRect(c, -27, -42, 54, 16, 4, '#c0c5ca');
+    c.beginPath();
+    c.rect(-27, -42, 54, 16);
+    outline(c, 2);
+    c.strokeStyle = '#8f959b';
+    c.lineWidth = 2;
+    c.beginPath();
+    for (let k = -22; k <= 22; k += 6) {
+      c.moveTo(k, -40);
+      c.lineTo(k, -28);
+    }
+    c.stroke();
+  },
+
+  /** a crushed drink can lying on its side, its ring pull still on */
+  can(c) {
+    c.rotate(0.2);
+    // the body, pinched in the middle where it was stepped on
+    c.beginPath();
+    c.moveTo(-34, -22);
+    c.lineTo(-6, -22);
+    c.lineTo(2, -14);
+    c.lineTo(10, -22);
+    c.lineTo(34, -22);
+    c.lineTo(34, 22);
+    c.lineTo(10, 22);
+    c.lineTo(2, 12);
+    c.lineTo(-6, 22);
+    c.lineTo(-34, 22);
+    c.closePath();
+    c.fillStyle = '#2e9d8f';
+    c.fill();
+    outline(c);
+    // a white stripe and stars on it (no brand)
+    c.fillStyle = '#ffffff';
+    c.fillRect(-34, -4, 36, 7);
+    c.fillRect(10, -4, 24, 7);
+    c.fillStyle = '#f2c230';
+    fillCircle(c, -20, -12, 3.5);
+    fillCircle(c, 22, 13, 3.5);
+    // the dent's creases
+    c.strokeStyle = 'rgba(0,40,40,0.45)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(-6, -22);
+    c.lineTo(2, 12);
+    c.moveTo(10, -22);
+    c.lineTo(2, -14);
+    c.lineTo(-6, 22);
+    c.stroke();
+    // the silver bottom rim (left) and top with the ring pull (right)
+    c.beginPath();
+    c.ellipse(-36, 0, 6, 22, 0, 0, Math.PI * 2);
+    c.fillStyle = '#b8bdc2';
+    c.fill();
+    outline(c, 2);
+    c.beginPath();
+    c.ellipse(36, 0, 8, 23, 0, 0, Math.PI * 2);
+    c.fillStyle = '#d3d7db';
+    c.fill();
+    outline(c, 2);
+    c.strokeStyle = '#7d838a';
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.ellipse(37, -6, 3, 6, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.4)';
+    c.fillRect(-28, -18, 18, 3);
+  },
+
+  /** an empty cardboard box, its flaps open, a strip of tape */
+  box(c) {
+    // the front and the side
+    c.beginPath();
+    c.rect(-40, -14, 60, 44);
+    c.fillStyle = '#c99a63';
+    c.fill();
+    outline(c);
+    c.beginPath();
+    c.moveTo(20, -14);
+    c.lineTo(42, -26);
+    c.lineTo(42, 18);
+    c.lineTo(20, 30);
+    c.closePath();
+    c.fillStyle = '#ad7f4b';
+    c.fill();
+    outline(c);
+    // the dark inside, seen over the front edge
+    c.beginPath();
+    c.moveTo(-40, -14);
+    c.lineTo(-18, -26);
+    c.lineTo(42, -26);
+    c.lineTo(20, -14);
+    c.closePath();
+    c.fillStyle = '#6e4a26';
+    c.fill();
+    outline(c, 2);
+    // the open flaps
+    c.fillStyle = '#d8ad78';
+    c.beginPath();
+    c.moveTo(-40, -14);
+    c.lineTo(-52, -34);
+    c.lineTo(8, -34);
+    c.lineTo(20, -14);
+    c.closePath();
+    c.fill();
+    outline(c, 2);
+    c.beginPath();
+    c.moveTo(42, -26);
+    c.lineTo(52, -48);
+    c.lineTo(-6, -48);
+    c.lineTo(-18, -26);
+    c.closePath();
+    c.fill();
+    outline(c, 2);
+    // a strip of tape and a printed "this way up" arrow
+    c.fillStyle = 'rgba(200,170,120,0.9)';
+    c.fillRect(-14, -14, 10, 44);
+    c.strokeStyle = '#5b3c1d';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(-28, 22);
+    c.lineTo(-28, 4);
+    c.moveTo(-34, 10);
+    c.lineTo(-28, 3);
+    c.lineTo(-22, 10);
+    c.moveTo(8, 22);
+    c.lineTo(8, 4);
+    c.moveTo(2, 10);
+    c.lineTo(8, 3);
+    c.lineTo(14, 10);
+    c.stroke();
+  },
+
+  /** a green glass bottle lying down: long neck, a cap, a label */
+  glass(c) {
+    c.rotate(0.35);
+    c.beginPath();
+    c.moveTo(-44, -16);
+    c.lineTo(6, -16);
+    c.bezierCurveTo(18, -16, 22, -6, 32, -6);
+    c.lineTo(48, -6);
+    c.lineTo(48, 6);
+    c.lineTo(32, 6);
+    c.bezierCurveTo(22, 6, 18, 16, 6, 16);
+    c.lineTo(-44, 16);
+    c.quadraticCurveTo(-50, 0, -44, -16);
+    c.closePath();
+    c.fillStyle = 'rgba(46,130,70,0.92)';
+    c.fill();
+    outline(c);
+    // the label
+    c.fillStyle = '#f4ead0';
+    c.fillRect(-34, -16, 28, 32);
+    c.fillStyle = '#b8483a';
+    c.fillRect(-30, -6, 20, 4);
+    c.fillRect(-28, 2, 16, 3);
+    // the cap
+    fillRoundRect(c, 48, -8, 8, 16, 2, '#d4a017');
+    // the glass shines
+    c.fillStyle = 'rgba(255,255,255,0.5)';
+    c.fillRect(-2, -12, 12, 3);
+    c.fillRect(30, -4, 12, 2);
+  },
+};
