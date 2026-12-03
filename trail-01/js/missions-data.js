@@ -33,9 +33,9 @@ export const APUSENI_MISSIONS = {
       config: {
         id: 'apuseni-cabluri',
         title: 'Cablurile',
-        text: 'Coborâm spre peșteră pe stâncă și pe trepte. La fiecare inel din stâncă, prinde carabiniera de cablu.',
+        text: 'Coborâm spre peșteră pe stâncă și pe trepte. La fiecare inel din stâncă, prinde de cablu carabiniera, cârligul de metal care te ține să nu cazi.',
         anchors: 4,
-        fact: 'Pe porțiunile abrupte ale traseelor montane sunt prinse în stâncă cabluri și lanțuri de oțel, de care te ții când urci sau cobori. La coborârea spre portalul Cetăților Ponorului sunt trepte și balustrade.',
+        fact: 'Unde poteca e foarte abruptă, în stâncă sunt prinse cabluri și lanțuri de oțel. Te ții de ele când urci sau cobori, ca să nu aluneci.',
       },
     },
     {
@@ -49,7 +49,7 @@ export const APUSENI_MISSIONS = {
           { animal: 'fox', hint: 'Urma e mică, cu patru degete, ca a unui cățel.', says: 'Vulpea calcă ușor și își pune labele una în fața celeilalte, ca pe o linie.' },
           { animal: 'bear', hint: 'Urma e mare și lată, cu cinci degete cu gheare.', says: 'Urma ursului seamănă cu a unui om desculț, dar are gheare. Ursul ocolește oamenii, dacă îl auzi de departe.' },
         ],
-        fact: 'Urșii, cerbii și vulpile trăiesc în pădurile din Munții Apuseni. Pe munte vorbim și facem zgomot pe potecă: animalele ne aud de departe și se feresc din calea noastră.',
+        fact: 'În pădurile din Apuseni trăiesc urși, cerbi și vulpi. Pe potecă vorbim între noi: animalele ne aud de departe și se feresc din calea noastră.',
       },
     },
     {
@@ -58,7 +58,7 @@ export const APUSENI_MISSIONS = {
         id: 'apuseni-furtuna',
         title: 'Furtuna de după-amiază',
         text: 'Vara, după-amiaza, la munte vin des furtuni. Dacă ne prinde una pe drum, alegem un loc sigur unde să așteptăm.',
-        fact: 'Pe munte pornim la drum dimineața devreme: furtunile de vară vin de obicei după-amiaza. Când tună, coborâm de pe creste și ne ferim de copacii singuri și de apă.',
+        fact: 'Pe munte pornim dimineața devreme, pentru că furtunile de vară vin de obicei după-amiaza. Când tună, coborâm de pe creastă și ne ferim de copacii singuri.',
       },
     },
   ],
@@ -69,7 +69,7 @@ export const APUSENI_MISSIONS = {
         id: 'apuseni-raza',
         title: 'Raza de soare',
         text: 'În peștera cu gheață intră o rază de soare. Întoarce oglinzile ca raza să ajungă până la gheață.',
-        fact: 'Ghețarul Focul Viu e o peșteră în care gheața nu se topește nici vara. Când soarele intră pe deschiderea mare a peșterii, lumina se joacă pe gheață ca niște flăcări: de aici îi vine numele.',
+        fact: 'Ghețarul Focul Viu e o peșteră în care gheața nu se topește nici vara. Când intră soarele, lumina se joacă pe gheață ca niște flăcări: de aici îi vine numele.',
       },
     },
     'poiana-glavoi': {
@@ -77,9 +77,9 @@ export const APUSENI_MISSIONS = {
       config: {
         id: 'apuseni-tulnic',
         title: 'Tulnicul moților',
-        text: 'În poiană, o tulnicăreasă cântă la tulnic. Ascultă chemarea, apoi cânt-o și tu la fel, cu sunete lungi și scurte.',
+        text: 'În poiană, o femeie cântă la tulnic, un corn lung de lemn. Ascultă chemarea, apoi cânt-o și tu la fel, cu sunete lungi și scurte.',
         calls: ['LSS', 'SLSL', 'LLSSL'],
-        fact: 'Tulnicul e un fel de bucium foarte lung, făcut din lemn de brad, al moților din Munții Apuseni. Demult, oamenii își trimiteau cu el vești de pe un deal pe altul.',
+        fact: 'Tulnicul e un corn din lemn de brad, mai lung decât un om. Demult, moții din Apuseni își trimiteau cu el vești de pe un deal pe altul.',
       },
     },
     portalul: {
@@ -90,7 +90,7 @@ export const APUSENI_MISSIONS = {
         text: 'Ne uităm în gura peșterii. Găsește perechile de cartonașe și citește ce e pe fiecare.',
         motifs: ['stalactite', 'stalagmite', 'column', 'bat'],
         doneText: 'Știi acum ce crește în peșteră!',
-        fact: 'Stalactitele atârnă din tavan, iar stalagmitele cresc din podea, din picăturile de apă cu calcar. Când se unesc, se face o coloană. Cresc foarte încet: un centimetru în zeci sau sute de ani.',
+        fact: 'Stalactitele atârnă din tavan, iar stalagmitele cresc din podea. Când se unesc, se face o coloană. Cresc foarte încet: un centimetru în zeci sau sute de ani.',
       },
     },
     balcoanele: {
@@ -108,7 +108,7 @@ export const APUSENI_MISSIONS = {
         id: 'apuseni-picatura',
         title: 'Drumul picăturii',
         text: 'Unde se duce apa din Poiana Ponor? Urmărește o picătură de ploaie: alege, pe rând, pe unde trece.',
-        fact: 'Ponorul e locul unde un pârâu intră în pământ, iar izbucul e locul unde apa iese din nou la lumină. În Poiana Ponor le vezi pe amândouă: apa iese dintr-un izbuc, curge prin poiană și dispare într-un ponor.',
+        fact: 'Ponorul e gaura prin care un pârâu intră în pământ. Izbucul e locul unde apa iese din nou la lumină. În Poiana Ponor le vezi pe amândouă.',
       },
     },
     'cabana-padis': {
@@ -119,7 +119,7 @@ export const APUSENI_MISSIONS = {
         text: 'Găsește pe hartă drumul de la cabană până la Poiana Ponor. Pe drum se ascund trei izvoare: le găsești?',
         hidden: 3,
         doneText: 'Drumul e marcat cu punct albastru!',
-        fact: 'Pe munte, potecile sunt marcate cu semne pictate pe copaci și pe pietre: o bandă, o cruce, un triunghi sau un punct, roșu, albastru sau galben. Spre Cetățile Ponorului mergi pe punctul albastru.',
+        fact: 'Potecile de munte sunt marcate cu semne pictate pe copaci și pe pietre: bandă, cruce, triunghi sau punct, roșu, albastru sau galben. Spre Cetățile Ponorului urmezi punctul albastru.',
       },
     },
   },
