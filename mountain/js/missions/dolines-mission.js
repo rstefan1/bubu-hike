@@ -18,7 +18,7 @@ import { drawBush } from '../world/biomes/summer.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
 
 /** Where the dolines of a place can lie: [dx from the place, dy below the trail, width]. */
-const SPOTS = [[-200, 88, 110], [-40, 68, 96], [110, 104, 124], [235, 74, 100], [20, 132, 90]];
+const SPOTS = [[-260, 92, 146], [-95, 106, 140], [70, 92, 150], [235, 106, 142], [400, 92, 146]];
 
 export class DolinesMission extends TrailStopsMission {
   /**
@@ -28,7 +28,7 @@ export class DolinesMission extends TrailStopsMission {
   constructor(ctx, config) {
     super(ctx, config, {
       count: config.counts.length, ahead: 420, minSpacing: 2600,
-      closeUp: { left: -270, right: 300, top: -260, bottom: 190 },
+      closeUp: { left: -350, right: 490, top: -260, bottom: 170 },
     });
     this.config = config;
     this.icon = '🔢';
@@ -112,31 +112,62 @@ export class DolinesMission extends TrailStopsMission {
 }
 
 /**
- * A doline seen from the trail: a round hollow in the meadow, its far side
- * lit, its near side in shade, with grass round the rim.
+ * A doline seen from the trail: a round hollow in the meadow, like a funnel.
+ * A ring of light grass marks its rim; inside, its far wall slopes down in
+ * the light, its walls get darker step by step towards the bottom, where a
+ * few limestone stones lie in the dark, where the water drains away. Drawn
+ * deep and dark enough to be told at once from the patches of the meadow.
  * @param {CanvasRenderingContext2D} c
  * @param {number} x
  * @param {number} y   its middle
  * @param {number} w   its width
  */
 export function drawDoline(c, x, y, w) {
-  const h = w * 0.3;
-  c.fillStyle = '#5e9a45';
+  const h = w * 0.4;
+  const ring = (/** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ rx, /** @type {number} */ ry, /** @type {string} */ colour) => {
+    c.fillStyle = colour;
+    c.beginPath();
+    c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    c.fill();
+  };
+  // the rim: light grass, with a soft shadow round it
+  ring(x, y + 3, w / 2 + 12, h / 2 + 8, 'rgba(40,70,25,0.25)');
+  ring(x, y, w / 2 + 10, h / 2 + 7, '#a6d477');
+  // the walls of the funnel, darker and darker, each step a little lower
+  // (the far wall shows, the near one is hidden behind the rim)
+  const steps = ['#5f9a3f', '#4c8233', '#3c6a29', '#2e5420'];
+  steps.forEach((colour, i) => {
+    const k = 1 - i * 0.22;
+    ring(x, y + h * 0.1 * i, (w / 2) * k, (h / 2) * k * 0.92, colour);
+  });
+  // the light on the far wall, as a crescent at the top
+  c.fillStyle = 'rgba(200,235,150,0.35)';
   c.beginPath();
-  c.ellipse(x, y, w / 2 + 8, h / 2 + 5, 0, 0, Math.PI * 2);
+  c.ellipse(x, y, w / 2 - 2, h / 2 - 2, 0, Math.PI * 1.08, Math.PI * 1.92);
+  c.ellipse(x, y + h * 0.12, w * 0.4, h * 0.32, 0, Math.PI * 1.9, Math.PI * 1.1, true);
+  c.closePath();
   c.fill();
-  const g = c.createLinearGradient(0, y - h / 2, 0, y + h / 2);
-  g.addColorStop(0, '#3f6e2e');
-  g.addColorStop(0.7, '#6aa84f');
-  g.addColorStop(1, '#8fc46c');
-  c.fillStyle = g;
+  // the bottom: dark, with stones of limestone where the water sinks
+  const by = y + h * 0.3;
+  ring(x, by, w * 0.15, h * 0.13, '#22401a');
+  c.fillStyle = '#e3dccb';
   c.beginPath();
-  c.ellipse(x, y, w / 2, h / 2, 0, 0, Math.PI * 2);
+  c.ellipse(x - w * 0.06, by, w * 0.045, h * 0.07, 0, 0, Math.PI * 2);
+  c.ellipse(x + w * 0.05, by + h * 0.03, w * 0.035, h * 0.055, 0, 0, Math.PI * 2);
   c.fill();
-  // a few limestone stones at the bottom, where the water drains away
-  c.fillStyle = '#d9d2bf';
+  // tufts of grass hanging over the rim
+  c.strokeStyle = '#4c8c3a';
+  c.lineWidth = 3;
+  c.lineCap = 'round';
   c.beginPath();
-  c.ellipse(x - w * 0.08, y + h * 0.05, w * 0.06, h * 0.12, 0, 0, Math.PI * 2);
-  c.ellipse(x + w * 0.07, y + h * 0.12, w * 0.045, h * 0.09, 0, 0, Math.PI * 2);
-  c.fill();
+  for (const a of [0.15, 0.4, 0.62, 0.88]) {
+    const ang = Math.PI * (1 + a);
+    const tx = x + Math.cos(ang) * (w / 2 + 6);
+    const ty = y + Math.sin(ang) * (h / 2 + 5);
+    c.moveTo(tx - 4, ty + 3);
+    c.lineTo(tx - 7, ty - 9);
+    c.moveTo(tx + 3, ty + 3);
+    c.lineTo(tx + 5, ty - 10);
+  }
+  c.stroke();
 }
