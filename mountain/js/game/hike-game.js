@@ -36,6 +36,7 @@ import { HikeDirector } from '../missions/hike-director.js';
 import { HikeHud } from '../ui/hike-hud.js';
 import { HikeScreens } from '../ui/hike-screens.js';
 import { TrailView } from '../world/trail-view.js';
+import { iconizeTree } from '../../../shared/js/ui/icons.js';
 
 
 /**
@@ -62,6 +63,8 @@ const WALK_ACCELERATION = 1000;
  * @returns {{bubuLoaded: Promise<unknown>}}
  */
 export function startHike(setup) {
+  // the emoji written in the page (buttons, titles), drawn the same on every system
+  iconizeTree();
   const params = new URLSearchParams(location.search);
   const timeScale = clamp(Number(params.get('speed')) || 1, 0.25, 20);
   /** Testing: start straight on the trail, without the menu and without saving. */

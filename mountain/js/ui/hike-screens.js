@@ -16,16 +16,16 @@ const LABELS = {
 };
 
 export class HikeScreens extends ChapterScreens {
+  /** @param {import('../../../shared/js/audio/audio.js').AudioEngine} [audio] */
+  constructor(audio) {
+    super(audio);
+    // on foot: a hiking boot instead of the train
+    this.vehicle = '🥾';
+  }
+
   /** @param {import('../../../shared/js/ui/chapter-screens.js').MenuModel} model */
   menu(model) {
-    const choice = super.menu({ ...model, primaryLabel: LABELS[/** @type {keyof typeof LABELS} */ (model.primaryLabel)] ?? model.primaryLabel });
-    // (the shared menu has just written its texts: they are changed before they are seen)
-    const primary = byId('btnContinue');
-    primary.textContent = primary.textContent.replace('🚂', '🥾');
-    for (const badge of byId('chapterList').querySelectorAll('.chapter-card__badge')) {
-      badge.textContent = badge.textContent.replace('🚂', '🥾');
-    }
-    return choice;
+    return super.menu({ ...model, primaryLabel: LABELS[/** @type {keyof typeof LABELS} */ (model.primaryLabel)] ?? model.primaryLabel });
   }
 
   /** Bubu introduces herself; any of the intro's `data-start` buttons closes it. */

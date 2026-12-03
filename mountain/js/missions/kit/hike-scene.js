@@ -21,7 +21,7 @@
  */
 
 import { SceneMission } from '../../../../shared/js/missions/scene-mission.js';
-import { el } from '../../../../shared/js/ui/dom.js';
+import { el, setText } from '../../../../shared/js/ui/dom.js';
 
 /** Room kept free around the scene (CSS pixels). */
 const MARGIN = 10;
@@ -131,7 +131,7 @@ export class HikeScene extends SceneMission {
    * @param {string} text
    */
   sayAgain(text) {
-    if (this.saysText?.isConnected) this.saysText.textContent = text;
+    if (this.saysText?.isConnected) setText(this.saysText, text);
     else this.say(text);
   }
 

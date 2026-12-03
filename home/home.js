@@ -10,6 +10,10 @@
 import { el } from '../shared/js/ui/dom.js';
 import { ground, landscape } from './landscape.js';
 import { HIKES } from './hikes.js';
+import { iconizeTree } from '../shared/js/ui/icons.js';
+
+// the emoji written in the page, drawn the same on every system
+iconizeTree();
 
 /**
  * @typedef {import('./hikes.js').HikeInfo} HikeInfo

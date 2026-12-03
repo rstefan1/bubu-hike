@@ -86,4 +86,5 @@
 
 /* the memory game in the cave: stone backs with a torch, not the spoons' wood */
 .cave-memory .memory-card__back { background: repeating-linear-gradient(45deg, #6d6457 0 10px, #5e564a 10px 20px); }
-.cave-memory .memory-card__back::after { content: '🔦'; }
+/* a torch, drawn (an emoji may be missing on some systems) */
+.cave-memory .memory-card__back::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='9' width='12' height='6' rx='1.5' fill='%234a4f57'/%3E%3Cpath d='M14 7h4l3-2v14l-3-2h-4Z' fill='%236b7580'/%3E%3Crect x='20' y='6.5' width='1.6' height='11' rx='.6' fill='%23ffe08a'/%3E%3Crect x='6' y='8' width='3' height='1.6' rx='.5' fill='%23ffcf3f'/%3E%3C/svg%3E"); }
