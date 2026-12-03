@@ -145,51 +145,71 @@ export class MarmotsMission extends TrailStopsMission {
   }
 
   /**
-   * The stones and burrows of a place, and the marmot when found.
+   * The burrows of a place by the trail, behind the hiker.
+   * @param {CanvasRenderingContext2D} c
+   * @param {import('./kit/trail-stops.js').Spot} spot
+   * @param {number} x
+   */
+  drawSpotBehind(c, spot, x) {
+    for (const i of DRAW_ORDER) if (BURROW_Y[i] < 0) this.drawBurrow(c, spot, x, i);
+  }
+
+  /**
+   * The burrows of a place in the grass below the trail, in front of the hiker.
    * @param {CanvasRenderingContext2D} c
    * @param {import('./kit/trail-stops.js').Spot} spot
    * @param {number} x
    */
   drawSpot(c, spot, x) {
-    for (const i of DRAW_ORDER) {
-      const b = this.burrowAt(x, i);
-      // the mound of earth dug out, the stones round it, the dark hole
-      c.fillStyle = '#9a7a52';
+    for (const i of DRAW_ORDER) if (BURROW_Y[i] >= 0) this.drawBurrow(c, spot, x, i);
+  }
+
+  /**
+   * A burrow: its stones, the dark hole, and the marmot when found.
+   * @private
+   * @param {CanvasRenderingContext2D} c
+   * @param {import('./kit/trail-stops.js').Spot} spot
+   * @param {number} x
+   * @param {number} i
+   */
+  drawBurrow(c, spot, x, i) {
+    const b = this.burrowAt(x, i);
+    // the mound of earth dug out, the stones round it, the dark hole
+    c.fillStyle = '#9a7a52';
+    c.beginPath();
+    c.ellipse(b.x, b.y + 4, 64, 24, 0, Math.PI, 0);
+    c.fill();
+    for (const [dx, dy, r] of [[-60, -6, 26], [58, -2, 22]]) {
+      c.fillStyle = '#6a7078';
+      fillCircle(c, b.x + dx, b.y + dy, r);
+      c.fillStyle = '#8d949b';
+      fillCircle(c, b.x + dx - r * 0.25, b.y + dy - r * 0.3, r * 0.5);
+    }
+    c.fillStyle = '#2b1d14';
+    c.beginPath();
+    c.ellipse(b.x, b.y, 38, 16, 0, 0, Math.PI * 2);
+    c.fill();
+    // the marmot, rising out of it
+    const found = i === spot.data.sentry && spot.data.foundT >= 0;
+    if (found) drawMarmot(c, b.x, b.y + 2, 90, { up: Math.min(1, spot.data.foundT * 3) });
+    else if (spot.data.empty.has(i)) {
+      c.strokeStyle = 'rgba(255,255,255,0.7)';
+      c.lineWidth = 3;
       c.beginPath();
-      c.ellipse(b.x, b.y + 4, 64, 24, 0, Math.PI, 0);
-      c.fill();
-      for (const [dx, dy, r] of [[-60, -6, 26], [58, -2, 22]]) {
-        c.fillStyle = '#6a7078';
-        fillCircle(c, b.x + dx, b.y + dy, r);
-        c.fillStyle = '#8d949b';
-        fillCircle(c, b.x + dx - r * 0.25, b.y + dy - r * 0.3, r * 0.5);
-      }
-      c.fillStyle = '#2b1d14';
-      c.beginPath();
-      c.ellipse(b.x, b.y, 38, 16, 0, 0, Math.PI * 2);
-      c.fill();
-      // the marmot, rising out of it
-      const found = i === spot.data.sentry && spot.data.foundT >= 0;
-      if (found) drawMarmot(c, b.x, b.y + 2, 90, { up: Math.min(1, spot.data.foundT * 3) });
-      else if (spot.data.empty.has(i)) {
-        c.strokeStyle = 'rgba(255,255,255,0.7)';
-        c.lineWidth = 3;
-        c.beginPath();
-        c.arc(b.x, b.y - 4, 18, 0.3, Math.PI - 0.3);
-        c.stroke();
-      }
-      // the grass tufts by it, quivering at the sentry's whistle
-      const quiver = i === spot.data.sentry && spot.state === 'here' && !found && this.since < 0.8 ? Math.sin(this.since * 50) * 6 * (1 - this.since / 0.8) : 0;
-      c.strokeStyle = '#4c8c3a';
-      c.lineWidth = 4;
-      c.lineCap = 'round';
-      c.beginPath();
-      for (const dx of [-34, -26, 28, 36]) {
-        c.moveTo(b.x + dx, b.y - 4);
-        c.lineTo(b.x + dx + quiver + (dx < 0 ? -5 : 5), b.y - 40);
-      }
+      c.arc(b.x, b.y - 4, 18, 0.3, Math.PI - 0.3);
       c.stroke();
     }
+    // the grass tufts by it, quivering at the sentry's whistle
+    const quiver = i === spot.data.sentry && spot.state === 'here' && !found && this.since < 0.8 ? Math.sin(this.since * 50) * 6 * (1 - this.since / 0.8) : 0;
+    c.strokeStyle = '#4c8c3a';
+    c.lineWidth = 4;
+    c.lineCap = 'round';
+    c.beginPath();
+    for (const dx of [-34, -26, 28, 36]) {
+      c.moveTo(b.x + dx, b.y - 4);
+      c.lineTo(b.x + dx + quiver + (dx < 0 ? -5 : 5), b.y - 40);
+    }
+    c.stroke();
   }
 
   /** @param {CanvasRenderingContext2D} c */

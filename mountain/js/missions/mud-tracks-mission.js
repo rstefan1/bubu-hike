@@ -90,15 +90,21 @@ export class MudTracksMission extends TrailStopsMission {
    * @param {number} x
    * @param {number} y
    */
-  drawSpot(c, spot, x, y) {
-    // the patch of mud on the trail
+  drawSpotBehind(c, spot, x, y) {
+    // the patch of mud on the trail, under the hiker's boots: it lies along
+    // the slope of the trail, not level across it
+    const slope = (this.groundY(x + 200) - this.groundY(x - 200)) / 400;
+    c.save();
+    c.translate(x, y);
+    c.transform(1, slope, 0, 1, 0, 0);
+    c.translate(-x, -y);
     c.fillStyle = '#6b4a2e';
     c.beginPath();
-    c.ellipse(x, y + 8, 230, 46, 0, 0, Math.PI * 2);
+    c.ellipse(x, y + 4, 230, 30, 0, 0, Math.PI * 2);
     c.fill();
     c.fillStyle = '#7d583a';
     c.beginPath();
-    c.ellipse(x - 20, y + 4, 196, 34, 0, 0, Math.PI * 2);
+    c.ellipse(x - 20, y + 2, 196, 22, 0, 0, Math.PI * 2);
     c.fill();
     /** @type {TrackSpec} */
     const spec = spot.data.spec;
@@ -106,11 +112,11 @@ export class MudTracksMission extends TrailStopsMission {
     c.fillStyle = ink;
     for (let k = 0; k < 3; k++) {
       const tx = x - 140 + k * 140;
-      const ty = y + (k % 2 ? 16 : 0);
+      const ty = y + (k % 2 ? 8 : -1);
       // a little bigger than life, so the shape is easy to see on every screen
       c.save();
       c.translate(tx, ty);
-      c.scale(1.7, 1.25);
+      c.scale(1.7, 1.05);
       if (spec.animal === 'bear') drawBearTrack(c, 0, 0);
       else if (spec.animal === 'deer') drawDeerTrack(c, 0, 0);
       else drawFoxTrack(c, 0, 0);
@@ -120,9 +126,10 @@ export class MudTracksMission extends TrailStopsMission {
       c.strokeStyle = `rgba(255,207,63,${0.5 + 0.4 * Math.sin(this.time * 5)})`;
       c.lineWidth = 5;
       c.beginPath();
-      c.ellipse(x, y + 8, 242, 54, 0, 0, Math.PI * 2);
+      c.ellipse(x, y + 4, 242, 38, 0, 0, Math.PI * 2);
       c.stroke();
     }
+    c.restore();
   }
 
   /** @param {CanvasRenderingContext2D} c */

@@ -14,4 +14,13 @@ export class HikeDirector extends MissionDirector {
   leave() {
     this.departIn = SET_OFF;
   }
+
+  /**
+   * What the missions draw behind the hiker (see TrailView.drawBehindHiker),
+   * through the camera's zoom the world has already applied.
+   * @param {CanvasRenderingContext2D} c
+   */
+  drawBehind(c) {
+    for (const m of [...this.closing, ...this.active]) /** @type {any} */ (m).drawBehind?.(c);
+  }
 }

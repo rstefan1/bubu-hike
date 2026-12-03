@@ -135,7 +135,7 @@ export class FootbridgeMission extends TrailStopsMission {
    * @param {import('./kit/trail-stops.js').Spot} spot
    * @param {number} x
    */
-  drawSpot(c, spot, x) {
+  drawSpotBehind(c, spot, x) {
     const deck = this.deckY(x);
     const left = x + START;
     const right = left + PLANKS * PLANK;

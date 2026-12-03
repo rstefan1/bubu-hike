@@ -111,7 +111,7 @@ export class SpringMission extends TrailStopsMission {
    * @param {number} x
    * @param {number} y
    */
-  drawSpot(c, spot, x, y) {
+  drawSpotBehind(c, spot, x, y) {
     // the rock the spring comes out of, high enough for the tallest vessel, and the wooden spout
     const k = Math.max(1, this.ui * 0.7);
     const top = y - 170 * k - 40;

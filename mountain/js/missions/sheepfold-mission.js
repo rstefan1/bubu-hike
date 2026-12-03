@@ -119,7 +119,7 @@ export class SheepfoldMission extends TrailStopsMission {
    * @param {number} x
    * @param {number} y
    */
-  drawSpot(c, spot, x, y) {
+  drawSpotBehind(c, spot, x, y) {
     /** @type {Situation} */
     const spec = spot.data.spec;
     const t = this.time + spot.index;

@@ -101,6 +101,8 @@ export function startHike(setup) {
     setup.missionTypes,
   );
 
+  world.drawBehindHiker = c => director.drawBehind(c);
+
   state.on('change', (/** @type {string} */ what) => {
     if (what === 'flags') world.flags = state.flags;
   });

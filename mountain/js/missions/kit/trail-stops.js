@@ -301,14 +301,18 @@ export class TrailStopsMission extends Mission {
     return false;
   }
 
+  /**
+   * What stands on the trail or behind it, drawn before the hiker, so she
+   * walks in front of it (see HikeDirector.drawBehind).
+   * @param {CanvasRenderingContext2D} c
+   */
+  drawBehind(c) {
+    this.eachSpot((s, x) => this.drawSpotBehind(c, s, x, this.groundY(x)));
+  }
+
   /** @param {CanvasRenderingContext2D} c */
   draw(c) {
-    const stage = this.ctx.stage;
-    for (const s of this.spots) {
-      const x = this.screenX(s.at);
-      if (x < stage.viewLeft - 400 || x > stage.viewRight + 400) continue;
-      this.drawSpot(c, s, x, this.groundY(x));
-    }
+    this.eachSpot((s, x) => this.drawSpot(c, s, x, this.groundY(x)));
     this.particles.draw(c);
     this.drawOver(c);
     this.drawChoices(c);
@@ -326,6 +330,22 @@ export class TrailStopsMission extends Mission {
   }
 
   /**
+   * Calls `fn` for every thing near enough to the screen to be seen.
+   * @private
+   * @param {(spot: Spot, x: number) => void} fn
+   */
+  eachSpot(fn) {
+    const stage = this.ctx.stage;
+    for (const s of this.spots) {
+      const x = this.screenX(s.at);
+      if (x < stage.viewLeft - 400 || x > stage.viewRight + 400) continue;
+      fn(s, x);
+    }
+  }
+
+  /**
+   * Draws the part of a thing in front of the hiker: what lies in the grass
+   * below the trail (she walks behind it).
    * @protected
    * @param {CanvasRenderingContext2D} c
    * @param {Spot} spot
@@ -333,6 +353,17 @@ export class TrailStopsMission extends Mission {
    * @param {number} y  the ground (the trail's middle) under it
    */
   drawSpot(c, spot, x, y) {}
+
+  /**
+   * Draws the part of a thing behind the hiker: what stands on the trail or
+   * above it (she walks in front of it, her boots on the trail).
+   * @protected
+   * @param {CanvasRenderingContext2D} c
+   * @param {Spot} spot
+   * @param {number} x
+   * @param {number} y  the ground (the trail's middle) under it
+   */
+  drawSpotBehind(c, spot, x, y) {}
 
   /**
    * What is drawn over everything (notes, buttons).

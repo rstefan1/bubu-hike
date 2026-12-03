@@ -48,8 +48,11 @@ export class CablesMission extends TrailStopsMission {
     return { stars: 3, text: `Ai prins carabiniera la toate cele ${this.spots.length} ancore. Am coborât în siguranță!` };
   }
 
-  /** @param {CanvasRenderingContext2D} c */
-  draw(c) {
+  /**
+   * The cable and the rocks of the anchors, behind the hiker.
+   * @param {CanvasRenderingContext2D} c
+   */
+  drawBehind(c) {
     // the cable first, from each anchor to the next (and on, beyond the last)
     const xs = this.spots.map(s => this.screenX(s.at));
     for (let i = 0; i < xs.length; i++) {
@@ -70,7 +73,7 @@ export class CablesMission extends TrailStopsMission {
       }
       c.stroke();
     }
-    super.draw(c);
+    super.drawBehind(c);
   }
 
   /**
@@ -79,15 +82,16 @@ export class CablesMission extends TrailStopsMission {
    * @param {number} x
    * @param {number} y
    */
-  drawSpot(c, spot, x, y) {
-    // the rock the anchor is bolted to, behind the trail
+  drawSpotBehind(c, spot, x, y) {
+    // the rock the anchor is bolted to, by the trail: its foot follows the
+    // slope, so that it stands on the ground on both sides
     c.fillStyle = LIMESTONE.mid;
     c.beginPath();
-    c.moveTo(x - 60, y - 10);
+    c.moveTo(x - 60, this.groundY(x - 60) + 4);
     c.lineTo(x - 48, y - CABLE_UP - 40);
     c.lineTo(x + 10, y - CABLE_UP - 62);
     c.lineTo(x + 58, y - CABLE_UP - 20);
-    c.lineTo(x + 66, y - 10);
+    c.lineTo(x + 66, this.groundY(x + 66) + 4);
     c.closePath();
     c.fill();
     c.fillStyle = LIMESTONE.light;

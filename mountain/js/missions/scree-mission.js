@@ -136,7 +136,7 @@ export class ScreeMission extends TrailStopsMission {
    * @param {import('./kit/trail-stops.js').Spot} spot
    * @param {number} x
    */
-  drawSpot(c, spot, x) {
+  drawSpotBehind(c, spot, x) {
     const d = spot.data;
     // the scree all round: small grey stones on the slope
     c.fillStyle = '#9aa0a7';

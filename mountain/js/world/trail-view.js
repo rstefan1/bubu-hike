@@ -104,6 +104,13 @@ export class TrailView {
     // the hike's biomes, always in their summer colours
     this.landscape = new Landscape(stage, this.compositor, d => route.biomeAt(d / PACE), { biomes, palette: () => SUMMER });
     this.places = new TrailFeatures(route, features, PACE);
+    /**
+     * Draws what the missions put on the trail or behind it (a rock, a patch
+     * of mud, a footbridge): after the landscape and before the hiker, so she
+     * walks in front of it, not behind it. Set by the game.
+     * @type {((c: CanvasRenderingContext2D) => void) | null}
+     */
+    this.drawBehindHiker = null;
     this.profile = new TrailProfile(route, features.profile ?? null, PACE);
     /**
      * What stands on the slope behind a sloping trail: drawn by the biome at
@@ -404,6 +411,8 @@ export class TrailView {
       },
       extraLights: l => this.places.drawLights(l, tview, glow),
     });
+
+    this.drawBehindHiker?.(c);
 
     // the hiker shares the camera and the tint of the near layer
     c.save();

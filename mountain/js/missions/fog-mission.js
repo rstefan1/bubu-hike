@@ -104,7 +104,7 @@ export class FogMission extends TrailStopsMission {
    * @param {import('./kit/trail-stops.js').Spot} spot
    * @param {number} x
    */
-  drawSpot(c, spot, x) {
+  drawSpotBehind(c, spot, x) {
     for (let i = 0; i < 3; i++) {
       const sx = this.shapeX(x, i);
       const gy = this.groundY(sx) - 26;

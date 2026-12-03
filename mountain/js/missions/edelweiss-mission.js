@@ -97,7 +97,7 @@ export class EdelweissMission extends TrailStopsMission {
    * @param {import('./kit/trail-stops.js').Spot} spot
    * @param {number} x
    */
-  drawSpot(c, spot, x) {
+  drawSpotBehind(c, spot, x) {
     for (let i = 0; i < 3; i++) {
       const f = this.flowerAt(x, i);
       c.fillStyle = '#8d949b';
