@@ -103,11 +103,25 @@ export class VegetationMission extends TrailStopsMission {
     const left = Math.min(x + BOARD.dx, this.visibleX().right - BOARD.w - 8);
     const bottom = this.groundY(left + BOARD.w / 2) - BOARD.lift;
     const top = bottom - BOARD.h;
-    c.fillStyle = '#5e4128';
-    c.fillRect(left + 30, bottom - 10, 14, BOARD.lift + 14);
-    c.fillRect(left + BOARD.w - 44, bottom - 10, 14, BOARD.lift + 14);
-    fillRoundRect(c, left, top, BOARD.w, BOARD.h, 12, '#8a5a32');
-    fillRoundRect(c, left + 12, top + 12, BOARD.w - 24, BOARD.h - 24, 8, '#dcecf6');
+    for (const px of [left + 30, left + BOARD.w - 44]) {
+      const post = c.createLinearGradient(px, 0, px + 14, 0);
+      post.addColorStop(0, '#8a6038');
+      post.addColorStop(1, '#4a2e17');
+      c.fillStyle = post;
+      c.fillRect(px, bottom - 10, 14, BOARD.lift + 14);
+    }
+    fillRoundRect(c, left + 5, top + 6, BOARD.w, BOARD.h, 12, 'rgba(0,0,0,0.22)');
+    const frame = c.createLinearGradient(0, top, 0, bottom);
+    frame.addColorStop(0, '#a06a3a');
+    frame.addColorStop(1, '#6f4524');
+    fillRoundRect(c, left, top, BOARD.w, BOARD.h, 12, /** @type {any} */ (frame));
+    // the panel: a sky behind the mountain, fading to pale at the bottom
+    const sky = c.createLinearGradient(0, top + 12, 0, bottom - 12);
+    sky.addColorStop(0, '#9fd0f2');
+    sky.addColorStop(1, '#eef7fb');
+    fillRoundRect(c, left + 12, top + 12, BOARD.w - 24, BOARD.h - 24, 8, /** @type {any} */ (sky));
+    c.fillStyle = '#ffe9a0';
+    fillCircle(c, left + BOARD.w - 40, top + 36, 12);
     // the mountain: four bands from the foot (wide) to the top (narrow)
     const mx = left + BOARD.w - 135;
     const foot = bottom - 22;
@@ -121,7 +135,7 @@ export class VegetationMission extends TrailStopsMission {
       const w1 = half * (1 - ((i + 1) * bandH) / (foot - peak));
       const named = i < this.band;
       const now = i === this.band && spot.state === 'here';
-      c.fillStyle = named ? ['#c9e2a5', '#a8cc88', '#9cbf7a', '#d7e8b8'][i] : '#c3c9cf';
+      c.fillStyle = named ? ['#b5d98a', '#7fae63', '#9cbf7a', '#d7e8b8'][i] : ['#c3c9cf', '#b9bfc6', '#afb6bd', '#a6adb4'][i];
       c.beginPath();
       c.moveTo(mx - w0, y0);
       c.lineTo(mx - w1, y1);
@@ -129,6 +143,18 @@ export class VegetationMission extends TrailStopsMission {
       c.lineTo(mx + w0, y0);
       c.closePath();
       c.fill();
+      if (i === 3) {
+        // the snowy cap of the peak
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.moveTo(mx - w1 * 0.1 - 14, y1 + 18);
+        c.lineTo(mx, y1 - 2);
+        c.lineTo(mx + 16, y1 + 20);
+        c.lineTo(mx + 4, y1 + 14);
+        c.lineTo(mx - 4, y1 + 22);
+        c.closePath();
+        c.fill();
+      }
       if (now) {
         c.strokeStyle = `rgba(255,207,63,${0.6 + 0.4 * Math.sin(this.time * 6)})`;
         c.lineWidth = 5;
