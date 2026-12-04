@@ -9,11 +9,6 @@ import { MissionDirector } from '../../../shared/js/missions/director.js';
 
 /** Seconds between the end of a stop and the first step. */
 const SET_OFF = 0.6;
-/**
- * How fast the hiker goes on to the stop once the missions of the way are
- * done (times the walking speed): briskly, so the child does not wait.
- */
-const DASH = 3;
 
 export class HikeDirector extends MissionDirector {
   /**
@@ -28,6 +23,32 @@ export class HikeDirector extends MissionDirector {
      * @type {any[]}
      */
     this.lingering = [];
+    /**
+     * Travel missions whose window opened while another travel mission of
+     * the segment was still on (or its result still open): they start as
+     * soon as the child closes that result, never two at once.
+     * @type {Array<[string, any, any]>}
+     */
+    this.queued = [];
+  }
+
+  /** Is a travel mission running, or its result still open? */
+  get travelBusy() {
+    return [...this.active, ...this.closing].some(x => x.window);
+  }
+
+  /**
+   * @override
+   * @param {string} type
+   * @param {any} config
+   * @param {{duration?: number, window?: any}} hints
+   */
+  launch(type, config, hints) {
+    if (hints.window && this.travelBusy) {
+      this.queued.push([type, config, hints]);
+      return null;
+    }
+    return super.launch(type, config, hints);
   }
 
   /** @override */
@@ -50,14 +71,16 @@ export class HikeDirector extends MissionDirector {
       };
     }
     super.finish(m);
-    // (the shared director hurries a little; a hike hurries more)
+    // (the shared director hurries the train on once the missions of a trip
+    // are done; the hiker keeps her own pace: hurrying on looked odd)
     const j = /** @type {any} */ (this.ctx.journey);
-    if (m.window && j.state === 'running' && !j.controls && !this.missionsLeftOnSegment()) j.replan(CRUISE_SPEED * DASH, true);
+    if (m.window && j.state === 'running' && !j.controls) j.replan(CRUISE_SPEED, !this.queued.length && !this.missionsLeftOnSegment());
   }
 
   /** @override */
   reset() {
     this.lingering = [];
+    this.queued = [];
     super.reset();
   }
 
@@ -67,6 +90,26 @@ export class HikeDirector extends MissionDirector {
    */
   update(dt) {
     super.update(dt);
+    // the next mission of the segment, once the last one's result is closed
+    const j = this.ctx.journey;
+    if (this.queued.length && j.state === 'running') {
+      this.queued = this.queued.filter(([, , h]) => h.window.segment === j.segment.index);
+      if (this.queued.length && !this.travelBusy) {
+        const [type, config, hints] = /** @type {[string, any, any]} */ (this.queued.shift());
+        super.launch(type, config, hints);
+      }
+    }
+    // a second mission on the same segment follows the first at once, even
+    // before its window opens (no long walk with nothing to do in between)
+    if (j.state === 'running' && !this.travelBusy) {
+      const seg = j.segment.index;
+      const mine = this.plan.travel.map((t, i) => ({ t, i })).filter(x => x.t.segment === seg);
+      const next = mine.find(x => !this.started.has(x.i));
+      if (next && mine.some(x => this.started.has(x.i)) && j.segmentProgress < next.t.to) {
+        this.started.add(next.i);
+        super.launch(next.t.type, next.t.config, { duration: (next.t.to - next.t.from) * j.segment.profile.duration, window: next.t });
+      }
+    }
     for (const m of this.lingering) m.linger(dt);
     // (gone once walked past, or once the mission of a stop begins)
     const atStop = this.active.some(x => !x.window);
