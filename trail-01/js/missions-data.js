@@ -87,7 +87,7 @@ export const APUSENI_MISSIONS = {
       },
     },
     {
-      segment: 4, from: 0.1, to: 0.9, type: 'storm',
+      segment: 4, from: 0.05, to: 0.9, type: 'storm',
       config: {
         id: 'apuseni-furtuna',
         title: 'Furtuna de după-amiază',
