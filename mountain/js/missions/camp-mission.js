@@ -463,32 +463,29 @@ export class CampMission extends HikeScene {
       c.lineTo(x + dx * 1.3, y - 70);
     }
     c.stroke();
-    // the flame
-    if (this.stage === 'cook') {
-      const f = this.flame / FLAME_MAX;
-      const fw = 14 + 50 * f;
-      const fh = 14 + 46 * f + Math.sin(this.time * 20) * 3;
-      c.fillStyle = '#4fa3ff';
-      c.beginPath();
-      c.ellipse(x, y - 64, fw, fh * 0.45, 0, Math.PI, 0);
-      c.fill();
-      c.fillStyle = this.flame > GREEN[1] ? '#ffb347' : '#9fd0ff';
-      c.beginPath();
-      c.ellipse(x, y - 62, fw * 0.55, fh * 0.3, 0, Math.PI, 0);
-      c.fill();
+    // the pot stands high on the burner's three arms, so the flame is seen under it
+    const potBottom = y - 140;
+    c.strokeStyle = '#6a7076';
+    c.lineWidth = 5;
+    c.lineCap = 'round';
+    c.beginPath();
+    for (const dx of [-34, 0, 34]) {
+      c.moveTo(x + dx * 0.6, y - 58);
+      c.lineTo(x + dx, potBottom + 2);
     }
+    c.stroke();
     // the pot, steaming when it boils
     const pot = c.createLinearGradient(x - 46, 0, x + 46, 0);
     pot.addColorStop(0, '#b8bec4');
     pot.addColorStop(0.4, '#8d949b');
     pot.addColorStop(1, '#5c6268');
-    fillRoundRect(c, x - 46, y - 128, 92, 60, 10, /** @type {any} */ (pot));
+    fillRoundRect(c, x - 46, potBottom - 60, 92, 60, 10, /** @type {any} */ (pot));
     c.fillStyle = '#5c6268';
-    c.fillRect(x - 52, y - 132, 104, 10);
+    c.fillRect(x - 52, potBottom - 64, 104, 10);
     c.strokeStyle = '#3a3f44';
     c.lineWidth = 4;
     c.beginPath();
-    c.arc(x, y - 132, 40, Math.PI * 1.15, Math.PI * 1.85);
+    c.arc(x, potBottom - 64, 40, Math.PI * 1.15, Math.PI * 1.85);
     c.stroke();
     if (this.boil > 0.3) {
       c.strokeStyle = `rgba(255,255,255,${Math.min(0.8, this.boil)})`;
@@ -497,9 +494,44 @@ export class CampMission extends HikeScene {
       for (const dx of [-20, 0, 20]) {
         const s = Math.sin(this.time * 4 + dx);
         c.beginPath();
-        c.moveTo(x + dx, y - 140);
-        c.quadraticCurveTo(x + dx + 10 * s, y - 165, x + dx, y - 190);
+        c.moveTo(x + dx, potBottom - 72);
+        c.quadraticCurveTo(x + dx + 10 * s, potBottom - 97, x + dx, potBottom - 122);
         c.stroke();
+      }
+    }
+    // the flame, in front: from the burner up to the bottom of the pot; too big,
+    // it spills out round the pot and licks up its sides
+    if (this.stage === 'cook') {
+      const f = this.flame / FLAME_MAX;
+      const flick = Math.sin(this.time * 20) * 3;
+      const fw = 12 + 50 * f;
+      const fh = Math.min(y - 62 - potBottom, 20 + 70 * f) + flick;
+      const base = y - 60;
+      for (const [w, h, colour] of [[fw, fh, '#4fa3ff'], [fw * 0.55, fh * 0.75, this.flame > GREEN[1] ? '#ffb347' : '#b9dcff']]) {
+        c.fillStyle = colour;
+        c.beginPath();
+        c.moveTo(x - w * 0.35, base);
+        c.quadraticCurveTo(x - w, base - h * 0.6, x - w * 0.8, base - h);
+        c.lineTo(x + w * 0.8, base - h);
+        c.quadraticCurveTo(x + w, base - h * 0.6, x + w * 0.35, base);
+        c.closePath();
+        c.fill();
+      }
+      const spill = fw - 46;
+      if (spill > 0) {
+        for (const side of [-1, 1]) {
+          for (let k = 0; k < 2; k++) {
+            const tx = x + side * (40 + k * 10);
+            const th = spill * (1.6 - k * 0.5) + flick * 2;
+            c.fillStyle = k ? '#ffd43b' : '#ff8c1a';
+            c.beginPath();
+            c.moveTo(tx - side * 8, potBottom + 4);
+            c.quadraticCurveTo(tx + side * 16, potBottom - th * 0.5, tx + side * 4, potBottom - th);
+            c.quadraticCurveTo(tx - side * 2, potBottom - th * 0.5, tx - side * 14, potBottom + 4);
+            c.closePath();
+            c.fill();
+          }
+        }
       }
     }
     if (this.stage !== 'cook') return;
@@ -512,14 +544,23 @@ export class CampMission extends HikeScene {
       const green = l >= GREEN[0] && l <= GREEN[1];
       fillRoundRect(c, gx, gy + gh - l * cell + 2, 36, cell - 4, 6, green ? '#2e9d57' : l > GREEN[1] ? '#e53935' : '#f2c230');
     }
-    const my = gy + gh - this.flame * cell + cell / 2;
-    c.fillStyle = '#ffffff';
-    c.beginPath();
-    c.moveTo(gx + 44, my);
-    c.lineTo(gx + 64, my - 12);
-    c.lineTo(gx + 64, my + 12);
-    c.closePath();
-    c.fill();
+    // where the flame is now: a white frame round its cell (no arrow)
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 5;
+    c.strokeRect(gx - 4, gy + gh - this.flame * cell - 1, 44, cell + 2);
+    // what the colours mean, written beside them
+    c.font = `800 ${Math.max(18, this.px(14))}px "Baloo 2", system-ui, sans-serif`;
+    c.textAlign = 'right';
+    c.textBaseline = 'middle';
+    c.lineJoin = 'round';
+    for (const [label, l, colour] of [['prea mare', 5.5, '#ffd9d6'], ['bine', 2.5, '#d8ffe4'], ['prea mică', 1, '#fff3c4']]) {
+      const ly = gy + gh - l * cell + cell / 2;
+      c.strokeStyle = 'rgba(20,30,20,0.75)';
+      c.lineWidth = 5;
+      c.strokeText(label, gx - 10, ly);
+      c.fillStyle = colour;
+      c.fillText(label, gx - 10, ly);
+    }
     if (this.boil > 0) {
       fillRoundRect(c, x - 46, y + 10, 92, 12, 6, 'rgba(0,0,0,0.3)');
       fillRoundRect(c, x - 46, y + 10, 92 * this.boil, 12, 6, '#ffd23f');
