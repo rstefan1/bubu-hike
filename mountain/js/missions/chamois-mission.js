@@ -30,9 +30,9 @@ const LENS = 120;
 const LENS_MIN_PX = 64;
 /** The chamois on their ledges: where, and how big (far away: small). */
 const CHAMOIS = [
-  { x: 170, y: 250, size: 26, flip: false },
-  { x: 600, y: 170, size: 22, flip: true },
-  { x: 830, y: 330, size: 28, flip: false },
+  { x: 170, y: 306, size: 26, flip: false },
+  { x: 560, y: 240, size: 22, flip: true },
+  { x: 830, y: 366, size: 28, flip: false },
 ];
 
 export class ChamoisMission extends HikeScene {

@@ -12,8 +12,14 @@
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 
 /**
- * A chamois: a goat-like antelope, dark brown in summer, with a pale face
- * crossed by a dark band and short black horns hooked backwards.
+ * A chamois: a goat-like antelope of the crags, stocky, on strong legs.
+ * In summer its coat is a warm reddish brown with a dark stripe along the
+ * back; the lower legs are black; the face is pale cream, crossed by a
+ * black band from the horn over the eye to the muzzle; the throat is pale;
+ * the short black horns rise straight up and hook backwards at the tip.
+ * Drawn in profile, looking left: 100 units from the nose to the tail,
+ * about 100 up to the tips of the horns, the shoulder at about 60.
+ * Its eyes are at (−52, −84) (see EYES in the missions that light them).
  * @param {CanvasRenderingContext2D} c
  * @param {number} x
  * @param {number} y     its feet
@@ -22,58 +28,163 @@ import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
  */
 export function drawChamois(c, x, y, size, o = {}) {
   const s = size / 100;
+  const t = o.t ?? 0;
+  const coat = '#8d5e3a';
+  const coatFar = '#6f4a2e';
+  const dark = '#2a1d15';
+  const pale = '#f1e6cf';
   c.save();
   c.translate(x, y);
   c.scale(o.flip ? -s : s, s);
-  const legSwing = Math.sin((o.t ?? 0) * 2) * 2;
-  // legs
-  c.fillStyle = '#3a2a1e';
-  for (const [lx, d] of [[-30, legSwing], [-18, -legSwing], [24, -legSwing], [34, legSwing]]) c.fillRect(lx + d, -38, 6, 38);
-  // body
-  c.fillStyle = '#5a3e2b';
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  const swing = Math.sin(t * 2) * 1.5;
+  const nod = Math.sin(t * 1.3) * 1.2;
+  // the shadow on the rock
+  c.fillStyle = 'rgba(0,0,0,0.18)';
   c.beginPath();
-  c.ellipse(0, -50, 42, 20, 0, 0, Math.PI * 2);
+  c.ellipse(0, 0, 40, 4, 0, 0, Math.PI * 2);
   c.fill();
-  c.fillStyle = '#7a573c';
+  // the far legs, a little darker
+  leg(c, -24 - swing, -40, -26 - swing, 0, coatFar, dark, false);
+  leg(c, 26 + swing, -42, 24 + swing, 0, coatFar, dark, true);
+  // the body: deep chest, straight back, round rump
+  c.fillStyle = coat;
   c.beginPath();
-  c.ellipse(4, -42, 30, 9, 0, 0, Math.PI * 2);
-  c.fill();
-  // neck and head
-  c.fillStyle = '#5a3e2b';
-  c.beginPath();
-  c.moveTo(-28, -60);
-  c.lineTo(-44, -88);
-  c.lineTo(-30, -92);
-  c.lineTo(-16, -62);
+  c.moveTo(-36, -46);
+  c.bezierCurveTo(-38, -58, -32, -64, -24, -64);
+  c.bezierCurveTo(-6, -66, 14, -64, 30, -62);
+  c.bezierCurveTo(42, -60, 44, -46, 38, -38);
+  c.bezierCurveTo(30, -32, 14, -34, 0, -34);
+  c.bezierCurveTo(-14, -34, -30, -34, -36, -46);
   c.closePath();
   c.fill();
-  c.fillStyle = '#efe2c8';
+  // the dark stripe along the back, the darker flank under it
+  c.strokeStyle = dark;
+  c.lineWidth = 3;
   c.beginPath();
-  c.ellipse(-46, -92, 12, 9, -0.4, 0, Math.PI * 2);
-  c.fill();
-  // the dark band from the horn over the eye to the muzzle
-  c.strokeStyle = '#2a1d14';
-  c.lineWidth = 4;
-  c.beginPath();
-  c.moveTo(-40, -100);
-  c.lineTo(-54, -88);
+  c.moveTo(-22, -63);
+  c.bezierCurveTo(-4, -65, 14, -63, 32, -61);
   c.stroke();
-  // the hooked horns and an ear
-  c.lineWidth = 3.5;
+  c.fillStyle = 'rgba(40,25,15,0.25)';
   c.beginPath();
-  c.moveTo(-42, -100);
-  c.quadraticCurveTo(-44, -116, -34, -114);
-  c.moveTo(-37, -99);
-  c.quadraticCurveTo(-38, -114, -28, -112);
-  c.stroke();
-  c.fillStyle = '#5a3e2b';
-  c.beginPath();
-  c.ellipse(-32, -98, 6, 3, -0.6, 0, Math.PI * 2);
+  c.ellipse(4, -38, 30, 5, 0, 0, Math.PI * 2);
   c.fill();
-  // tail
-  c.fillStyle = '#2a1d14';
-  fillCircle(c, 42, -58, 4);
+  // the short dark tail
+  c.fillStyle = dark;
+  c.beginPath();
+  c.ellipse(41, -56, 2.6, 4.6, 0.4, 0, Math.PI * 2);
+  c.fill();
+  // the near legs: the strong thigh and bent hock behind, the straight foreleg in front
+  leg(c, 28 - swing, -44, 30 - swing, 0, coat, dark, true);
+  leg(c, -28 + swing, -42, -30 + swing, 0, coat, dark, false);
+  // the neck, rising forward from the chest
+  c.save();
+  c.translate(0, nod);
+  c.fillStyle = coat;
+  c.beginPath();
+  c.moveTo(-22, -62);
+  c.bezierCurveTo(-30, -74, -36, -84, -44, -90);
+  c.lineTo(-54, -84);
+  c.bezierCurveTo(-48, -72, -44, -58, -38, -46);
+  c.closePath();
+  c.fill();
+  // the pale throat
+  c.fillStyle = pale;
+  c.beginPath();
+  c.moveTo(-53, -80);
+  c.bezierCurveTo(-50, -72, -46, -66, -42, -60);
+  c.lineTo(-46, -72);
+  c.closePath();
+  c.fill();
+  // the head: pale, long, the muzzle pointing down and forward
+  c.beginPath();
+  c.moveTo(-42, -94);
+  c.bezierCurveTo(-50, -96, -58, -88, -62, -78);
+  c.bezierCurveTo(-63, -74, -59, -72, -56, -74);
+  c.bezierCurveTo(-52, -78, -46, -82, -40, -86);
+  c.closePath();
+  c.fill();
+  // the black band from the horn over the eye down to the muzzle
+  c.strokeStyle = dark;
+  c.lineWidth = 3.4;
+  c.beginPath();
+  c.moveTo(-45, -93);
+  c.quadraticCurveTo(-51, -86, -58, -77);
+  c.stroke();
+  c.fillStyle = dark;
+  c.beginPath();
+  c.ellipse(-60, -75, 2.6, 2, 0.5, 0, Math.PI * 2);
+  c.fill();
+  // the eye, in the band, with a glint
+  c.fillStyle = '#120c08';
+  c.beginPath();
+  c.arc(-52, -84, 2, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.8)';
+  c.beginPath();
+  c.arc(-52.6, -84.6, 0.7, 0, Math.PI * 2);
+  c.fill();
+  // the pointed ear, laid back
+  c.fillStyle = coat;
+  c.beginPath();
+  c.moveTo(-41, -91);
+  c.quadraticCurveTo(-34, -98, -29, -97);
+  c.quadraticCurveTo(-33, -91, -39, -88);
+  c.closePath();
+  c.fill();
+  c.fillStyle = pale;
+  c.beginPath();
+  c.moveTo(-39, -91);
+  c.quadraticCurveTo(-34, -95, -31, -96);
+  c.quadraticCurveTo(-34, -92, -38, -89.5);
+  c.closePath();
+  c.fill();
+  // the horns: straight up, hooked backwards at the tip (the far one behind)
+  c.strokeStyle = '#151010';
+  for (const [hx, w] of [[3, 2.2], [0, 2.8]]) {
+    c.lineWidth = w;
+    c.beginPath();
+    c.moveTo(-46 + hx, -94);
+    c.bezierCurveTo(-48 + hx, -102, -47 + hx, -108, -42 + hx, -109);
+    c.quadraticCurveTo(-38 + hx, -109, -38.5 + hx, -104);
+    c.stroke();
+  }
   c.restore();
+  c.restore();
+}
+
+/**
+ * A leg of the chamois: brown above, black below, with a small hoof.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x0 @param {number} y0  where it leaves the body
+ * @param {number} x1 @param {number} y1  the hoof
+ * @param {string} coat @param {string} dark
+ * @param {boolean} hind  a hind leg: a thick thigh and a bent hock
+ */
+function leg(c, x0, y0, x1, y1, coat, dark, hind) {
+  const kx = hind ? x1 + 5 : x1 - 1;
+  const ky = hind ? -20 : -18;
+  c.strokeStyle = coat;
+  c.lineWidth = hind ? 11 : 8;
+  c.beginPath();
+  c.moveTo(x0, y0);
+  c.lineTo(kx, ky);
+  c.stroke();
+  c.strokeStyle = dark;
+  c.lineWidth = 5;
+  c.beginPath();
+  c.moveTo(kx, ky + 2);
+  c.lineTo(x1, y1 - 3);
+  c.stroke();
+  c.fillStyle = '#111';
+  c.beginPath();
+  c.moveTo(x1 - 4, y1);
+  c.lineTo(x1 + 3, y1);
+  c.lineTo(x1 + 1, y1 - 4);
+  c.lineTo(x1 - 3, y1 - 4);
+  c.closePath();
+  c.fill();
 }
 
 /**
