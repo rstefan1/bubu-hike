@@ -46,11 +46,47 @@
         <li><span class="hike-card hike-card--plain">Drumeția 3 · Noapte la Lacul Bucura (Munții Retezat) · în curând</span></li>
       </ol>
     </noscript>
-    <!-- Bubu's gear: the backpack, the hat and the dog, chosen before the hikes (gear/) -->
+    <!-- Bubu's gear: the backpack, the hat and the dog, chosen before the hikes (gear/):
+         a big mountain backpack, its name written on the label sewn on its front -->
     <p class="home-gear">
-      <a class="gear-link" href="gear/">
-        <svg class="gear-link-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="9" y="9" width="22" height="26" rx="6" fill="#d7372d"/><path d="M14 9a6 6 0 0 1 12 0" fill="none" stroke="#8a2a20" stroke-width="3"/><rect x="11" y="7" width="18" height="8" rx="4" fill="#a82920"/><rect x="13" y="21" width="14" height="10" rx="3" fill="#a82920"/><rect x="17" y="23" width="6" height="2" rx="1" fill="#f2c230"/></svg>
-        <span class="gear-link-words"><strong>Echipamentul lui Bubu</strong><span>Alege rucsacul, pălăria și cățelul</span></span>
+      <a class="gear-pack" href="gear/">
+        <svg class="gear-pack-art" viewBox="0 0 240 290" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="packBody" x1="0" x2="1"><stop offset="0" stop-color="#e2493c"/><stop offset=".6" stop-color="#cf3428"/><stop offset="1" stop-color="#a8261d"/></linearGradient>
+            <linearGradient id="packMat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9ad8"/><stop offset="1" stop-color="#2b6aa6"/></linearGradient>
+          </defs>
+          <!-- the haul loop, and the shadow on the snow -->
+          <path d="M104 30 q16 -26 32 0" fill="none" stroke="#5a1a14" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="120" cy="282" rx="104" ry="8" fill="rgba(40,60,90,.18)"/>
+          <!-- the side pockets, a water bottle in the left one -->
+          <rect x="14" y="132" width="34" height="96" rx="14" fill="#9e2219"/>
+          <rect x="22" y="104" width="18" height="40" rx="6" fill="#3aa86b"/>
+          <rect x="24" y="96" width="14" height="12" rx="3" fill="#24764a"/>
+          <rect x="192" y="132" width="34" height="96" rx="14" fill="#9e2219"/>
+          <!-- the main bag -->
+          <rect x="34" y="38" width="172" height="216" rx="42" fill="url(#packBody)"/>
+          <!-- the lid over the top, with its zip -->
+          <path d="M32 92 q0 -64 88 -64 q88 0 88 64 q-88 18 -176 0z" fill="#a82920"/>
+          <path d="M62 66 q58 -16 116 0" fill="none" stroke="#f2c230" stroke-width="3" stroke-linecap="round"/>
+          <!-- the straps from the lid, buckled -->
+          <rect x="66" y="88" width="14" height="64" rx="4" fill="#5a1a14"/>
+          <rect x="160" y="88" width="14" height="64" rx="4" fill="#5a1a14"/>
+          <rect x="62" y="134" width="22" height="14" rx="3" fill="#f2c230"/>
+          <rect x="156" y="134" width="22" height="14" rx="3" fill="#f2c230"/>
+          <!-- the label sewn on the front, for the words (over it, in HTML) -->
+          <rect x="50" y="104" width="140" height="100" rx="16" fill="#fbf4e2" stroke="#e8d7ae" stroke-width="3"/>
+          <rect x="57" y="111" width="126" height="86" rx="11" fill="none" stroke="#c9b48a" stroke-width="2" stroke-dasharray="6 5"/>
+          <!-- the front pocket, with its zip and a pull -->
+          <path d="M58 214 h124 v20 q0 18 -18 18 h-88 q-18 0 -18 -18z" fill="#b62c22"/>
+          <path d="M64 222 h112" stroke="#7a1d16" stroke-width="3" stroke-linecap="round"/>
+          <rect x="150" y="220" width="8" height="16" rx="3" fill="#f2c230"/>
+          <!-- the sleeping mat rolled under it, strapped on -->
+          <rect x="18" y="246" width="204" height="34" rx="17" fill="url(#packMat)"/>
+          <path d="M40 252 v22 M200 252 v22" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>
+          <rect x="70" y="242" width="12" height="42" rx="3" fill="#5a1a14"/>
+          <rect x="158" y="242" width="12" height="42" rx="3" fill="#5a1a14"/>
+        </svg>
+        <span class="gear-pack-words"><strong>Echipamentul lui Bubu</strong><span>Alege rucsacul, pălăria și cățelul</span></span>
       </a>
     </p>
   </main>

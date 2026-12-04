@@ -184,34 +184,41 @@ body {
 
 /* the way to Bubu's gear, under the signs: a wooden board with a word */
 .home-gear { margin: clamp(18px, 3vw, 30px) 0 0; text-align: center; }
-.gear-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 100%;
-  padding: 8px 22px 10px 14px;
-  border: 4px solid #6b4423;
-  border-radius: var(--radius-s);
-  background: linear-gradient(#b9814c, #9a6638);
-  color: #fff;
-  text-align: left;
+.gear-pack {
+  position: relative;
+  display: inline-block;
+  width: clamp(210px, 24vw, 270px);
+  color: #1f4a33;
   text-decoration: none;
-  box-shadow: 0 5px 0 #5a3a1e, 0 10px 18px rgba(20, 40, 20, .3);
+  filter: drop-shadow(0 8px 10px rgba(20, 40, 60, .22));
+  transition: transform .15s ease;
 }
-.gear-link-icon { flex: none; width: 42px; height: 42px; }
-.gear-link-words { display: flex; flex-direction: column; line-height: 1.15; }
-.gear-link-words strong { font-size: 21px; font-weight: 800; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
-.gear-link-words span { font-size: 15px; font-weight: 700; color: #ffe9c4; }
-.gear-link:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+.gear-pack-art { display: block; width: 100%; height: auto; }
+/* the words, on the label of the backpack (x 50…190, y 104…204 of 240 × 290) */
+.gear-pack-words {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 37%;
+  height: 33%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.05;
+}
+.gear-pack-words strong { font-size: clamp(17px, 2vw, 22px); font-weight: 800; }
+.gear-pack-words span { margin-top: 4px; font-size: clamp(11px, 1.15vw, 13px); font-weight: 700; color: #6a5a3a; line-height: 1.15; }
+.gear-pack:focus-visible { outline: 4px solid var(--gold); outline-offset: 6px; border-radius: 24px; }
 @media (hover: hover) and (pointer: fine) {
-  .gear-link:hover { filter: brightness(1.08); }
+  .gear-pack:hover { transform: translateY(-4px) rotate(-1.5deg); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .home-gear { margin-top: 12px; }
-  .gear-link { padding: 4px 16px 6px 10px; gap: 8px; }
-  .gear-link-icon { width: 30px; height: 30px; }
-  .gear-link-words strong { font-size: 16px; }
-  .gear-link-words span { font-size: 12px; }
+  .gear-pack { width: 180px; }
+  .gear-pack-words strong { font-size: 15px; }
+  .gear-pack-words span { font-size: 10px; }
 }
 
 /* A hike's card is a trail sign: an enamelled plate with a dark green
