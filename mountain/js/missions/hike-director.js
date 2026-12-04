@@ -10,9 +10,72 @@ import { MissionDirector } from '../../../shared/js/missions/director.js';
 const SET_OFF = 0.6;
 
 export class HikeDirector extends MissionDirector {
+  /**
+   * @param {ConstructorParameters<typeof MissionDirector>} args
+   */
+  constructor(...args) {
+    super(...args);
+    /**
+     * Missions on the way that are over, whose things along the trail (a
+     * spring, a flock...) stay on the screen until the hiker has walked
+     * past them, instead of vanishing at once (see TrailStopsMission.linger).
+     * @type {any[]}
+     */
+    this.lingering = [];
+  }
+
   /** @override */
   leave() {
     this.departIn = SET_OFF;
+  }
+
+  /**
+   * @override
+   * @param {any} m
+   */
+  finish(m) {
+    // (the shared director disposes of the mission when the child closes its
+    // result: a mission on the way then also stays drawn, and lingers)
+    if (typeof m.linger === 'function') {
+      const dispose = m.dispose.bind(m);
+      m.dispose = () => {
+        dispose();
+        if (!m.outOfSight) this.lingering.push(m);
+      };
+    }
+    super.finish(m);
+  }
+
+  /** @override */
+  reset() {
+    this.lingering = [];
+    super.reset();
+  }
+
+  /**
+   * @override
+   * @param {number} dt
+   */
+  update(dt) {
+    super.update(dt);
+    for (const m of this.lingering) m.linger(dt);
+    // (gone once walked past, or once the mission of a stop begins)
+    const atStop = this.active.some(x => !x.window);
+    this.lingering = atStop ? [] : this.lingering.filter(x => !x.outOfSight);
+  }
+
+  /**
+   * @override
+   * @param {CanvasRenderingContext2D} c
+   */
+  draw(c) {
+    if (this.lingering.length) {
+      c.save();
+      this.ctx.world.applyZoom(c);
+      for (const m of this.lingering) m.draw(c);
+      c.restore();
+    }
+    super.draw(c);
   }
 
   /**
@@ -21,6 +84,6 @@ export class HikeDirector extends MissionDirector {
    * @param {CanvasRenderingContext2D} c
    */
   drawBehind(c) {
-    for (const m of [...this.closing, ...this.active]) /** @type {any} */ (m).drawBehind?.(c);
+    for (const m of [...this.lingering, ...this.closing, ...this.active]) /** @type {any} */ (m).drawBehind?.(c);
   }
 }

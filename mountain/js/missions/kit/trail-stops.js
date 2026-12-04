@@ -293,8 +293,30 @@ export class TrailStopsMission extends Mission {
   draw(c) {
     this.eachSpot((s, x) => this.drawSpot(c, s, x, this.groundY(x)));
     this.particles.draw(c);
+    if (this.lingering) return;
     this.drawOver(c);
     this.drawChoices(c);
+  }
+
+  /**
+   * After the mission is over, what it put along the trail (the spring, the
+   * flock...) stays where it is, and the hiker walks away from it, until it
+   * is off the screen behind her (see HikeDirector): only its own life goes
+   * on (the time of its animations), not the mission, nor its notes and
+   * buttons.
+   * @param {number} dt
+   */
+  linger(dt) {
+    this.lingering = true;
+    this.time += dt;
+    this.particles.update(dt);
+    for (const s of this.spots) s.t += dt;
+  }
+
+  /** Is everything the mission put along the trail off the screen (behind the hiker)? */
+  get outOfSight() {
+    const left = this.ctx.stage.viewLeft - 900;
+    return this.spots.every(s => this.screenX(s.at) < left);
   }
 
   /**
