@@ -2,7 +2,7 @@
  * @file Stop mission "Regulile parcului" (Poiana Pelegii): at the entrance
  * of the Retezat National Park, Romania's first national park, stands a
  * big wooden board. One by one, a picture card comes up in its middle (a
- * campfire, a picked flower, a dog on its lead…) and the child decides,
+ * campfire, a picked flower, a tent in its marked place…) and the child decides,
  * with the two buttons, whether it is allowed in the park or not. The card
  * then goes to its column on the board, under a green tick or a red cross,
  * so at the end the board holds the park's rules.
@@ -26,7 +26,7 @@ const H = 620;
 
 /**
  * @typedef {object} Rule
- * @property {'trail' | 'fire' | 'flower' | 'camera' | 'litter' | 'leash'} pic
+ * @property {'trail' | 'fire' | 'flower' | 'camera' | 'litter' | 'tent'} pic
  * @property {string} text
  * @property {boolean} ok   allowed
  * @property {string} why
@@ -37,7 +37,7 @@ const RULES = [
   { pic: 'fire', text: 'Faci focul în pădure', ok: false, why: 'Focul e interzis în parc: o scânteie poate aprinde pădurea.' },
   { pic: 'camera', text: 'Fotografiezi animalele de departe', ok: true, why: 'Le privim și le fotografiem, fără să le deranjăm.' },
   { pic: 'flower', text: 'Culegi flori', ok: false, why: 'Florile rămân pe munte, pentru albine și pentru cei care vin după noi.' },
-  { pic: 'leash', text: 'Câinele merge în lesă', ok: true, why: 'În parc câinii merg în lesă, ca să nu alerge animalele sălbatice.' },
+  { pic: 'tent', text: 'Pui cortul doar în locul marcat', ok: true, why: 'Cortul se pune doar unde arată panoul, ca iarba și florile din jur să rămână neatinse.' },
   { pic: 'litter', text: 'Lași gunoiul lângă potecă', ok: false, why: 'Gunoiul îl duci înapoi cu tine, în rucsac.' },
 ];
 
@@ -177,7 +177,7 @@ export class ParkRulesMission extends HikeScene {
     c.fillText('Parcul Național Retezat', W / 2 + 20, 98, W - 300);
     // the two columns: allowed and forbidden
     const colX = [210, W - 210];
-    c.font = `800 ${Math.max(24, this.px(12))}px "Baloo 2", system-ui, sans-serif`;
+    c.font = `800 ${Math.max(26, this.px(17))}px "Baloo 2", system-ui, sans-serif`;
     c.fillStyle = '#2e9d57';
     c.fillText('✓ Voie', colX[0], 164);
     c.fillStyle = '#d32f2f';
@@ -198,18 +198,23 @@ export class ParkRulesMission extends HikeScene {
       const u = Math.min(1, this.cardT * 4);
       const y = 330 + (1 - u) * 40;
       c.globalAlpha = u;
-      fillRoundRect(c, W / 2 - 104, y - 122, 220, 260, 18, 'rgba(0,0,0,0.2)');
-      fillRoundRect(c, W / 2 - 110, y - 130, 220, 260, 18, '#ffffff');
+      // its words in big letters (at least 18 px on screen), when the board is big
+      // enough to hold them on three lines (else the panel below says them)
+      const fs = Math.max(30, this.px(18));
+      const words = fs <= 50;
+      const cw = words ? 330 : 240;
+      const ch = words ? 330 : 260;
+      const top = y - 150;
+      fillRoundRect(c, W / 2 - cw / 2 + 6, top + 8, cw, ch, 18, 'rgba(0,0,0,0.2)');
+      fillRoundRect(c, W / 2 - cw / 2, top, cw, ch, 18, '#ffffff');
       c.strokeStyle = '#c9b98f';
       c.lineWidth = 4;
-      c.strokeRect(W / 2 - 100, y - 120, 200, 240);
-      drawPic(c, rule.pic, W / 2, y - 26, 70, null);
-      // its words too, when the board is big enough to read them (else the panel below says them)
-      const fs = Math.max(22, this.px(11));
-      if (fs <= 34) {
+      c.strokeRect(W / 2 - cw / 2 + 10, top + 10, cw - 20, ch - 20);
+      drawPic(c, rule.pic, W / 2, words ? top + 100 : top + ch / 2, words ? 64 : 80, null);
+      if (words) {
         c.fillStyle = '#1f1f1f';
         c.font = `800 ${fs}px "Baloo 2", system-ui, sans-serif`;
-        wrap(c, rule.text, W / 2, y + 76, 190, fs * 1.15);
+        wrap(c, rule.text, W / 2, top + 250, cw - 40, fs * 1.1);
       }
       c.globalAlpha = 1;
     }
@@ -320,25 +325,46 @@ function drawPic(c, pic, x, y, r, ok) {
     // the hand picking it
     c.fillStyle = '#e9b98f';
     fillRoundRect(c, 8, 10, 30, 18, 8, '#e9b98f');
-  } else if (pic === 'leash') {
-    c.fillStyle = '#b5652c';
+  } else if (pic === 'tent') {
+    // a tent on a marked square of grass, a little sign with a tent on it beside it
+    c.fillStyle = '#7fb069';
+    c.fillRect(-46, 20, 92, 26);
+    c.strokeStyle = '#f6efdb';
+    c.lineWidth = 3;
+    c.setLineDash([6, 5]);
+    c.strokeRect(-42, 24, 60, 18);
+    c.setLineDash([]);
+    c.fillStyle = '#e8590c';
     c.beginPath();
-    c.ellipse(4, 14, 28, 14, 0, 0, Math.PI * 2);
+    c.moveTo(-36, 34);
+    c.lineTo(-12, -14);
+    c.lineTo(12, 34);
+    c.closePath();
     c.fill();
-    fillCircle(c, -24, -2, 14);
-    c.fillStyle = '#7a3f16';
+    c.fillStyle = '#a63c06';
     c.beginPath();
-    c.ellipse(-30, -12, 6, 10, 0.5, 0, Math.PI * 2);
+    c.moveTo(-12, -14);
+    c.lineTo(12, 34);
+    c.lineTo(-4, 34);
+    c.closePath();
     c.fill();
-    c.fillStyle = '#b5652c';
-    c.fillRect(-14, 20, 7, 22);
-    c.fillRect(16, 20, 7, 22);
-    c.strokeStyle = '#d32f2f';
-    c.lineWidth = 4;
+    c.fillStyle = '#5c2a08';
     c.beginPath();
-    c.moveTo(-18, 6);
-    c.quadraticCurveTo(0, -40, 36, -36);
-    c.stroke();
+    c.moveTo(-18, 34);
+    c.lineTo(-12, 12);
+    c.lineTo(-6, 34);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#7a5a3a';
+    c.fillRect(30, -10, 6, 46);
+    fillRoundRect(c, 18, -34, 30, 26, 4, '#2f6a3e');
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.moveTo(24, -12);
+    c.lineTo(33, -28);
+    c.lineTo(42, -12);
+    c.closePath();
+    c.fill();
   } else {
     // litter: a crumpled bag and a bottle by the trail
     fillRoundRect(c, -36, 0, 40, 40, 10, '#c9ccd0');
