@@ -228,8 +228,9 @@ export class RescueCallMission extends HikeScene {
       c.globalAlpha = 1;
     }
     c.save();
-    c.translate(620, GROUND + 6);
-    c.scale(-0.5, 0.5);
+    // (true to Bubu, as on the trail: Bujor at full size by Bubu at 150)
+    c.translate(600, GROUND + 6);
+    c.scale(-144 / 150, 144 / 150);
     this.dog.draw(c, 0, 0);
     c.restore();
     // Bubu with her phone

@@ -317,7 +317,8 @@ export class CampMission extends HikeScene {
     if (this.stage !== 'night' || this.dark < 0.5) drawBubu(c, 775, GROUND + 75, 110, 0);
     c.save();
     c.translate(this.stage === 'night' ? 790 : 230, GROUND + 112);
-    c.scale(this.stage === 'night' ? -0.42 : 0.42, 0.42);
+    // (true to Bubu, as on the trail: Bujor at full size by Bubu at 150)
+    c.scale(this.stage === 'night' ? -110 / 150 : 110 / 150, 110 / 150);
     this.dog.draw(c, 0, 0);
     c.restore();
     // the night falls; the bear comes sniffing from afar and leaves

@@ -280,11 +280,12 @@ export class DrinkingWaterMission extends HikeScene {
       c.ellipse(bowlX, GROUND - 34, 46 * bowlFull, 8 * bowlFull, 0, 0, Math.PI * 2);
       c.fill();
     }
-    // Bubu and Bujor on the shore
+    // Bubu and Bujor on the shore, true to each other as on the trail
+    // (Bujor at full size by Bubu at 150): the dog much bigger than the plush
     drawBubu(c, 150, GROUND - 70, 140, 0);
     c.save();
-    c.translate(820, GROUND + 4);
-    c.scale(-0.5, 0.5);
+    c.translate(660, GROUND + 4);
+    c.scale(-140 / 150, 140 / 150);
     this.dog.draw(c, 0, 0);
     c.restore();
   }
