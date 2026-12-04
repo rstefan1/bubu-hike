@@ -38,15 +38,15 @@ export const RETEZAT_ROUTE = {
     // up the Pelegii valley: out of the spruce forest into the dwarf pine
     { duration: 20, biomes: [[0, 'forest'], [0.5, 'jneapan']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // into the cirque of Bucura, granite boulders everywhere
-    { duration: 26, biomes: [[0, 'jneapan'], [0.4, 'cirque']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 22, biomes: [[0, 'jneapan'], [0.4, 'cirque']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // along the lake shores, in the golden evening
-    { duration: 22, biomes: [[0, 'cirque']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 17, biomes: [[0, 'cirque']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // back to the tents at dusk
-    { duration: 24, biomes: [[0, 'cirque']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 19, biomes: [[0, 'cirque']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // before dawn, up to the saddle
     { duration: 22, biomes: [[0, 'cirque'], [0.4, 'ridge']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // the last, steep climb along the crest, as the sky lights up
-    { duration: 32, biomes: [[0, 'ridge']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 23, biomes: [[0, 'ridge']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
   ],
 };
 
