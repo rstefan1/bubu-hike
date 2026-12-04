@@ -276,8 +276,14 @@ export class MapMission extends MazeMission {
     }
   }
 
-  /** The springs hidden in the dead ends. @param {CanvasRenderingContext2D} c */
+  /**
+   * The springs hidden in the dead ends. (Once the mission is complete, the
+   * shared Mission keeps its earned stars, a number, in this.stars: the
+   * springs left unfound are then no longer drawn.)
+   * @param {CanvasRenderingContext2D} c
+   */
   drawStars(c) {
+    if (!(this.stars instanceof Set)) return;
     for (const i of this.stars) {
       const ct = this.centre(i);
       const tw = 0.9 + 0.1 * Math.sin(this.time * 4 + i);
