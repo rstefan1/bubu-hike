@@ -28,6 +28,8 @@ const H = 600;
 const GROUND = 560;
 const BASE = 2460;
 const PER_M = 4.6;
+/** Half the width of a mountain at its foot (wide: the slopes spread out, as real ones do). */
+const FOOT = 165;
 /**
  * The peaks, in the order they stand on the screen (not by height).
  * @type {Array<{name: string, alt: number, range: string, x: number, here?: boolean}>}
@@ -262,10 +264,13 @@ export class PeaksMission extends HikeScene {
  */
 function drawPeak(c, x, top, color) {
   const here = color === '#7e8b78';
+  // a real mountain: steep near the top, its slopes spreading wide at the foot
+  const h = GROUND - top;
+  const F = FOOT;
   // the scree at its foot
   c.fillStyle = '#a7a59a';
   c.beginPath();
-  c.ellipse(x, GROUND - 2, 100, 14, 0, Math.PI, 0);
+  c.ellipse(x, GROUND - 2, F * 1.05, 16, 0, Math.PI, 0);
   c.fill();
   // the rock: lit from the left, darker towards the foot
   const g = c.createLinearGradient(0, top, 0, GROUND);
@@ -273,24 +278,27 @@ function drawPeak(c, x, top, color) {
   g.addColorStop(1, here ? '#5f7258' : '#6d747c');
   c.fillStyle = g;
   c.beginPath();
-  c.moveTo(x - 85, GROUND);
-  c.lineTo(x - 52, (top + GROUND) / 2 + 10);
-  c.lineTo(x - 20, top + 20);
+  c.moveTo(x - F, GROUND);
+  c.quadraticCurveTo(x - F * 0.55, GROUND - h * 0.12, x - F * 0.36, GROUND - h * 0.38);
+  c.lineTo(x - F * 0.2, top + h * 0.3);
+  c.lineTo(x - 18, top + 18);
   c.lineTo(x, top);
-  c.lineTo(x + 24, top + 26);
-  c.lineTo(x + 48, (top + GROUND) / 2);
-  c.lineTo(x + 85, GROUND);
+  c.lineTo(x + 22, top + 24);
+  c.lineTo(x + F * 0.24, top + h * 0.34);
+  c.lineTo(x + F * 0.4, GROUND - h * 0.36);
+  c.quadraticCurveTo(x + F * 0.6, GROUND - h * 0.1, x + F, GROUND);
   c.closePath();
   c.fill();
   // the shaded face on the right
   c.fillStyle = 'rgba(20,25,35,0.22)';
   c.beginPath();
   c.moveTo(x, top);
-  c.lineTo(x + 24, top + 26);
-  c.lineTo(x + 48, (top + GROUND) / 2);
-  c.lineTo(x + 85, GROUND);
-  c.lineTo(x + 6, GROUND);
-  c.lineTo(x - 4, (top + GROUND) / 2);
+  c.lineTo(x + 22, top + 24);
+  c.lineTo(x + F * 0.24, top + h * 0.34);
+  c.lineTo(x + F * 0.4, GROUND - h * 0.36);
+  c.quadraticCurveTo(x + F * 0.6, GROUND - h * 0.1, x + F, GROUND);
+  c.lineTo(x + F * 0.1, GROUND);
+  c.lineTo(x - 2, (top + GROUND) / 2);
   c.closePath();
   c.fill();
   // ledges of rock across it
@@ -298,7 +306,7 @@ function drawPeak(c, x, top, color) {
   c.lineWidth = 2;
   for (let k = 1; k < 4; k++) {
     const y = top + ((GROUND - top) * k) / 4;
-    const half = 20 + ((GROUND - top) * k) / 4 * 0.42;
+    const half = 20 + F * 0.5 * (k / 4) ** 1.6;
     c.beginPath();
     c.moveTo(x - half * 0.8, y);
     c.lineTo(x - half * 0.2, y - 6);
@@ -308,9 +316,9 @@ function drawPeak(c, x, top, color) {
   // grass climbing its lower slopes
   c.fillStyle = 'rgba(110,160,70,0.6)';
   c.beginPath();
-  c.moveTo(x - 85, GROUND);
-  c.quadraticCurveTo(x - 50, GROUND - 40, x - 20, GROUND - 22);
-  c.quadraticCurveTo(x + 20, GROUND - 46, x + 85, GROUND);
+  c.moveTo(x - F, GROUND);
+  c.quadraticCurveTo(x - F * 0.6, GROUND - 50, x - F * 0.2, GROUND - 26);
+  c.quadraticCurveTo(x + F * 0.2, GROUND - 56, x + F, GROUND);
   c.closePath();
   c.fill();
   // snow on the top and in a gully
