@@ -234,7 +234,9 @@ export function drawMarmot(c, x, y, size, o = {}) {
 }
 
 /**
- * A sheep with its thick white fleece, its dark face and legs.
+ * A sheep of the Carpathian sheepfolds (a țurcană): a thick, curly cream
+ * fleece, a dark face with drooping ears, thin dark legs with small hooves.
+ * Drawn looking left (right with `flip`), 100 units long, about 70 tall.
  * @param {CanvasRenderingContext2D} c
  * @param {number} x
  * @param {number} y
@@ -243,20 +245,84 @@ export function drawMarmot(c, x, y, size, o = {}) {
  */
 export function drawSheep(c, x, y, size, o = {}) {
   const s = size / 100;
+  const t = o.t ?? 0;
   c.save();
   c.translate(x, y);
   c.scale(o.flip ? -s : s, s);
-  c.fillStyle = '#2b2b2b';
-  for (const lx of [-26, -14, 18, 28]) c.fillRect(lx, -24, 6, 24);
-  c.fillStyle = '#f3efe6';
-  for (const [bx, by, r] of [[-22, -40, 18], [0, -46, 22], [22, -40, 18], [-8, -32, 18], [12, -32, 18]]) fillCircle(c, bx, by, r);
-  const nod = Math.sin((o.t ?? 0) * 1.5) * 3;
-  c.fillStyle = '#2b2b2b';
+  c.lineCap = 'round';
+  // the shadow on the grass
+  c.fillStyle = 'rgba(0,0,0,0.16)';
   c.beginPath();
-  c.ellipse(-44, -44 + nod, 11, 14, -0.3, 0, Math.PI * 2);
+  c.ellipse(0, 0, 40, 4, 0, 0, Math.PI * 2);
   c.fill();
-  c.fillStyle = '#f3efe6';
-  fillCircle(c, -40, -56 + nod, 8);
+  // thin dark legs (the far ones darker), small hooves
+  for (const [lx, far] of [[-22, true], [26, true], [-28, false], [20, false]]) {
+    c.strokeStyle = far ? '#1d1a18' : '#2e2925';
+    c.lineWidth = 5.5;
+    c.beginPath();
+    c.moveTo(lx, -28);
+    c.lineTo(lx + (far ? 1 : -1), -3);
+    c.stroke();
+    c.fillStyle = '#111';
+    c.fillRect(lx - 3.5, -4, 7, 4);
+  }
+  // the fleece: a deep body of curls, a shade under the belly
+  c.fillStyle = '#d9d1c0';
+  for (const [bx, by, r] of [[-26, -34, 15], [-8, -30, 16], [12, -30, 16], [30, -34, 14]]) {
+    c.beginPath();
+    c.arc(bx, by, r, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.fillStyle = '#f4efe3';
+  for (const [bx, by, r] of [[-30, -44, 14], [-14, -50, 16], [4, -52, 17], [22, -49, 16], [36, -42, 12], [-20, -38, 14], [14, -38, 15]]) {
+    c.beginPath();
+    c.arc(bx, by, r, 0, Math.PI * 2);
+    c.fill();
+  }
+  // the curls of the fleece
+  c.strokeStyle = 'rgba(170,155,130,0.55)';
+  c.lineWidth = 1.6;
+  for (const [cx, cy] of [[-20, -52], [-2, -56], [16, -54], [30, -46], [-28, -40], [6, -42], [22, -38], [-12, -40]]) {
+    c.beginPath();
+    c.arc(cx, cy, 4, 0.4, Math.PI * 1.6);
+    c.stroke();
+  }
+  // the short tail
+  c.fillStyle = '#efe8da';
+  c.beginPath();
+  c.ellipse(46, -40, 5, 9, 0.3, 0, Math.PI * 2);
+  c.fill();
+  // the head, grazing or looking up now and then: dark, long, with drooping ears
+  const nod = Math.max(0, Math.sin(t * 0.9)) * 10;
+  c.save();
+  c.translate(-38, -46 + nod);
+  c.rotate(nod * 0.03);
+  c.fillStyle = '#2b2622';
+  c.beginPath();
+  c.moveTo(4, -10);
+  c.bezierCurveTo(-4, -14, -14, -8, -18, 4);
+  c.bezierCurveTo(-20, 10, -14, 14, -8, 12);
+  c.bezierCurveTo(-2, 8, 6, 2, 8, -4);
+  c.closePath();
+  c.fill();
+  c.beginPath();
+  c.ellipse(2, -10, 9, 4, 0.5, 0, Math.PI * 2);
+  c.fill();
+  // the ear, hanging down, and the eye
+  c.fillStyle = '#3a332d';
+  c.beginPath();
+  c.ellipse(6, -2, 3.5, 9, -0.5, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#d8cfa0';
+  c.beginPath();
+  c.arc(-6, -4, 1.8, 0, Math.PI * 2);
+  c.fill();
+  // the curly wool on the top of its head
+  c.fillStyle = '#f4efe3';
+  c.beginPath();
+  c.arc(2, -12, 6, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
   c.restore();
 }
 

@@ -18,7 +18,8 @@
 
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { bark } from '../audio/hike-sounds.js';
-import { drawSheep, drawSheepdog } from '../gfx/mountain-animals.js';
+import { drawSheep } from '../gfx/mountain-animals.js';
+import { Bujor } from '../hiker/bujor.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
 import { shuffled } from './kit/shuffle.js';
 
@@ -40,7 +41,16 @@ import { shuffled } from './kit/shuffle.js';
  * only a little above it (trail.js: HALF + 14), so nothing stands higher
  * than BEHIND, or on a slope it would hang in the air above the hillside.
  */
-const FLOCK = [[150, -18, 92, true], [330, -16, 90, true], [40, -14, 96, false], [250, 44, 104, false], [90, 58, 98, true], [200, 70, 100, false]];
+const FLOCK = [[200, -18, 190, true], [430, -16, 186, true], [60, -14, 196, false], [340, 44, 204, false], [130, 58, 198, true], [260, 72, 200, false]];
+/**
+ * The sizes are true to each other (and to Bujor, 175 units at the
+ * shoulder, about 0.7 m): the sheepdogs are Carpathian shepherds a little
+ * smaller than him, the sheep almost as tall as the dogs, the lamb half a
+ * sheep, the shepherd 1.75 m tall. All bigger than Bubu, a small plush toy.
+ */
+const DOG = 0.85;
+const LAMB = 120;
+const SHEPHERD = 1.7;
 /** Where something stands just behind the trail: its far edge, on the grass. */
 const BEHIND = -14;
 
@@ -50,9 +60,11 @@ export class SheepfoldMission extends TrailStopsMission {
    * @param {import('../../../shared/js/missions/mission.js').MissionConfig & {situations: Situation[]}} config
    */
   constructor(ctx, config) {
-    super(ctx, config, { count: config.situations.length, ahead: 240, minSpacing: 2200, closeUp: { left: -300, right: 460, top: -320, bottom: 160 } });
+    super(ctx, config, { count: config.situations.length, ahead: 240, minSpacing: 2200, closeUp: { left: -300, right: 760, top: -380, bottom: 160 } });
     this.config = config;
     this.icon = '🐑';
+    /** The two sheepdogs: Carpathian shepherds, drawn like Bujor. */
+    this.dogs = [new Bujor('carpatin'), new Bujor('carpatin')];
   }
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */
@@ -104,6 +116,7 @@ export class SheepfoldMission extends TrailStopsMission {
 
   /** @param {number} dt */
   tick(dt) {
+    for (const d of this.dogs) d.update(dt, 0, 0);
     for (const s of this.spots) {
       if (s.data.calm) s.data.alert = Math.max(0, s.data.alert - dt * 1.2);
     }
@@ -130,23 +143,64 @@ export class SheepfoldMission extends TrailStopsMission {
     // the flock: on the trail itself when it blocks the way, else above it
     const across = spec.kind === 'flock' && !spot.data.calm;
     for (const [dx, dy, size, flip] of FLOCK) {
-      const sx = x + 60 + /** @type {number} */ (dx);
+      const sx = x + 120 + /** @type {number} */ (dx);
       const gy = this.groundY(sx) + (across ? /** @type {number} */ (dy) * 0.3 + 6 : /** @type {number} */ (dy));
       drawSheep(c, sx, gy, /** @type {number} */ (size), { flip: /** @type {boolean} */ (flip), t: t + /** @type {number} */ (dx) });
     }
     if (spec.kind === 'lamb') {
       // the lamb, close to the trail, then going back to its mother
-      const lx = x + (spot.data.calm ? 120 + Math.min(80, spot.t * 60) : 40);
-      drawSheep(c, lx, this.groundY(lx) + (spot.data.calm ? BEHIND : 4), 58, { flip: !spot.data.calm, t: t * 2 });
+      const lx = x + (spot.data.calm ? 160 + Math.min(100, spot.t * 60) : 60);
+      drawSheep(c, lx, this.groundY(lx) + (spot.data.calm ? BEHIND : 4), LAMB, { flip: !spot.data.calm, t: t * 2 });
     }
-    // the dogs: lying calm, or standing and barking
-    const dogX = x + 10;
-    drawSheepdog(c, dogX, this.groundY(dogX) - 6, 130, { flip: false, alert });
+    // the dogs, standing guard: the first faces Bubu (barking while alert), the second the flock
+    this.drawDog(c, this.dogs[0], x + 30, this.groundY(x + 30) - 6, true, alert);
     if (spec.kind !== 'lamb') {
-      const d2 = x + 400;
-      drawSheepdog(c, d2, this.groundY(d2) + BEHIND, 120, { flip: true, alert: alert * 0.8 });
+      const d2 = x + 640;
+      this.drawDog(c, this.dogs[1], d2, this.groundY(d2) + BEHIND, false, alert * 0.8);
     }
-    if (spec.kind === 'shepherd') drawShepherd(c, x + 300, this.groundY(x + 300) + BEHIND, spot.data.calm ? 1 : 0, t);
+    if (spec.kind === 'shepherd') {
+      const sx = x + 500;
+      const sy = this.groundY(sx) + BEHIND;
+      c.save();
+      c.translate(sx, sy);
+      c.scale(SHEPHERD, SHEPHERD);
+      drawShepherd(c, 0, 0, spot.data.calm ? 1 : 0, t);
+      c.restore();
+    }
+  }
+
+  /**
+   * A sheepdog: a Carpathian shepherd (the painter of Bujor), facing left
+   * or right; barking, short lines burst from its muzzle.
+   * @private
+   * @param {CanvasRenderingContext2D} c
+   * @param {Bujor} dog
+   * @param {number} x  its chest
+   * @param {number} y  its feet
+   * @param {boolean} left
+   * @param {number} alert 0 calm … 1 barking
+   */
+  drawDog(c, dog, x, y, left, alert) {
+    c.save();
+    c.translate(x, y);
+    c.scale(left ? -DOG : DOG, DOG);
+    dog.draw(c, 0, 0);
+    c.restore();
+    if (alert < 0.5) return;
+    const hx = x + (left ? -1 : 1) * 95 * DOG;
+    const hy = y - 205 * DOG;
+    const beat = (this.time * 3) % 1;
+    c.strokeStyle = `rgba(255,255,255,${(0.9 * (1 - beat)).toFixed(3)})`;
+    c.lineWidth = 4;
+    c.lineCap = 'round';
+    c.beginPath();
+    for (const a of [-0.5, 0, 0.5]) {
+      const dir = left ? Math.PI + a : a;
+      const r0 = 18 + beat * 14;
+      c.moveTo(hx + Math.cos(dir) * r0, hy + Math.sin(dir) * r0);
+      c.lineTo(hx + Math.cos(dir) * (r0 + 16), hy + Math.sin(dir) * (r0 + 16));
+    }
+    c.stroke();
   }
 
   /** @param {CanvasRenderingContext2D} c */
