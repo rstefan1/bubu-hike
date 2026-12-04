@@ -92,12 +92,27 @@ export const PARANG_MISSIONS = {
       },
     },
     {
-      segment: 6, from: 0.06, to: 0.9, type: 'footbridge',
+      // (just past the lake, among the dwarf pines; the times match the timetable: 15:10 + 1 h 20 min = 16:30)
+      segment: 6, from: 0.05, to: 0.4, type: 'arrival-clock',
+      config: {
+        id: 'parang-ceasul',
+        title: 'Ajungem înainte de întuneric?',
+        text: 'Pe indicator scrie cât ține drumul până la cabană. Pe ceasul lui Bubu, acul mare arată minutele, iar acul mic arată ora. Rotește acul mare până la ora la care ajungem la cabană. Acul mic merge singur după el.',
+        now: [15, 10],
+        walk: 80,
+        place: 'Cabana Groapa Seacă',
+        fact: 'Pe indicatoarele de munte scrie cât durează drumul, nu câți kilometri are. Drumeții se uită la ceas înainte să plece, ca să ajungă la cabană cu mult înainte să se întunece.',
+      },
+    },
+    {
+      // (right after the watch, down in the forest by the brook)
+      segment: 6, from: 0.4, to: 0.97, type: 'footbridge',
       config: {
         id: 'parang-podetul',
         title: 'Podețul',
         text: 'Poteca trece peste un pârâu pe un podeț, un pod mic de lemn. Apele de primăvară i-au luat câteva scânduri: pune scânduri noi și bate cuiele.',
         holes: 4,
+        notBefore: 0.5,
         fact: 'Podețele de pe potecile de munte sunt reparate de salvamontiști și de voluntari. Dacă vezi o scândură ruptă sau un marcaj șters, poți să-i anunți la cabană.',
       },
     },

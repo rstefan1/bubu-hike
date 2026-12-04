@@ -46,7 +46,7 @@ export const PARANG_ROUTE = {
     // from lake to lake, among the dwarf pines
     { duration: 18, biomes: [[0, 'cirque'], [0.5, 'jneapan']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // the long way down to the forest and the hut
-    { duration: 22, biomes: [[0, 'jneapan'], [0.5, 'forest']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 12, biomes: [[0, 'jneapan'], [0.45, 'forest']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
   ],
 };
 
