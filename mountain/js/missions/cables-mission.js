@@ -105,9 +105,13 @@ export class CablesMission extends TrailStopsMission {
     c.lineTo(x + 20, y - CABLE_UP + 10);
     c.lineTo(x - 40, y - 40);
     c.closePath();
+    // (save/restore, not *= then /=: in Firefox the division can come out a
+    // hair above 1, which the canvas ignores, and all that follows, the
+    // hiker too, would be drawn half transparent)
+    c.save();
     c.globalAlpha *= 0.55;
     c.fill();
-    c.globalAlpha /= 0.55;
+    c.restore();
     // the karst: rain grooves, cracks, a dark streak, lichen and a tuft on a ledge
     c.strokeStyle = 'rgba(90,80,65,0.35)';
     c.lineWidth = 2;
