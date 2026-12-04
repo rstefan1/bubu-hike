@@ -181,18 +181,7 @@ export class CampMission extends HikeScene {
     super.layout();
     const span = FOCUS[/** @type {keyof typeof FOCUS} */ (this.stage)];
     if (!span) return;
-    // the free part of the screen, as HikeScene measures it
-    const { stage, hud } = this.ctx;
-    const m = 10 / stage.scale;
-    const top = stage.toStage(0, Math.max(hud.controlsBottom, hud.cardBottom)).y + m;
-    let bottom = stage.viewBottom - m;
-    const node = this.bottomPanel;
-    if (node?.isConnected && !node.classList.contains('is-leaving')) {
-      const r = node.getBoundingClientRect();
-      if (r.height) bottom = Math.min(bottom, stage.toStage(0, r.top).y - m);
-    }
-    const left = stage.viewLeft + m;
-    const right = stage.viewRight - m;
+    const { left, right, top, bottom } = this.freeArea();
     const sky = 140;
     const k = Math.min((right - left) / (span[1] - span[0]), (bottom - top) / (H - sky));
     if (k < this.view.k * 1.15) return;

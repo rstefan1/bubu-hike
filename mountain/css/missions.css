@@ -74,6 +74,42 @@
 /* the steps of a mission done one after the other (the chairlift): done, now, next */
 .hike-steps li.is-filled::after { content: " ✓"; color: var(--green); }
 
+/* laptops, tablets and phones held sideways: a stop's scene panel stands
+   in a column on the right, so the scene (kit/hike-scene.js) gets the
+   whole height of the screen and is drawn much bigger; the words and
+   buttons are bigger too, easy to read for a child (a little tighter on a
+   phone, whose screen is low) */
+@media (orientation: landscape) and (min-width: 640px) and (min-aspect-ratio: 13/10) {
+  .hike-scene-panel {
+    justify-self: end;
+    align-self: center;
+    width: clamp(300px, 31vw, 440px);
+    max-height: 100%;
+    overflow-y: auto;
+    gap: 10px;
+    padding: 16px 16px 18px;
+  }
+  .hike-scene-panel .bubu-says {
+    align-items: flex-start;
+    border-radius: 24px;
+    padding: 8px 14px 8px 8px;
+    font-size: clamp(17px, 2.7vmin, 23px);
+    line-height: 1.3;
+  }
+  .hike-scene-panel .hike-choice { min-height: 54px; font-size: clamp(16px, 2.5vmin, 21px); }
+  /* the column is narrow: answers in two columns at most (the phone's keys in five) */
+  .hike-scene-panel .hike-choices--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hike-scene-panel .hike-choices--keys { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hike-scene-panel .hike-choices--keys .hike-choice { padding: 6px 4px; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-aspect-ratio: 13/10) and (max-height: 520px) {
+  .hike-scene-panel { width: clamp(260px, 36vw, 340px); gap: 6px; padding: 8px 10px 10px; }
+  .hike-scene-panel .bubu-says { padding: 4px 10px 4px 4px; border-radius: 18px; font-size: 15px; line-height: 1.25; }
+  .hike-scene-panel .bubu-says img { width: 32px; height: 32px; }
+  .hike-scene-panel .hike-choice { min-height: 42px; padding: 3px 8px; font-size: 15px; }
+  .hike-scene-panel .hike-choices { gap: 6px; }
+}
+
 /* a column panel at the side of the scene would hide it on phones: the
    panels stay at the bottom, and get tighter where the screen is low */
 @media (max-height: 520px) and (orientation: landscape) {

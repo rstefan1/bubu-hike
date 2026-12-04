@@ -5,7 +5,10 @@
  * The scene is drawn in its own "design" units, a box of a fixed size
  * (say 1000 × 640) that every frame is fitted, as large as it goes, into
  * the free part of the screen: below the HUD (and the mission's "?" and
- * counter) and above the mission's panel at the bottom, if there is one.
+ * counter) and beside the mission's panel, if there is one: above it on
+ * phones and narrow screens, where it sits at the bottom, and to its left
+ * on laptops and tablets held sideways, where it stands in a column on the
+ * right (mountain/css/missions.css), so the scene gets the whole height.
  * So the same scene fills a laptop, a tablet held either way and a phone
  * held upright or sideways, and nothing to touch ever sits under a panel.
  *
@@ -69,21 +72,33 @@ export class HikeScene extends SceneMission {
    * @protected
    */
   layout() {
-    const { stage, hud } = this.ctx;
-    const unit = 1 / stage.scale;
-    const top = stage.toStage(0, Math.max(hud.controlsBottom, hud.cardBottom)).y + MARGIN * unit;
-    let bottom = stage.viewBottom - MARGIN * unit;
-    const node = this.bottomPanel;
-    if (node?.isConnected && !node.classList.contains('is-leaving')) {
-      const r = node.getBoundingClientRect();
-      if (r.height) bottom = Math.min(bottom, stage.toStage(0, r.top).y - MARGIN * unit);
-    }
-    const left = stage.viewLeft + MARGIN * unit;
-    const right = stage.viewRight - MARGIN * unit;
+    const { left, right, top, bottom } = this.freeArea();
     const k = Math.max(0.05, Math.min((right - left) / this.W, (bottom - top) / this.H));
     this.view = { x: (left + right - this.W * k) / 2, y: (top + bottom - this.H * k) / 2, k };
     /** The top of the free part of the screen (under the HUD), in design units. */
     this.freeTop = (top - this.view.y) / k;
+  }
+
+  /**
+   * The free part of the screen (stage units): under the HUD, beside the
+   * mission's panel (above it, or to its left when it stands in a column).
+   * @protected
+   */
+  freeArea() {
+    const { stage, hud } = this.ctx;
+    const unit = 1 / stage.scale;
+    const top = stage.toStage(0, Math.max(hud.controlsBottom, hud.cardBottom)).y + MARGIN * unit;
+    let bottom = stage.viewBottom - MARGIN * unit;
+    let right = stage.viewRight - MARGIN * unit;
+    const node = this.bottomPanel;
+    if (node?.isConnected && !node.classList.contains('is-leaving')) {
+      const r = node.getBoundingClientRect();
+      // a panel in a column on the right (wide screens), or at the bottom
+      if (r.height && r.left > window.innerWidth / 2) right = Math.min(right, stage.toStage(r.left, 0).x - MARGIN * unit);
+      else if (r.height) bottom = Math.min(bottom, stage.toStage(0, r.top).y - MARGIN * unit);
+    }
+    const left = stage.viewLeft + MARGIN * unit;
+    return { left, right, top, bottom };
   }
 
   /**
@@ -137,7 +152,7 @@ export class HikeScene extends SceneMission {
    */
   say(text, extra = []) {
     this.saysText = el('span', {}, [text]);
-    this.bottomPanel = el('div', { class: 'panel panel--bottom hike-says-panel' }, [
+    this.bottomPanel = el('div', { class: 'panel panel--bottom hike-says-panel hike-scene-panel' }, [
       el('p', { class: 'bubu-says' }, [el('img', { src: '../shared/assets/bubu.webp', alt: '', width: '48', height: '48' }), this.saysText]),
       ...extra,
     ]);
