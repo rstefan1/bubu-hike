@@ -247,8 +247,12 @@ export class SheepfoldMission extends TrailStopsMission {
 }
 
 /**
- * The shepherd: a long white felt cloak, a black lamb's-wool hat and a
- * crook; raising his arm, he calls the dogs back.
+ * The shepherd, 1.75 m tall once scaled (SHEPHERD): a black lamb's-wool
+ * hat (căciulă), a moustache, a white shirt under a sheepskin waistcoat
+ * (pieptar) embroidered in red and black, a wide leather belt, dark
+ * trousers and boots, and his crook in his right hand (the left of the
+ * picture). Calling the dogs back, he raises his other arm at his side,
+ * the hand up by his head (never behind it), and waves.
  * @param {CanvasRenderingContext2D} c
  * @param {number} x
  * @param {number} y  his feet
@@ -256,42 +260,159 @@ export class SheepfoldMission extends TrailStopsMission {
  * @param {number} t
  */
 function drawShepherd(c, x, y, call, t) {
-  // the crook
+  const SKIN = '#e2ae84';
+  const SHIRT = '#f4f1e8';
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  // the crook, held on the left, its hook at the top
   c.strokeStyle = '#6b4a2e';
   c.lineWidth = 6;
-  c.lineCap = 'round';
   c.beginPath();
-  c.moveTo(x + 40, y);
-  c.lineTo(x + 40, y - 200);
-  c.arc(x + 28, y - 200, 12, 0, Math.PI, true);
+  c.moveTo(x - 44, y + 2);
+  c.lineTo(x - 44, y - 236);
+  c.arc(x - 33, y - 236, 11, Math.PI, 0);
+  c.lineTo(x - 22, y - 228);
   c.stroke();
-  // the cloak and the boots
-  c.fillStyle = '#3b2b20';
-  c.fillRect(x - 22, y - 16, 16, 16);
-  c.fillRect(x + 6, y - 16, 16, 16);
-  c.fillStyle = '#efe8d8';
+  // the legs: dark trousers, and the boots, their toes towards the left
+  c.fillStyle = '#3e3328';
   c.beginPath();
-  c.moveTo(x - 36, y - 12);
-  c.lineTo(x - 22, y - 150);
-  c.lineTo(x + 22, y - 150);
-  c.lineTo(x + 36, y - 12);
+  c.moveTo(x - 22, y - 104);
+  c.lineTo(x + 22, y - 104);
+  c.lineTo(x + 18, y - 16);
+  c.lineTo(x + 4, y - 16);
+  c.lineTo(x, y - 76);
+  c.lineTo(x - 4, y - 16);
+  c.lineTo(x - 18, y - 16);
   c.closePath();
   c.fill();
-  // the arm: down to the crook, or up, waving
-  c.strokeStyle = '#e3dac6';
-  c.lineWidth = 14;
+  c.fillStyle = '#1e1a16';
+  fillBoot(c, x - 11, y);
+  fillBoot(c, x + 11, y);
+  // the white shirt (its sleeves come later, with the arms)
+  c.fillStyle = SHIRT;
   c.beginPath();
-  c.moveTo(x + 14, y - 136);
-  if (call > 0.5) c.lineTo(x - 30 + Math.sin(t * 6) * 6, y - 200);
-  else c.lineTo(x + 38, y - 100);
-  c.stroke();
-  // the face and the tall black hat
-  c.fillStyle = '#e9b98f';
-  c.beginPath();
-  c.arc(x, y - 168, 18, 0, Math.PI * 2);
+  c.moveTo(x - 26, y - 186);
+  c.quadraticCurveTo(x, y - 194, x + 26, y - 186);
+  c.lineTo(x + 25, y - 100);
+  c.lineTo(x - 25, y - 100);
+  c.closePath();
   c.fill();
-  c.fillStyle = '#1f1f1f';
-  c.fillRect(x - 18, y - 210, 36, 30);
-  c.fillStyle = '#5a3e2b';
-  c.fillRect(x - 12, y - 160, 24, 6);
+  // the sheepskin waistcoat: open in front, its woolly edge, embroidered
+  c.fillStyle = '#ead9b4';
+  for (const side of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(x + side * 27, y - 186);
+    c.lineTo(x + side * 8, y - 188);
+    c.lineTo(x + side * 6, y - 104);
+    c.lineTo(x + side * 27, y - 104);
+    c.closePath();
+    c.fill();
+  }
+  c.strokeStyle = '#7a4a2a';
+  c.lineWidth = 3;
+  for (const side of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(x + side * 8, y - 188);
+    c.lineTo(x + side * 6, y - 104);
+    c.stroke();
+  }
+  for (let k = 0; k < 5; k++) {
+    for (const side of [-1, 1]) {
+      const ey = y - 176 + k * 15;
+      c.fillStyle = k % 2 ? '#1f1f1f' : '#c0392b';
+      c.beginPath();
+      c.arc(x + side * 15, ey, 3, 0, Math.PI * 2);
+      c.fill();
+      c.fillRect(x + side * 15 - 1, ey + 4, 2, 6);
+    }
+  }
+  // the wide leather belt, with its brass buckle
+  c.fillStyle = '#5a3a22';
+  c.fillRect(x - 27, y - 116, 54, 16);
+  c.strokeStyle = '#d4a63a';
+  c.lineWidth = 2;
+  c.strokeRect(x - 7, y - 114, 14, 12);
+  // the arms: the right (on the left of the picture) holds the crook; the
+  // left hangs, or is raised at his side, the hand up by his head
+  const arm = (/** @type {number[][]} */ pts) => {
+    c.strokeStyle = SHIRT;
+    c.lineWidth = 15;
+    c.beginPath();
+    c.moveTo(pts[0][0], pts[0][1]);
+    for (const [px, py] of pts.slice(1)) c.lineTo(px, py);
+    c.stroke();
+    const [hx, hy] = pts[pts.length - 1];
+    c.fillStyle = SKIN;
+    c.beginPath();
+    c.arc(hx, hy, 7.5, 0, Math.PI * 2);
+    c.fill();
+  };
+  arm([[x - 24, y - 180], [x - 36, y - 146], [x - 44, y - 118]]);
+  const up = Math.min(1, Math.max(0, (call - 0.3) / 0.4));
+  const wave = Math.sin(t * 7) * 6 * up;
+  arm([
+    [x + 24, y - 180],
+    [x + 34 + 10 * up, y - 146 - 40 * up],
+    [x + 36 + 8 * up + wave, y - 114 - 120 * up],
+  ]);
+  // the neck and the face, a little turned to the left
+  c.fillStyle = SKIN;
+  c.fillRect(x - 6, y - 200, 12, 12);
+  c.beginPath();
+  c.ellipse(x - 2, y - 214, 15, 18, 0, 0, Math.PI * 2);
+  c.fill();
+  c.beginPath();
+  c.ellipse(x + 12, y - 214, 4, 6, 0, 0, Math.PI * 2);
+  c.fill();
+  // the eyes, the nose, the moustache
+  c.fillStyle = '#2a1e16';
+  c.beginPath();
+  c.arc(x - 9, y - 218, 2, 0, Math.PI * 2);
+  c.arc(x + 2, y - 218, 2, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#c98f66';
+  c.beginPath();
+  c.ellipse(x - 5, y - 210, 3.5, 4.5, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#3a2a1e';
+  c.beginPath();
+  c.moveTo(x - 18, y - 200);
+  c.quadraticCurveTo(x - 5, y - 210, x + 8, y - 200);
+  c.quadraticCurveTo(x - 5, y - 204, x - 18, y - 200);
+  c.fill();
+  // the tall black lamb's-wool hat, its curls a little grey
+  c.fillStyle = '#1c1a19';
+  c.beginPath();
+  c.moveTo(x - 18, y - 226);
+  c.lineTo(x - 16, y - 260);
+  c.quadraticCurveTo(x - 2, y - 266, x + 14, y - 260);
+  c.lineTo(x + 16, y - 226);
+  c.quadraticCurveTo(x - 1, y - 222, x - 18, y - 226);
+  c.fill();
+  c.strokeStyle = 'rgba(160,160,160,0.45)';
+  c.lineWidth = 1.5;
+  for (let k = 0; k < 14; k++) {
+    const cx = x - 12 + (k % 4) * 8 + (Math.floor(k / 4) % 2) * 4;
+    const cy = y - 232 - Math.floor(k / 4) * 8;
+    c.beginPath();
+    c.arc(cx, cy, 2.5, 0.3, Math.PI * 1.6);
+    c.stroke();
+  }
+}
+
+/**
+ * A boot, its toe to the left.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y  the sole
+ */
+function fillBoot(c, x, y) {
+  c.beginPath();
+  c.moveTo(x - 7, y - 20);
+  c.lineTo(x + 7, y - 20);
+  c.lineTo(x + 8, y);
+  c.lineTo(x - 15, y);
+  c.quadraticCurveTo(x - 15, y - 8, x - 7, y - 10);
+  c.closePath();
+  c.fill();
 }
