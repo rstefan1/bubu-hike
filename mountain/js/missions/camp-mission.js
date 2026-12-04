@@ -45,7 +45,8 @@ const TENT = { x: 630, y: GROUND, w: 210 };
 const PEGS = [[-130, 4], [-82, 14], [82, 14], [130, 4]];
 const STOVE = { x: 465, y: GROUND + 40 };
 /** On tall screens, the camera moves in on the step's part of the scene. */
-const FOCUS = { pegs: [470, 830], cook: [300, 830], night: [520, 1070] };
+/** (at night: the boulder with the food bag, the tent and the bear, all on screen) */
+const FOCUS = { pegs: [470, 830], cook: [300, 830], night: [140, 1140] };
 /** The flame: its levels, the green ones. */
 const FLAME_MAX = 6;
 const GREEN = [2, 3];
@@ -342,7 +343,7 @@ export class CampMission extends HikeScene {
       const t = this.stageT;
       if (t > 2.4) {
         const leaving = t > 5.6;
-        const x = leaving ? 960 + (t - 5.6) * 120 : Math.max(960, 1120 - (t - 2.4) * 90);
+        const x = leaving ? 880 + (t - 5.6) * 120 : Math.max(880, 1060 - (t - 2.4) * 90);
         c.save();
         c.globalAlpha = 0.85;
         c.translate(x, 330);
@@ -350,6 +351,18 @@ export class CampMission extends HikeScene {
         drawAnimal(c, 'bear', 0, 0, 110, t, t < 4.2 || leaving);
         c.restore();
       }
+      // the food bag, on its boulder far from the tent: ringed, and named, through the dark
+      const ring = 0.55 + 0.45 * Math.sin(this.time * 5);
+      c.strokeStyle = `rgba(255,207,63,${ring})`;
+      c.lineWidth = 6;
+      c.beginPath();
+      c.ellipse(250, GROUND + 20, 86, 66, 0, 0, Math.PI * 2);
+      c.stroke();
+      c.fillStyle = '#ffe9a8';
+      c.font = `800 ${Math.max(24, this.px(13))}px "Baloo 2", system-ui, sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('sacul cu mâncare', 250, GROUND - 70);
       if (this.barked && t < 6.2) {
         c.fillStyle = '#ffffff';
         c.font = `800 ${Math.max(28, this.px(14))}px "Baloo 2", system-ui, sans-serif`;
