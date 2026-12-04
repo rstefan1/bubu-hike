@@ -43,6 +43,12 @@ import { shuffled } from './kit/shuffle.js';
  */
 const FLOCK = [[200, -18, 190, true], [430, -16, 186, true], [60, -14, 196, false], [340, 44, 204, false], [130, 58, 198, true], [260, 72, 200, false]];
 /**
+ * Which of those sheep stand at each situation (indices into FLOCK). It is
+ * one sheepfold: the whole flock is where it crosses the trail; at the other
+ * places only a few sheep graze, so two flocks are never seen at once.
+ */
+const SHEEP_AT = { flock: [0, 1, 2, 3, 4, 5], dogs: [1], lamb: [2], shepherd: [0, 1] };
+/**
  * The sizes are true to each other (and to Bujor, 175 units at the
  * shoulder, about 0.7 m): the sheepdogs are Carpathian shepherds a little
  * smaller than him, the sheep almost as tall as the dogs, the lamb half a
@@ -190,7 +196,8 @@ export class SheepfoldMission extends TrailStopsMission {
     const across = spot.data.spec.kind === 'flock';
     const u = !across ? 1 : spot.data.calm ? Math.min(1, spot.t / 1.5) : 0;
     const e = u * u * (3 - 2 * u);
-    for (const [dx, dy, size, flip] of FLOCK) {
+    for (const k of SHEEP_AT[spot.data.spec.kind]) {
+      const [dx, dy, size, flip] = FLOCK[k];
       if ((/** @type {number} */ (dy) > 0) !== front) continue;
       const sx = x + 120 + /** @type {number} */ (dx);
       const onTrail = /** @type {number} */ (dy) * 0.3 + 6;
