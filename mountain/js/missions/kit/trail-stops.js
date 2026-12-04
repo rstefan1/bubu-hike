@@ -51,6 +51,7 @@ const WALK = 560;
  * @property {number} [ahead=300]    where a thing stands when the hiker stops, ahead of her (stage units)
  * @property {boolean} [early=false] the child may act on a thing before the hiker stops there
  * @property {number} [minSpacing=1500] journey units between two things, at least
+ *   (the mission's config may also hold `notBefore` and `at`, see start)
  * @property {{left: number, right: number, top: number, bottom: number} | null} [closeUp]
  *   the box around a thing (relative to its x and the ground under it) that
  *   must stay on screen on narrow screens (phones held upright): the thing
@@ -106,9 +107,19 @@ export class TrailStopsMission extends Mission {
     // (never far apart: a long walk with nothing to do bores the child)
     const min = this.options.minSpacing ?? 1500;
     const spacing = clamp(room / Math.max(1, n - 1), min, Math.max(min, MAX_SPACING));
-    this.spots = Array.from({ length: n }, (_, i) => this.makeSpot({
-      index: i, at: j.distance + first + i * spacing, state: 'coming', t: 0, data: {},
-    }));
+    // where the landscape matters (the karst, the plateau, a slope), the
+    // mission's data may hold the things back to a part of the segment
+    // (`notBefore`) or put each at its place (`at`), fractions of the segment
+    const cfg = /** @type {{notBefore?: number, at?: number[]}} */ (this.config);
+    let start = j.distance + first;
+    if (cfg.notBefore) start = Math.max(start, seg.start + seg.length * cfg.notBefore);
+    /** @type {number[]} */
+    const ats = [];
+    for (let i = 0; i < n; i++) {
+      const want = cfg.at?.[i] !== undefined ? seg.start + seg.length * cfg.at[i] : start + i * spacing;
+      ats.push(Math.max(want, i ? ats[i - 1] + min * 0.6 : j.distance + first));
+    }
+    this.spots = ats.map((at, i) => this.makeSpot({ index: i, at, state: 'coming', t: 0, data: {} }));
     this.pace = new TrainPace(j, { far: WALK, brake: 260 });
     this.counter();
   }
@@ -413,6 +424,64 @@ export class TrailStopsMission extends Mission {
   skyTop() {
     const { stage, hud, world } = this.ctx;
     return world.unzoom({ x: 0, y: stage.toStage(0, Math.max(hud.controlsBottom, hud.cardBottom)).y }).y + 12 * stage.zoomedUi;
+  }
+
+  /**
+   * Where a card of the mission (a map, a watch, a slope: a drawing of
+   * `w` × `h` design units) stands while the hiker is stopped: right of
+   * the thing on the trail, as big as fits under the HUD; on narrow
+   * screens (phones held upright) across the screen, over the hiker's head
+   * or in the grass under the trail, wherever it is bigger. Draw it with `c.translate(v.x, v.y); c.scale(v.k, v.k)`.
+   * @protected
+   * @param {number} w
+   * @param {number} h
+   * @returns {{x: number, y: number, k: number}}
+   */
+  cardView(w, h) {
+    const { left, right } = this.visibleX();
+    const stage = this.ctx.stage;
+    const top = this.skyTop() + 6;
+    const ax = this.ctx.world.anchorX;
+    const ground = this.groundY(ax);
+    const most = 1.3 * Math.max(1, this.ui * 0.8);
+    const bottom = this.ctx.world.unzoom({ x: 0, y: stage.viewBottom }).y - 12;
+    /** @param {number} l @param {number} r @param {number} t @param {number} b */
+    const fit = (l, r, t, b) => {
+      const k = Math.min(most, (r - l) / w, (b - t) / h);
+      return { x: (l + r - w * k) / 2, y: t + Math.max(0, (b - t - h * k) / 2) * 0.5, k };
+    };
+    const head = 300 * Math.max(1, this.ui * 0.7);
+    const options = [
+      // right of the thing on the trail
+      fit(ax + this.ahead * 0.4 + 40, right - 12, top, ground + 40),
+      // across the screen, over the hiker's head
+      fit(left + 12, right - 12, top, ground - head),
+      // across the screen, in the grass under the trail (phones held upright have room there)
+      fit(left + 12, right - 12, ground + 50, bottom),
+    ];
+    // (the first that is nearly as big as the biggest: beside the hiker is best)
+    const best = Math.max(...options.map(o => o.k));
+    return /** @type {{x: number, y: number, k: number}} */ (options.find(o => o.k >= best * 0.8));
+  }
+
+  /**
+   * Design units of a card per CSS pixel on screen (for words that keep a
+   * size on every screen).
+   * @protected
+   * @param {{k: number}} v
+   */
+  cardPx(v) {
+    return 1 / (this.ctx.stage.scale * v.k);
+  }
+
+  /**
+   * A point in a card's design units.
+   * @protected
+   * @param {{x: number, y: number}} p
+   * @param {{x: number, y: number, k: number}} v
+   */
+  inCard(p, v) {
+    return { x: (p.x - v.x) / v.k, y: (p.y - v.y) / v.k };
   }
 
   /**
