@@ -1,7 +1,7 @@
 {
   "source": "bubu-train",
   "path": "../bubu-train",
-  "commit": "0fa588d53113cd68cec5a7156107c36be1164be7",
+  "commit": "a5807630e595fb434d647c31a4d3d0c39d1c1dcc",
   "files": [
     "shared/assets/bubu.webp",
     "shared/assets/favicon.ico",
