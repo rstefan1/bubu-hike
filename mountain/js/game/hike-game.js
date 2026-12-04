@@ -132,7 +132,8 @@ export function startHike(setup) {
   keepScreenAwake();
   const bubuLoaded = loadBubu('../shared/assets/bubu.webp');
 
-  const render = () => {
+  /** @param {boolean} missions  whether to draw the missions over the world */
+  const paint = missions => {
     const ctx = stage.ctx;
     stage.fillBars(ctx, '#1f5a3a');
     stage.applyTransform(ctx);
@@ -141,8 +142,28 @@ export function startHike(setup) {
     ctx.rect(stage.viewLeft, stage.viewTop, stage.viewRight - stage.viewLeft, stage.viewBottom - stage.viewTop);
     ctx.clip();
     world.draw(ctx);
-    director.draw(ctx);
+    if (missions) director.draw(ctx);
     ctx.restore();
+  };
+  let drawFailed = false;
+  const render = () => {
+    try {
+      paint(true);
+    } catch (err) {
+      // A mission that breaks while drawing would leave its transparency and
+      // clipping on the canvas, and every later frame would inherit them (the
+      // world flickering, the next missions half see-through): wipe the
+      // canvas's state and draw this frame without the missions.
+      if (!drawFailed) console.error(err);
+      drawFailed = true;
+      const ctx = /** @type {any} */ (stage.ctx);
+      if (typeof ctx.reset === 'function') ctx.reset();
+      else {
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+      paint(false);
+    }
   };
 
   const loop = new GameLoop(dt => {
