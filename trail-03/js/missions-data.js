@@ -50,7 +50,7 @@ export const RETEZAT_MISSIONS = {
       config: {
         id: 'retezat-ochii',
         title: 'Ochii din întuneric',
-        text: 'Plecăm spre vârf înainte de răsărit, cu frontala, lanterna prinsă pe frunte. Când Bubu se oprește, plimbă lumina prin întuneric și atinge ochii care strălucesc.',
+        text: 'Plecăm spre vârf înainte de răsărit, cu frontala, lanterna prinsă pe frunte. Când Bubu se oprește, în întuneric strălucesc doi ochi, într-un cerc galben. Atinge ochii ca să vezi ce animal e.',
         fact: 'Multe animale au în spatele ochilor un strat care întoarce lumina, ca o oglindă. Așa văd noaptea, iar ochii lor strălucesc în lumina lanternei.',
       },
     },
