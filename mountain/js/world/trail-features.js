@@ -150,7 +150,10 @@ export class TrailFeatures {
     for (const { item, x } of this.visible(v)) {
       // where the place stands, and how far the trail there is above or below the hiker's
       const at = x + (PLACE_AT[item.type] ?? 0);
-      const dy = trailYAt(v, at) - TRAIL_Y;
+      // (a marked rock sits at the lower end of the trail under it, so on a slope no corner hangs in the air)
+      const dy = item.type === 'marker'
+        ? Math.max(trailYAt(v, at - 70), trailYAt(v, at + 30)) - TRAIL_Y
+        : trailYAt(v, at) - TRAIL_Y;
       if (dy) {
         c.save();
         c.translate(0, dy);
