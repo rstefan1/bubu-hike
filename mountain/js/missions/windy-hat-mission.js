@@ -144,9 +144,13 @@ export class WindyHatMission extends TrailStopsMission {
     setTimeout(() => this.sound('gust'), 400);
   }
 
-  /** The bead's place: hanging low, or up under the chin. @param {{x: number, y: number}} h */
+  /**
+   * The bead's place: hanging low under Bubu, or up under her chin (the
+   * bottom of her round body; the cord never crosses her face).
+   * @param {{x: number, y: number}} h
+   */
   beadAt(h) {
-    return { x: h.x + 4, y: h.y + BUBU_SIZE * (0.95 - this.bead * 0.35) };
+    return { x: h.x, y: h.y + BUBU_SIZE * (1.02 - this.bead * 0.24) };
   }
 
   /** @param {number} dt */
@@ -186,8 +190,9 @@ export class WindyHatMission extends TrailStopsMission {
     const sway = this.stage === 'fly' || this.stage === 'gust' ? Math.sin(this.time * 9) * 4 : Math.sin(this.time * 1.6) * 1.5;
     for (let i = 0; i < PINES.length; i++) {
       const q = this.pineAt(x, i);
-      const open = this.opened.has(i);
       const finds = this.pines[i].finds;
+      // (the hat's pine closes again once the hat is taken out of it)
+      const open = this.opened.has(i) && !(finds === 'hat' && this.stage !== 'search');
       // what hides there (in front of the opened pine)
       drawDwarfPine(c, q.x, q.y, open, sway);
       if (open && finds !== 'hat') drawFind(c, finds, q.x, q.y - 10, this.time);
@@ -246,12 +251,13 @@ export class WindyHatMission extends TrailStopsMission {
     const wobble = this.stage === 'gust' ? Math.sin(this.stageT * 20) * 3 * (1 - this.stageT / 2.2) : 0;
     const bead = this.beadAt(h);
     const s = BUBU_SIZE;
+    // from the brim down round the sides of her body (outside her face) to the bead under her
     c.strokeStyle = '#6b3d1f';
     c.lineWidth = 3;
     c.beginPath();
-    c.moveTo(h.x - s * 0.33 + wobble, h.y + s * 0.02);
-    c.quadraticCurveTo(h.x - s * 0.3, bead.y - s * 0.05, bead.x, bead.y);
-    c.quadraticCurveTo(h.x + s * 0.3, bead.y - s * 0.05, h.x + s * 0.33 + wobble, h.y + s * 0.02);
+    c.moveTo(h.x - s * 0.4 + wobble, h.y + s * 0.02);
+    c.bezierCurveTo(h.x - s * 0.58, h.y + s * 0.35, h.x - s * 0.5, bead.y - s * 0.04, bead.x, bead.y);
+    c.bezierCurveTo(h.x + s * 0.5, bead.y - s * 0.04, h.x + s * 0.58, h.y + s * 0.35, h.x + s * 0.4 + wobble, h.y + s * 0.02);
     c.stroke();
     c.fillStyle = '#c0392b';
     fillCircle(c, bead.x, bead.y, 8);
