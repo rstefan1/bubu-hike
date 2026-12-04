@@ -9,13 +9,24 @@
 export const APUSENI_MISSIONS = {
   travel: [
     {
-      segment: 0, from: 0.06, to: 0.94, type: 'blueberries',
+      segment: 0, from: 0.05, to: 0.72, type: 'blueberries',
       config: {
         id: 'apuseni-afine',
         title: 'Afinele',
         text: 'Pe lângă potecă cresc tufe de afine. La fiecare popas, atinge tufa cu afine coapte, albastre-închis. Pe cele verzi le lăsăm să se coacă.',
         pairs: 4,
         fact: 'Afinele cresc în tufe mici, cât până la genunchi, în pădurile de molid și în poienile de munte. Se coc vara, în iulie și august.',
+      },
+    },
+    {
+      // (right after the blueberries, out on the open plateau again)
+      segment: 0, from: 0.72, to: 0.97, type: 'compass',
+      config: {
+        id: 'apuseni-busola',
+        title: 'Busola pe platou',
+        text: 'Am ieșit într-o poiană unde se despart trei poteci și nu se vede niciun marcaj. Bubu scoate harta și busola. Acul roșu al busolei arată mereu spre nord. Întoarce harta până când N de pe ea arată în aceeași parte, apoi alege poteca.',
+        notBefore: 0.64,
+        fact: 'Acul busolei e un magnet mic, care se întoarce mereu spre nord. Pe platoul Padiș ceața vine repede și potecile se despart des, așa că drumeții au la ei hartă și busolă. Întâi întorci harta după busolă, apoi alegi drumul.',
       },
     },
     {

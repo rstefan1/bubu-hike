@@ -37,7 +37,7 @@ export const APUSENI_ROUTE = {
   segments: [
     // Cabana Padiș → Poiana Ponor: over the plateau, with its dolines and haystacks,
     // through a strip of spruce forest, down to the meadow where the brook sinks
-    { duration: 34, biomes: [[0, 'plateau'], [0.35, 'spruce'], [0.6, 'plateau']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 19, biomes: [[0, 'plateau'], [0.35, 'spruce'], [0.6, 'plateau']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // Poiana Ponor → the balconies: up through the forest, among limestone rocks
     { duration: 26, biomes: [[0, 'plateau'], [0.2, 'spruce'], [0.6, 'karst']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // the balconies → the portal: down the steps, between white cliffs
