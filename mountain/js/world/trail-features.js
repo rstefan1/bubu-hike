@@ -171,7 +171,7 @@ export class TrailFeatures {
         case 'marker':
           if (!this.quiet.some(([a, b]) => item.x >= a && item.x <= b)) drawMarkedRock(c, at, /** @type {Mark} */ (item.mark));
           break;
-        case 'sign': drawSign(c, at, /** @type {string} */ (item.name), /** @type {Mark} */ (item.mark), item.altitude, v.right); break;
+        case 'sign': drawSign(c, at, /** @type {string} */ (item.name), /** @type {Mark} */ (item.mark), item.altitude); break;
         default: break;
       }
       if (dy) c.restore();
@@ -261,56 +261,86 @@ function drawMarkedRock(/** @type {CanvasRenderingContext2D} */ c, /** @type {nu
 }
 
 /**
- * A trail sign on a wooden post: a white enamelled plate with the name of
- * the stop (and its altitude, in the high mountains) and the marking of the
- * trail that goes on from it. The plate points the way; on a narrow screen
- * it slides along to the left of the post, so it is never cut by the edge.
+ * A trail sign on a wooden post, as the signs of the national parks (Piatra
+ * Craiului's, say): a plain rectangle of wooden planks, no arrow, in a
+ * darker wooden frame, nailed at its corners; the name of the stop (and its
+ * altitude, in the high mountains) carved into it and painted cream, and
+ * the marking of the trail that goes on from it painted on a white square.
  * @param {CanvasRenderingContext2D} c
  * @param {number} x       the post
  * @param {string} name
  * @param {Mark} mark
  * @param {number | undefined} altitude
- * @param {number} right   the right edge of the screen
  */
-function drawSign(c, x, name, mark, altitude, right) {
-  const post = TRAIL_Y - 20;
-  c.fillStyle = '#7a5235';
-  c.fillRect(x - 7, post - 330, 14, 330);
-  c.fillStyle = '#5f3f28';
-  c.fillRect(x + 2, post - 330, 5, 330);
-  c.font = '800 26px "Baloo 2", system-ui, sans-serif';
-  const w = Math.max(200, c.measureText(name).width + 84);
-  // (taller with the altitude written under the name, as on the real signs)
-  const h = altitude ? 80 : 60;
-  const top = post - 326;
-  const l = Math.max(x - w + 10, Math.min(x - 30, right - 16 - w - 26));
-  c.fillStyle = '#1f5a3a';
+function drawSign(c, x, name, mark, altitude) {
+  const foot = TRAIL_Y - 20;
+  c.font = '800 28px "Baloo 2", system-ui, sans-serif';
+  const w = Math.max(220, c.measureText(name).width + 104);
+  // (taller with the altitude carved under the name, as on the real signs)
+  const h = altitude ? 92 : 68;
+  const top = foot - 340;
+  // (fixed to its post: it comes onto the screen with it and goes on with it)
+  const l = x - w / 2;
+  // the post: a round log, lit on the left, its bark darker on the right
+  const log = c.createLinearGradient(x - 9, 0, x + 9, 0);
+  log.addColorStop(0, '#9a6a40');
+  log.addColorStop(0.45, '#7a5030');
+  log.addColorStop(1, '#4e321c');
+  c.fillStyle = log;
+  c.fillRect(x - 9, top + 10, 18, foot - top - 10);
+  c.fillStyle = '#4e321c';
   c.beginPath();
-  c.moveTo(l, top);
-  c.lineTo(l + w, top);
-  c.lineTo(l + w + 26, top + h / 2);
-  c.lineTo(l + w, top + h);
-  c.lineTo(l, top + h);
-  c.closePath();
+  c.ellipse(x, top + 10, 9, 3.5, 0, 0, Math.PI * 2);
   c.fill();
-  c.fillStyle = '#fbf8ef';
-  c.beginPath();
-  c.moveTo(l + 4, top + 4);
-  c.lineTo(l + w - 2, top + 4);
-  c.lineTo(l + w + 20, top + h / 2);
-  c.lineTo(l + w - 2, top + h - 4);
-  c.lineTo(l + 4, top + h - 4);
-  c.closePath();
-  c.fill();
-  drawMark(c, l + 12, top + h / 2 - 16, 32, mark);
-  c.fillStyle = '#1d2a24';
+  // its shadow on the board's back, and the board's frame
+  c.fillStyle = 'rgba(0,0,0,0.25)';
+  c.fillRect(l + 5, top + 6, w, h);
+  c.fillStyle = '#4a2f1a';
+  c.fillRect(l, top, w, h);
+  // the planks, each with its own grain
+  const planks = altitude ? 3 : 2;
+  const ph = (h - 12) / planks;
+  for (let k = 0; k < planks; k++) {
+    const py = top + 6 + k * ph;
+    const g = c.createLinearGradient(0, py, 0, py + ph);
+    g.addColorStop(0, k % 2 ? '#94643c' : '#9c6b41');
+    g.addColorStop(1, k % 2 ? '#7d522f' : '#845833');
+    c.fillStyle = g;
+    c.fillRect(l + 6, py, w - 12, ph - 1.5);
+    c.strokeStyle = 'rgba(60,35,15,0.35)';
+    c.lineWidth = 1.5;
+    c.beginPath();
+    for (let gx = 0; gx < 3; gx++) {
+      const gy = py + ph * (0.3 + gx * 0.22);
+      c.moveTo(l + 12 + gx * 30, gy);
+      c.bezierCurveTo(l + w * 0.35, gy - 2, l + w * 0.6, gy + 3, l + w - 14 - gx * 20, gy);
+    }
+    c.stroke();
+  }
+  // the nails at the corners
+  c.fillStyle = '#2b2b2b';
+  for (const [nx, ny] of [[l + 12, top + 12], [l + w - 12, top + 12], [l + 12, top + h - 12], [l + w - 12, top + h - 12]]) {
+    c.beginPath();
+    c.arc(nx, ny, 2.6, 0, Math.PI * 2);
+    c.fill();
+  }
+  // the marking, painted on a white square at the left
+  drawMark(c, l + 22, top + h / 2 - 17, 34, mark);
+  // the carved letters: a dark groove under the cream paint
   c.textBaseline = 'middle';
   c.textAlign = 'left';
-  c.fillText(name, l + 54, top + (altitude ? 28 : 32));
+  const tx = l + 70;
+  const ny = top + (altitude ? 32 : h / 2 + 1);
+  c.fillStyle = 'rgba(40,22,8,0.7)';
+  c.fillText(name, tx + 1.5, ny + 2, w - 84);
+  c.fillStyle = '#f6e7c4';
+  c.fillText(name, tx, ny, w - 84);
   if (altitude) {
-    c.font = '700 20px "Baloo 2", system-ui, sans-serif';
-    c.fillStyle = '#4a5a52';
-    c.fillText(`${altitude} m`, l + 54, top + 56);
+    c.font = '700 22px "Baloo 2", system-ui, sans-serif';
+    c.fillStyle = 'rgba(40,22,8,0.7)';
+    c.fillText(`${altitude} m`, tx + 1.5, top + 64 + 2);
+    c.fillStyle = '#efdcb2';
+    c.fillText(`${altitude} m`, tx, top + 64);
   }
 }
 
