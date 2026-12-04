@@ -43,7 +43,7 @@ export const APUSENI_ROUTE = {
     // the balconies → the portal: down the steps, between white cliffs
     { duration: 20, biomes: [[0, 'karst']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // the portal → Poiana Glăvoi: back up through the deep spruce forest
-    { duration: 36, biomes: [[0, 'karst'], [0.2, 'spruce'], [0.8, 'plateau']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 19, biomes: [[0, 'karst'], [0.15, 'spruce'], [0.82, 'plateau']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // Poiana Glăvoi → Ghețarul Focul Viu: forest, then the rocks around the ice cave
     { duration: 30, biomes: [[0, 'plateau'], [0.15, 'spruce'], [0.7, 'karst']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
   ],
@@ -83,7 +83,8 @@ export const APUSENI_TRAIL = {
       // (a climb and a descent in the forest, where the trekking poles are set)
       [[0.12, 1135], [0.28, 1200], [0.48, 1150], [0.75, 1195]],
       [[0.5, 1060]],
-      [[0.25, 1070], [0.5, 1040], [0.75, 1060]],
+      // (the steep climb of the switchbacks, out of the forest)
+      [[0.3, 1060], [0.6, 1030], [0.92, 1105]],
       [[0.3, 1060], [0.6, 1110], [0.8, 1100]],
     ],
   },

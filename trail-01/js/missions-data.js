@@ -63,7 +63,7 @@ export const APUSENI_MISSIONS = {
       },
     },
     {
-      segment: 3, from: 0.05, to: 0.94, type: 'mud-tracks',
+      segment: 3, from: 0.05, to: 0.66, type: 'mud-tracks',
       config: {
         id: 'apuseni-urme',
         title: 'Urmele din noroi',
@@ -74,6 +74,16 @@ export const APUSENI_MISSIONS = {
           { animal: 'bear', hint: 'Urma e mare și lată, cu cinci degete cu gheare.', says: 'Urma ursului seamănă cu a unui om desculț, dar are gheare. Ursul ocolește oamenii, dacă îl auzi de departe.' },
         ],
         fact: 'În pădurile din Apuseni trăiesc urși, cerbi și vulpi. Pe potecă vorbim între noi: animalele ne aud de departe și se feresc din calea noastră.',
+      },
+    },
+    {
+      // (right after the tracks, where the trail climbs steeply out of the forest)
+      segment: 3, from: 0.66, to: 0.97, type: 'serpentine',
+      config: {
+        id: 'apuseni-serpentina',
+        title: 'Serpentina',
+        text: 'Poteca urcă pe o pantă abruptă din pădure. Desenează cu degetul drumul de jos până sus. Dacă îl tragi drept în sus, e prea abrupt. Fă-l în zigzag, de la o margine la alta: așa se numește serpentină.',
+        fact: 'Pe pantele abrupte, potecile urcă în serpentine, adică în zigzag. Așa urci mai ușor, iar apa de ploaie nu sapă poteca și nu duce pământul la vale. De aceea nu tăiem serpentinele pe scurtătură.',
       },
     },
     {
