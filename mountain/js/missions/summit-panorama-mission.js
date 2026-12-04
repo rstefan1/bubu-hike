@@ -39,8 +39,8 @@ const SIGHTS = {
 /** What to find, in order: the sight, what Bubu asks, the hints for the wrong ones. */
 const STEPS = [
   { id: 'bucura', ask: 'Jos, în căldare, e Lacul Bucura, cel mai mare lac glaciar din România. Atinge-l!', hint: 'Acesta e un lac mai mic. Lacul Bucura e cel mai mare dintre ele.' },
-  { id: 'retezat', ask: 'Vârful Retezat are vârful teșit, ca tăiat cu un cuțit: de aici îi vine numele. Unde e?', hint: 'Acesta are vârful ascuțit. Caută vârful care pare tăiat.' },
-  { id: 'parang', ask: 'Departe, la orizont, se văd Munții Parâng, unde am fost în drumeția trecută. Unde sunt?', hint: 'Parângul e foarte departe: o creastă albăstruie, la marginea cerului.' },
+  { id: 'retezat', ask: 'Aproape de noi, în stânga, e Vârful Retezat: un munte mare de piatră, cu vârful teșit, ca tăiat cu un cuțit. De aici îi vine numele. Atinge-l!', hint: 'Vârful Retezat e muntele mare de piatră din stânga, cu vârful drept, ca tăiat.' },
+  { id: 'parang', ask: 'Foarte departe, în dreapta, sub soarele care răsare, se vede o creastă albăstruie, pierdută în ceață: Munții Parâng, unde am fost în drumeția trecută. Atinge-i!', hint: 'Parângul nu e aproape: e creasta albăstruie de departe, din dreapta, de sub soare.' },
 ];
 
 export class SummitPanoramaMission extends HikeScene {
@@ -90,9 +90,10 @@ export class SummitPanoramaMission extends HikeScene {
       this.wrong = hit;
       this.wrongT = 0;
       this.oops();
-      this.sayAgain(step.hint);
+      this.sayAgain(`${step.hint} Ți l-am arătat cu galben.`);
       return;
     }
+    this.wrong = '';
     this.found.push(hit);
     this.sound('collect');
     this.sight += 1;
@@ -121,17 +122,7 @@ export class SummitPanoramaMission extends HikeScene {
   layout() {
     super.layout();
     if (this.stage === 'look') return;
-    const { stage, hud } = this.ctx;
-    const m = 10 / stage.scale;
-    const top = stage.toStage(0, Math.max(hud.controlsBottom, hud.cardBottom)).y + m;
-    let bottom = stage.viewBottom - m;
-    const node = this.bottomPanel;
-    if (node?.isConnected && !node.classList.contains('is-leaving')) {
-      const r = node.getBoundingClientRect();
-      if (r.height) bottom = Math.min(bottom, stage.toStage(0, r.top).y - m);
-    }
-    const left = stage.viewLeft + m;
-    const right = stage.viewRight - m;
+    const { left, right, top, bottom } = this.freeArea();
     const box = { x0: W / 2 - 300, x1: W / 2 + 300, y0: H / 2 - 210, y1: H / 2 + 170 };
     const k = Math.min((right - left) / (box.x1 - box.x0), (bottom - top) / (box.y1 - box.y0));
     if (k < this.view.k * 1.1) return;
@@ -194,15 +185,11 @@ export class SummitPanoramaMission extends HikeScene {
       const x = ((k * 230 + t * 6) % (R - L + 400)) + L - 200;
       drawSoftCloud(c, x, 318 + (k % 2) * 8, 0.7, '#fff8ee');
     }
-    // more crests of the Retezat on the left, a little farther (the right is left open: the Parâng is to be found there)
-    c.save();
-    c.beginPath();
-    c.rect(L, box.top, 60 - L, 600);
-    c.clip();
-    drawCrest(c, L, R, 360, 150, { seed: 17, snow: true, step: 160, lit: '#b9c2cd', shade: '#8e98a5' });
-    c.restore();
-    // the near ridges of the Retezat: rock in the morning sun, snow in the gullies
-    const ridge = [[L, 300], [60, 330], [170, 150], [250, 145], [340, 330], [470, 190], [560, 330], [700, 320], [R, 340]];
+    // the near ridges of the Retezat: one rocky crest that rises on the left to
+    // Vârful Retezat (its top flat, as if cut off), dips to a saddle, climbs to a
+    // pointed peak and falls away on the right, leaving the Parâng in sight;
+    // rock in the morning sun, snow in the gullies
+    const ridge = [[L, 250], [20, 262], [80, 236], [125, 196], [170, 150], [250, 145], [292, 210], [335, 262], [385, 252], [425, 226], [470, 190], [515, 248], [570, 292], [640, 316], [720, 330], [820, 344], [R, 352]];
     const rock = c.createLinearGradient(0, 140, 0, 400);
     rock.addColorStop(0, '#9aa1ab');
     rock.addColorStop(1, '#6b737e');
@@ -215,7 +202,7 @@ export class SummitPanoramaMission extends HikeScene {
     c.fill();
     // the faces lit by the sun (it rises on the right)
     c.fillStyle = 'rgba(255,225,180,0.35)';
-    for (const pts of [[[250, 145], [340, 330], [270, 330], [225, 230]], [[470, 190], [560, 330], [500, 330], [480, 260]], [[170, 150], [250, 145], [220, 240]]]) {
+    for (const pts of [[[250, 145], [292, 210], [335, 262], [300, 340], [240, 330], [225, 230]], [[470, 190], [515, 248], [570, 292], [540, 340], [500, 340], [480, 260]], [[170, 150], [250, 145], [220, 240]]]) {
       c.beginPath();
       pts.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y)));
       c.closePath();
@@ -223,7 +210,7 @@ export class SummitPanoramaMission extends HikeScene {
     }
     c.strokeStyle = 'rgba(50,55,65,0.3)';
     c.lineWidth = 2.5;
-    for (const [x0, y0, x1, y1] of [[200, 170, 170, 300], [230, 160, 250, 300], [470, 200, 440, 320], [120, 250, 100, 320], [600, 330, 640, 324]]) {
+    for (const [x0, y0, x1, y1] of [[200, 170, 170, 300], [230, 160, 250, 300], [470, 200, 440, 320], [110, 220, 90, 320], [380, 262, 370, 330], [600, 312, 630, 360]]) {
       c.beginPath();
       c.moveTo(x0, y0);
       c.lineTo(x1, y1);
@@ -312,6 +299,17 @@ export class SummitPanoramaMission extends HikeScene {
       fillRoundRect(c, s.x - w / 2, ly - fs * 0.7, w, fs * 1.4, fs * 0.7, 'rgba(255,255,255,0.92)');
       c.fillStyle = '#1f3a24';
       c.fillText(s.label, s.x, ly + fs * 0.05);
+    }
+    // after a mistake, a yellow ring round what is to be found
+    const want = this.stage === 'look' ? this.steps[this.sight] : null;
+    if (want && this.mistakes > 0 && this.wrongT < 30 && this.wrong) {
+      const s = SIGHTS[/** @type {keyof typeof SIGHTS} */ (want.id)];
+      const pulse = 0.5 + 0.5 * Math.sin(t * 5);
+      c.strokeStyle = `rgba(255,214,90,${(0.6 + 0.4 * pulse).toFixed(3)})`;
+      c.lineWidth = Math.max(6, this.px(4));
+      c.beginPath();
+      c.ellipse(s.x, s.y, s.rx + 8 * pulse, s.ry + 8 * pulse, 0, 0, Math.PI * 2);
+      c.stroke();
     }
     if (this.stage === 'stamp' || this.stage === 'diploma') this.drawCard(c);
   }
