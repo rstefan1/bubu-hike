@@ -59,7 +59,7 @@ export const RETEZAT_MISSIONS = {
       config: {
         id: 'retezat-grohotisul',
         title: 'Grohotișul',
-        text: 'Ultima urcare trece printr-un grohotiș, plin de pietre care se mișcă. Când Bubu se oprește, atinge piatra stabilă pe care poate păși.',
+        text: 'Ultima urcare trece printr-un grohotiș, plin de pietre care se mișcă. Când Bubu se oprește, atinge piatra stabilă: lespedea lată, pe jumătate îngropată, cu iarbă în jur și pete de licheni. Pietrele rotunde, care se clatină, nu sunt bune.',
         fact: 'Grohotișul e făcut din bucăți de stâncă rupte de îngheț. Pietrele mari, lipite de pământ și acoperite cu pete de licheni, nu s-au mișcat de mulți ani: pe ele calci în siguranță.',
       },
     },
