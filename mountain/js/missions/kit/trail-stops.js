@@ -60,6 +60,8 @@ const WALK = 560;
 
 /** Screens narrower than this (stage units) keep the close-up box on screen. */
 const NARROW = 1400;
+/** The longest walk between two things of a mission (journey units). */
+const MAX_SPACING = 2600;
 /** The default box: the hiker and the thing. */
 const CLOSE_UP = { left: -270, right: 220, top: -330, bottom: 150 };
 
@@ -101,7 +103,9 @@ export class TrailStopsMission extends Mission {
     const first = (stage.viewRight - this.ctx.world.anchorX + 150) / PACE;
     const room = Math.max(0, seg.start + seg.length * to - j.distance - first - 900);
     const n = this.options.count;
-    const spacing = clamp(room / Math.max(1, n - 1), this.options.minSpacing ?? 1500, 4200);
+    // (never far apart: a long walk with nothing to do bores the child)
+    const min = this.options.minSpacing ?? 1500;
+    const spacing = clamp(room / Math.max(1, n - 1), min, Math.max(min, MAX_SPACING));
     this.spots = Array.from({ length: n }, (_, i) => this.makeSpot({
       index: i, at: j.distance + first + i * spacing, state: 'coming', t: 0, data: {},
     }));

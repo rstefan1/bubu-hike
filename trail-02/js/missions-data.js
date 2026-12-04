@@ -34,7 +34,7 @@ export const PARANG_MISSIONS = {
       },
     },
     {
-      segment: 2, from: 0.2, to: 0.9, type: 'windy-hat',
+      segment: 2, from: 0.06, to: 0.9, type: 'windy-hat',
       config: {
         id: 'parang-palaria',
         title: 'Pălăria luată de vânt',
@@ -74,7 +74,7 @@ export const PARANG_MISSIONS = {
       },
     },
     {
-      segment: 4, from: 0.25, to: 0.9, type: 'spring',
+      segment: 4, from: 0.06, to: 0.9, type: 'spring',
       config: {
         id: 'parang-izvorul',
         title: 'Izvorul',
@@ -83,7 +83,7 @@ export const PARANG_MISSIONS = {
       },
     },
     {
-      segment: 5, from: 0.2, to: 0.9, type: 'cirque-lakes',
+      segment: 5, from: 0.06, to: 0.9, type: 'cirque-lakes',
       config: {
         id: 'parang-lacurile',
         title: 'Lacurile din căldare',
@@ -92,7 +92,7 @@ export const PARANG_MISSIONS = {
       },
     },
     {
-      segment: 6, from: 0.25, to: 0.9, type: 'footbridge',
+      segment: 6, from: 0.06, to: 0.9, type: 'footbridge',
       config: {
         id: 'parang-podetul',
         title: 'Podețul',

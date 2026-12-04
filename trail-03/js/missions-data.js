@@ -10,7 +10,7 @@
 export const RETEZAT_MISSIONS = {
   travel: [
     {
-      segment: 0, from: 0.3, to: 0.92, type: 'vegetation',
+      segment: 0, from: 0.08, to: 0.92, type: 'vegetation',
       config: {
         id: 'retezat-etajele',
         title: 'Etajele de vegetație',

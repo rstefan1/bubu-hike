@@ -38,15 +38,15 @@ export const PARANG_ROUTE = {
     // along the crest: down into a saddle, then the long climb to Cârja
     { duration: 30, biomes: [[0, 'ridge'], [0.3, 'cirque'], [0.55, 'ridge']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // a short dip and the last climb to the top of the Parâng
-    { duration: 22, biomes: [[0, 'ridge']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 16, biomes: [[0, 'ridge']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // down the crest to the saddle above the lakes
     { duration: 22, biomes: [[0, 'ridge'], [0.6, 'cirque']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // down into the cirque of Lacul Mândra
-    { duration: 18, biomes: [[0, 'cirque']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 14, biomes: [[0, 'cirque']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // from lake to lake, among the dwarf pines
-    { duration: 26, biomes: [[0, 'cirque'], [0.5, 'jneapan']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 18, biomes: [[0, 'cirque'], [0.5, 'jneapan']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // the long way down to the forest and the hut
-    { duration: 32, biomes: [[0, 'jneapan'], [0.5, 'forest']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 22, biomes: [[0, 'jneapan'], [0.5, 'forest']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
   ],
 };
 

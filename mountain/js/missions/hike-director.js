@@ -4,10 +4,16 @@
  * the whistle): the hiker simply sets off again.
  */
 
+import { CRUISE_SPEED } from '../../../shared/js/journey/route.js';
 import { MissionDirector } from '../../../shared/js/missions/director.js';
 
 /** Seconds between the end of a stop and the first step. */
 const SET_OFF = 0.6;
+/**
+ * How fast the hiker goes on to the stop once the missions of the way are
+ * done (times the walking speed): briskly, so the child does not wait.
+ */
+const DASH = 3;
 
 export class HikeDirector extends MissionDirector {
   /**
@@ -44,6 +50,9 @@ export class HikeDirector extends MissionDirector {
       };
     }
     super.finish(m);
+    // (the shared director hurries a little; a hike hurries more)
+    const j = /** @type {any} */ (this.ctx.journey);
+    if (m.window && j.state === 'running' && !j.controls && !this.missionsLeftOnSegment()) j.replan(CRUISE_SPEED * DASH, true);
   }
 
   /** @override */
