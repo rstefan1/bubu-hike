@@ -212,14 +212,7 @@ export class TulnicMission extends HikeScene {
     drawBubu(c, 812, 470, 118, blowing ? -0.1 : Math.sin(t * 2) * 0.04);
     drawTulnic(c, 770, 462, 668, 404, 4, 9, 16);
     if (this.mineT < 0.9) soundWaves(c, 662, 400, -1, this.mineT);
-    // the turn of the child: a soft glow under Bubu while she waits for the notes
-    if (!this.playing && !this.waitBriefing && !this.locked) {
-      c.strokeStyle = `rgba(255,207,63,${0.45 + 0.35 * Math.sin(t * 5)})`;
-      c.lineWidth = 5;
-      c.beginPath();
-      c.ellipse(812, 528, 76, 16, 0, 0, Math.PI * 2);
-      c.stroke();
-    }
+    // (the child's turn is shown by "Rândul tău!" and the pulse on the board, no ring under Bubu)
   }
 }
 
