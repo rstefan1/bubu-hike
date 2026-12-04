@@ -6,7 +6,8 @@
  *
  *   1. the message, made ready before calling: the child picks, from eight
  *      cards, the five that tell the rescuers what they need (where: Lacul
- *      Bucura, the red band marking, the altitude from the altimeter; what
+ *      Bucura, the blue band marking, the altitude; all three are in the
+ *      picture: the trail sign by Bubu and the marked boulder); what
  *      happened; how many we are). The others (the colour of the backpack,
  *      a marmot seen on the way, being hungry) are no help;
  *   2. the call: the child dials 112 on Bubu's phone;
@@ -37,7 +38,7 @@ const GROUND = 460;
 const CARDS = [
   { text: 'Suntem la Lacul Bucura', good: true },
   { text: 'Rucsacul lui e albastru', good: false },
-  { text: 'Marcaj: bandă roșie', good: true },
+  { text: 'Marcaj: bandă albastră', good: true },
   { text: 'Altitudine: 2040 m', good: true },
   { text: 'Am văzut o marmotă', good: false },
   { text: 'Și-a sucit glezna', good: true },
@@ -99,7 +100,9 @@ export class RescueCallMission extends HikeScene {
     if (this.lines.length < CARDS.filter(c => c.good).length) return;
     this.next('dial');
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map(k => choiceButton(k, { onPick: kb => this.key(k, kb) }));
-    this.say('Mesajul e gata. Acum sună la numărul de urgență: 112.', [choiceRow(keys, this.wide ? 10 : 5)]);
+    const pad = choiceRow(keys, this.wide ? 10 : 5);
+    pad.classList.add('hike-choices--keys');
+    this.say('Mesajul e gata. Acum sună la numărul de urgență: 112.', [pad]);
   }
 
   /** @private @param {string} stage */
@@ -203,6 +206,11 @@ export class RescueCallMission extends HikeScene {
     drawMeadow(c, L, R, x => 388 + 4 * Math.sin(x / 60), { colours: ['#a6d36f', '#86bd57', '#5e9a3f'], bottom: Math.max(box.bottom, H) });
     for (const [x, w, h] of [[40, 50, 24], [700, 40, 18], [-120, 60, 30], [860, 70, 34], [300, 28, 12]]) drawStone(c, x, 400, w, h, { tone: 'granite', moss: true });
     drawMeadowLife(c, L, R, 404, Math.max(box.bottom, H), t, { count: 40, keep: x => x < 120 || x > 680 });
+    // what tells the rescuers where we are: the trail sign (the lake, its altitude, the
+    // trail's marking) and a boulder by the trail with the blue band painted on it
+    this.drawTrailSign(c, 80, 420);
+    drawStone(c, 30, 452, 96, 60, { tone: 'granite' });
+    drawMarkSquare(c, 13, 414, 34);
     // the hiker, sitting on a rock, holding his ankle; Bujor lying by him
     drawStone(c, 450, GROUND + 4, 230, 66, { tone: 'granite', moss: true });
     drawHiker(c, 450, GROUND - 40, this.time);
@@ -260,6 +268,48 @@ export class RescueCallMission extends HikeScene {
       drawRescuer(c, x, GROUND, this.stageT);
     }
   }
+
+  /**
+   * The trail sign of the lake on its wooden post: the name, the altitude,
+   * and the marking of the trail, as on the real signs.
+   * @private
+   * @param {CanvasRenderingContext2D} c
+   * @param {number} x  the post
+   * @param {number} y  its foot
+   */
+  drawTrailSign(c, x, y) {
+    const fs = Math.max(18, this.px(15));
+    c.font = `800 ${fs}px "Baloo 2", system-ui, sans-serif`;
+    const w = Math.max(c.measureText('Lacul Bucura').width, c.measureText('2040 m').width) + fs * 0.9 + 40;
+    const h = fs * 2.5 + 14;
+    const top = y - 120 - h;
+    c.fillStyle = '#7a5235';
+    c.fillRect(x - 6, top + 10, 12, y - top - 10);
+    const l = Math.max(this.visible().left + 8, x - 30);
+    fillRoundRect(c, l + 4, top + 5, w, h, 8, 'rgba(0,0,0,0.25)');
+    fillRoundRect(c, l, top, w, h, 8, '#1f5a3a');
+    fillRoundRect(c, l + 4, top + 4, w - 8, h - 8, 6, '#f6f3ea');
+    c.fillStyle = '#1f3a24';
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillText('Lacul Bucura', l + 14, top + 8 + fs * 0.65);
+    c.fillText('2040 m', l + 14, top + 8 + fs * 1.85);
+    drawMarkSquare(c, l + w - fs * 0.9 - 14, top + 8 + fs * 1.4, fs * 0.9);
+  }
+}
+
+/**
+ * The trail's marking, a blue band on a white square.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x  left
+ * @param {number} y  top
+ * @param {number} s  side
+ */
+function drawMarkSquare(c, x, y, s) {
+  c.fillStyle = '#ffffff';
+  c.fillRect(x, y, s, s);
+  c.fillStyle = '#1f6fd1';
+  c.fillRect(x, y + s / 3, s, s / 3);
 }
 
 /**
