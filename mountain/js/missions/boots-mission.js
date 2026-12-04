@@ -142,100 +142,115 @@ export class BootsMission extends HikeScene {
     const t = this.time;
     const box = this.visible();
     drawGroundFromAbove(c, box, t);
-    // the boot, seen from above: the shadow, the rubber sole with its lugs
+    // the boot, seen from above, whole: the heel and the opening of the
+    // shaft at the top, the laced instep in the middle, the wide round toe
+    // at the bottom. First the pull loop at the back of the collar.
+    fillRoundRect(c, BX - 18, -18, 36, 50, 10, '#2b2622');
+    fillRoundRect(c, BX - 9, -10, 18, 22, 6, '#6e8a5a');
+    // its shadow on the grass, and the rubber sole (wider than the upper) with lugs on its edge
     c.fillStyle = 'rgba(20,35,10,0.35)';
-    c.beginPath();
-    c.ellipse(BX + 16, 380, 206, 272, 0, 0, Math.PI * 2);
+    bootOutline(c, 16, 14, 12);
     c.fill();
     c.fillStyle = '#2b2622';
-    c.beginPath();
-    c.ellipse(BX, 360, 200, 270, 0, 0, Math.PI * 2);
+    bootOutline(c, 16);
     c.fill();
     c.fillStyle = '#4a423b';
-    for (let k = 0; k < 28; k++) {
-      const a = (k / 28) * Math.PI * 2;
-      c.beginPath();
-      c.ellipse(BX + Math.cos(a) * 188, 360 + Math.sin(a) * 258, 9, 6, a, 0, Math.PI * 2);
-      c.fill();
+    c.save();
+    bootOutline(c, 16);
+    c.clip();
+    for (let k = 0; k < 40; k++) {
+      const u = k / 40;
+      const y = 20 + u * 590;
+      for (const side of [-1, 1]) {
+        const x = BX + side * (halfWidthAt(y) + 9);
+        fillRoundRect(c, x - 7, y - 5, 14, 10, 3, '#4a423b');
+      }
     }
-    // the leather upper: brown, lit from the left, its seams stitched
-    const leather = c.createLinearGradient(BX - 190, 0, BX + 190, 0);
+    c.restore();
+    // the leather upper: brown, lit from the left
+    const leather = c.createLinearGradient(BX - 180, 0, BX + 180, 0);
     leather.addColorStop(0, '#b27a46');
     leather.addColorStop(0.5, '#8f5a2f');
     leather.addColorStop(1, '#5e3a1c');
     c.fillStyle = leather;
-    c.beginPath();
-    c.moveTo(BX - 170, 600);
-    c.quadraticCurveTo(BX - 190, 240, BX - 120, 70);
-    c.lineTo(BX + 120, 70);
-    c.quadraticCurveTo(BX + 190, 240, BX + 170, 600);
-    c.quadraticCurveTo(BX, 650, BX - 170, 600);
-    c.closePath();
+    bootOutline(c, 0);
     c.fill();
-    // the suede toe cap, darker, with its stitched edge (within the upper)
+    // the rubber toe cap round the front, with a lighter bumper ridge
     c.save();
-    c.beginPath();
-    c.moveTo(BX - 170, 600);
-    c.quadraticCurveTo(BX - 190, 240, BX - 120, 70);
-    c.lineTo(BX + 120, 70);
-    c.quadraticCurveTo(BX + 190, 240, BX + 170, 600);
-    c.quadraticCurveTo(BX, 650, BX - 170, 600);
+    bootOutline(c, 0);
     c.clip();
-    c.fillStyle = '#6e4526';
+    c.fillStyle = '#3a332d';
     c.beginPath();
-    c.moveTo(BX - 172, 560);
-    c.quadraticCurveTo(BX, 500, BX + 172, 560);
-    c.lineTo(BX + 168, 610);
-    c.quadraticCurveTo(BX, 640, BX - 168, 610);
+    c.moveTo(BX - 200, 560);
+    c.quadraticCurveTo(BX, 488, BX + 200, 560);
+    c.lineTo(BX + 200, 640);
+    c.lineTo(BX - 200, 640);
     c.closePath();
     c.fill();
+    c.strokeStyle = '#5a5049';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(BX - 200, 574);
+    c.quadraticCurveTo(BX, 506, BX + 200, 574);
+    c.stroke();
+    c.strokeStyle = 'rgba(0,0,0,0.35)';
+    c.lineWidth = 2;
+    for (let k = -4; k <= 4; k++) {
+      c.beginPath();
+      c.moveTo(BX + k * 30, 548 + Math.abs(k) * 6);
+      c.lineTo(BX + k * 34, 600);
+      c.stroke();
+    }
     c.restore();
+    // the stitched seams round the upper, and along the toe cap
     c.strokeStyle = 'rgba(255,230,190,0.55)';
     c.lineWidth = 2.5;
     c.setLineDash([7, 6]);
+    bootOutline(c, -12, 0, 0, 520);
+    c.stroke();
     c.beginPath();
-    c.moveTo(BX - 166, 552);
-    c.quadraticCurveTo(BX, 492, BX + 166, 552);
-    c.moveTo(BX - 156, 590);
-    c.quadraticCurveTo(BX - 176, 260, BX - 110, 90);
-    c.moveTo(BX + 156, 590);
-    c.quadraticCurveTo(BX + 176, 260, BX + 110, 90);
+    c.moveTo(BX - 168, 534);
+    c.quadraticCurveTo(BX, 470, BX + 168, 534);
     c.stroke();
     c.setLineDash([]);
-    // the padded tongue, lighter, with its own seams and a little badge
+    // the opening of the shaft: a padded red collar round the dark inside
+    c.fillStyle = '#b23a2a';
+    c.beginPath();
+    c.ellipse(BX, 92, 118, 62, 0, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = 'rgba(80,15,10,0.45)';
+    c.lineWidth = 2;
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
+      c.beginPath();
+      c.moveTo(BX + Math.cos(a) * 92, 92 + Math.sin(a) * 42);
+      c.lineTo(BX + Math.cos(a) * 116, 92 + Math.sin(a) * 60);
+      c.stroke();
+    }
+    c.fillStyle = '#d14a38';
+    c.beginPath();
+    c.ellipse(BX - 30, 50, 60, 10, -0.1, 0, Math.PI * 2);
+    c.fill();
+    const inside = c.createRadialGradient(BX, 100, 10, BX, 92, 92);
+    inside.addColorStop(0, '#120d0a');
+    inside.addColorStop(1, '#3a2a20');
+    c.fillStyle = inside;
+    c.beginPath();
+    c.ellipse(BX, 92, 90, 40, 0, 0, Math.PI * 2);
+    c.fill();
+    // the padded tongue, coming up out of the opening, with its own seams
     const tongue = c.createLinearGradient(BX - 55, 0, BX + 55, 0);
     tongue.addColorStop(0, '#c48a52');
     tongue.addColorStop(1, '#94602f');
-    fillRoundRect(c, BX - 55, 40, 110, 520, 40, /** @type {any} */ (tongue));
+    fillRoundRect(c, BX - 55, 70, 110, 440, 40, /** @type {any} */ (tongue));
     c.strokeStyle = 'rgba(80,45,15,0.35)';
     c.lineWidth = 2;
-    for (let y = 120; y < 540; y += 26) {
+    for (let y = 110; y < 500; y += 26) {
       c.beginPath();
       c.moveTo(BX - 44, y);
       c.quadraticCurveTo(BX, y + 6, BX + 44, y);
       c.stroke();
     }
-    // the padded red collar at the top, quilted
-    fillRoundRect(c, BX - 135, 50, 270, 46, 20, '#b23a2a');
-    fillRoundRect(c, BX - 135, 50, 270, 16, 12, '#d14a38');
-    c.strokeStyle = 'rgba(80,15,10,0.4)';
-    c.lineWidth = 2;
-    for (let x = BX - 110; x <= BX + 110; x += 36) {
-      c.beginPath();
-      c.moveTo(x, 54);
-      c.lineTo(x, 92);
-      c.stroke();
-    }
-    fillRoundRect(c, BX - 26, 18, 52, 40, 8, '#2f5a46');
-    c.fillStyle = '#ffffff';
-    c.beginPath();
-    c.moveTo(BX - 14, 48);
-    c.lineTo(BX - 2, 28);
-    c.lineTo(BX + 4, 38);
-    c.lineTo(BX + 8, 32);
-    c.lineTo(BX + 16, 48);
-    c.closePath();
-    c.fill();
     // the eyelets
     for (let row = 0; row < this.rows; row++) {
       for (let side = 0; side < 2; side++) {
@@ -378,4 +393,47 @@ function drawGroundFromAbove(c, box, t) {
     if (k % 4 === 0) drawFlowerClump(c, x + sway, y, 18, toneOf(k));
     else drawTuft(c, x, y, 14, sway);
   }
+}
+
+/**
+ * The half width of the boot's upper at a height: narrow at the heel,
+ * widest across the toes.
+ * @param {number} y
+ */
+function halfWidthAt(y) {
+  // (the heel round, a slight waist under the ankle, the widest across the toes, then the round toe)
+  if (y < 100) return 140 * Math.sqrt(Math.max(0, 1 - ((100 - y) / 86) ** 2));
+  if (y < 250) return 140 - 10 * Math.sin(((y - 100) / 150) * Math.PI / 2);
+  if (y < 470) return 130 + 50 * (1 - Math.cos(((y - 250) / 220) * Math.PI)) / 2;
+  return 180 * Math.sqrt(Math.max(0, 1 - ((y - 470) / 136) ** 2));
+}
+
+/**
+ * The outline of the boot's upper seen from above (a path, not filled),
+ * grown by d all round, moved by (ox, oy); up to the height `to` only if
+ * given (an open line for the seams).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} d
+ * @param {number} [ox]
+ * @param {number} [oy]
+ * @param {number} [to]
+ */
+function bootOutline(c, d, ox = 0, oy = 0, to) {
+  const top = 14 - d;
+  const end = to ?? 606 + d;
+  c.beginPath();
+  const pts = [];
+  // (the outline grown by d is the upper's, stretched to its own length, so its ends stay round)
+  const stretch = 592 / (606 + d - top);
+  for (let y = top; y <= end; y += 4) {
+    const hw = halfWidthAt(14 + (y - top) * stretch);
+    pts.push([y, hw > 0 ? hw + d * Math.min(1, hw / 60) : 0]);
+  }
+  if (to === undefined) pts.push([end, 0]);
+  // the heel: a round end
+  c.moveTo(BX + ox, top + oy);
+  for (const [y, hw] of pts) c.lineTo(BX + ox + hw, y + oy);
+  if (to !== undefined) c.moveTo(BX + ox - pts[pts.length - 1][1], end + oy);
+  for (let k = pts.length - 1; k >= 0; k--) c.lineTo(BX + ox - pts[k][1], pts[k][0] + oy);
+  if (to === undefined) c.closePath();
 }
