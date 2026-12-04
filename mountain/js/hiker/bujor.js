@@ -341,7 +341,9 @@ export class Bujor {
   }
 
   /**
-   * The husky's tail, curled up over the back, its pale underside showing.
+   * The husky's tail, curled up over the back, its pale underside showing:
+   * it grows out of the croup (its root inside the body) and its tip comes
+   * down to lie on the back, so it never floats over the dog.
    * @private
    * @param {CanvasRenderingContext2D} c
    * @param {number} hip
@@ -355,14 +357,19 @@ export class Bujor {
     c.rotate(wag);
     c.lineCap = 'round';
     c.strokeStyle = col.coat;
-    c.lineWidth = 30;
+    c.lineWidth = 28;
     c.beginPath();
-    c.arc(0, -26, 30, Math.PI * 0.75, Math.PI * 2.15);
+    c.moveTo(-2, 26);
+    c.bezierCurveTo(-30, -4, -24, -58, 10, -58);
+    c.bezierCurveTo(42, -58, 48, -22, 24, 2);
     c.stroke();
+    // the pale fur on the inside of the curl
     c.strokeStyle = col.pale;
-    c.lineWidth = 12;
+    c.lineWidth = 10;
     c.beginPath();
-    c.arc(0, -26, 22, Math.PI * 0.95, Math.PI * 1.9);
+    c.moveTo(-10, -10);
+    c.bezierCurveTo(-12, -40, 0, -46, 10, -46);
+    c.bezierCurveTo(30, -46, 34, -24, 22, -10);
     c.stroke();
     c.restore();
   }
