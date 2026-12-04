@@ -140,13 +140,8 @@ export class SheepfoldMission extends TrailStopsMission {
     const spec = spot.data.spec;
     const t = this.time + spot.index;
     const alert = spot.data.alert;
-    // the flock: on the trail itself when it blocks the way, else above it
-    const across = spec.kind === 'flock' && !spot.data.calm;
-    for (const [dx, dy, size, flip] of FLOCK) {
-      const sx = x + 120 + /** @type {number} */ (dx);
-      const gy = this.groundY(sx) + (across ? /** @type {number} */ (dy) * 0.3 + 6 : /** @type {number} */ (dy));
-      drawSheep(c, sx, gy, /** @type {number} */ (size), { flip: /** @type {boolean} */ (flip), t: t + /** @type {number} */ (dx) });
-    }
+    // the sheep grazing behind the trail (those in front of it are drawn over Bubu: drawSpot)
+    this.drawFlock(c, spot, x, false);
     if (spec.kind === 'lamb') {
       // the lamb, close to the trail, then going back to its mother
       const lx = x + (spot.data.calm ? 160 + Math.min(100, spot.t * 60) : 60);
@@ -166,6 +161,45 @@ export class SheepfoldMission extends TrailStopsMission {
       c.scale(SHEPHERD, SHEPHERD);
       drawShepherd(c, 0, 0, spot.data.calm ? 1 : 0, t);
       c.restore();
+    }
+  }
+
+  /**
+   * The sheep in front of the trail, over Bubu as she walks past them.
+   * @param {CanvasRenderingContext2D} c
+   * @param {import('./kit/trail-stops.js').Spot} spot
+   * @param {number} x
+   */
+  drawSpot(c, spot, x) {
+    this.drawFlock(c, spot, x, true);
+  }
+
+  /**
+   * The flock, behind the trail or in front of it. When it is across the
+   * trail, all the sheep stand on it, in Bubu's way; once she has chosen to
+   * wait and go round, they walk off it in a second and a half, to the grass
+   * on both sides, and she goes on between them.
+   * @private
+   * @param {CanvasRenderingContext2D} c
+   * @param {import('./kit/trail-stops.js').Spot} spot
+   * @param {number} x
+   * @param {boolean} front  the sheep in front of the trail (else those behind it)
+   */
+  drawFlock(c, spot, x, front) {
+    const t = this.time + spot.index;
+    const across = spot.data.spec.kind === 'flock';
+    const u = !across ? 1 : spot.data.calm ? Math.min(1, spot.t / 1.5) : 0;
+    const e = u * u * (3 - 2 * u);
+    for (const [dx, dy, size, flip] of FLOCK) {
+      if ((/** @type {number} */ (dy) > 0) !== front) continue;
+      const sx = x + 120 + /** @type {number} */ (dx);
+      const onTrail = /** @type {number} */ (dy) * 0.3 + 6;
+      // (going round the flock, Bubu keeps her distance: the sheep in front move well away from the trail)
+      const aside = /** @type {number} */ (dy) + (across && front ? 46 : 0);
+      const gy = this.groundY(sx) + onTrail + (aside - onTrail) * e;
+      // (walking while they move off the trail)
+      const walk = u > 0 && u < 1 ? 3 : 1;
+      drawSheep(c, sx, gy, /** @type {number} */ (size), { flip: /** @type {boolean} */ (flip), t: t * walk + /** @type {number} */ (dx) });
     }
   }
 
