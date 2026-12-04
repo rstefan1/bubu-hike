@@ -36,7 +36,7 @@ export const RETEZAT_ROUTE = {
 
   segments: [
     // up the Pelegii valley: out of the spruce forest into the dwarf pine
-    { duration: 22, biomes: [[0, 'forest'], [0.45, 'jneapan']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 20, biomes: [[0, 'forest'], [0.5, 'jneapan']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // into the cirque of Bucura, granite boulders everywhere
     { duration: 26, biomes: [[0, 'jneapan'], [0.4, 'cirque']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // along the lake shores, in the golden evening

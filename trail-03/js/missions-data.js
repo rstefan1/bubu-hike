@@ -10,11 +10,13 @@
 export const RETEZAT_MISSIONS = {
   travel: [
     {
-      segment: 0, from: 0.08, to: 0.92, type: 'vegetation',
+      segment: 0, from: 0.05, to: 0.97, type: 'vegetation',
       config: {
         id: 'retezat-etajele',
         title: 'Etajele de vegetație',
-        text: 'Pe munte, plantele cresc pe etaje, ca într-un bloc: fiecare la înălțimea unde îi e bine. Pe panoul parcului, spune ce crește la fiecare etaj, de jos în sus.',
+        text: 'Pe munte, plantele cresc pe etaje, ca într-un bloc: fiecare la înălțimea unde îi e bine. Pe drum sunt patru panouri ale parcului. La fiecare, uită-te în jur și spune ce crește la etajul care strălucește.',
+        // (two boards in the forest, two among the dwarf pines: see the biomes of the segment)
+        at: [0.2, 0.4, 0.64, 0.84],
         fact: 'Cu cât urci, cu atât e mai frig. De aceea fagii lasă locul molizilor, apoi jnepenilor, niște pini mici și târâtori. Sus de tot cresc doar iarbă și flori.',
       },
     },

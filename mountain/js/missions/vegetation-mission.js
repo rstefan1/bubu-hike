@@ -1,11 +1,15 @@
 /**
  * @file Travel mission "Etajele de vegetație" (Poiana Pelegii → Lacul
  * Lia): the trail climbs out of the spruce forest into the dwarf pines,
- * and by it stands an information board of the park: a mountain cut in
- * half, with four empty bands from its foot to its top. One band glows at
- * a time, from the bottom up, with its altitude; the child names what
- * grows there with the buttons (beech, spruce, dwarf pine, alpine meadow)
- * and the band fills with it.
+ * and the mission goes along with it: four small boards of the park stand
+ * by the trail, each with the mountain cut in half and four bands from its
+ * foot to its top. At each board one band glows, with its altitude, and
+ * the child names what grows there with the buttons (beech, spruce, dwarf
+ * pine, alpine meadow); the band fills with it. The boards stand where the
+ * landscape matches: the first two in the forest (the beeches down in the
+ * valley below, the spruces all around), the last two among the dwarf
+ * pines (the dwarf pines all around, the alpine meadows up on the crests).
+ * The places are in the mission's data (`at`), matching the hike's biomes.
  *
  * A wrong answer is a gentle mistake, with a hint (the higher, the colder:
  * the trees get smaller, then stop).
@@ -17,17 +21,17 @@ import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { TrailStopsMission } from './kit/trail-stops.js';
 
-/** The bands, from the foot up: what grows there, its altitude, a hint. */
+/** The bands, from the foot up: what grows there, its altitude, a hint, and where to look from the trail. */
 const BANDS = [
-  { id: 'beech', alt: 'până la 1300 m', hint: 'Jos, unde e mai cald, cresc copaci cu frunze late, care toamna se îngălbenesc.' },
-  { id: 'spruce', alt: '1300 – 1800 m', hint: 'Mai sus cresc brazi înalți, cu ace, verzi și iarna.' },
-  { id: 'pine', alt: '1800 – 2200 m', hint: 'Mai sus, unde bate vântul, copacii cresc mici și târâți pe pământ.' },
-  { id: 'meadow', alt: 'peste 2200 m', hint: 'Sus de tot nu mai cresc copaci: doar iarbă și flori mici.' },
+  { id: 'beech', alt: 'până la 1300 m', hint: 'Jos, unde e mai cald, cresc copaci cu frunze late, care toamna se îngălbenesc.', ask: 'Ce crește jos, în vale?' },
+  { id: 'spruce', alt: '1300 – 1800 m', hint: 'Uită-te în jur: copaci înalți, cu ace, verzi și iarna.', ask: 'Ce crește aici, în jurul nostru?' },
+  { id: 'pine', alt: '1800 – 2200 m', hint: 'Uită-te în jur: unde bate vântul, copacii cresc mici și târâți pe pământ.', ask: 'Ce crește aici, acum?' },
+  { id: 'meadow', alt: 'peste 2200 m', hint: 'Sus de tot nu mai cresc copaci: doar iarbă și flori mici.', ask: 'Ce crește sus, pe creste?' },
 ];
 const LABELS = ['Fag', 'Molid', 'Jneapăn', 'Pajiște alpină'];
 const IDS = ['beech', 'spruce', 'pine', 'meadow'];
-/** The board, from the spot: its box (above the ground). */
-const BOARD = { dx: -150, w: 420, h: 240, lift: 20 };
+/** A board, from its spot: its box (above the ground). */
+const BOARD = { dx: -60, w: 380, h: 220, lift: 20 };
 
 export class VegetationMission extends TrailStopsMission {
   /**
@@ -35,7 +39,7 @@ export class VegetationMission extends TrailStopsMission {
    * @param {import('../../../shared/js/missions/mission.js').MissionConfig} config
    */
   constructor(ctx, config) {
-    super(ctx, config, { count: 1, ahead: 230, closeUp: { left: -280, right: 290, top: -400, bottom: 120 } });
+    super(ctx, config, { count: BANDS.length, ahead: 230, minSpacing: 1800, closeUp: { left: -280, right: 330, top: -400, bottom: 120 } });
     this.icon = '🌲';
     this.band = 0;
     this.misses = 0;
@@ -58,7 +62,7 @@ export class VegetationMission extends TrailStopsMission {
    * @param {number} i
    */
   answer(spot, i) {
-    if (spot.state !== 'here' || this.band >= BANDS.length) return;
+    if (spot.state !== 'here' || this.band !== spot.index) return;
     const b = BANDS[this.band];
     if (IDS[i] !== b.id) {
       this.mistakes += 1;
@@ -73,10 +77,9 @@ export class VegetationMission extends TrailStopsMission {
     this.fillT = 0;
     this.sound('collect');
     this.counter();
-    if (this.band >= BANDS.length) {
-      this.choices = null;
-      this.done(spot);
-    }
+    this.choices = null;
+    this.done(spot);
+    if (this.band < BANDS.length) this.ctx.hud.announce('Corect!', 'Mergem mai departe și urcăm: vezi cum se schimbă plantele.', 'Etajele de vegetație', 2.6);
   }
 
   /** @param {number} dt */
@@ -92,15 +95,36 @@ export class VegetationMission extends TrailStopsMission {
   }
 
   /**
-   * The information board with the mountain cut in half.
+   * Where a board stands: by its spot; on a narrow screen, while the hiker
+   * stands by it, moved left so all of it is seen.
+   * @private
+   * @param {import('./kit/trail-stops.js').Spot} spot
+   * @param {number} x
+   */
+  boardLeft(spot, x) {
+    if (spot.state !== 'here') return x + BOARD.dx;
+    return Math.min(x + BOARD.dx, this.visibleX().right - BOARD.w - 8);
+  }
+
+  /** @param {CanvasRenderingContext2D} c */
+  drawOver(c) {
+    const s = this.current;
+    if (!s || s.state !== 'here' || this.band !== s.index) return;
+    const x = this.screenX(s.at);
+    const left = this.boardLeft(s, x);
+    this.note(c, left + BOARD.w / 2, this.groundY(left + BOARD.w / 2) - BOARD.lift - BOARD.h - 10, BANDS[s.index].ask);
+  }
+
+  /**
+   * A board of the park with the mountain cut in half; the band of this
+   * board glows while the hiker stands by it.
    * @param {CanvasRenderingContext2D} c
    * @param {import('./kit/trail-stops.js').Spot} spot
    * @param {number} x
    * @param {number} y
    */
   drawSpot(c, spot, x, y) {
-    // on a narrow screen the board moves left, so all of it is seen
-    const left = Math.min(x + BOARD.dx, this.visibleX().right - BOARD.w - 8);
+    const left = this.boardLeft(spot, x);
     const bottom = this.groundY(left + BOARD.w / 2) - BOARD.lift;
     const top = bottom - BOARD.h;
     for (const px of [left + 30, left + BOARD.w - 44]) {
@@ -134,7 +158,7 @@ export class VegetationMission extends TrailStopsMission {
       const w0 = half * (1 - (i * bandH) / (foot - peak));
       const w1 = half * (1 - ((i + 1) * bandH) / (foot - peak));
       const named = i < this.band;
-      const now = i === this.band && spot.state === 'here';
+      const now = i === spot.index && spot.state === 'here';
       c.fillStyle = named ? ['#b5d98a', '#7fae63', '#9cbf7a', '#d7e8b8'][i] : ['#c3c9cf', '#b9bfc6', '#afb6bd', '#a6adb4'][i];
       c.beginPath();
       c.moveTo(mx - w0, y0);
