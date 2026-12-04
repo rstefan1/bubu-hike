@@ -1,10 +1,12 @@
 /**
  * @file Stop mission "Oglinda lacului" (Lacul Mândra): the lake is so
  * still that the mountain above it shows again in the water, upside down.
- * But the reflection has gaps: four of its points are missing. Over the
- * mountain and the water lies a faint grid of dots; the child completes
- * the reflection by touching, in each column with a gap, the dot as far
- * below the shore as the mountain's point is above it.
+ * But the reflection has gaps: four of its points are missing, so the
+ * mirrored mountain has deep notches. One gap at a time is marked in
+ * yellow: in its column the dots are numbered, from the shore up to the
+ * mountain's point (yellow) and from the shore down into the water; the
+ * child touches the dot in the water with the same number, as far below
+ * the shore as the point is above it, and the notch fills in.
  *
  * A dot at another depth is a gentle mistake: it flashes red and the gap
  * stays, with a hint to count the dots above.
@@ -43,8 +45,22 @@ export class ReflectionMission extends HikeScene {
   }
 
   begin() {
-    this.say('Completează oglinda: atinge punctul din apă la fel de jos cât e muntele de sus.');
+    this.say('În apă, oglinda muntelui are goluri. La golul galben, numără punctele de la mal până la vârful galben, apoi atinge în apă punctul cu același număr.');
     this.ctx.hud.setCounter('🪞', 0, MISSING.length);
+  }
+
+  /** The gap to fill now (the first one left), or undefined. */
+  get gap() {
+    return MISSING.find(col => !this.placed.has(col));
+  }
+
+  /**
+   * How high a point of the mountain (dir 1) or of its reflection (dir −1)
+   * is: a gap not filled yet is a notch down to the shore.
+   * @param {number} i @param {number} dir
+   */
+  h(i, dir) {
+    return dir < 0 && MISSING.includes(i) && !this.placed.has(i) ? 0 : HEIGHTS[i];
   }
 
   /** A reflected point. @param {number} i */
@@ -57,7 +73,7 @@ export class ReflectionMission extends HikeScene {
     if (this.doneT >= 0) return;
     const r = 26 + this.px(10);
     for (const col of MISSING) {
-      if (this.placed.has(col) || Math.abs(p.x - COL(col)) > r) continue;
+      if (col !== this.gap || Math.abs(p.x - COL(col)) > r) continue;
       const row = Math.round((p.y - SHORE) / UNIT);
       if (row < 0 || row > 6 || Math.abs(p.y - (SHORE + row * UNIT)) > r) continue;
       if (row === HEIGHTS[col]) {
@@ -65,12 +81,12 @@ export class ReflectionMission extends HikeScene {
         this.sound('sparkle');
         this.ctx.hud.setCounter('🪞', this.placed.size, MISSING.length);
         if (this.placed.size === MISSING.length) this.finish();
-        else this.sayAgain('Exact! Mai sunt goluri în oglindă.');
+        else this.sayAgain('Exact! Acum golul următor, tot cu galben: numără și atinge punctul din apă.');
       } else {
         this.mistakes += 1;
         this.wrong = { col, row, t: 0 };
         this.oops();
-        this.sayAgain(`Numără punctele de la mal până la vârf: sunt ${HEIGHTS[col]}. În apă, tot atâtea în jos.`);
+        this.sayAgain(`Vârful galben e la punctul ${HEIGHTS[col]} deasupra malului. În apă, atinge tot punctul ${HEIGHTS[col]}, numărând în jos.`);
       }
       return;
     }
@@ -130,7 +146,7 @@ export class ReflectionMission extends HikeScene {
     c.clip();
     c.translate(0, SHORE * 2);
     c.scale(1, -1);
-    c.globalAlpha = 0.25;
+    c.globalAlpha = 0.12;
     drawCrest(c, L, R, SHORE - 20, 150, { seed: 9, snow: true, step: 170, lit: '#c6d2df', shade: '#a2b1c4' });
     c.restore();
     // forests on both shores, beyond the mountain, and their reflection
@@ -152,10 +168,9 @@ export class ReflectionMission extends HikeScene {
     // the mountain: rock in the sun and in shade, snow on the high points
     this.paintMountain(c, 1, HEIGHTS.map((_, i) => i));
     // the reflection: the points known, then the dashed gaps
-    const known = HEIGHTS.map((_, i) => i).filter(i => !MISSING.includes(i) || this.placed.has(i));
     c.save();
-    c.globalAlpha = this.doneT >= 0 ? Math.min(0.85, 0.55 + this.doneT) : 0.55;
-    this.paintMountain(c, -1, known);
+    c.globalAlpha = this.doneT >= 0 ? Math.min(0.9, 0.75 + this.doneT) : 0.75;
+    this.paintMountain(c, -1, HEIGHTS.map((_, i) => i));
     c.restore();
     // the water's surface over the reflection: soft bands of light moving
     c.strokeStyle = 'rgba(255,255,255,0.18)';
@@ -196,28 +211,36 @@ export class ReflectionMission extends HikeScene {
         fillCircle(c, COL(i), SHORE + row * UNIT, 4);
       }
     }
-    // the columns with gaps: their dots bigger, to be touched
-    for (const col of MISSING) {
-      if (this.placed.has(col)) continue;
-      c.strokeStyle = `rgba(255,207,63,${0.5 + 0.3 * Math.sin(this.time * 5)})`;
-      c.lineWidth = 3;
-      c.setLineDash([8, 8]);
-      c.beginPath();
-      c.moveTo(COL(col), SHORE + 8);
-      c.lineTo(COL(col), SHORE + 6 * UNIT);
-      c.stroke();
-      c.setLineDash([]);
-      for (let row = 1; row <= 6; row++) {
-        // the dots above, clearer here, to count the mountain's height
-        c.fillStyle = 'rgba(255,255,255,0.8)';
-        if (row <= HEIGHTS[col]) fillCircle(c, COL(col), SHORE - row * UNIT, 6);
-        const w = this.wrong && this.wrong.col === col && this.wrong.row === row && this.wrong.t < 0.8;
-        c.fillStyle = w ? '#e53935' : '#ffffff';
-        fillCircle(c, COL(col), SHORE + row * UNIT, Math.max(9, this.px(5)));
+    // the gap to fill now: a yellow band down its column, its dots numbered
+    // from the shore up to the mountain's point and from the shore down
+    const col = this.gap;
+    if (col === undefined) return;
+    const x = COL(col);
+    const pulse = 0.5 + 0.5 * Math.sin(this.time * 5);
+    c.fillStyle = `rgba(255,214,90,${(0.16 + 0.1 * pulse).toFixed(3)})`;
+    c.fillRect(x - 34, SHORE - HEIGHTS[col] * UNIT - 34, 68, (HEIGHTS[col] + 6) * UNIT + 60);
+    c.strokeStyle = `rgba(255,207,63,${(0.6 + 0.4 * pulse).toFixed(3)})`;
+    c.lineWidth = 4;
+    c.strokeRect(x - 34, SHORE - HEIGHTS[col] * UNIT - 34, 68, (HEIGHTS[col] + 6) * UNIT + 60);
+    const rad = Math.max(15, this.px(12));
+    c.font = `800 ${Math.round(rad * 1.25)}px "Baloo 2", system-ui, sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    for (let row = 1; row <= 6; row++) {
+      // above: up to the point of the mountain (yellow)
+      if (row <= HEIGHTS[col]) {
+        const top = row === HEIGHTS[col];
+        c.fillStyle = top ? '#ffcf3f' : 'rgba(255,255,255,0.92)';
+        fillCircle(c, x, SHORE - row * UNIT, rad);
+        c.fillStyle = '#1f3a24';
+        c.fillText(String(row), x, SHORE - row * UNIT + rad * 0.08);
       }
-      // the mountain's point above, marked, so it can be counted
-      c.fillStyle = '#ffcf3f';
-      fillCircle(c, COL(col), SHORE - HEIGHTS[col] * UNIT, 8);
+      // below, in the water: the dots to touch
+      const w = this.wrong && this.wrong.col === col && this.wrong.row === row && this.wrong.t < 0.8;
+      c.fillStyle = w ? '#e53935' : '#ffffff';
+      fillCircle(c, x, SHORE + row * UNIT, rad);
+      c.fillStyle = w ? '#ffffff' : '#1f3a24';
+      c.fillText(String(row), x, SHORE + row * UNIT + rad * 0.08);
     }
   }
 
@@ -232,15 +255,15 @@ export class ReflectionMission extends HikeScene {
    */
   paintMountain(c, dir, cols) {
     const g = c.createLinearGradient(0, SHORE - dir * 6 * UNIT, 0, SHORE);
-    g.addColorStop(0, dir > 0 ? '#8e9a8a' : '#6f8aa0');
-    g.addColorStop(1, dir > 0 ? '#5f7458' : '#4f6f88');
+    g.addColorStop(0, dir > 0 ? '#8e9a8a' : '#8fa79c');
+    g.addColorStop(1, dir > 0 ? '#5f7458' : '#5c7d66');
     c.fillStyle = g;
     this.profile(c, dir, cols);
     c.fill();
     c.save();
     this.profile(c, dir, cols);
     c.clip();
-    const pts = [[COL(0) - 90, SHORE], ...cols.map(i => [COL(i), SHORE - dir * HEIGHTS[i] * UNIT]), [COL(HEIGHTS.length - 1) + 90, SHORE]];
+    const pts = [[COL(0) - 90, SHORE], ...cols.map(i => [COL(i), SHORE - dir * this.h(i, dir) * UNIT]), [COL(HEIGHTS.length - 1) + 90, SHORE]];
     for (let k = 0; k < pts.length - 1; k++) {
       const [x0, y0] = pts[k];
       const [x1, y1] = pts[k + 1];
@@ -261,9 +284,9 @@ export class ReflectionMission extends HikeScene {
     // snow on the highest points
     c.fillStyle = dir > 0 ? '#f6f9fc' : 'rgba(220,235,245,0.8)';
     for (const i of [2, 5]) {
-      if (!cols.includes(i)) continue;
+      if (!cols.includes(i) || !this.h(i, dir)) continue;
       const x = COL(i);
-      const y = SHORE - dir * HEIGHTS[i] * UNIT;
+      const y = SHORE - dir * this.h(i, dir) * UNIT;
       c.beginPath();
       c.moveTo(x - 26, y + dir * 24);
       c.lineTo(x - 12, y + dir * 16);
@@ -286,7 +309,7 @@ export class ReflectionMission extends HikeScene {
   profile(c, dir, cols) {
     c.beginPath();
     c.moveTo(COL(0) - 90, SHORE);
-    for (const i of cols) c.lineTo(COL(i), SHORE - dir * HEIGHTS[i] * UNIT);
+    for (const i of cols) c.lineTo(COL(i), SHORE - dir * this.h(i, dir) * UNIT);
     c.lineTo(COL(HEIGHTS.length - 1) + 90, SHORE);
     c.closePath();
   }
