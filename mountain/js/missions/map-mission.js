@@ -405,6 +405,9 @@ function drawMug(c, x, y, r, t) {
   c.lineCap = 'round';
   for (let k = 0; k < 3; k++) {
     const u = (t * 0.35 + k / 3) % 1;
+    // save/restore, not *= then /=: the division can round to just above 1,
+    // which the canvas ignores, leaving everything drawn after (the map) faded
+    c.save();
     c.globalAlpha *= 1 - u;
     c.beginPath();
     const sx = x + (k - 1) * r * 0.3;
@@ -412,7 +415,7 @@ function drawMug(c, x, y, r, t) {
     c.moveTo(sx, sy);
     c.quadraticCurveTo(sx + r * 0.3 * Math.sin(t * 2 + k), sy - r * 0.4, sx, sy - r * 0.8);
     c.stroke();
-    c.globalAlpha /= 1 - u;
+    c.restore();
   }
 }
 
