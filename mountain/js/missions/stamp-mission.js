@@ -1,16 +1,19 @@
 /**
  * @file Stop mission "Ștampila potrivită" (Cabana Groapa Seacă): at the end
  * of the day, the hut's counter holds six rubber stamps, one for every
- * place of the Parâng hike, each with its drawing, name and altitude. The
- * hut keeper gives three clues, one after another; after each the child
- * puts away (touches) the stamps that do not fit it. The one left is the
- * hut's own stamp, and a last touch presses it into Bubu's hiking carnet.
+ * place of the Parâng hike, each with its drawing, name, kind of place
+ * (peak, lake, hut, chairlift) and altitude. The hut keeper gives three
+ * clues, one after another, each saying exactly what to look at; after
+ * each the child puts away (touches) the stamps that do not fit it. The
+ * one left is the hut's own stamp, and a last touch presses it into
+ * Bubu's hiking carnet.
  *
- *   1. "It is not a summit."                      → the three peaks go;
- *   2. "It is lower than 2000 m."                 → the lake goes;
- *   3. "A road climbing to 2145 m passes by it."  → the chairlift goes.
+ *   1. "It is not a peak: put away the stamps marked Vârf."   → the three peaks go;
+ *   2. "It is lower than 2000 m: put away the higher one."     → the lake goes;
+ *   3. "You sleep in a house: put away the one without one."  → the chairlift goes.
  *
- * Putting away a stamp that fits the clue is a gentle mistake; it stays.
+ * Putting away a stamp that fits the clue is a gentle mistake; it stays,
+ * and the stamps to put away are ringed in yellow.
  *
  * Configuration (besides id/title/text): fact.
  */
@@ -27,23 +30,24 @@ const H = 640;
 /**
  * @typedef {object} Stamp
  * @property {string} name
+ * @property {string} kind  what kind of place it is (written on its label)
  * @property {number} alt
  * @property {'chairlift' | 'peak' | 'chamois' | 'flag' | 'lake' | 'hut'} draw
  * @property {number} out  the clue that puts it away (index), or −1 for the right one
  */
 /** @type {Stamp[]} */
 const STAMPS = [
-  { name: 'Telescaun', alt: 1685, draw: 'chairlift', out: 2 },
-  { name: 'Parângul Mic', alt: 2074, draw: 'peak', out: 0 },
-  { name: 'Lacul Mândra', alt: 2148, draw: 'lake', out: 1 },
-  { name: 'Groapa Seacă', alt: 1600, draw: 'hut', out: -1 },
-  { name: 'Cârja', alt: 2405, draw: 'chamois', out: 0 },
-  { name: 'Parângu Mare', alt: 2519, draw: 'flag', out: 0 },
+  { name: 'Telescaunul', kind: 'Telescaun', alt: 1685, draw: 'chairlift', out: 2 },
+  { name: 'Parângul Mic', kind: 'Vârf', alt: 2074, draw: 'peak', out: 0 },
+  { name: 'Lacul Mândra', kind: 'Lac', alt: 2148, draw: 'lake', out: 1 },
+  { name: 'Groapa Seacă', kind: 'Cabană', alt: 1600, draw: 'hut', out: -1 },
+  { name: 'Cârja', kind: 'Vârf', alt: 2405, draw: 'chamois', out: 0 },
+  { name: 'Parângu Mare', kind: 'Vârf', alt: 2519, draw: 'flag', out: 0 },
 ];
 const CLUES = [
-  'Ștampila cabanei nu e a unui vârf de munte. Pune deoparte vârfurile!',
-  'Cabana e mai jos de 2000 de metri. Ce ștampilă nu se potrivește?',
-  'Pe lângă cabană trece un drum care urcă până la 2145 m. Care ștampilă pleacă acum?',
+  'Indiciul 1: ștampila cabanei nu e a unui vârf de munte. Pune deoparte toate ștampilele pe care scrie „Vârf”: sunt trei.',
+  'Indiciul 2: cabana e mai jos de 2000 de metri. Uită-te la numerele de pe ștampile și pune deoparte ștampila care e mai sus de 2000 m.',
+  'Indiciul 3: la cabană dormi peste noapte, într-o casă de munte. Pune deoparte ștampila care nu are o casă desenată pe ea.',
 ];
 /** A stamp's place on the counter. @param {number} i */
 const slot = i => ({ x: 120 + (i % 3) * 175, y: i < 3 ? 210 : 440 });
@@ -67,6 +71,8 @@ export class StampMission extends HikeScene {
     this.wrong = null;
     /** The pressing of the last stamp, 0..1, and how long since it started. */
     this.press = -1;
+    /** The clue after which a mistake was made (its stamps are then ringed), or −1. */
+    this.hint = -1;
   }
 
   begin() {
@@ -92,8 +98,9 @@ export class StampMission extends HikeScene {
     if (STAMPS[i].out !== this.clue) {
       this.mistakes += 1;
       this.wrong = { i, t: 0 };
+      this.hint = this.clue;
       this.oops();
-      this.sayAgain(`Ștampila „${STAMPS[i].name}” se potrivește cu indiciul: las-o pe tejghea.`);
+      this.sayAgain(`Ștampila „${STAMPS[i].name}” se potrivește cu indiciul: las-o pe tejghea. Ți-am arătat cu galben ce pui deoparte. ${CLUES[this.clue]}`);
       return;
     }
     this.away[i] = this.time;
@@ -232,7 +239,8 @@ export class StampMission extends HikeScene {
       }
       const shake = this.wrong && this.wrong.i === i && this.wrong.t < 0.45 ? Math.sin(this.wrong.t * 40) * 6 : 0;
       drawStamp(c, st, x + shake, y, this);
-      if (this.clue >= CLUES.length && st.out === -1 && this.press < 0) {
+      const hinted = this.hint === this.clue && st.out === this.clue;
+      if (hinted || (this.clue >= CLUES.length && st.out === -1 && this.press < 0)) {
         c.strokeStyle = `rgba(255,207,63,${0.55 + 0.45 * Math.sin(this.time * 6)})`;
         c.lineWidth = 6;
         c.beginPath();
@@ -294,7 +302,7 @@ function drawStamp(c, st, x, y, m) {
   c.fillText(st.name, x, y + 80, 150);
   c.font = `600 ${Math.max(20, m.px(10))}px "Baloo 2", system-ui, sans-serif`;
   c.fillStyle = '#4a4a4a';
-  c.fillText(`${st.alt} m`, x, y + 104);
+  c.fillText(`${st.kind} · ${st.alt} m`, x, y + 104, 150);
 }
 
 /**
