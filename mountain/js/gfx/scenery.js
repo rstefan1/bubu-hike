@@ -221,11 +221,16 @@ export function drawCrest(c, L, R, base, height, o = {}) {
     const [x0, y0] = pts[k];
     const [sx, sy] = saddle(k - 1);
     const r = frac(Math.sin((k + seed * 7) * 78.233) * 12345.678);
+    // (its two edges go on down past the foot, as they slope, so no level
+    // edge shows where the crest comes out under a nearer layer)
+    const deep = base + 1200;
+    const ex = x0 + step * (0.05 + r * 0.2);
+    const lx = sx - step * 0.1;
     c.beginPath();
     c.moveTo(x0, y0);
     c.lineTo(sx, sy);
-    c.lineTo(sx - step * 0.1, base + 10);
-    c.lineTo(x0 + step * (0.05 + r * 0.2), base + 10);
+    c.lineTo(sx + (lx - sx) * (deep - sy) / Math.max(1, base + 10 - sy), deep);
+    c.lineTo(x0 + (ex - x0) * (deep - y0) / Math.max(1, base + 10 - y0), deep);
     c.closePath();
     c.fill();
     // a gully down the lit face
