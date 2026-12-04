@@ -21,6 +21,7 @@ import { CaveMemoryMission } from '../../mountain/js/missions/cave-memory-missio
 import { DropPathMission } from '../../mountain/js/missions/drop-path-mission.js';
 import { MapMission } from '../../mountain/js/missions/map-mission.js';
 import { CompassMission } from '../../mountain/js/missions/compass-mission.js';
+import { TrekkingPolesMission } from '../../mountain/js/missions/trekking-poles-mission.js';
 import { ChildChoice } from '../../mountain/js/ui/child-choice.js';
 import { APUSENI_BIOMES } from '../../mountain/js/world/biomes/apuseni.js';
 import { APUSENI_CHAPTERS } from './chapters-data.js';
@@ -53,6 +54,7 @@ const { bubuLoaded } = startHike({
     storm: StormMission,
     sunbeam: SunbeamMission,
     compass: CompassMission,
+    'trekking-poles': TrekkingPolesMission,
   },
   biomes: APUSENI_BIOMES,
   hiker,

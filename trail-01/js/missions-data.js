@@ -30,12 +30,25 @@ export const APUSENI_MISSIONS = {
       },
     },
     {
-      segment: 1, from: 0.05, to: 0.94, type: 'dolines',
+      // (in the forest, where the trail climbs and then goes down: the places match the slopes of the profile)
+      segment: 1, from: 0.05, to: 0.45, type: 'trekking-poles',
+      config: {
+        id: 'apuseni-bete',
+        title: 'Bețele de drumeție',
+        text: 'Bețele de drumeție te ajută să mergi pe pantă. Se fac mai lungi sau mai scurte, ca o lunetă. Trage de mânerul bățului până când cotul face un unghi drept, ca litera L.',
+        at: [0.2, 0.38],
+        fact: 'La urcare scurtăm bețele, pentru că pământul din fața noastră e mai sus. La coborâre le lungim, ca să ne sprijinim mai jos, în fața noastră. Cu cotul în unghi drept, brațele obosesc mai greu.',
+      },
+    },
+    {
+      segment: 1, from: 0.45, to: 0.97, type: 'dolines',
       config: {
         id: 'apuseni-doline',
         title: 'Dolinele',
         text: 'O dolină e o groapă rotundă ca o pâlnie, făcută de apa care topește încet piatra de calcar. La fiecare popas, dolinele din iarba de sub potecă au un contur auriu. Numără-le și alege câte sunt.',
         counts: [2, 3, 4],
+        // (out of the forest, among the limestone rocks)
+        notBefore: 0.55,
         fact: 'Pe platoul Padiș sunt foarte multe doline. Apa de ploaie se scurge prin fundul lor, în crăpăturile calcarului, și ajunge în peșteri.',
       },
     },
