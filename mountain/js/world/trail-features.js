@@ -150,13 +150,14 @@ export class TrailFeatures {
     for (const { item, x } of this.visible(v)) {
       // where the place stands, and how far the trail there is above or below the hiker's
       const at = x + (PLACE_AT[item.type] ?? 0);
-      // (a marked rock sits at the lower end of the trail under it, so on a slope no corner hangs in the air)
-      const dy = item.type === 'marker'
-        ? Math.max(trailYAt(v, at - 70), trailYAt(v, at + 30)) - TRAIL_Y
-        : trailYAt(v, at) - TRAIL_Y;
-      if (dy) {
+      const dy = trailYAt(v, at) - TRAIL_Y;
+      // a marked rock leans with the slope under it: its foot follows the
+      // trail, instead of a flat base hanging over the low side
+      const slope = item.type === 'marker' ? (trailYAt(v, at + 45) - trailYAt(v, at - 45)) / 90 : 0;
+      if (dy || slope) {
         c.save();
         c.translate(0, dy);
+        if (slope) c.transform(1, slope, 0, 1, 0, -slope * at);
       }
       switch (item.type) {
         case 'hut': drawHut(c, at); break;
@@ -174,7 +175,7 @@ export class TrailFeatures {
         case 'sign': drawSign(c, at, /** @type {string} */ (item.name), /** @type {Mark} */ (item.mark), item.altitude); break;
         default: break;
       }
-      if (dy) c.restore();
+      if (dy || slope) c.restore();
     }
   }
 

@@ -38,7 +38,7 @@ const FLOOR_DEPTH = 260;
 const PATCH_STEP = 210;
 /** Distance between two possible trees or rocks on the slope behind. */
 const BACK_STEP = 150;
-/** Half the width of a thing behind the trail (its foot is set at the lower end of the trail under it). */
+/** Half the width over which the slope under a thing behind the trail is measured. */
 const BACK_FOOT = 60;
 
 /**
@@ -177,11 +177,17 @@ function drawBackThings(c, v, offset) {
     const r = hash01(k * 17 + 11);
     if (r < 0.35) continue;
     const x = k * BACK_STEP - offset + hash01(k * 5 + 1) * 70;
-    // its foot just behind the trail's far edge, at the lower end of the trail
-    // under it: on a slope no corner of a rock is left in the air (the trail
-    // covers what sinks below its edge, so the thing stands on the ground)
-    const y = Math.max(trailYAt(v, x - BACK_FOOT), trailYAt(v, x + BACK_FOOT)) - HALF + 6 - hash01(k * 3 + 2) * 4;
+    // its foot just behind the trail's far edge; on a slope the thing leans
+    // with the trail (a vertical shear: trunks stay upright, a rock's base
+    // follows the slope instead of a flat edge hanging over the low side)
+    const y = trailYAt(v, x) - HALF + 6 - hash01(k * 3 + 2) * 4;
+    const slope = (trailYAt(v, x + BACK_FOOT) - trailYAt(v, x - BACK_FOOT)) / (2 * BACK_FOOT);
+    if (slope) {
+      c.save();
+      c.transform(1, slope, 0, 1, 0, -slope * x);
+    }
     v.back(c, x, y, (r - 0.35) / 0.65, hash01(k * 23 + 9), k);
+    if (slope) c.restore();
   }
 }
 
