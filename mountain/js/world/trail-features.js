@@ -274,7 +274,21 @@ function drawMarkedRock(/** @type {CanvasRenderingContext2D} */ c, /** @type {nu
  * @param {number | undefined} altitude
  */
 function drawSign(c, x, name, mark, altitude) {
-  const foot = TRAIL_Y - 20;
+  drawPlankSign(c, x, TRAIL_Y - 20, name, mark, altitude ? `${altitude} m` : undefined);
+}
+
+/**
+ * The same trail sign standing anywhere (a mission's own sign on the way):
+ * the name, and under it a smaller line (an altitude, a walking time).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x      the post
+ * @param {number} foot   the ground under the post
+ * @param {string} name
+ * @param {Mark} mark
+ * @param {string} [sub]
+ */
+export function drawPlankSign(c, x, foot, name, mark, sub) {
+  const altitude = sub;
   c.font = '800 28px "Baloo 2", system-ui, sans-serif';
   const w = Math.max(220, c.measureText(name).width + 104);
   // (taller with the altitude carved under the name, as on the real signs)
@@ -339,9 +353,9 @@ function drawSign(c, x, name, mark, altitude) {
   if (altitude) {
     c.font = '700 22px "Baloo 2", system-ui, sans-serif';
     c.fillStyle = 'rgba(40,22,8,0.7)';
-    c.fillText(`${altitude} m`, tx + 1.5, top + 64 + 2);
+    c.fillText(altitude, tx + 1.5, top + 64 + 2);
     c.fillStyle = '#efdcb2';
-    c.fillText(`${altitude} m`, tx, top + 64);
+    c.fillText(altitude, tx, top + 64);
   }
 }
 
