@@ -418,13 +418,8 @@ export class CampMission extends HikeScene {
         drawAnimal(c, 'bear', 0, 0, 110, t, t < 4.2 || leaving);
         c.restore();
       }
-      // the food bag, on its boulder far from the tent: ringed, and named, through the dark
-      const ring = 0.55 + 0.45 * Math.sin(this.time * 5);
-      c.strokeStyle = `rgba(255,207,63,${ring})`;
-      c.lineWidth = 6;
-      c.beginPath();
-      c.ellipse(250, GROUND + 20, 86, 66, 0, 0, Math.PI * 2);
-      c.stroke();
+      // the food bag, on its boulder far from the tent, named through the dark
+      // (no ring: the child has just watched it carried there)
       c.fillStyle = '#ffe9a8';
       c.font = `800 ${Math.max(24, this.px(13))}px "Baloo 2", system-ui, sans-serif`;
       c.textAlign = 'center';
