@@ -4,8 +4,8 @@
  * watch, and when it sees someone coming it whistles, sharp and loud, and
  * all the others hide. At four places along the trail Bubu stops by a few
  * burrows among the stones: the sentry whistles from one of them (the
- * whistle comes from its side of the screen, and the grass at its burrow
- * quivers). The child touches that burrow and the marmot pops up, standing
+ * whistle comes from its side of the screen; its head peeks out of the
+ * burrow, sound waves ring out round it and the grass there quivers). The child touches that burrow and the marmot pops up, standing
  * on its hind legs to look at Bubu and Bujor.
  *
  * A burrow without the sentry is a gentle mistake; it whistles again.
@@ -30,16 +30,22 @@ import { TrailStopsMission } from './kit/trail-stops.js';
 const BURROW_Y = [-12, 58, -12];
 /** Number of burrows at a place. */
 const BURROWS = BURROW_Y.length;
-/** x of the first burrow from the place. */
+/** x of the first burrow from the place, at size 1 (more at bigger sizes, so it stays clear of Bubu). */
 const FIRST_X = -40;
-/** Room for the stones round a burrow, from its middle. */
+/** Room for the stones round a burrow, from its middle, at size 1. */
 const BURROW_HALF = 80;
-/** Spacing of the burrows: wide on wide screens, closer on a phone held upright. */
+/** Spacing of the burrows at size 1: wide on wide screens, closer on a phone held upright. */
 const SPACING = { max: 160, min: 105 };
+/** How much bigger than their design the burrows are drawn on wide screens (laptops), to be seen well. */
+const BIG = 1.5;
+/** Screens at least this wide (stage units) get the big burrows; a phone held upright keeps size 1. */
+const WIDE = 1400;
 /** The order they are drawn in: the ones behind the trail first. */
 const DRAW_ORDER = [0, 2, 1];
 /** Seconds between two whistles while the child looks. */
 const EVERY = 2.6;
+/** Seconds the sentry shows itself at each whistle (head out, sound waves). */
+const CALL = 1.5;
 
 export class MarmotsMission extends TrailStopsMission {
   /**
@@ -78,13 +84,25 @@ export class MarmotsMission extends TrailStopsMission {
    * screen, which on a phone held upright is near.
    */
   get spacing() {
-    const room = this.ctx.stage.viewRight - this.ctx.world.anchorX - this.ahead - FIRST_X - BURROW_HALF;
-    return Math.max(SPACING.min, Math.min(SPACING.max, room / (BURROWS - 1)));
+    const k = this.size;
+    const room = this.ctx.stage.viewRight - this.ctx.world.anchorX - this.ahead - this.firstX - BURROW_HALF * k;
+    return Math.max(SPACING.min * k, Math.min(SPACING.max * k, room / (BURROWS - 1)));
+  }
+
+  /** How big the burrows are drawn: bigger on wide screens. */
+  get size() {
+    const stage = this.ctx.stage;
+    return stage.viewRight - stage.viewLeft >= WIDE ? BIG : 1;
+  }
+
+  /** x of the first burrow from the place. */
+  get firstX() {
+    return this.size > 1 ? 30 : FIRST_X;
   }
 
   /** A burrow on screen. @param {number} x @param {number} i */
   burrowAt(x, i) {
-    const bx = x + FIRST_X + i * this.spacing;
+    const bx = x + this.firstX + i * this.spacing;
     return { x: bx, y: this.groundY(bx) + BURROW_Y[i] };
   }
 
@@ -106,7 +124,8 @@ export class MarmotsMission extends TrailStopsMission {
     const k = Math.max(1, this.ui * 0.8);
     for (let i = 0; i < BURROWS; i++) {
       const b = this.burrowAt(x, i);
-      if (Math.abs(p.x - b.x) > 60 * k || Math.abs(p.y - (b.y - 20)) > 60 * k) continue;
+      const z = this.size;
+      if (Math.abs(p.x - b.x) > 60 * z * k || Math.abs(p.y - (b.y - 20 * z)) > 60 * z * k) continue;
       if (i === spot.data.sentry) {
         spot.data.foundT = 0;
         this.sound('chirp', b.x);
@@ -115,7 +134,7 @@ export class MarmotsMission extends TrailStopsMission {
         spot.data.empty.add(i);
         this.mistakes += 1;
         this.oops();
-        this.ctx.hud.announce('Vizuina e goală', 'Ascultă de unde vine fluieratul și uită-te la iarba care se mișcă.', 'Marmotele', 3.2);
+        this.ctx.hud.announce('Vizuina e goală', 'Când fluieră, marmota de pază scoate capul din vizuină și în jurul ei apar unde albe. Uită-te după ele!', 'Marmotele', 3.6);
         this.whistleT = 0.6;
       }
       return true;
@@ -176,7 +195,13 @@ export class MarmotsMission extends TrailStopsMission {
    * @param {number} i
    */
   drawBurrow(c, spot, x, i) {
-    const b = this.burrowAt(x, i);
+    const at = this.burrowAt(x, i);
+    // drawn round its middle, bigger than its design on wide screens
+    const z = this.size;
+    c.save();
+    c.translate(at.x, at.y);
+    c.scale(z, z);
+    const b = { x: 0, y: 0 };
     // the mound of earth dug out, with crumbs of soil, the stones round it, the dark hole
     const mound = c.createLinearGradient(0, b.y - 24, 0, b.y + 6);
     mound.addColorStop(0, '#b8946a');
@@ -199,7 +224,18 @@ export class MarmotsMission extends TrailStopsMission {
     c.fill();
     // the marmot, rising out of it
     const found = i === spot.data.sentry && spot.data.foundT >= 0;
+    const calling = i === spot.data.sentry && spot.state === 'here' && !found && this.since < CALL;
     if (found) drawMarmot(c, b.x, b.y + 2, 90, { up: Math.min(1, spot.data.foundT * 3) });
+    else if (calling) {
+      // while it whistles, the sentry's head peeks out of the hole, then ducks back
+      const peek = Math.min(1, this.since * 6, (CALL - this.since) * 3);
+      c.save();
+      c.beginPath();
+      c.rect(b.x - 60, b.y - 140, 120, 142);
+      c.clip();
+      drawMarmot(c, b.x, b.y + 76 - 40 * peek, 90, { up: 0 });
+      c.restore();
+    }
     else if (spot.data.empty.has(i)) {
       c.strokeStyle = 'rgba(255,255,255,0.7)';
       c.lineWidth = 3;
@@ -218,6 +254,25 @@ export class MarmotsMission extends TrailStopsMission {
       c.lineTo(b.x + dx + quiver + (dx < 0 ? -5 : 5), b.y - 40);
     }
     c.stroke();
+    // the whistle: white sound waves ringing out from the burrow, on both sides
+    if (calling) {
+      c.lineCap = 'round';
+      for (let w = 0; w < 3; w++) {
+        const u = this.since / CALL - w * 0.18;
+        if (u < 0 || u > 1) continue;
+        const r = 40 + u * 70;
+        for (const [colour, width] of [[`rgba(40,30,20,${(0.5 * (1 - u)).toFixed(3)})`, 10], [`rgba(255,255,255,${(1 - u).toFixed(3)})`, 6]]) {
+          c.strokeStyle = colour;
+          c.lineWidth = width;
+          for (const side of [-1, 1]) {
+            c.beginPath();
+            c.arc(b.x, b.y - 46, r, side < 0 ? Math.PI - 0.6 : -0.6, side < 0 ? Math.PI + 0.6 : 0.6);
+            c.stroke();
+          }
+        }
+      }
+    }
+    c.restore();
   }
 
   /** @param {CanvasRenderingContext2D} c */

@@ -23,7 +23,7 @@ export const RETEZAT_MISSIONS = {
       config: {
         id: 'retezat-marmotele',
         title: 'Marmotele',
-        text: 'Printre pietre trăiesc marmote. Una dintre ele stă de pază și fluieră când vine cineva. Ascultă de unde vine fluieratul și atinge vizuina marmotei de pază.',
+        text: 'Printre pietre trăiesc marmote. Una dintre ele stă de pază și fluieră când vine cineva. Când fluieră, marmota de pază scoate capul din vizuină și în jurul ei apar unde albe. Atinge vizuina ei.',
         fact: 'Marmotele au fost aduse în Retezat din Munții Alpi, în 1973. Iarna dorm în vizuini, sub zăpadă, aproape jumătate de an.',
       },
     },
