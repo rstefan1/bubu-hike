@@ -39,7 +39,7 @@ const PLACES = [
   { id: 'lake', x: 150, y: 440, why: 'Prea aproape de apă: noaptea e umezeală, iar animalele vin aici să bea.' },
   { id: 'stream', x: 390, y: 450, why: 'E albia unui pârâu secat: dacă plouă noaptea, apa curge chiar pe aici!' },
   { id: 'meadow', x: 630, y: 455, why: '' },
-  { id: 'knoll', x: 880, y: 318, why: 'Pe vârful movilei bate vântul tare, iar la furtună cad trăsnete.' },
+  { id: 'knoll', x: 880, y: 312, why: 'Pe vârful movilei bate vântul tare, iar la furtună cad trăsnete.' },
 ];
 const TENT = { x: 630, y: GROUND, w: 210 };
 const PEGS = [[-130, 4], [-82, 14], [82, 14], [130, 4]];
@@ -279,16 +279,83 @@ export class CampMission extends HikeScene {
       c.ellipse(368 + ((i * 37) % 44), 340 + i * 8, 6, 4, i, 0, Math.PI * 2);
       c.fill();
     }
-    // the knoll, on the right: grass on its rounded top, a few stones
-    const knoll = c.createRadialGradient(850, GROUND - 100, 20, 880, GROUND + 20, 200);
-    knoll.addColorStop(0, '#8fb27a');
-    knoll.addColorStop(1, '#55804f');
-    c.fillStyle = knoll;
-    c.beginPath();
-    c.ellipse(880, GROUND + 20, 170, 150, 0, Math.PI, 0);
+    // the knoll, on the right: a round grassy hill rising out of the meadow,
+    // lit on its left by the sunset, in shadow on its right, its foot
+    // spreading into the meadow (no edge), a light rim and tufts on its top
+    const KNOLL = [
+      [[620, GROUND + 40], [760, GROUND + 38], [770, 296], [880, 294]],
+      [[880, 294], [990, 296], [1000, GROUND + 38], [1140, GROUND + 40]],
+    ];
+    /** A point of the knoll's outline: u from 0 (left foot) to 2 (right foot). @param {number} u */
+    const knollAt = u => {
+      const [p0, p1, p2, p3] = KNOLL[Math.min(1, Math.floor(u))];
+      const k = u - Math.min(1, Math.floor(u));
+      const m = 1 - k;
+      return {
+        x: m * m * m * p0[0] + 3 * m * m * k * p1[0] + 3 * m * k * k * p2[0] + k * k * k * p3[0],
+        y: m * m * m * p0[1] + 3 * m * m * k * p1[1] + 3 * m * k * k * p2[1] + k * k * k * p3[1],
+      };
+    };
+    const knollPath = () => {
+      c.beginPath();
+      c.moveTo(KNOLL[0][0][0], KNOLL[0][0][1]);
+      for (const [, p1, p2, p3] of KNOLL) c.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]);
+      c.closePath();
+    };
+    const flank = c.createLinearGradient(780, 0, 1000, 0);
+    flank.addColorStop(0, '#a9c98a');
+    flank.addColorStop(0.45, '#7fa868');
+    flank.addColorStop(1, '#4a7446');
+    c.fillStyle = flank;
+    knollPath();
     c.fill();
-    drawStone(c, 830, 372, 34, 22, { tone: 'granite' });
-    drawStone(c, 935, 388, 26, 16, { tone: 'granite' });
+    c.save();
+    knollPath();
+    c.clip();
+    // the shadow of its round on the right, soft, and the warm light on its top
+    const shade = c.createRadialGradient(1010, 400, 10, 1010, 400, 150);
+    shade.addColorStop(0, 'rgba(30,55,40,0.35)');
+    shade.addColorStop(1, 'rgba(30,55,40,0)');
+    c.fillStyle = shade;
+    c.fillRect(840, 250, 320, 260);
+    const glowTop = c.createRadialGradient(850, 315, 5, 850, 315, 90);
+    glowTop.addColorStop(0, 'rgba(255,205,165,0.3)');
+    glowTop.addColorStop(1, 'rgba(255,205,165,0)');
+    c.fillStyle = glowTop;
+    c.fillRect(760, 250, 180, 140);
+    // its foot melting into the meadow (the meadow's own green there)
+    const foot = c.createLinearGradient(0, GROUND - 40, 0, GROUND + 40);
+    foot.addColorStop(0, 'rgba(92,135,82,0)');
+    foot.addColorStop(1, 'rgba(92,135,82,1)');
+    c.fillStyle = foot;
+    c.fillRect(600, GROUND - 40, 560, 82);
+    c.restore();
+    // the light rim along its top, against the meadow behind
+    c.strokeStyle = 'rgba(220,240,180,0.75)';
+    c.lineWidth = 3;
+    c.lineCap = 'round';
+    c.beginPath();
+    for (let u = 0.62; u <= 1.32; u += 0.02) {
+      const q = knollAt(u);
+      if (u === 0.62) c.moveTo(q.x, q.y);
+      else c.lineTo(q.x, q.y);
+    }
+    c.stroke();
+    // tufts of grass standing on its top
+    c.strokeStyle = '#3f6a40';
+    c.lineWidth = 2.5;
+    for (let k = 0; k < 9; k++) {
+      const q = knollAt(0.66 + k * 0.08);
+      const sway = Math.sin(t * 1.6 + k) * 2;
+      c.beginPath();
+      for (const a of [-0.5, 0, 0.5]) {
+        c.moveTo(q.x, q.y + 2);
+        c.lineTo(q.x + a * 10 + sway, q.y - 10 - (k % 3) * 3);
+      }
+      c.stroke();
+    }
+    drawStone(c, 832, 360, 34, 22, { tone: 'granite' });
+    drawStone(c, 938, 380, 26, 16, { tone: 'granite' });
     // tufts and flowers over the meadow, closing in the dusk
     drawMeadowLife(c, L, R, 340, B, t, { count: 50, flowers: 4, keep: (x, y) => Math.abs(x - 390) > 60 && (x - 60) ** 2 / 250 ** 2 + (y - 360) ** 2 / 60 ** 2 > 1 && Math.abs(x - TENT.x) > 150 && (x - 880) ** 2 / 180 ** 2 + (y - GROUND) ** 2 / 160 ** 2 > 1 });
     // the places to choose, ringed
