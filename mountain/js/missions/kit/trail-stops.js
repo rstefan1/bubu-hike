@@ -516,6 +516,8 @@ export class TrailStopsMission extends Mission {
     // never wider than the screen
     const fit = Math.min(1, (right - left - 20 * k) / total);
     let x = (left + right) / 2 - (total * fit) / 2;
+    // (the words shrink with the buttons)
+    if (fit < 1) c.font = `800 ${24 * k * fit}px "Baloo 2", system-ui, sans-serif`;
     const y = this.skyTop();
     c.textAlign = 'center';
     c.textBaseline = 'middle';
