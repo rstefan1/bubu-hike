@@ -134,8 +134,32 @@ const CAMP = sky('pic-camp', '#0b1638', '#2a3f7a')
   + `<path d="M56 76 Q54 68 58 64 L60 58 Q63 55 66 58 L67 64 Q70 70 68 76Z" fill="#8a7a62"/>`
   + `<path d="M64 57 l5 1.6 -1 2.4 -4 -.4Z" fill="#8a7a62"/><path d="M61 58 l-1.5 4 2.4 -1Z" fill="#5c5040"/>`;
 
+/**
+ * Hike 4, the Nera gorge in October: the limestone walls with the copper and
+ * yellow beeches on top, the path cut in the rock going into a tunnel, the
+ * turquoise Nera below, and Tomiță the squirrel on the rock.
+ */
+const GORGE = sky('pic-gorge', '#7cc0ec', '#f3e3c2')
+  + `<path d="M0 12 Q12 8 24 14 L28 80 H0Z M80 10 Q66 6 54 13 L50 80 H80Z" fill="#cfc4ad"/>`
+  + `<g fill="none" stroke="#ad9f86" stroke-width="1"><path d="M3 30 Q10 28 18 31 M60 26 Q68 24 77 27 M2 46 Q9 44 20 47"/></g>`
+  // the beeches on top of the walls, copper and yellow
+  + `<g fill="#c8641e"><circle cx="5" cy="10" r="6"/><circle cx="20" cy="12" r="5"/><circle cx="72" cy="8" r="6"/></g>`
+  + `<g fill="#e8a822"><circle cx="13" cy="7" r="5"/><circle cx="62" cy="10" r="5"/><circle cx="79" cy="13" r="4"/></g>`
+  // the path cut in the right wall and the tunnel mouth
+  + `<path d="M50 52 H80 V56 H50Z" fill="#a8977a"/>`
+  + `<path d="M60 52 V43 Q60 36 67 36 Q74 36 74 43 V52Z" fill="#2b2620"/>`
+  // the turquoise Nera between the walls
+  + `<path d="M0 66 Q20 60 40 64 T80 62 V80 H0Z" fill="#33b4b0"/>`
+  + `<path d="M8 70 h10 M34 68 h8 M56 72 h12" stroke="#fff" stroke-width=".8" opacity=".7"/>`
+  // fallen leaves drifting
+  + `<g fill="#d9762a"><ellipse cx="36" cy="30" rx="1.6" ry="1" transform="rotate(30 36 30)"/><ellipse cx="44" cy="44" rx="1.6" ry="1" transform="rotate(-20 44 44)"/></g>`
+  // Tomiță on the path, his bushy tail up
+  + `<path d="M53 51 Q48 48 50 42 Q52 38 55 41 Q53 45 56 49Z" fill="#b5501c"/>`
+  + `<ellipse cx="57" cy="49.5" rx="2.6" ry="2.3" fill="#c25e22"/><circle cx="58.6" cy="46.6" r="1.6" fill="#c25e22"/>`
+  + `<path d="M58 45.2 l.4 -1.6 .6 1.4Z" fill="#8a3a12"/>`;
+
 /** @type {Record<import('./hikes.js').Picture, string>} */
-const PICTURES = { caves: CAVES, ridge: RIDGE, camp: CAMP };
+const PICTURES = { caves: CAVES, ridge: RIDGE, camp: CAMP, gorge: GORGE };
 
 /* ---------------------------------------------------------------------------
  * The signs

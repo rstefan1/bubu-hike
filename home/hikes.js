@@ -30,8 +30,9 @@
 /**
  * The drawings of the signs (home/home.js draws them): the great cave
  * portal of the Ponor Fortresses, the ridge of the Parâng over a glacial
- * lake, the tent under the stars by Lake Bucura.
- * @typedef {'caves' | 'ridge' | 'camp'} Picture
+ * lake, the tent under the stars by Lake Bucura, the copper gorge of the
+ * Nera with its tunnel cut in the rock.
+ * @typedef {'caves' | 'ridge' | 'camp' | 'gorge'} Picture
  */
 
 /**
@@ -110,5 +111,24 @@ export const HIKES = [
     chapters: 3,
     saveKey: 'hike/trail-03',
     picture: 'camp',
+  },
+  {
+    number: 4,
+    path: 'trail-04/',
+    ready: true,
+    mountains: 'Cheile Nerei · Banat',
+    title: 'Toamna în Cheile Nerei',
+    from: 'Sasca Montană',
+    to: 'Cascada Beușnița',
+    destinations: [
+      { mark: { shape: 'band', color: 'red' }, place: 'La Tunele' },
+      { mark: { shape: 'band', color: 'blue' }, place: 'Cascada Beușnița' },
+    ],
+    companion: 'Cu Tomiță',
+    month: 'Octombrie',
+    stops: 6,
+    chapters: 2,
+    saveKey: 'hike/trail-04',
+    picture: 'gorge',
   },
 ];

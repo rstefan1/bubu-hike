@@ -23,6 +23,7 @@ mountain/        what only the hikes need: the trail view and its rise and fall
 trail-01/        the Apuseni hike (its page, trail, chapters and missions)
 trail-02/        the Parâng hike
 trail-03/        the Retezat hike
+trail-04/        the autumn Cheile Nerei hike (Banat)
 tools/           shared_sync.py: compares shared/ with bubu-train
 ```
 
@@ -37,6 +38,7 @@ can be played: until then its sign shows "În curând"). The hikes:
 | 1 | Apuseni | Cabana Padiș → Cetățile Ponorului → Ghețarul Focul Viu | in a child's backpack (the player picks a girl or a boy) |
 | 2 | Parâng | Telescaunul Parâng → Vârful Parângu Mare → Lacul Mândra → Cabana Groapa Seacă | alone, with a hat and a backpack |
 | 3 | Retezat | Poiana Pelegii → Lacul Bucura (a night at the tent) → Vârful Peleaga | with Bujor, a Carpathian sheepdog |
+| 4 | Cheile Nerei (autumn) | Sasca Montană → La Tunele → Valea Beiului → Cascada Beușnița | alone, with Tomiță the squirrel in the treetops |
 
 ## Code shared with bubu-train
 
