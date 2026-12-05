@@ -331,8 +331,10 @@ export class ConglomerateMission extends HikeScene {
       c.restore();
     });
     if (this.added.size === 0 && this.mistakes === 0) {
-      const [x, y] = this.lay.piles[1];
-      drawHintPill(c, this.ctx.stage, x, y - s / 2 - 12 + Math.sin(t * 4) * 4, 'Atinge ce trebuie pus', { size: 1 / this.view.k });
+      // (over the sea, where it covers no pile)
+      const sea = this.lay.sea;
+      const where = this.lay === TALL ? 'de mai jos' : 'din dreapta';
+      drawHintPill(c, this.ctx.stage, sea.x + sea.w / 2, sea.y + sea.h * 0.45 + Math.sin(t * 4) * 4, `Atinge ce pui în mare, ${where}`, { size: 1 / this.view.k });
     }
   }
 
