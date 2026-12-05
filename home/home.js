@@ -183,8 +183,26 @@ const WINTER = sky('pic-winter', '#5aa7e6', '#dcebf8')
   // falling snow
   + `<g fill="#fff">${[[8, 10], [30, 8], [70, 34], [44, 30], [6, 40], [74, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1"/>`).join('')}</g>`;
 
+/**
+ * Hike 6, Ceahlău in spring: the conglomerate towers of the top at
+ * sunrise, the sun just up, the green slope with crocuses and the last
+ * patch of snow.
+ */
+const SPRING = sky('pic-spring', '#7b8fd0', '#f7c9a8')
+  // the sun coming up, the far hills
+  + `<circle cx="62" cy="30" r="7" fill="#ffd36b"/>`
+  + `<path d="M0 40 Q20 33 40 38 T80 35 V80 H0Z" fill="#a39cc6"/>`
+  // two towers of conglomerate, pebbles in them
+  + `<path d="M14 58 V30 Q14 20 21 19 Q28 20 28 30 V58Z" fill="#b1a58e"/><path d="M24 58 V30 Q24 22 28 26 V58Z" fill="#978b74"/>`
+  + `<path d="M34 58 V38 Q34 31 39 30.5 Q44 31 44 38 V58Z" fill="#b1a58e"/>`
+  + `<g fill="#8f846f">${[[18, 28], [22, 36], [17, 44], [24, 48], [20, 53], [37, 40], [41, 46], [38, 52]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3"/>`).join('')}</g>`
+  // the green slope, the last snow, the crocuses
+  + `<path d="M0 56 Q40 50 80 55 V80 H0Z" fill="#7fb35a"/>`
+  + `<path d="M50 62 q10 -4 22 0 q-10 3 -22 0Z" fill="#f7faff"/>`
+  + `<g>${[[10, 68], [18, 72], [30, 66], [42, 73], [62, 70], [72, 75]].map(([x, y], i) => `<path d="M${x} ${y} v-4" stroke="#4f8a3a" stroke-width=".8"/><path d="M${x - 1.6} ${y - 4} q1.6 -4 3.2 0 q-1.6 1.4 -3.2 0Z" fill="${i % 3 === 1 ? '#ffffff' : '#9b6fd0'}"/>`).join('')}</g>`;
+
 /** @type {Record<import('./hikes.js').Picture, string>} */
-const PICTURES = { caves: CAVES, ridge: RIDGE, camp: CAMP, gorge: GORGE, winter: WINTER };
+const PICTURES = { caves: CAVES, ridge: RIDGE, camp: CAMP, gorge: GORGE, winter: WINTER, spring: SPRING };
 
 /* ---------------------------------------------------------------------------
  * The signs

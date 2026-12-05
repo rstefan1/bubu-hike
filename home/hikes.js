@@ -32,8 +32,8 @@
  * portal of the Ponor Fortresses, the ridge of the Parâng over a glacial
  * lake, the tent under the stars by Lake Bucura, the copper gorge of the
  * Nera with its tunnel cut in the rock, the white Bucegi plateau with
- * Babele, the cable car and a snowman.
- * @typedef {'caves' | 'ridge' | 'camp' | 'gorge' | 'winter'} Picture
+ * Babele, the cable car and a snowman, the towers of Ceahlău at sunrise.
+ * @typedef {'caves' | 'ridge' | 'camp' | 'gorge' | 'winter' | 'spring'} Picture
  */
 
 /**
@@ -150,5 +150,24 @@ export const HIKES = [
     chapters: 2,
     saveKey: 'hike/trail-05',
     picture: 'winter',
+  },
+  {
+    number: 6,
+    path: 'trail-06/',
+    ready: true,
+    mountains: 'Masivul Ceahlău',
+    title: 'Primăvara pe Ceahlău',
+    from: 'Durău',
+    to: 'Vârful Toaca',
+    destinations: [
+      { mark: { shape: 'cross', color: 'red' }, place: 'Cascada Duruitoarea' },
+      { mark: { shape: 'band', color: 'red' }, place: 'Vârful Toaca', altitude: 1904 },
+    ],
+    companion: 'Singură',
+    month: 'Mai',
+    stops: 5,
+    chapters: 2,
+    saveKey: 'hike/trail-06',
+    picture: 'spring',
   },
 ];

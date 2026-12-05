@@ -25,6 +25,7 @@ trail-02/        the Parâng hike
 trail-03/        the Retezat hike
 trail-04/        the autumn Cheile Nerei hike (Banat)
 trail-05/        the winter Bucegi hike (cable car, plateau, Piatra Arsă)
+trail-06/        the spring Ceahlău hike (Duruitoarea, a night at Dochia, sunrise on Toaca)
 tools/           shared_sync.py: compares shared/ with bubu-train
 ```
 
@@ -41,6 +42,7 @@ can be played: until then its sign shows "În curând"). The hikes:
 | 3 | Retezat | Poiana Pelegii → Lacul Bucura (a night at the tent) → Vârful Peleaga | with Bujor, a Carpathian sheepdog |
 | 4 | Cheile Nerei (autumn) | Sasca Montană → La Tunele → Valea Beiului → Cascada Beușnița | alone, with Tomiță the squirrel in the treetops |
 | 5 | Bucegi (winter) | Bușteni (cable car) → Babele → Sfinxul → Platoul Bucegilor → Cabana Piatra Arsă | alone, in a winter hat, gathering a snowman on the way |
+| 6 | Ceahlău (spring) | Durău → Cascada Duruitoarea → Cabana Dochia (a night at the hut) → Stânca Panaghia → Vârful Toaca | alone, with a hat, noting the signs of spring on the way |
 
 ## Code shared with bubu-train
 
