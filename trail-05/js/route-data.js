@@ -36,7 +36,7 @@ export const BUCEGI_ROUTE = {
     // last steps on the plateau from the upper station
     { duration: 14, biomes: [[0, 'prahova'], [0.3, 'plateau']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // Babele → the Sphinx: among the rocks carved by the wind
-    { duration: 7, biomes: [[0, 'crags']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 12, biomes: [[0, 'crags']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // the Sphinx → the plateau: out of the rocks, onto the open snowfield
     { duration: 12, biomes: [[0, 'crags'], [0.35, 'plateau']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // the plateau → Piatra Arsă: down to the edge of the forest
