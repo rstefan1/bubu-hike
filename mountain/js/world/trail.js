@@ -83,6 +83,8 @@ const BACK_FOOT = 60;
  * @property {string} [grass]      the colour of the grass blades
  * @property {string[]} [leaves]   fallen leaves on the slope and the trail (autumn)
  * @property {boolean} [falling]   leaves drifting down instead of butterflies (autumn)
+ * @property {boolean} [snow]      winter: the slope under snow (drifts, rime on the rocks, a few
+ *           dry grass tips), boot prints on the trail, flakes drifting down; no flowers, no butterflies
  */
 
 /** The alpine meadows of Parâng and Retezat: short grass, the trail stony. */
@@ -269,6 +271,12 @@ export function drawTrail(c, v, slope = ALPINE_SLOPE) {
     c.fill();
   }
 
+  if (slope.snow) {
+    drawBootPrints(c, v, offset);
+    drawSnowFloor(c, v, offset);
+    drawSnowflakes(c, v, offset);
+    return;
+  }
   if (slope.leaves) drawFallenLeaves(c, v, offset, slope.leaves);
   drawFloor(c, v, offset, slope);
   if (slope.falling) drawFallingLeaves(c, v, offset, slope.leaves ?? FLOWER_COLOURS);
@@ -494,6 +502,159 @@ function drawFallingLeaves(c, v, offset, colours) {
     c.ellipse(x, y, 10, 4 + 3 * Math.abs(Math.cos(f * Math.PI * 6 + r * 9)), swing * 0.9, 0, Math.PI * 2);
     c.fill();
   }
+}
+
+/** Distance between two pairs of boot prints on the trail. */
+const PRINT_STEP = 46;
+
+/**
+ * Winter: the prints of the hikers who went before, pressed into the snow
+ * of the trail, in two wandering lines (one path, a shade of blue).
+ * @param {CanvasRenderingContext2D} c
+ * @param {TrailView} v
+ * @param {number} offset
+ */
+function drawBootPrints(c, v, offset) {
+  c.fillStyle = 'rgba(120,145,180,0.32)';
+  c.beginPath();
+  for (let k = Math.floor((offset + v.left) / PRINT_STEP) - 1, end = Math.ceil((offset + v.right) / PRINT_STEP) + 1; k <= end; k++) {
+    const x = k * PRINT_STEP - offset;
+    const lane = Math.sin(k * 0.21) * 8;
+    const y = trailYAt(v, x) + (k & 1 ? 7 : -7) + lane;
+    c.moveTo(x + 9, y);
+    c.ellipse(x, y, 9, 4, 0, 0, Math.PI * 2);
+  }
+  c.fill();
+}
+
+/**
+ * Winter: the snow on the slope in front: soft drifts with blue shadows
+ * and bright tops, a rock here and there with its cap of snow, a few dry
+ * grass tips and dwarf-pine twigs poking out, and sparkles of frost.
+ * Batched like the summer floor (a handful of paths a frame).
+ * @param {CanvasRenderingContext2D} c
+ * @param {TrailView} v
+ * @param {number} offset
+ */
+function drawSnowFloor(c, v, offset) {
+  const first = Math.floor((offset + v.left) / FLOOR_STEP) - 1;
+  const last = Math.ceil((offset + v.right) / FLOOR_STEP) + 1;
+  const deep = Math.max(FLOOR_DEPTH, (v.bottom ?? 1000) - TRAIL_Y - 80);
+  const rows = Math.min(3, Math.ceil(deep / FLOOR_DEPTH));
+  const keys = (last - first + 1) * rows;
+  // the shadows of the drifts, then their lit tops
+  for (const [colour, dy, kx] of /** @type {Array<[string, number, number]>} */ ([['rgba(150,175,210,0.35)', 4, 1], ['rgba(255,255,255,0.85)', -3, 0.8]])) {
+    c.fillStyle = colour;
+    c.beginPath();
+    for (let q = 0; q < keys; q++) {
+      const k = first * rows + q;
+      const r = hash01(k * 13 + 5);
+      if (r < 0.45) continue;
+      const { x, y, s } = floorSpot(v, k, rows, deep, offset);
+      c.moveTo(x + 40 * s * kx, y + dy * s);
+      c.ellipse(x, y + dy * s, 40 * s * kx, 9 * s * kx, 0, 0, Math.PI * 2);
+    }
+    c.fill();
+  }
+  // rocks with a cap of snow
+  for (let q = 0; q < keys; q++) {
+    const k = first * rows + q;
+    const r = hash01(k * 13 + 5);
+    if (r >= 0.07) continue;
+    const { x, y, s } = floorSpot(v, k, rows, deep, offset);
+    drawSnowyRock(c, x, y, 38 * s, 22 * s);
+  }
+  // dry grass tips and dwarf-pine twigs out of the snow
+  c.lineCap = 'round';
+  c.strokeStyle = 'rgba(150,125,80,0.75)';
+  c.lineWidth = 2.2;
+  c.beginPath();
+  for (let q = 0; q < keys; q++) {
+    const k = first * rows + q;
+    const r = hash01(k * 13 + 5);
+    if (r < 0.07 || r > 0.22) continue;
+    const { x, y, s } = floorSpot(v, k, rows, deep, offset);
+    for (let b = -1; b <= 1; b++) {
+      c.moveTo(x + b * 4 * s, y);
+      c.lineTo(x + b * 7 * s, y - (12 - Math.abs(b) * 3) * s);
+    }
+  }
+  c.stroke();
+  c.fillStyle = '#3f6b4c';
+  c.beginPath();
+  for (let q = 0; q < keys; q++) {
+    const k = first * rows + q;
+    const r = hash01(k * 13 + 5);
+    if (r < 0.22 || r > 0.3) continue;
+    const { x, y, s } = floorSpot(v, k, rows, deep, offset);
+    c.moveTo(x - 14 * s, y);
+    c.lineTo(x, y - 16 * s);
+    c.lineTo(x + 14 * s, y);
+    c.closePath();
+  }
+  c.fill();
+  // sparkles of frost, twinkling in turn
+  const t = v.time ?? 0;
+  c.fillStyle = '#ffffff';
+  c.beginPath();
+  for (let q = 0; q < keys; q++) {
+    const k = first * rows + q;
+    const r = hash01(k * 71 + 3);
+    if (r < 0.6) continue;
+    const tw = Math.sin(t * 3 + r * 40);
+    if (tw < 0.6) continue;
+    const { x, y, s } = floorSpot(v, k, rows, deep, offset);
+    const z = (tw - 0.6) * 9 * s;
+    c.moveTo(x + 20 * s, y - 6 * s - z);
+    c.lineTo(x + 20 * s + z * 0.25, y - 6 * s);
+    c.lineTo(x + 20 * s, y - 6 * s + z);
+    c.lineTo(x + 20 * s - z * 0.25, y - 6 * s);
+    c.closePath();
+  }
+  c.fill();
+}
+
+/** A grey rock half under the snow, a cap of snow on it. */
+export function drawSnowyRock(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) {
+  drawRock(c, x, y, w, h);
+  c.fillStyle = '#f7faff';
+  c.beginPath();
+  c.moveTo(x - w * 0.42, y - h * 0.5);
+  c.quadraticCurveTo(x - w * 0.3, y - h * 1.12, x + w * 0.05, y - h * 1.06);
+  c.quadraticCurveTo(x + w * 0.42, y - h * 0.98, x + w * 0.44, y - h * 0.45);
+  c.quadraticCurveTo(x + w * 0.2, y - h * 0.62, x, y - h * 0.52);
+  c.quadraticCurveTo(x - w * 0.22, y - h * 0.66, x - w * 0.42, y - h * 0.5);
+  c.fill();
+}
+
+/** Distance between two possible snowflakes along the trail. */
+const FLAKE_STEP = 150;
+
+/**
+ * Winter: a light snowfall, each flake drifting down over its own place of
+ * the trail, swaying a little (one path for all of them).
+ * @param {CanvasRenderingContext2D} c
+ * @param {TrailView} v
+ * @param {number} offset
+ */
+function drawSnowflakes(c, v, offset) {
+  const t = v.time ?? 0;
+  const top = (v.top ?? 0) - 40;
+  const bottom = (v.bottom ?? 1000) + 20;
+  c.fillStyle = 'rgba(255,255,255,0.9)';
+  c.beginPath();
+  for (let k = Math.floor((offset + v.left) / FLAKE_STEP) - 1, end = Math.ceil((offset + v.right) / FLAKE_STEP) + 1; k <= end; k++) {
+    const r = hash01(k * 61 + 5);
+    if (r < 0.25) continue;
+    const period = 9 + r * 7;
+    const f = ((t + r * 50) % period) / period;
+    const x = k * FLAKE_STEP - offset + r * 120 + 26 * Math.sin(f * Math.PI * 4 + r * 9);
+    const y = top + f * (bottom - top);
+    const size = 2.5 + hash01(k * 7 + 1) * 3;
+    c.moveTo(x + size, y);
+    c.arc(x, y, size, 0, Math.PI * 2);
+  }
+  c.fill();
 }
 
 /** The trail of the plateau: a straight band over the meadow of the near layer. */
