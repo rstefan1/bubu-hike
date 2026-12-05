@@ -39,6 +39,16 @@ export const BUCEGI_MISSIONS = {
         fact: 'Rachetele de zăpadă se folosesc de mii de ani. Primele erau din lemn și piele, împletite ca o plasă; azi sunt din aluminiu și plastic, cu gheare dedesubt, ca să nu alunece pe gheață.',
       },
     },
+    {
+      segment: 2, from: 0.5, to: 0.95, type: 'sundial',
+      config: {
+        id: 'bucegi-ceas-solar',
+        title: 'Ceasul din zăpadă',
+        text: 'Pe platou, drumeții au pus pietre în jurul unui stâlp, una pentru fiecare oră: un ceas solar. Umbra stâlpului arată ora. Citește-o, apoi socotește cât mai e lumină până se întunecă.',
+        fact: 'În ianuarie soarele răsare pe la 8 și apune pe la 17: ziua e cu aproape șase ore mai scurtă decât vara. De aceea, iarna, drumeții pornesc dis-de-dimineață.',
+        now: [11, 30],
+      },
+    },
   ],
   stations: {
     busteni: {
