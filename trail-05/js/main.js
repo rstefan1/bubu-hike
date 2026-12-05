@@ -8,6 +8,7 @@
 
 import { startHike } from '../../mountain/js/game/hike-game.js';
 import { BubuHiker } from '../../mountain/js/hiker/bubu-hiker.js';
+import { LayersMission } from '../../mountain/js/missions/layers-mission.js';
 import { BUCEGI_BIOMES, WINTER_LOOK } from '../../mountain/js/world/biomes/winter.js';
 import { BUCEGI_CHAPTERS } from './chapters-data.js';
 import { BUCEGI_MISSIONS } from './missions-data.js';
@@ -18,7 +19,9 @@ startHike({
   trail: BUCEGI_TRAIL,
   chapters: BUCEGI_CHAPTERS,
   missions: BUCEGI_MISSIONS,
-  missionTypes: {},
+  missionTypes: {
+    layers: LayersMission,
+  },
   biomes: BUCEGI_BIOMES,
   look: WINTER_LOOK,
   hiker: new BubuHiker({ hat: 'winter' }),
