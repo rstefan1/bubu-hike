@@ -301,6 +301,8 @@ export function drawConglomerateTower(c, x, groundY, w, h, seed = 0) {
   c.fillStyle = '#6f9e48';
   c.beginPath();
   c.ellipse(x - w * 0.3, groundY - h * 0.4, w * 0.1, h * 0.02 + 3, 0, Math.PI, 0);
+  c.fill();
+  c.beginPath();
   c.ellipse(x + w * 0.15, groundY - h * 0.66, w * 0.08, h * 0.02 + 3, 0, Math.PI, 0);
   c.fill();
 }
