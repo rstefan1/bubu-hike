@@ -6,7 +6,17 @@
 
 /** @type {import('../../shared/js/missions/director.js').MissionPlan} */
 export const CEAHLAU_MISSIONS = {
-  travel: [],
+  travel: [
+    {
+      segment: 0, from: 0.03, to: 0.92, type: 'birdsong',
+      config: {
+        id: 'ceahlau-pasari',
+        title: 'Cine cântă în pădure?',
+        text: 'Primăvara, pădurea e plină de cântece: unele păsări s-au întors din țările calde, altele au stat aici toată iarna. Fiecare cântă altfel. Ascultă pasărea ascunsă printre frunze și spune cine este.',
+        fact: 'Păsările cântă cel mai mult dimineața devreme, primăvara: așa își anunță locul și își cheamă perechea. Unele, ca privighetoarea, cântă și noaptea.',
+      },
+    },
+  ],
   stations: {
     durau: {
       type: 'contour',

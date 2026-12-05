@@ -69,5 +69,6 @@ export const CEAHLAU_TRAIL = {
   profile: {
     altitudes: [800, 1250, 1750, 1800, 1904],
     after: 'mirror',
+    maxScale: 1,
   },
 };

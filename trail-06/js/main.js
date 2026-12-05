@@ -8,6 +8,7 @@
 
 import { startHike } from '../../mountain/js/game/hike-game.js';
 import { BubuHiker } from '../../mountain/js/hiker/bubu-hiker.js';
+import { BirdsongMission } from '../../mountain/js/missions/birdsong-mission.js';
 import { ContourMission } from '../../mountain/js/missions/contour-mission.js';
 import { SpringSignsFriend } from '../../mountain/js/missions/spring-signs-friend.js';
 import { CEAHLAU_BIOMES, SPRING_LOOK } from '../../mountain/js/world/biomes/spring.js';
@@ -22,6 +23,7 @@ startHike({
   missions: CEAHLAU_MISSIONS,
   missionTypes: {
     contour: ContourMission,
+    birdsong: BirdsongMission,
   },
   biomes: CEAHLAU_BIOMES,
   look: SPRING_LOOK,
