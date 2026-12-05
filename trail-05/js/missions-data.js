@@ -50,5 +50,14 @@ export const BUCEGI_MISSIONS = {
         fact: 'Vântul de pe platou duce cu el nisip și cristale de gheață, care lovesc piatra mai ales aproape de pământ. Așa s-au subțiat „picioarele” Babelor și al Sfinxului, iar „pălăriile” din piatră tare au rămas.',
       },
     },
+    sfinxul: {
+      type: 'sphinx',
+      config: {
+        id: 'bucegi-sfinxul',
+        title: 'Fața din piatră',
+        text: 'Sfinxul e o stâncă înaltă cât o casă cu două etaje. De aproape pare o piatră oarecare, dar dintr-un singur loc seamănă cu un cap de om, văzut din profil. Ocolește stânca până găsești fața, apoi fă-i o poză.',
+        fact: 'Sfinxul din Bucegi are cam 8 metri înălțime și stă la 2216 metri. Forma lui, ca și a Babelor, au sculptat-o vântul, ploaia și înghețul, în mii de ani.',
+      },
+    },
   },
 };
