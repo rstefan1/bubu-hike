@@ -73,5 +73,14 @@ export const CEAHLAU_MISSIONS = {
         fact: 'Stâncile Ceahlăului sunt de conglomerat: pietricele lipite între ele. Vântul, ploaia și gerul le-au tocit în mii de ani și le-au dat forme în care oamenii au văzut babe, oi, turnuri și chipuri.',
       },
     },
+    panaghia: {
+      type: 'conglomerate',
+      config: {
+        id: 'ceahlau-panaghia',
+        title: 'Rețeta stâncii',
+        text: 'Stânca Panaghia e plină de pietricele lipite între ele, ca stafidele într-un cozonac. Cum s-a făcut o asemenea stâncă? Fă-o chiar tu, cum a făcut-o marea de demult.',
+        fact: 'Conglomeratul Ceahlăului s-a format pe fundul unei mări, acum aproape 100 de milioane de ani. Mai târziu, munții s-au ridicat, iar ploaia, vântul și gerul au sculptat din el turnurile de pe vârf.',
+      },
+    },
   },
 };

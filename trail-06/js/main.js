@@ -12,6 +12,7 @@ import { BearMission } from '../../mountain/js/missions/bear-mission.js';
 import { BirdsongMission } from '../../mountain/js/missions/birdsong-mission.js';
 import { BrookStonesMission } from '../../mountain/js/missions/brook-stones-mission.js';
 import { ContourMission } from '../../mountain/js/missions/contour-mission.js';
+import { ConglomerateMission } from '../../mountain/js/missions/conglomerate-mission.js';
 import { DochiaLegendMission } from '../../mountain/js/missions/dochia-legend-mission.js';
 import { SteadyStarMission } from '../../mountain/js/missions/steady-star-mission.js';
 import { RainbowMission } from '../../mountain/js/missions/rainbow-mission.js';
@@ -34,6 +35,7 @@ startHike({
     bear: BearMission,
     'dochia-legend': DochiaLegendMission,
     'steady-star': SteadyStarMission,
+    conglomerate: ConglomerateMission,
   },
   biomes: CEAHLAU_BIOMES,
   look: SPRING_LOOK,
