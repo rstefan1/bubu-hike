@@ -769,6 +769,24 @@ function drawChairlift(/** @type {CanvasRenderingContext2D} */ c, /** @type {num
 }
 
 /**
+ * The snowy mountain hut, anywhere (as in a mission's scene): its middle
+ * at x, its foot on groundY, drawn `k` times its size on the trail.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} [k=1]
+ */
+export function drawSnowyHutAt(c, x, groundY, k = 1) {
+  c.save();
+  c.translate(x, groundY);
+  c.scale(k, k);
+  c.translate(0, -(EDGE_Y.near + 8));
+  drawHut(c, 0);
+  drawHutSnow(c, 0);
+  c.restore();
+}
+
+/**
  * The snow on a mountain hut in winter (over {@link drawHut}): a thick
  * layer on the roof, overhanging its edges, icicles under the eaves, a
  * drift against the stone base and smoke from the chimney.
