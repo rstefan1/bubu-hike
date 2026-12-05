@@ -69,7 +69,7 @@ const MARGIN = 900;
  * a hut behind the hiker who stops there, a cave or a lake ahead…
  * @type {Record<string, number>}
  */
-const PLACE_AT = { hut: -150, 'snowy-hut': -150, 'cable-car': -360, 'cable-car-top': -420, portal: 60, 'ice-cave': 330, camp: -420, tents: -380, railing: 70, chairlift: -330, lake: 150, summit: 120 };
+const PLACE_AT = { hut: -150, 'snowy-hut': -150, 'cable-car': -360, 'cable-car-top': -170, portal: 60, 'ice-cave': 330, camp: -420, tents: -380, railing: 70, chairlift: -330, lake: 150, summit: 120 };
 
 export class TrailFeatures {
   /**
