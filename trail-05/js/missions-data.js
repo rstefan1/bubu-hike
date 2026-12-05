@@ -30,6 +30,15 @@ export const BUCEGI_MISSIONS = {
         fact: 'Chiciura se face când picăturile mici de ceață, mai reci de 0 °C, îngheață pe loc când ating ceva. Penele cresc spre vânt și pot ajunge cât o palmă de lungi.',
       },
     },
+    {
+      segment: 2, from: 0.03, to: 0.45, type: 'snowshoes',
+      config: {
+        id: 'bucegi-rachete',
+        title: 'Rachetele',
+        text: 'După Sfinx, zăpada e adâncă și moale: cu bocancii te afunzi până la genunchi. Ajută-l pe Bubu să-și pună rachetele de zăpadă: bocancul pe rachetă, apoi cele două curele.',
+        fact: 'Rachetele de zăpadă se folosesc de mii de ani. Primele erau din lemn și piele, împletite ca o plasă; azi sunt din aluminiu și plastic, cu gheare dedesubt, ca să nu alunece pe gheață.',
+      },
+    },
   ],
   stations: {
     busteni: {
