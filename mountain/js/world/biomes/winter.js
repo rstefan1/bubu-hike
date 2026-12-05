@@ -217,8 +217,9 @@ export function drawRimeRock(c, x, groundY, w, h, wind = -1) {
  * @param {number} groundY
  * @param {number} h
  * @param {string} [band='#d32f2f']
+ * @param {-1 | 1} [wind=-1]  the side the wind comes from (the rime grows there)
  */
-export function drawWinterPole(c, x, groundY, h, band = '#d32f2f') {
+export function drawWinterPole(c, x, groundY, h, band = '#d32f2f', wind = -1) {
   const w = h * 0.06;
   c.fillStyle = '#7a5a3c';
   c.fillRect(x - w / 2, groundY - h, w, h);
@@ -226,7 +227,7 @@ export function drawWinterPole(c, x, groundY, h, band = '#d32f2f') {
   c.fillRect(x - w / 2, groundY - h * 0.92, w, h * 0.2);
   c.fillStyle = band;
   c.fillRect(x - w / 2, groundY - h * 0.85, w, h * 0.065);
-  drawRimeFeathers(c, x, groundY - h * 0.25, w * 2.2, h * 0.7, -1);
+  drawRimeFeathers(c, x, groundY - h * 0.25, w * 2.2, h * 0.7, wind);
   c.fillStyle = SNOW;
   c.beginPath();
   c.ellipse(x, groundY - h, w * 0.75, w * 0.4, 0, Math.PI, Math.PI * 2);
