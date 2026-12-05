@@ -35,6 +35,15 @@ export const CEAHLAU_MISSIONS = {
         fact: 'Urșii aud și miros foarte bine și, de obicei, pleacă singuri când simt oameni. De aceea drumeții vorbesc între ei pe potecă, nu umblă singuri prin desiș și nu lasă niciodată resturi de mâncare.',
       },
     },
+    {
+      segment: 2, from: 0.05, to: 0.85, type: 'steady-star',
+      config: {
+        id: 'ceahlau-planeta',
+        title: 'Steaua care nu clipește',
+        text: 'E încă întuneric când pleci de la cabană, ca să prinzi răsăritul pe vârf. Cerul e plin de lumini. Stelele clipesc, dar una dintre lumini stă liniștită: e o planetă. Găsește-o!',
+        fact: 'Stelele sunt atât de departe încât le vedem ca pe niște puncte, iar aerul care se mișcă le face lumina să tremure. Planetele sunt mult mai aproape: lumina lor vine dintr-un disc mic și nu tremură.',
+      },
+    },
   ],
   stations: {
     durau: {
