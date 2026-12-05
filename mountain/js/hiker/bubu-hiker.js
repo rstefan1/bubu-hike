@@ -26,10 +26,12 @@ const HOP_HEIGHT = 30;
 export class BubuHiker {
   /**
    * @param {object} [o]
-   * @param {boolean} [o.hat=false]  the mountain hat
+   * @param {boolean | 'winter'} [o.hat=false]  the mountain hat, or (winter) a knitted hat
    */
   constructor(o = {}) {
     this.hat = !!o.hat;
+    /** In winter she wears a knitted hat with a pompom, in the colour chosen for her hat. */
+    this.winter = o.hat === 'winter';
     this.phase = 0;
     this.walk = 0;
     this.time = 0;
@@ -171,7 +173,8 @@ export class BubuHiker {
     c.moveTo(-s * 0.4, -s * 0.12);
     c.quadraticCurveTo(-s * 0.33, s * 0.02, -s * 0.38, s * 0.16);
     c.stroke();
-    if (this.hat) drawMountainHat(c, s);
+    if (this.winter) drawWinterHat(c, s);
+    else if (this.hat) drawMountainHat(c, s);
     c.restore();
     if (this.lamp > 0.05) drawLantern(c, ...this.lanternAt(x, y), this.lamp);
   }
@@ -414,6 +417,62 @@ export function drawMountainHat(c, s, look = hatLook()) {
   c.fillStyle = '#e0b52c';
   c.beginPath();
   c.arc(fx, fy, s * 0.018, 0, Math.PI * 2);
+  c.fill();
+}
+
+/**
+ * Bubu's winter hat (for a Bubu `s` units wide, centred at 0, 0): a knitted
+ * hat pulled down to her eyes, its ribbed cuff folded up, a pompom on top,
+ * in the colour chosen for her hat on the gear page.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} s
+ * @param {{main: string, shade: string}} [look]
+ */
+export function drawWinterHat(c, s, look = hatLook()) {
+  const y = -s * 0.28;
+  const { main, shade } = look;
+  // the dome, knitted in rows
+  c.fillStyle = main;
+  c.beginPath();
+  c.moveTo(-s * 0.27, y + s * 0.03);
+  c.quadraticCurveTo(-s * 0.27, y - s * 0.27, 0, y - s * 0.27);
+  c.quadraticCurveTo(s * 0.27, y - s * 0.27, s * 0.27, y + s * 0.03);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = shade;
+  c.lineWidth = s * 0.012;
+  c.beginPath();
+  for (const f of [-0.14, -0.05, 0.05, 0.14]) {
+    c.moveTo(f * s, y - s * 0.24);
+    c.quadraticCurveTo(f * s * 1.35, y - s * 0.1, f * s * 1.6, y);
+  }
+  c.stroke();
+  // the ribbed cuff
+  c.fillStyle = shade;
+  c.beginPath();
+  c.moveTo(-s * 0.29, y - s * 0.03);
+  c.quadraticCurveTo(0, y - s * 0.07, s * 0.29, y - s * 0.03);
+  c.lineTo(s * 0.3, y + s * 0.07);
+  c.quadraticCurveTo(0, y + s * 0.03, -s * 0.3, y + s * 0.07);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.28)';
+  c.beginPath();
+  for (let i = -6; i <= 6; i++) {
+    c.moveTo(i * s * 0.045, y - s * 0.045);
+    c.lineTo(i * s * 0.047, y + s * 0.045);
+  }
+  c.stroke();
+  // the pompom, white and fluffy
+  c.fillStyle = '#f7f4ee';
+  c.beginPath();
+  c.arc(0, y - s * 0.3, s * 0.075, 0, Math.PI * 2);
+  c.arc(-s * 0.04, y - s * 0.27, s * 0.05, 0, Math.PI * 2);
+  c.arc(s * 0.045, y - s * 0.28, s * 0.05, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = 'rgba(180,170,160,0.5)';
+  c.beginPath();
+  c.arc(s * 0.03, y - s * 0.27, s * 0.03, 0, Math.PI * 2);
   c.fill();
 }
 
