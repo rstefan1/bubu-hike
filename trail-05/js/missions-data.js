@@ -49,6 +49,15 @@ export const BUCEGI_MISSIONS = {
         now: [11, 30],
       },
     },
+    {
+      segment: 3, from: 0.04, to: 0.94, type: 'frostnip',
+      config: {
+        id: 'bucegi-degeraturi',
+        title: 'Semnele frigului',
+        text: 'Pe platou vântul taie ca un cuțit. Când pielea îngheață, mai întâi se face albă și nu se mai simte: așa începe o degerătură. Ajut-o pe fetița pe care o întâlnim pe potecă, pas cu pas.',
+        fact: 'Degerăturile apar mai ales pe obraji, nas, urechi și degete. Le ferești cu căciulă, fular și mănuși, și cu haine uscate: pielea udă îngheață mult mai repede.',
+      },
+    },
   ],
   stations: {
     busteni: {

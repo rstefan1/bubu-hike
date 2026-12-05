@@ -15,6 +15,7 @@ import { SphinxMission } from '../../mountain/js/missions/sphinx-mission.js';
 import { SnowshoesMission } from '../../mountain/js/missions/snowshoes-mission.js';
 import { SundialMission } from '../../mountain/js/missions/sundial-mission.js';
 import { AvalancheMission } from '../../mountain/js/missions/avalanche-mission.js';
+import { FrostnipMission } from '../../mountain/js/missions/frostnip-mission.js';
 import { LayersMission } from '../../mountain/js/missions/layers-mission.js';
 import { BUCEGI_BIOMES, WINTER_LOOK } from '../../mountain/js/world/biomes/winter.js';
 import { BUCEGI_CHAPTERS } from './chapters-data.js';
@@ -35,6 +36,7 @@ startHike({
     snowshoes: SnowshoesMission,
     sundial: SundialMission,
     avalanche: AvalancheMission,
+    frostnip: FrostnipMission,
   },
   biomes: BUCEGI_BIOMES,
   look: WINTER_LOOK,
