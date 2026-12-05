@@ -16,6 +16,16 @@ export const CEAHLAU_MISSIONS = {
         fact: 'Păsările cântă cel mai mult dimineața devreme, primăvara: așa își anunță locul și își cheamă perechea. Unele, ca privighetoarea, cântă și noaptea.',
       },
     },
+    {
+      segment: 1, from: 0.03, to: 0.45, type: 'brook-stones',
+      config: {
+        id: 'ceahlau-parau',
+        notBefore: 0.1,
+        title: 'Pârâul fără pod',
+        text: 'Primăvara, zăpada care se topește sus umflă pârâurile, și unele taie poteca acolo unde nu e pod. Bubu trece pe pietre, dar fără sărituri: fiecare piatră trebuie să fie la cel mult un pas de cea dinainte.',
+        fact: 'Pe pietrele ude sau acoperite de mușchi alunecă cel mai ușor. Drumeții calcă pe pietrele mari și uscate, iar când pârâul e prea mare și repede, nu-l trec: așteaptă sau caută alt drum.',
+      },
+    },
   ],
   stations: {
     durau: {
