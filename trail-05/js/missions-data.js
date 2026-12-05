@@ -96,5 +96,15 @@ export const BUCEGI_MISSIONS = {
         fact: 'Iarna, salvamontiștii și meteorologii scriu în fiecare zi buletinul de avalanșe: arată, pe trepte de la 1 la 5, cât de mare e pericolul în fiecare masiv. Drumeții îl citesc înainte de a pleca pe munte.',
       },
     },
+    'piatra-arsa': {
+      type: 'snowflake',
+      config: {
+        id: 'bucegi-fulgul',
+        title: 'Fulgul de nea',
+        text: 'La Cabana Piatra Arsă se lasă seara. Desenează un fulg de nea: tot ce desenezi pe un braț apare pe toate cele șase, ca la fulgii adevărați. Apoi Bubu face omul de zăpadă din ce a adunat pe drum.',
+        fact: 'Fulgii au șase brațe pentru că gheața crește în formă de hexagon (un poligon cu șase laturi). Un fulg cade încet: îi ia cam o oră să coboare dintr-un nor până la pământ.',
+        storeKey: 'hike/trail-05/snowman',
+      },
+    },
   },
 };

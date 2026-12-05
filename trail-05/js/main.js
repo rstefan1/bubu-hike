@@ -17,6 +17,7 @@ import { SundialMission } from '../../mountain/js/missions/sundial-mission.js';
 import { AvalancheMission } from '../../mountain/js/missions/avalanche-mission.js';
 import { FrostnipMission } from '../../mountain/js/missions/frostnip-mission.js';
 import { SnowmanFriend } from '../../mountain/js/missions/snowman-friend.js';
+import { SnowflakeMission } from '../../mountain/js/missions/snowflake-mission.js';
 import { LayersMission } from '../../mountain/js/missions/layers-mission.js';
 import { BUCEGI_BIOMES, WINTER_LOOK } from '../../mountain/js/world/biomes/winter.js';
 import { BUCEGI_CHAPTERS } from './chapters-data.js';
@@ -38,6 +39,7 @@ startHike({
     sundial: SundialMission,
     avalanche: AvalancheMission,
     frostnip: FrostnipMission,
+    snowflake: SnowflakeMission,
   },
   biomes: BUCEGI_BIOMES,
   look: WINTER_LOOK,

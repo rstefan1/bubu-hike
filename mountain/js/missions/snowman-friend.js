@@ -369,7 +369,7 @@ export function drawSnowman(c, x, y, h, found, built = Infinity) {
   for (let i = 0; i < eyes; i++) {
     if (!show()) return;
     c.fillStyle = '#2b2f35';
-    fillCircle(c, head.x + (i ? 1 : -1) * head.r * 0.35, head.y - head.r * 0.15, head.r * 0.13);
+    fillCircle(c, head.x + (i ? 1 : -1) * head.r * 0.36, head.y - head.r * 0.18, head.r * 0.16);
   }
   if (have('cone')) {
     if (!show()) return;
