@@ -32,5 +32,14 @@ export const BUCEGI_MISSIONS = {
         fact: 'Între straturi rămâne aer cald, care te ține de cald mai bine decât o singură haină groasă. Când urci și te încălzești, poți da jos un strat, ca să nu transpiri.',
       },
     },
+    babele: {
+      type: 'erosion',
+      config: {
+        id: 'bucegi-babele',
+        title: 'Sculptorul vânt',
+        text: 'Babele sunt stânci în formă de ciupercă. Nu le-a sculptat nimeni cu dalta: le-au lucrat vântul, ploaia și înghețul, mii de ani. Alege câte o unealtă a naturii și freacă piatra cu ea, până se face ciupercă.',
+        fact: 'Vântul de pe platou duce cu el nisip și cristale de gheață, care lovesc piatra mai ales aproape de pământ. Așa s-au subțiat „picioarele” Babelor și al Sfinxului, iar „pălăriile” din piatră tare au rămas.',
+      },
+    },
   },
 };

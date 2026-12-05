@@ -9,6 +9,7 @@
 import { startHike } from '../../mountain/js/game/hike-game.js';
 import { BubuHiker } from '../../mountain/js/hiker/bubu-hiker.js';
 import { CableCarMission } from '../../mountain/js/missions/cable-car-mission.js';
+import { ErosionMission } from '../../mountain/js/missions/erosion-mission.js';
 import { LayersMission } from '../../mountain/js/missions/layers-mission.js';
 import { BUCEGI_BIOMES, WINTER_LOOK } from '../../mountain/js/world/biomes/winter.js';
 import { BUCEGI_CHAPTERS } from './chapters-data.js';
@@ -23,6 +24,7 @@ startHike({
   missionTypes: {
     layers: LayersMission,
     'cable-car': CableCarMission,
+    erosion: ErosionMission,
   },
   biomes: BUCEGI_BIOMES,
   look: WINTER_LOOK,
