@@ -8,6 +8,7 @@
 
 import { startHike } from '../../mountain/js/game/hike-game.js';
 import { BubuHiker } from '../../mountain/js/hiker/bubu-hiker.js';
+import { BearMission } from '../../mountain/js/missions/bear-mission.js';
 import { BirdsongMission } from '../../mountain/js/missions/birdsong-mission.js';
 import { BrookStonesMission } from '../../mountain/js/missions/brook-stones-mission.js';
 import { ContourMission } from '../../mountain/js/missions/contour-mission.js';
@@ -28,6 +29,7 @@ startHike({
     birdsong: BirdsongMission,
     rainbow: RainbowMission,
     'brook-stones': BrookStonesMission,
+    bear: BearMission,
   },
   biomes: CEAHLAU_BIOMES,
   look: SPRING_LOOK,

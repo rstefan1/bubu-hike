@@ -26,6 +26,15 @@ export const CEAHLAU_MISSIONS = {
         fact: 'Pe pietrele ude sau acoperite de mușchi alunecă cel mai ușor. Drumeții calcă pe pietrele mari și uscate, iar când pârâul e prea mare și repede, nu-l trec: așteaptă sau caută alt drum.',
       },
     },
+    {
+      segment: 1, from: 0.5, to: 0.95, type: 'bear',
+      config: {
+        id: 'ceahlau-ursoaica',
+        title: 'Ursoaica și puiul',
+        text: 'Pe Ceahlău trăiesc urși. Primăvara, ursoaicele ies din bârlog cu puii lor, iar o mamă își apără puiul de orice. Dacă vezi un urs, știi ce să faci? Alege ce face Bubu, pas cu pas.',
+        fact: 'Urșii aud și miros foarte bine și, de obicei, pleacă singuri când simt oameni. De aceea drumeții vorbesc între ei pe potecă, nu umblă singuri prin desiș și nu lasă niciodată resturi de mâncare.',
+      },
+    },
   ],
   stations: {
     durau: {
