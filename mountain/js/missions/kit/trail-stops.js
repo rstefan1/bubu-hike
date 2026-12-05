@@ -461,7 +461,10 @@ export class TrailStopsMission extends Mission {
     ];
     // (the first that is nearly as big as the biggest: beside the hiker is best)
     const best = Math.max(...options.map(o => o.k));
-    return /** @type {{x: number, y: number, k: number}} */ (options.find(o => o.k >= best * 0.8));
+    const v = /** @type {{x: number, y: number, k: number}} */ (options.find(o => o.k >= best * 0.8));
+    // (never under the answer buttons, drawn in a row under the HUD)
+    const below = this.skyTop() + 72 * this.ui;
+    return this.choices && v.y < below ? { ...v, y: below } : v;
   }
 
   /**
