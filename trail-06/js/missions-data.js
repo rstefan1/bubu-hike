@@ -55,5 +55,14 @@ export const CEAHLAU_MISSIONS = {
         fact: 'Duruitoarea cade cam 25 de metri, în două trepte, și își are numele de la duruitul apei. Primăvara, când se topește zăpada de pe munte, e cea mai puternică.',
       },
     },
+    dochia: {
+      type: 'dochia-legend',
+      config: {
+        id: 'ceahlau-dochia',
+        title: 'Legenda Babei Dochia',
+        text: 'Ai ajuns la Cabana Dochia, sub vârful muntelui. Cabana are numele unor stânci de lângă ea, despre care oamenii spun o poveste veche. Pune la loc poza stâncilor și află legenda.',
+        fact: 'Stâncile Ceahlăului sunt de conglomerat: pietricele lipite între ele. Vântul, ploaia și gerul le-au tocit în mii de ani și le-au dat forme în care oamenii au văzut babe, oi, turnuri și chipuri.',
+      },
+    },
   },
 };
