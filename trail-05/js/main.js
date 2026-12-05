@@ -16,6 +16,7 @@ import { SnowshoesMission } from '../../mountain/js/missions/snowshoes-mission.j
 import { SundialMission } from '../../mountain/js/missions/sundial-mission.js';
 import { AvalancheMission } from '../../mountain/js/missions/avalanche-mission.js';
 import { FrostnipMission } from '../../mountain/js/missions/frostnip-mission.js';
+import { SnowmanFriend } from '../../mountain/js/missions/snowman-friend.js';
 import { LayersMission } from '../../mountain/js/missions/layers-mission.js';
 import { BUCEGI_BIOMES, WINTER_LOOK } from '../../mountain/js/world/biomes/winter.js';
 import { BUCEGI_CHAPTERS } from './chapters-data.js';
@@ -42,5 +43,6 @@ startHike({
   look: WINTER_LOOK,
   hiker: new BubuHiker({ hat: 'winter' }),
   saveKey: 'hike/trail-05',
+  secondary: ctx => new SnowmanFriend(ctx, { storeKey: 'hike/trail-05/snowman' }),
   month: 0,
 });

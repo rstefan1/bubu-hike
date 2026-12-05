@@ -65,7 +65,7 @@ export const BUCEGI_MISSIONS = {
       config: {
         id: 'bucegi-straturi',
         title: 'Îmbrăcat în straturi',
-        text: 'Sus, pe platou, e mult mai frig decât în Bușteni și bate vântul. Drumeții se îmbracă în straturi, unul peste altul. Atinge hainele de pe bancă în ordinea în care le pune Bubu: de la piele în afară.',
+        text: 'Sus, pe platou, e mult mai frig decât în Bușteni și bate vântul. Drumeții se îmbracă în straturi, unul peste altul. Atinge hainele de pe bancă în ordinea în care le pune Bubu: de la piele în afară. Pe drum, Bubu vrea să adune ce-i trebuie pentru un om de zăpadă: când vezi lângă potecă un bulgăre, o pietricică sau o crenguță căzută, atinge-le!',
         fact: 'Între straturi rămâne aer cald, care te ține de cald mai bine decât o singură haină groasă. Când urci și te încălzești, poți da jos un strat, ca să nu transpiri.',
       },
     },
