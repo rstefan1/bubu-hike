@@ -6,6 +6,7 @@
 
 import { CRUISE_SPEED } from '../../../shared/js/journey/route.js';
 import { MissionDirector } from '../../../shared/js/missions/director.js';
+import { SceneMission } from '../../../shared/js/missions/scene-mission.js';
 
 /** Seconds between the end of a stop and the first step. */
 const SET_OFF = 0.6;
@@ -47,7 +48,7 @@ export class HikeDirector extends MissionDirector {
   walkState() {
     const j = this.ctx.journey;
     let roomTo = Infinity;
-    if (j.state !== 'running') return { idle: false, roomTo };
+    if (j.state !== 'running' || this.covered) return { idle: false, roomTo };
     for (const m of /** @type {any[]} */ ([...this.active, ...this.closing])) {
       if (!m.window) return { idle: false, roomTo };
       if (m.choices) return { idle: false, roomTo };
@@ -57,6 +58,15 @@ export class HikeDirector extends MissionDirector {
       roomTo = Math.min(roomTo, m.screenX(cur.at));
     }
     return { idle: true, roomTo };
+  }
+
+  /**
+   * Does a mission's scene cover the trail (a stop's scene, or a travel
+   * mission played in a scene of its own, like the cable car ride)? The
+   * secondary mission then neither shows up nor takes touches.
+   */
+  get covered() {
+    return [...this.active, ...this.closing].some(x => !x.window || x instanceof SceneMission);
   }
 
   /** Is a travel mission running, or its result still open? */
@@ -157,7 +167,7 @@ export class HikeDirector extends MissionDirector {
       c.restore();
     }
     super.draw(c);
-    if (this.secondary && !this.active.some(x => !x.window)) {
+    if (this.secondary && !this.covered) {
       c.save();
       this.ctx.world.applyZoom(c);
       this.secondary.draw(c);
@@ -170,8 +180,7 @@ export class HikeDirector extends MissionDirector {
    * @param {import('../../../shared/js/core/input.js').PointerInfo} p
    */
   pointerDown(p) {
-    const scene = [...this.active, ...this.closing].some(x => !x.window);
-    if (!scene && this.secondary?.pointerDown(this.ctx.world.unzoom(p))) return;
+    if (!this.covered && this.secondary?.pointerDown(this.ctx.world.unzoom(p))) return;
     super.pointerDown(p);
   }
 
@@ -181,7 +190,7 @@ export class HikeDirector extends MissionDirector {
    * @param {CanvasRenderingContext2D} c
    */
   drawBehind(c) {
-    if (!this.active.some(x => !x.window)) this.secondary?.drawBehind(c);
+    if (!this.covered) this.secondary?.drawBehind(c);
     for (const m of [...this.lingering, ...this.closing, ...this.active]) /** @type {any} */ (m).drawBehind?.(c);
   }
 }
