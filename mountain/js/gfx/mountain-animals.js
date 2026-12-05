@@ -1,8 +1,8 @@
 /**
  * @file Animals of the high mountains, drawn in the game's style (flat
  * colours, round shapes, a lighter belly), for the hikes' missions: the
- * chamois of the crags, the marmot of the alpine meadows, and the sheep
- * and the shepherd dogs of a sheepfold.
+ * chamois of the crags, the marmot of the alpine meadows, the sheep
+ * and the shepherd dogs of a sheepfold, and the brown bear of the forest.
  *
  * Every animal stands with its feet on (0, 0), looks left (or right with
  * `flip`) and is drawn `size` units long, so missions can keep their
@@ -380,5 +380,93 @@ export function drawSheepdog(c, x, y, size, o = {}) {
   c.moveTo(44, by);
   c.quadraticCurveTo(62, by - 6 - alert * 22, 58, by + 22 - alert * 10);
   c.stroke();
+  c.restore();
+}
+
+/**
+ * A brown bear (urs brun), walking on all fours: a heavy body with the hump
+ * of muscle over the shoulders, a big round head with small round ears, a
+ * long muzzle, thick legs and wide paws; the coat a deep brown, lighter on
+ * the back. Drawn in profile, looking left: 100 units from the nose to
+ * the rump, the shoulder at about 55 (a grown bear: about 2 m long and 1 m
+ * at the shoulder; a cub of its first spring: about a third of that).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y     its feet
+ * @param {number} size  its length
+ * @param {{flip?: boolean, t?: number, walk?: number, up?: number}} [o]
+ *   walk: 0..1 how much it walks (legs swing); up: 0..1 its head raised to look
+ */
+export function drawBear(c, x, y, size, o = {}) {
+  const s = size / 100;
+  const t = o.t ?? 0;
+  const swing = Math.sin(t * 5) * 4 * (o.walk ?? 0);
+  const up = o.up ?? 0;
+  const coat = '#6b4526';
+  const far = '#563720';
+  const light = '#86592f';
+  c.save();
+  c.translate(x, y);
+  c.scale(o.flip ? -s : s, s);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.fillStyle = 'rgba(0,0,0,0.18)';
+  c.beginPath();
+  c.ellipse(0, 0, 50, 5, 0, 0, Math.PI * 2);
+  c.fill();
+  // the far legs
+  c.fillStyle = far;
+  fillRoundRect(c, -30 + swing, -34, 15, 34, 6);
+  fillRoundRect(c, 24 - swing, -34, 15, 34, 6);
+  // the body: the hump of muscle over the shoulders, the back sloping to a round rump
+  c.fillStyle = coat;
+  c.beginPath();
+  c.moveTo(-36, -28);
+  c.bezierCurveTo(-42, -46, -30, -58, -16, -62);
+  c.bezierCurveTo(-6, -66, 6, -60, 20, -54);
+  c.bezierCurveTo(38, -52, 54, -44, 50, -26);
+  c.bezierCurveTo(46, -16, 20, -16, -6, -18);
+  c.bezierCurveTo(-20, -18, -32, -20, -36, -28);
+  c.closePath();
+  c.fill();
+  // the lighter fur along the hump and the back, and the shaded belly
+  c.strokeStyle = light;
+  c.lineWidth = 5;
+  c.beginPath();
+  c.moveTo(-26, -58);
+  c.bezierCurveTo(-14, -64, -2, -62, 18, -53);
+  c.stroke();
+  c.fillStyle = far;
+  c.beginPath();
+  c.ellipse(8, -20, 34, 5, 0, 0, Math.PI * 2);
+  c.fill();
+  // the near legs and paws
+  c.fillStyle = coat;
+  fillRoundRect(c, -24 - swing, -34, 17, 34, 7);
+  fillRoundRect(c, 30 + swing, -32, 17, 32, 7);
+  c.fillStyle = '#3e2715';
+  fillRoundRect(c, -27 - swing, -5, 21, 6, 3);
+  fillRoundRect(c, 27 + swing, -5, 21, 6, 3);
+  // the head, a little raised when it looks up
+  c.save();
+  c.translate(-34, -40 - 6 * up);
+  c.rotate(-0.35 * up);
+  c.fillStyle = coat;
+  fillCircle(c, -6, -2, 15);
+  c.beginPath();
+  c.ellipse(-22, 4, 13, 8, 0.15, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#c9a27a';
+  c.beginPath();
+  c.ellipse(-26, 6, 8, 5, 0.15, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#1f140c';
+  fillCircle(c, -33, 4, 3.5);
+  fillCircle(c, -12, -6, 2.2);
+  c.fillStyle = coat;
+  fillCircle(c, 2, -15, 6);
+  c.fillStyle = '#3e2715';
+  fillCircle(c, 2, -15, 3);
+  c.restore();
   c.restore();
 }
