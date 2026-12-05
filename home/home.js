@@ -158,8 +158,33 @@ const GORGE = sky('pic-gorge', '#7cc0ec', '#f3e3c2')
   + `<ellipse cx="57" cy="49.5" rx="2.6" ry="2.3" fill="#c25e22"/><circle cx="58.6" cy="46.6" r="1.6" fill="#c25e22"/>`
   + `<path d="M58 45.2 l.4 -1.6 .6 1.4Z" fill="#8a3a12"/>`;
 
+/**
+ * Hike 5, the Bucegi in January: the white plateau under a cold blue sky,
+ * the cable car hanging on its cable over the edge, Babele (a rock like a
+ * giant mushroom) and Bubu's snowman beside it, snow falling.
+ */
+const WINTER = sky('pic-winter', '#5aa7e6', '#dcebf8')
+  // the white crests far off, and the edge of the plateau
+  + `<path d="M0 34 L14 24 L26 30 L40 18 L54 28 L66 20 L80 28 V44 H0Z" fill="#eef3fa"/>`
+  + `<path d="M14 24 L20 34 H8Z M40 18 L46 30 H34Z M66 20 L72 30 H60Z" fill="#c9d6e7"/>`
+  // the cable and the red cabin
+  + `<path d="M-2 22 L82 4" stroke="#3b3f45" stroke-width="1"/>`
+  + `<path d="M52 10.6 V15" stroke="#3b3f45" stroke-width="1"/><rect x="47" y="15" width="10" height="8" rx="1.6" fill="#d8392b"/><rect x="48.4" y="16.4" width="7.2" height="3" fill="#bfe0f5"/>`
+  // the snowfield
+  + `<path d="M0 50 Q40 44 80 50 V80 H0Z" fill="#f7faff"/>`
+  + `<path d="M6 62 q12 -3 24 0 M48 70 q12 -3 24 0" stroke="#c9d6e7" stroke-width="1.4" fill="none"/>`
+  // Babele: the narrow foot and the wide cap, snow on top
+  + `<path d="M18 66 Q22 58 21 50 H29 Q28 58 32 66Z" fill="#8b8378"/>`
+  + `<path d="M12 50 Q14 41 25 40 Q36 41 38 50Z" fill="#9d958a"/><path d="M12 45 Q14 38 25 37.5 Q36 38 38 45 Q25 42 12 45Z" fill="#f7faff"/>`
+  // the snowman, with pebble eyes, a cone nose and twig arms
+  + `<circle cx="60" cy="66" r="7.5" fill="#fff" stroke="#c9d6e7" stroke-width=".8"/><circle cx="60" cy="55" r="5" fill="#fff" stroke="#c9d6e7" stroke-width=".8"/>`
+  + `<circle cx="58.3" cy="54" r=".8" fill="#2b2f35"/><circle cx="61.7" cy="54" r=".8" fill="#2b2f35"/><path d="M60 55.4 l-3.6 1 3.6 .8Z" fill="#8a5a2c"/>`
+  + `<path d="M54 63 l-5 -4 M66 63 l5 -4" stroke="#6b4a2a" stroke-width="1.1" stroke-linecap="round"/>`
+  // falling snow
+  + `<g fill="#fff">${[[8, 10], [30, 8], [70, 34], [44, 30], [6, 40], [74, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1"/>`).join('')}</g>`;
+
 /** @type {Record<import('./hikes.js').Picture, string>} */
-const PICTURES = { caves: CAVES, ridge: RIDGE, camp: CAMP, gorge: GORGE };
+const PICTURES = { caves: CAVES, ridge: RIDGE, camp: CAMP, gorge: GORGE, winter: WINTER };
 
 /* ---------------------------------------------------------------------------
  * The signs

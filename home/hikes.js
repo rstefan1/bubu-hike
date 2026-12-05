@@ -3,9 +3,9 @@
  *
  * Every hike lives in a folder of its own (trail-01, trail-02, …) and is a
  * complete game: its trail, its stops, its missions and its saved
- * progress. Adding a hike means adding its folder and one entry here. All
- * the hikes happen in summer (the game is a surprise before the summer
- * holiday); the home page itself follows the season of the calendar.
+ * progress. Adding a hike means adding its folder and one entry here. The
+ * first hikes happen in summer, then come one in autumn and one in winter;
+ * the home page itself follows the season of the calendar.
  *
  * The trails, their markings and their altitudes are the real ones (see
  * the trail atlas of muntii-nostri.ro).
@@ -31,8 +31,9 @@
  * The drawings of the signs (home/home.js draws them): the great cave
  * portal of the Ponor Fortresses, the ridge of the Parâng over a glacial
  * lake, the tent under the stars by Lake Bucura, the copper gorge of the
- * Nera with its tunnel cut in the rock.
- * @typedef {'caves' | 'ridge' | 'camp' | 'gorge'} Picture
+ * Nera with its tunnel cut in the rock, the white Bucegi plateau with
+ * Babele, the cable car and a snowman.
+ * @typedef {'caves' | 'ridge' | 'camp' | 'gorge' | 'winter'} Picture
  */
 
 /**
@@ -130,5 +131,24 @@ export const HIKES = [
     chapters: 2,
     saveKey: 'hike/trail-04',
     picture: 'gorge',
+  },
+  {
+    number: 5,
+    path: 'trail-05/',
+    ready: true,
+    mountains: 'Munții Bucegi',
+    title: 'Iarna pe Platoul Bucegilor',
+    from: 'Bușteni',
+    to: 'Cabana Piatra Arsă',
+    destinations: [
+      { mark: { shape: 'band', color: 'yellow' }, place: 'Babele', altitude: 2200 },
+      { mark: { shape: 'band', color: 'blue' }, place: 'Cabana Piatra Arsă' },
+    ],
+    companion: 'Singură',
+    month: 'Ianuarie',
+    stops: 5,
+    chapters: 2,
+    saveKey: 'hike/trail-05',
+    picture: 'winter',
   },
 ];
