@@ -21,6 +21,15 @@ export const BUCEGI_MISSIONS = {
         hold: 0.7,
       },
     },
+    {
+      segment: 1, from: 0.03, to: 0.92, type: 'rime',
+      config: {
+        id: 'bucegi-chiciura',
+        title: 'Chiciura',
+        text: 'Pe platou, ceața înghețată lasă pe pietre și pe stâlpi pene albe de gheață: chiciura. Ele cresc pe partea din care bate vântul. La fiecare oprire, spune din ce parte a venit vântul.',
+        fact: 'Chiciura se face când picăturile mici de ceață, mai reci de 0 °C, îngheață pe loc când ating ceva. Penele cresc spre vânt și pot ajunge cât o palmă de lungi.',
+      },
+    },
   ],
   stations: {
     busteni: {
