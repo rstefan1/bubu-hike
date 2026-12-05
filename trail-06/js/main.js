@@ -8,6 +8,7 @@
 
 import { startHike } from '../../mountain/js/game/hike-game.js';
 import { BubuHiker } from '../../mountain/js/hiker/bubu-hiker.js';
+import { ContourMission } from '../../mountain/js/missions/contour-mission.js';
 import { SpringSignsFriend } from '../../mountain/js/missions/spring-signs-friend.js';
 import { CEAHLAU_BIOMES, SPRING_LOOK } from '../../mountain/js/world/biomes/spring.js';
 import { CEAHLAU_CHAPTERS } from './chapters-data.js';
@@ -19,7 +20,9 @@ startHike({
   trail: CEAHLAU_TRAIL,
   chapters: CEAHLAU_CHAPTERS,
   missions: CEAHLAU_MISSIONS,
-  missionTypes: {},
+  missionTypes: {
+    contour: ContourMission,
+  },
   biomes: CEAHLAU_BIOMES,
   look: SPRING_LOOK,
   hiker: new BubuHiker({ hat: true }),

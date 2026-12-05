@@ -7,5 +7,15 @@
 /** @type {import('../../shared/js/missions/director.js').MissionPlan} */
 export const CEAHLAU_MISSIONS = {
   travel: [],
-  stations: {},
+  stations: {
+    durau: {
+      type: 'contour',
+      config: {
+        id: 'ceahlau-macheta',
+        title: 'Macheta muntelui',
+        text: 'La centrul de vizitare al parcului, pe o masă, e macheta Ceahlăului. Liniile de pe ea se numesc curbe de nivel: fiecare unește locurile aflate la aceeași înălțime. Citește-le, ca să știi cum urcă poteca. Pe drum, caută semnele primăverii: când vezi lângă potecă o floare, un fluture sau un mugur care strălucește, atinge-l!',
+        fact: 'Pe hărțile de munte, între două curbe de nivel sunt de obicei 50 sau 100 de metri de urcat. Drumeții se uită la ele înainte de plecare, ca să știe unde e greu și cât le ia drumul.',
+      },
+    },
+  },
 };
