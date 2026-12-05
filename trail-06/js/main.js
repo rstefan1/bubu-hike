@@ -8,6 +8,7 @@
 
 import { startHike } from '../../mountain/js/game/hike-game.js';
 import { BubuHiker } from '../../mountain/js/hiker/bubu-hiker.js';
+import { SpringSignsFriend } from '../../mountain/js/missions/spring-signs-friend.js';
 import { CEAHLAU_BIOMES, SPRING_LOOK } from '../../mountain/js/world/biomes/spring.js';
 import { CEAHLAU_CHAPTERS } from './chapters-data.js';
 import { CEAHLAU_MISSIONS } from './missions-data.js';
@@ -23,5 +24,6 @@ startHike({
   look: SPRING_LOOK,
   hiker: new BubuHiker({ hat: true }),
   saveKey: 'hike/trail-06',
+  secondary: ctx => new SpringSignsFriend(ctx, { storeKey: 'hike/trail-06/spring' }),
   month: 4,
 });
