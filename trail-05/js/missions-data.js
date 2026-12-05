@@ -78,5 +78,14 @@ export const BUCEGI_MISSIONS = {
         fact: 'Sfinxul din Bucegi are cam 8 metri înălțime și stă la 2216 metri. Forma lui, ca și a Babelor, au sculptat-o vântul, ploaia și înghețul, în mii de ani.',
       },
     },
+    platou: {
+      type: 'avalanche',
+      config: {
+        id: 'bucegi-avalansa',
+        title: 'Unde nu mergem: avalanșa',
+        text: 'O avalanșă e zăpadă multă care pornește la vale pe o pantă. Zăpada alunecă cel mai ușor pe pantele înclinate între 30 și 45 de grade. Măsoară cele patru pante cu clinometrul (un aparat care arată cât de înclinată e o pantă), apoi alege pe unde urcă Bubu în siguranță.',
+        fact: 'Iarna, salvamontiștii și meteorologii scriu în fiecare zi buletinul de avalanșe: arată, pe trepte de la 1 la 5, cât de mare e pericolul în fiecare masiv. Drumeții îl citesc înainte de a pleca pe munte.',
+      },
+    },
   },
 };
