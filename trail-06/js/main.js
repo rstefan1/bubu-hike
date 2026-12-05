@@ -14,6 +14,7 @@ import { BrookStonesMission } from '../../mountain/js/missions/brook-stones-miss
 import { ContourMission } from '../../mountain/js/missions/contour-mission.js';
 import { ConglomerateMission } from '../../mountain/js/missions/conglomerate-mission.js';
 import { DochiaLegendMission } from '../../mountain/js/missions/dochia-legend-mission.js';
+import { RightOfWayMission } from '../../mountain/js/missions/right-of-way-mission.js';
 import { SteadyStarMission } from '../../mountain/js/missions/steady-star-mission.js';
 import { RainbowMission } from '../../mountain/js/missions/rainbow-mission.js';
 import { SpringSignsFriend } from '../../mountain/js/missions/spring-signs-friend.js';
@@ -36,6 +37,7 @@ startHike({
     'dochia-legend': DochiaLegendMission,
     'steady-star': SteadyStarMission,
     conglomerate: ConglomerateMission,
+    'right-of-way': RightOfWayMission,
   },
   biomes: CEAHLAU_BIOMES,
   look: SPRING_LOOK,

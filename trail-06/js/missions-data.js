@@ -44,6 +44,15 @@ export const CEAHLAU_MISSIONS = {
         fact: 'Stelele sunt atât de departe încât le vedem ca pe niște puncte, iar aerul care se mișcă le face lumina să tremure. Planetele sunt mult mai aproape: lumina lor vine dintr-un disc mic și nu tremură.',
       },
     },
+    {
+      segment: 3, from: 0.05, to: 0.9, type: 'right-of-way',
+      config: {
+        id: 'ceahlau-trepte',
+        title: 'Cine trece primul?',
+        text: 'Spre Vârful Toaca urci pe trepte de lemn, pe o potecă îngustă. La răsărit sunt mulți drumeți. Pe munte există reguli: cine trece primul și cine face loc. Alege ce e corect.',
+        fact: 'Pe potecile înguste, cine coboară face loc celui care urcă, cine se oprește se trage pe margine, iar salvamontiștilor le face loc toată lumea. Salvamontul răspunde la numărul de urgență 112.',
+      },
+    },
   ],
   stations: {
     durau: {

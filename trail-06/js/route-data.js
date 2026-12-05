@@ -43,7 +43,7 @@ export const CEAHLAU_ROUTE = {
     // Dochia → Panaghia: in the dark before dawn, along the top
     { duration: 10, biomes: [[0, 'towers']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // Panaghia → Toaca: the stairs to the summit, as the sky lights up
-    { duration: 10, biomes: [[0, 'towers']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 14, biomes: [[0, 'towers']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
   ],
 };
 
