@@ -47,6 +47,7 @@ const BACK_FOOT = 60;
  * @property {number} anchorX   screen x of the hiker
  * @property {number} left      leftmost visible x (stage units)
  * @property {number} right     rightmost visible x
+ * @property {number} [top]     highest y drawn in the near layer (falling leaves start there)
  * @property {number} [bottom]  lowest visible y, in the near layer's units
  * @property {import('./profile.js').TrailProfile} [profile]
  * @property {number} [h0]      height of the trail under the hiker
@@ -78,6 +79,10 @@ const BACK_FOOT = 60;
  * @property {string} trail
  * @property {string} trailEdge
  * @property {string} stone
+ * @property {string[]} [flowers]  the colours of the flowers on the slope (default: the alpine ones)
+ * @property {string} [grass]      the colour of the grass blades
+ * @property {string[]} [leaves]   fallen leaves on the slope and the trail (autumn)
+ * @property {boolean} [falling]   leaves drifting down instead of butterflies (autumn)
  */
 
 /** The alpine meadows of Parâng and Retezat: short grass, the trail stony. */
@@ -264,8 +269,10 @@ export function drawTrail(c, v, slope = ALPINE_SLOPE) {
     c.fill();
   }
 
-  drawFloor(c, v, offset);
-  drawButterflies(c, v, offset);
+  if (slope.leaves) drawFallenLeaves(c, v, offset, slope.leaves);
+  drawFloor(c, v, offset, slope);
+  if (slope.falling) drawFallingLeaves(c, v, offset, slope.leaves ?? FLOWER_COLOURS);
+  else drawButterflies(c, v, offset);
 }
 
 /** The colours of the meadow flowers: gentian, arnica, daisy, mountain rhododendron. */
@@ -281,7 +288,8 @@ const FLOWER_COLOURS = ['#2f5fd0', '#f5b81c', '#ffffff', '#e0457b'];
  * @param {TrailView} v
  * @param {number} offset
  */
-function drawFloor(c, v, offset) {
+function drawFloor(c, v, offset, slope = ALPINE_SLOPE) {
+  const flowers = slope.flowers ?? FLOWER_COLOURS;
   const first = Math.floor((offset + v.left) / FLOOR_STEP) - 1;
   const last = Math.ceil((offset + v.right) / FLOOR_STEP) + 1;
   // on tall screens (phones held upright) the slope in front goes further
@@ -299,7 +307,7 @@ function drawFloor(c, v, offset) {
   }
   // all the blades of grass and the stems of the flowers, in one path
   c.lineCap = 'round';
-  c.strokeStyle = 'rgba(70,105,45,0.62)';
+  c.strokeStyle = slope.grass ?? 'rgba(70,105,45,0.62)';
   c.lineWidth = 2.6;
   c.beginPath();
   for (let q = 0; q < keys; q++) {
@@ -336,13 +344,13 @@ function drawFloor(c, v, offset) {
   }
   c.stroke();
   // the flowers, one path per colour
-  for (let colour = 0; colour < FLOWER_COLOURS.length; colour++) {
-    c.fillStyle = FLOWER_COLOURS[colour];
+  for (let colour = 0; colour < flowers.length; colour++) {
+    c.fillStyle = flowers[colour];
     c.beginPath();
     for (let q = 0; q < keys; q++) {
     const k = first * rows + q;
       const r = hash01(k * 13 + 5);
-      if (r < 0.5 || Math.floor(hash01(k * 29 + 6) * FLOWER_COLOURS.length) !== colour) continue;
+      if (r < 0.5 || Math.floor(hash01(k * 29 + 6) * flowers.length) !== colour) continue;
       const { x, y, s } = floorSpot(v, k, rows, deep, offset);
       const n = 1 + Math.floor(hash01(k * 3 + 1) * 3);
       for (let f = 0; f < n; f++) {
@@ -354,7 +362,7 @@ function drawFloor(c, v, offset) {
     }
     for (let k = Math.floor((offset + v.left) / EDGE_STEP) - 1, end = Math.ceil((offset + v.right) / EDGE_STEP) + 1; k <= end; k++) {
       const r = hash01(k * 37 + 8);
-      if (r > 0.3 || Math.floor(hash01(k * 17 + 3) * FLOWER_COLOURS.length) !== colour) continue;
+      if (r > 0.3 || Math.floor(hash01(k * 17 + 3) * flowers.length) !== colour) continue;
       const x = k * EDGE_STEP - offset + 8;
       const y = trailYAt(v, x) - HALF - 14 - r * 20;
       c.moveTo(x + 4, y);
@@ -414,6 +422,77 @@ function drawButterflies(c, v, offset) {
     c.fill();
     c.fillStyle = '#3a2b20';
     c.fillRect(x - 1.5, y - 8, 3, 16);
+  }
+}
+
+/** Distance between two possible fallen leaves on the slope and the trail. */
+const LEAF_STEP = 38;
+
+/**
+ * Autumn: fallen leaves lying on the slope in front and on the trail, each
+ * a small tilted oval with its midrib, always at the same places (one path
+ * per colour, cheap on old phones).
+ * @param {CanvasRenderingContext2D} c
+ * @param {TrailView} v
+ * @param {number} offset
+ * @param {string[]} colours
+ */
+function drawFallenLeaves(c, v, offset, colours) {
+  const first = Math.floor((offset + v.left) / LEAF_STEP) - 1;
+  const last = Math.ceil((offset + v.right) / LEAF_STEP) + 1;
+  const deep = Math.max(FLOOR_DEPTH, (v.bottom ?? 1000) - TRAIL_Y - 60);
+  for (let colour = 0; colour < colours.length; colour++) {
+    c.fillStyle = colours[colour];
+    c.beginPath();
+    for (let k = first; k <= last; k++) {
+      for (let row = 0; row < 3; row++) {
+        const key = k * 3 + row;
+        if (Math.floor(hash01(key * 41 + 2) * colours.length) !== colour) continue;
+        const r = hash01(key * 23 + 7);
+        if (r < 0.35) continue;
+        const x = k * LEAF_STEP - offset + r * 30;
+        // the first row on the trail itself, the others down the slope
+        const y = row === 0
+          ? trailYAt(v, x) - HALF + 6 + hash01(key * 5 + 1) * (HALF * 2 - 12)
+          : trailYAt(v, x) + HALF + 10 + hash01(key * 9 + 4) * deep;
+        const s = row === 0 ? 1 : 0.9 + Math.min(y - TRAIL_Y, 500) / 400;
+        const a = hash01(key * 3 + 9) * Math.PI;
+        c.moveTo(x + 9 * s * Math.cos(a), y + 9 * s * Math.sin(a) * 0.5);
+        c.ellipse(x, y, 9 * s, 4.5 * s, a, 0, Math.PI * 2);
+      }
+    }
+    c.fill();
+  }
+}
+
+/** Distance between two possible falling leaves along the trail. */
+const FALLING_STEP = 520;
+
+/**
+ * Autumn: a few leaves drifting down from the trees, swinging from side to
+ * side as they fall, each over its own place of the trail.
+ * @param {CanvasRenderingContext2D} c
+ * @param {TrailView} v
+ * @param {number} offset
+ * @param {string[]} colours
+ */
+function drawFallingLeaves(c, v, offset, colours) {
+  const t = v.time ?? 0;
+  for (let k = Math.floor((offset + v.left) / FALLING_STEP) - 1, end = Math.ceil((offset + v.right) / FALLING_STEP) + 1; k <= end; k++) {
+    const r = hash01(k * 61 + 5);
+    if (r < 0.3) continue;
+    // each leaf falls from above the screen to the ground, again and again
+    const period = 7 + r * 5;
+    const f = ((t + r * 40) % period) / period;
+    const ground = trailYAt(v, k * FALLING_STEP - offset);
+    const top = (v.top ?? 0) - 40;
+    const swing = Math.sin(f * Math.PI * 6 + r * 9);
+    const x = k * FALLING_STEP - offset + r * 300 + 50 * swing;
+    const y = top + f * (ground + 40 - top);
+    c.fillStyle = colours[k % colours.length];
+    c.beginPath();
+    c.ellipse(x, y, 10, 4 + 3 * Math.abs(Math.cos(f * Math.PI * 6 + r * 9)), swing * 0.9, 0, Math.PI * 2);
+    c.fill();
   }
 }
 

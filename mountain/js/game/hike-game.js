@@ -57,6 +57,7 @@ const WALK_ACCELERATION = 1000;
  * @property {import('../world/trail-view.js').Hiker} hiker   whoever carries Bubu
  * @property {string} saveKey   localStorage key, e.g. "hike/trail-01"
  * @property {number} month     0-based month of the hike (for the HUD)
+ * @property {import('../world/trail-view.js').SeasonLook} [look]  the season's colours (summer by default)
  */
 
 /**
@@ -81,7 +82,7 @@ export function startHike(setup) {
   journey.placeAt(Math.max(0, route.stations.findIndex(s => s.id === params.get('from'))));
 
   const state = new GameState();
-  const world = new TrailView(stage, journey, { hiker: setup.hiker, biomes: setup.biomes, features: setup.trail });
+  const world = new TrailView(stage, journey, { hiker: setup.hiker, biomes: setup.biomes, features: setup.trail, look: setup.look });
   const hud = new HikeHud(route, { month: setup.month }, () => world.profile.altitudeAt(world.distance));
   const missionHud = new MissionHud(state);
   world.flags = state.flags;

@@ -41,7 +41,7 @@ import { Sky } from '../../../shared/js/world/sky.js';
 import { TRACK_Y } from '../../../shared/js/world/track.js';
 import { SUMMER } from './biomes/summer.js';
 import { TrailProfile } from './profile.js';
-import { TRAIL_Y, drawTrail, drawTrailBack } from './trail.js';
+import { ALPINE_SLOPE, TRAIL_Y, drawTrail, drawTrailBack } from './trail.js';
 import { TrailFeatures } from './trail-features.js';
 
 /** How fast the hiker moves on screen, as a share of the journey's (train) speed. */
@@ -86,6 +86,14 @@ const HIKER_AT = 0.36;
  * @property {(x: number, y: number) => boolean} bubuAt
  */
 
+/**
+ * The colours of a hike's season: the palette of its landscape and the
+ * slope the trail is cut into (fallen leaves, autumn flowers...).
+ * @typedef {object} SeasonLook
+ * @property {import('../../../shared/js/world/biomes/terrain.js').Palette} palette
+ * @property {import('./trail.js').SlopeStyle} slope
+ */
+
 export class TrailView {
   /**
    * @param {import('../../../shared/js/core/stage.js').Stage} stage
@@ -94,15 +102,19 @@ export class TrailView {
    * @param {Hiker} parts.hiker
    * @param {Readonly<Record<string, import('../../../shared/js/world/biomes/index.js').Biome>>} parts.biomes
    * @param {import('./trail-features.js').TrailFeaturesData} parts.features
+   * @param {SeasonLook} [parts.look]  the colours of the season (summer by default)
    */
-  constructor(stage, journey, { hiker, biomes, features }) {
+  constructor(stage, journey, { hiker, biomes, features, look }) {
     this.stage = stage;
     this.journey = journey;
     const route = journey.route;
     this.compositor = new BandCompositor();
     this.sky = new Sky(stage);
-    // the hike's biomes, always in their summer colours
-    this.landscape = new Landscape(stage, this.compositor, d => route.biomeAt(d / PACE), { biomes, palette: () => SUMMER });
+    // the hike's biomes, in the colours of its season (summer, unless the hike says otherwise)
+    const palette = look?.palette ?? SUMMER;
+    /** The colours of the slope the trail is cut into. */
+    this.slope = look?.slope ?? ALPINE_SLOPE;
+    this.landscape = new Landscape(stage, this.compositor, d => route.biomeAt(d / PACE), { biomes, palette: () => palette });
     this.places = new TrailFeatures(route, features, PACE);
     /**
      * Draws what the missions put on the trail or behind it (a rock, a patch
@@ -380,6 +392,7 @@ export class TrailView {
       anchorX: this.anchorX,
       left: stage.viewLeft,
       right: stage.viewRight,
+      top: Math.min(120, stage.viewTop + this.cameraY - 4),
       bottom: stage.viewBottom + this.cameraY + 4,
       profile: this.profile,
       h0: this.profile.heightAt(this.distance),
@@ -404,9 +417,9 @@ export class TrailView {
       // tall places (the cliff of the cave portal) rise above the near layer, up to the top of the screen
       bandTop: Math.min(120, stage.viewTop + this.cameraY - 4),
       extra: b => {
-        drawTrailBack(b, tview);
+        drawTrailBack(b, tview, this.slope);
         this.places.drawBack(b, tview);
-        drawTrail(b, tview);
+        drawTrail(b, tview, this.slope);
         this.places.drawOverTrail(b, tview);
       },
       extraLights: l => this.places.drawLights(l, tview, glow),
