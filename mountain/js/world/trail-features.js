@@ -19,6 +19,7 @@
 
 import { fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { EDGE_Y } from '../../../shared/js/world/biomes/terrain.js';
+import { drawConglomerateTower } from './biomes/spring.js';
 import { LIMESTONE, drawBoulder, drawSpruce } from './biomes/summer.js';
 import { ALPINE_SLOPE, TRAIL_Y, trailYAt } from './trail.js';
 
@@ -30,7 +31,7 @@ import { ALPINE_SLOPE, TRAIL_Y, trailYAt } from './trail.js';
 /**
  * The places of a hike, as written in its data.
  * @typedef {object} PlaceData
- * @property {'hut' | 'snowy-hut' | 'portal' | 'railing' | 'camp' | 'ice-cave' | 'footbridge' | 'chairlift' | 'cable-car' | 'cable-car-top' | 'lake' | 'summit' | 'tents'} type
+ * @property {'hut' | 'snowy-hut' | 'portal' | 'railing' | 'camp' | 'ice-cave' | 'footbridge' | 'chairlift' | 'cable-car' | 'cable-car-top' | 'lake' | 'summit' | 'tents' | 'waterfall' | 'rock-tower'} type
  * @property {string} [stop]      at a stop (by id) …
  * @property {number} [segment]   … or on a segment …
  * @property {number} [at]        … at this fraction of it
@@ -69,7 +70,7 @@ const MARGIN = 900;
  * a hut behind the hiker who stops there, a cave or a lake ahead…
  * @type {Record<string, number>}
  */
-const PLACE_AT = { hut: -150, 'snowy-hut': -150, 'cable-car': -360, 'cable-car-top': -170, portal: 60, 'ice-cave': 330, camp: -420, tents: -380, railing: 70, chairlift: -330, lake: 150, summit: 120 };
+const PLACE_AT = { hut: -150, 'snowy-hut': -150, 'cable-car': -360, 'cable-car-top': -170, portal: 60, 'ice-cave': 330, camp: -420, tents: -380, railing: 70, chairlift: -330, lake: 150, summit: 120, waterfall: 260, 'rock-tower': 260 };
 
 export class TrailFeatures {
   /**
@@ -113,7 +114,7 @@ export class TrailFeatures {
       this.items.push({ type: place.type, x: x + (place.offset ?? 0) });
     }
     // the bigger places first, so the signs and markings stand in front of them
-    const order = ['portal', 'ice-cave', 'lake', 'hut', 'snowy-hut', 'chairlift', 'cable-car', 'cable-car-top', 'camp', 'tents', 'summit', 'railing', 'footbridge', 'marker', 'sign'];
+    const order = ['waterfall', 'rock-tower', 'portal', 'ice-cave', 'lake', 'hut', 'snowy-hut', 'chairlift', 'cable-car', 'cable-car-top', 'camp', 'tents', 'summit', 'railing', 'footbridge', 'marker', 'sign'];
     this.items.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
   }
 
@@ -172,6 +173,8 @@ export class TrailFeatures {
         case 'chairlift': drawChairlift(c, at); break;
         case 'lake': drawLake(c, at, !!v.profile && !v.profile.flat); break;
         case 'summit': drawSummit(c, at); break;
+        case 'waterfall': drawWaterfall(c, at, v.time ?? 0); break;
+        case 'rock-tower': drawConglomerateTower(c, at, EDGE_Y.near + 14, 560, 1500, 7); break;
         case 'marker':
           if (!this.quiet.some(([a, b]) => item.x >= a && item.x <= b)) drawMarkedRock(c, at, /** @type {Mark} */ (item.mark));
           break;
@@ -1068,6 +1071,88 @@ function drawSummit(/** @type {CanvasRenderingContext2D} */ c, /** @type {number
   c.fillRect(x - 4, g - 230, 8, 134);
   c.fillStyle = '#e53935';
   c.fillRect(x - 4, g - 230, 8, 22);
+}
+
+/**
+ * A waterfall behind a stop (Cascada Duruitoarea, on Ceahlău): a dark,
+ * wet wall of conglomerate rising out of the top of the screen, the water
+ * falling down it in two steps, white with foam, into a pool by the trail.
+ * The real fall is about 25 m, many times taller than the screen, so only
+ * its foot is seen.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} t  seconds (the water moves)
+ */
+function drawWaterfall(c, x, t) {
+  const g = EDGE_Y.near + 10;
+  const top = g - 2200;
+  // the wall, darker where it is wet
+  c.fillStyle = '#7d7568';
+  c.beginPath();
+  c.moveTo(x - 520, g);
+  c.lineTo(x - 470, g - 420);
+  c.lineTo(x - 520, top);
+  c.lineTo(x + 520, top);
+  c.lineTo(x + 470, g - 380);
+  c.lineTo(x + 540, g);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#5f594f';
+  c.fillRect(x - 170, top, 340, g - top);
+  // the ledge between the two steps
+  c.fillStyle = '#8a8274';
+  c.beginPath();
+  c.moveTo(x - 260, g - 470);
+  c.lineTo(x + 240, g - 480);
+  c.lineTo(x + 200, g - 440);
+  c.lineTo(x - 230, g - 430);
+  c.closePath();
+  c.fill();
+  // moss on the wet rock
+  c.fillStyle = 'rgba(80,130,60,0.75)';
+  for (const [dx, dy, r] of [[-230, -300, 50], [220, -250, 44], [-200, -700, 40], [210, -820, 46], [-150, -140, 34]]) {
+    c.beginPath();
+    c.ellipse(x + dx, g + dy, r, r * 0.45, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  // the water: the upper step, then the lower, wider one
+  for (const [y0, y1, w0, w1] of [[top, g - 460, 70, 110], [g - 450, g - 40, 120, 190]]) {
+    c.fillStyle = 'rgba(232,244,250,0.92)';
+    c.beginPath();
+    c.moveTo(x - w0 / 2, y0);
+    c.lineTo(x + w0 / 2, y0);
+    c.lineTo(x + w1 / 2, y1);
+    c.lineTo(x - w1 / 2, y1);
+    c.closePath();
+    c.fill();
+    // streaks running down
+    c.strokeStyle = 'rgba(160,195,215,0.8)';
+    c.lineWidth = 4;
+    c.beginPath();
+    for (let i = -2; i <= 2; i++) {
+      const sx = x + i * w1 * 0.16;
+      const off = ((t * 520 + i * 97) % 160) - 160;
+      for (let y = y0 + off; y < y1; y += 160) {
+        c.moveTo(sx, Math.max(y0, y));
+        c.lineTo(sx, Math.min(y1, y + 70));
+      }
+    }
+    c.stroke();
+  }
+  // the pool and the foam
+  c.fillStyle = '#5f9aa6';
+  c.beginPath();
+  c.ellipse(x, g - 18, 300, 34, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.9)';
+  c.beginPath();
+  for (let i = 0; i < 7; i++) {
+    const fx = x - 120 + i * 40;
+    const r = 26 + 8 * Math.sin(t * 6 + i * 1.7);
+    c.moveTo(fx + r, g - 40);
+    c.arc(fx, g - 40, r, 0, Math.PI * 2);
+  }
+  c.fill();
 }
 
 /**
