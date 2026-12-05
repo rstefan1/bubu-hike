@@ -30,7 +30,7 @@ import { ALPINE_SLOPE, TRAIL_Y, trailYAt } from './trail.js';
 /**
  * The places of a hike, as written in its data.
  * @typedef {object} PlaceData
- * @property {'hut' | 'portal' | 'railing' | 'camp' | 'ice-cave' | 'footbridge' | 'chairlift' | 'lake' | 'summit' | 'tents'} type
+ * @property {'hut' | 'snowy-hut' | 'portal' | 'railing' | 'camp' | 'ice-cave' | 'footbridge' | 'chairlift' | 'cable-car' | 'cable-car-top' | 'lake' | 'summit' | 'tents'} type
  * @property {string} [stop]      at a stop (by id) …
  * @property {number} [segment]   … or on a segment …
  * @property {number} [at]        … at this fraction of it
@@ -69,7 +69,7 @@ const MARGIN = 900;
  * a hut behind the hiker who stops there, a cave or a lake ahead…
  * @type {Record<string, number>}
  */
-const PLACE_AT = { hut: -150, portal: 60, 'ice-cave': 330, camp: -420, tents: -380, railing: 70, chairlift: -330, lake: 150, summit: 120 };
+const PLACE_AT = { hut: -150, 'snowy-hut': -150, 'cable-car': -360, 'cable-car-top': -420, portal: 60, 'ice-cave': 330, camp: -420, tents: -380, railing: 70, chairlift: -330, lake: 150, summit: 120 };
 
 export class TrailFeatures {
   /**
@@ -113,7 +113,7 @@ export class TrailFeatures {
       this.items.push({ type: place.type, x: x + (place.offset ?? 0) });
     }
     // the bigger places first, so the signs and markings stand in front of them
-    const order = ['portal', 'ice-cave', 'lake', 'hut', 'chairlift', 'camp', 'tents', 'summit', 'railing', 'footbridge', 'marker', 'sign'];
+    const order = ['portal', 'ice-cave', 'lake', 'hut', 'snowy-hut', 'chairlift', 'cable-car', 'cable-car-top', 'camp', 'tents', 'summit', 'railing', 'footbridge', 'marker', 'sign'];
     this.items.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
   }
 
@@ -161,6 +161,9 @@ export class TrailFeatures {
       }
       switch (item.type) {
         case 'hut': drawHut(c, at); break;
+        case 'snowy-hut': drawHut(c, at); drawHutSnow(c, at); break;
+        case 'cable-car': drawCableCarStation(c, at, 1); break;
+        case 'cable-car-top': drawCableCarStation(c, at, -1); break;
         case 'portal': drawPortal(c, at); break;
         case 'ice-cave': drawIceCave(c, at); break;
         case 'camp': drawCamp(c, at); break;
@@ -763,6 +766,145 @@ function drawChairlift(/** @type {CanvasRenderingContext2D} */ c, /** @type {num
   c.stroke();
   c.fillStyle = '#e53935';
   c.fillRect(x + 12, g - 270, 16, 30);
+}
+
+/**
+ * The snow on a mountain hut in winter (over {@link drawHut}): a thick
+ * layer on the roof, overhanging its edges, icicles under the eaves, a
+ * drift against the stone base and smoke from the chimney.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ */
+function drawHutSnow(c, x) {
+  const g = EDGE_Y.near + 8;
+  const w = 520;
+  c.fillStyle = '#f7faff';
+  c.beginPath();
+  c.moveTo(x - w / 2 - 48, g - 238);
+  c.lineTo(x, g - 428);
+  c.lineTo(x + w / 2 + 48, g - 238);
+  c.quadraticCurveTo(x + w / 2 + 20, g - 262, x + w / 2 - 20, g - 262);
+  c.lineTo(x, g - 380);
+  c.lineTo(x - w / 2 + 20, g - 262);
+  c.quadraticCurveTo(x - w / 2 - 20, g - 262, x - w / 2 - 48, g - 238);
+  c.closePath();
+  c.fill();
+  // icicles under the eaves
+  c.fillStyle = 'rgba(220,235,250,0.95)';
+  c.beginPath();
+  for (let i = 0; i < 9; i++) {
+    for (const side of [-1, 1]) {
+      const ix = x + side * (w / 2 + 34 - i * 14);
+      const iy = g - 240 - i * 8.5;
+      c.moveTo(ix - 4, iy);
+      c.lineTo(ix, iy + 14 + (i % 3) * 8);
+      c.lineTo(ix + 4, iy);
+    }
+  }
+  c.fill();
+  // the drift along the base, the snow on the balcony rail
+  c.fillStyle = '#f7faff';
+  c.beginPath();
+  c.ellipse(x, g + 2, w * 0.62, 34, 0, Math.PI, Math.PI * 2);
+  c.fill();
+  c.fillRect(x - w / 2 - 6, g - 200, w + 12, 7);
+  // the chimney's smoke
+  c.fillStyle = 'rgba(235,240,248,0.75)';
+  c.beginPath();
+  c.ellipse(x + 150, g - 400, 22, 14, 0, 0, Math.PI * 2);
+  c.moveTo(x + 170 + 30, g - 440);
+  c.ellipse(x + 170, g - 440, 30, 18, 0, 0, Math.PI * 2);
+  c.moveTo(x + 196 + 38, g - 488);
+  c.ellipse(x + 196, g - 488, 38, 22, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#6a6460';
+  c.fillRect(x + 136, g - 392, 26, 60);
+  c.fillStyle = '#f7faff';
+  c.fillRect(x + 132, g - 396, 34, 8);
+}
+
+/**
+ * A station of the cable car (telecabina): a concrete building with tall
+ * windows, the big wheel turning the cable under its roof, and the two
+ * cables leaving it across the sky, a cabin on each. `up` 1: the lower
+ * station (the cables rise to the right, towards the mountain); −1: the
+ * upper station (they come up from the valley on the left).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {1 | -1} up
+ */
+function drawCableCarStation(c, x, up) {
+  const g = EDGE_Y.near + 10;
+  const w = 380;
+  // the cables, and a cabin hanging on each
+  const from = x + up * w * 0.42;
+  const fy = g - 270;
+  const run = up * 2200;
+  const rise = up === 1 ? -900 : 900;
+  c.strokeStyle = '#3b3f45';
+  c.lineWidth = 3;
+  c.beginPath();
+  for (const dy of [0, 22]) {
+    c.moveTo(from, fy + dy);
+    c.lineTo(from + run, fy + dy + rise);
+  }
+  c.stroke();
+  for (const [k, dy] of [[0.18, 0], [0.42, 22]]) {
+    const cx = from + run * k;
+    const cy = fy + dy + rise * k;
+    c.strokeStyle = '#3b3f45';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(cx, cy);
+    c.lineTo(cx, cy + 40);
+    c.stroke();
+    fillRoundRect(c, cx - 46, cy + 40, 92, 62, 10, '#d8392b');
+    c.fillStyle = '#bfe0f5';
+    c.fillRect(cx - 38, cy + 50, 76, 26);
+    c.fillStyle = '#f7faff';
+    c.fillRect(cx - 48, cy + 36, 96, 7);
+  }
+  // the building: grey concrete, tall windows, the platform where the cabins stop
+  c.fillStyle = '#b8bcc2';
+  c.fillRect(x - w / 2, g - 230, w, 230);
+  c.fillStyle = '#a3a8af';
+  c.fillRect(x + w * 0.2, g - 230, w * 0.3, 230);
+  for (let i = 0; i < 5; i++) {
+    c.fillStyle = '#7fa8c9';
+    c.fillRect(x - w / 2 + 24 + i * 70, g - 200, 44, 110);
+    c.fillStyle = 'rgba(255,255,255,0.35)';
+    c.fillRect(x - w / 2 + 24 + i * 70, g - 200, 16, 50);
+  }
+  c.fillStyle = '#5d4a3c';
+  c.fillRect(x - 30, g - 80, 60, 80);
+  // the roof over the wheel, sloping towards the cables, snow on it
+  c.fillStyle = '#58606b';
+  c.beginPath();
+  c.moveTo(x - up * (w / 2 + 30), g - 236);
+  c.lineTo(x - up * (w / 2 + 30), g - 268);
+  c.lineTo(x + up * (w / 2 + 40), g - 300);
+  c.lineTo(x + up * (w / 2 + 40), g - 236);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#f7faff';
+  c.beginPath();
+  c.moveTo(x - up * (w / 2 + 34), g - 266);
+  c.lineTo(x + up * (w / 2 + 44), g - 298);
+  c.lineTo(x + up * (w / 2 + 44), g - 286);
+  c.lineTo(x - up * (w / 2 + 34), g - 256);
+  c.closePath();
+  c.fill();
+  // the big wheel
+  c.strokeStyle = '#3b3f45';
+  c.lineWidth = 7;
+  c.beginPath();
+  c.ellipse(x + up * w * 0.3, g - 262, 60, 12, 0, 0, Math.PI * 2);
+  c.stroke();
+  // the drift along its wall
+  c.fillStyle = '#f7faff';
+  c.beginPath();
+  c.ellipse(x, g + 2, w * 0.62, 26, 0, Math.PI, Math.PI * 2);
+  c.fill();
 }
 
 /**
