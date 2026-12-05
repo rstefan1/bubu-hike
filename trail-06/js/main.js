@@ -16,6 +16,7 @@ import { ConglomerateMission } from '../../mountain/js/missions/conglomerate-mis
 import { DochiaLegendMission } from '../../mountain/js/missions/dochia-legend-mission.js';
 import { RightOfWayMission } from '../../mountain/js/missions/right-of-way-mission.js';
 import { SteadyStarMission } from '../../mountain/js/missions/steady-star-mission.js';
+import { MountainShadowMission } from '../../mountain/js/missions/mountain-shadow-mission.js';
 import { RainbowMission } from '../../mountain/js/missions/rainbow-mission.js';
 import { SpringSignsFriend } from '../../mountain/js/missions/spring-signs-friend.js';
 import { CEAHLAU_BIOMES, SPRING_LOOK } from '../../mountain/js/world/biomes/spring.js';
@@ -38,6 +39,7 @@ startHike({
     'steady-star': SteadyStarMission,
     conglomerate: ConglomerateMission,
     'right-of-way': RightOfWayMission,
+    'mountain-shadow': MountainShadowMission,
   },
   biomes: CEAHLAU_BIOMES,
   look: SPRING_LOOK,

@@ -91,5 +91,15 @@ export const CEAHLAU_MISSIONS = {
         fact: 'Conglomeratul Ceahlăului s-a format pe fundul unei mări, acum aproape 100 de milioane de ani. Mai târziu, munții s-au ridicat, iar ploaia, vântul și gerul au sculptat din el turnurile de pe vârf.',
       },
     },
+    toaca: {
+      type: 'mountain-shadow',
+      config: {
+        id: 'ceahlau-umbra',
+        title: 'Umbra muntelui',
+        text: 'Ai ajuns pe Vârful Toaca, la 1904 metri, chiar la răsărit. Când soarele răsare în spatele Ceahlăului, muntele aruncă peste văi o umbră uriașă, ca o piramidă. Urmărește cum se scurtează umbra când urcă soarele.',
+        fact: 'Umbra Ceahlăului se vede doar dimineața, câteva minute după răsărit, când soarele e jos: de aceea drumeții dorm la cabană și urcă pe vârf pe întuneric. Pe măsură ce soarele urcă, umbra se scurtează și dispare.',
+        storeKey: 'hike/trail-06/spring',
+      },
+    },
   },
 };
