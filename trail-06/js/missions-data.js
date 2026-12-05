@@ -27,5 +27,14 @@ export const CEAHLAU_MISSIONS = {
         fact: 'Pe hărțile de munte, între două curbe de nivel sunt de obicei 50 sau 100 de metri de urcat. Drumeții se uită la ele înainte de plecare, ca să știe unde e greu și cât le ia drumul.',
       },
     },
+    duruitoarea: {
+      type: 'rainbow',
+      config: {
+        id: 'ceahlau-curcubeu',
+        title: 'Curcubeul din cascadă',
+        text: 'Cascada Duruitoarea aruncă în aer un nor de stropi mărunți. În ei se poate vedea un curcubeu, dar numai dacă stai cu soarele în spate și te uiți spre stropi. Mută-l pe Bubu pe malul bălții și prinde curcubeul în poză.',
+        fact: 'Duruitoarea cade cam 25 de metri, în două trepte, și își are numele de la duruitul apei. Primăvara, când se topește zăpada de pe munte, e cea mai puternică.',
+      },
+    },
   },
 };
