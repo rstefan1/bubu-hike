@@ -58,6 +58,8 @@ const WALK_ACCELERATION = 1000;
  * @property {string} saveKey   localStorage key, e.g. "hike/trail-01"
  * @property {number} month     0-based month of the hike (for the HUD)
  * @property {import('../world/trail-view.js').SeasonLook} [look]  the season's colours (summer by default)
+ * @property {(ctx: any) => import('../missions/squirrel-friend.js').SquirrelFriend} [secondary]
+ *   the hike's secondary trail mission (fills the walks with nothing to touch)
  */
 
 /**
@@ -102,6 +104,7 @@ export function startHike(setup) {
     setup.missionTypes,
   );
 
+  if (setup.secondary) director.secondary = setup.secondary(director.ctx);
   world.drawBehindHiker = c => director.drawBehind(c);
 
   state.on('change', (/** @type {string} */ what) => {
