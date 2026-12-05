@@ -182,7 +182,7 @@ export function drawParangRange(c, p) {
  * @param {number} groundY
  * @param {number} w
  */
-function drawPineClump(c, x, groundY, w) {
+export function drawPineClump(c, x, groundY, w) {
   const h = w * 0.42;
   c.lineWidth = Math.max(1.5, w * 0.012);
   c.strokeStyle = '#173a22';
