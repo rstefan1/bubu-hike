@@ -56,6 +56,21 @@ def test_hike(browser):
     page.keyboard.up('ArrowUp')
     page.wait_for_function('s=>JSON.parse(localStorage.getItem("hike/trail-01/3d")).s>s',
                            arg=after['s'], timeout=4000)
+    # Direct practice links must never replace a child's saved hike.
+    snapshot = progress(page)
+    for name in ['blueberries', 'dolines', 'gallery', 'tulnic']:
+        page.goto(url + '?preview=' + name)
+        page.wait_for_selector('#overlay', state='hidden')
+        assert page.is_hidden('#score')
+        assert progress(page) == snapshot
+    page.keyboard.down('KeyW')
+    page.wait_for_selector('#start', timeout=6000)
+    page.keyboard.up('KeyW')
+    page.tap('#start')
+    page.wait_for_selector('#music button[value=L]:enabled', timeout=12000)
+    page.tap('#music button[value=L]')
+    assert page.inner_text('#notes .sung') == '━'
+    assert progress(page) == snapshot
     assert not errors, errors
     page.close()
 

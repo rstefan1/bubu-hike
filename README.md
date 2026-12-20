@@ -60,6 +60,10 @@ Select the star counter to read the journal. Each finished activity earns
 one star. Mission progress and the last position are stored under
 `hike/trail-01/3d`.
 
+For a practice run, add `?preview=blueberries`, `?preview=dolines`,
+`?preview=gallery` or `?preview=tulnic` to the trail URL. A preview
+starts a few steps before that activity and leaves the saved hike untouched.
+
 The menu under **Grafică** lets the player override automatic detail.
 `?quality=low` loads fewer textures, simpler meshes and no shadow maps.
 `?quality=high` selects detailed scenery. The renderer adjusts resolution
