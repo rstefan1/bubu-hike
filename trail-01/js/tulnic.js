@@ -216,6 +216,8 @@ export function horn(f,config,bubu){
     mine.play(f.time,myLift,!she&&breath);
   };
   f.cleanup=()=>{
+    mine.root.visible=false;
+    teacher.play(f.time,0,false);
     panel.hidden=true;
     document.body.classList.remove('duet');
     for(const b of buttons)b.onclick=null;

@@ -95,6 +95,7 @@ const action=$('#start');
 const keys=new Set(), stick=new T.Vector2();
 let yaw=0,pitch=0,look=null,pointer=null,jump=0,vy=0,active=null,time=0;
 let moving=false,noticeUntil=0,notice='',lift=0;
+let previous=null,leaveAt=0;
 const directions=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 function reset(){
   stick.set(0,0);
@@ -103,7 +104,7 @@ function reset(){
   keys.clear();
 }
 function leap(){
-  if(overlay.hidden&&!active?.view&&!jump){vy=5.8;tone(392,.12);}
+  if(overlay.hidden&&!active?.view&&!active?.sheltered&&!jump){vy=5.8;tone(392,.12);}
 }
 window.addEventListener('keydown',e=>{
   if(e.code==='Escape'&&!e.repeat && overlay.hidden)menu();
@@ -220,13 +221,13 @@ function menu(){
 }
 $('#pause').onclick=menu;
 function finish(){
-  dialog('Ai ajuns la Focul Viu!', 'Ai câștigat toate cele 14 stele și ai descoperit lumea de sub munte.',[home,restart]);
+  dialog('Ai ajuns la Focul Viu!', 'Ai câștigat toate cele 14 stele și ai descoperit lumea de sub munte.',[home,['Jurnal',()=>journal(index-1)],restart]);
 }
 function journal(i){
   if(!index)return dialog('Jurnalul lui Bubu','Aici vei găsi ce descoperi pe potecă.',[['Continuă',()=>{}]]);
   const entry=tasks[i].config;
   dialog(entry.title,entry.fact,[
-    ['Continuă',()=>{}],
+    ['Continuă',()=>{if(index===tasks.length)finish();}],
     ...(i?[['←',()=>journal(i-1)]]:[]),
     ...(i<index-1?[['→',()=>journal(i+1)]]:[])
   ]);
@@ -243,7 +244,12 @@ function complete(){
   reset();
   if(active.view||active.duet)resize();
   walk.hidden=false;
-  active.dispose();
+  // Keep the recently visited spot until it is behind the chase camera.
+  // Never keep more than one previous mission on low-memory devices.
+  previous?.dispose();
+  active.retire();
+  previous=active;
+  leaveAt=Math.max(s,active.limit)+12;
   active=null;
   notice='★ '+tasks[index].config.title;
   noticeUntil=time+2.35;
@@ -296,6 +302,10 @@ function update(dt){
     const angle=Math.atan2(dir.x,-dir.y)-bubu.root.rotation.y;
     bubu.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-14*dt));
   }
+  if(previous&&s>leaveAt){
+    previous.dispose();
+    previous=null;
+  }
   const moved=s!==prevS||x!==prevX;
   if(moving&&!moved)save();
   moving=moved;
@@ -311,13 +321,12 @@ function update(dt){
   const desired=active.overlook?3.5:active.inGallery?-.62:close?1.32:0;
   lift+=(desired-lift)*(1-Math.exp(-dt*5));
   const title=tasks[index].config.title;
-  const status=nearby;
-  const info=time<noticeUntil?notice:active.message;
-  const hud=[title,active.guide,active.counter,info,status,Math.round(altitude(s)),!!active.view].join('/');
+  const info=time<noticeUntil&&!active.focus?notice:active.message;
+  const hud=[title,active.guide,active.counter,info,nearby,Math.round(altitude(s)),!!active.view].join('/');
   if(hud!==lastHud){
     lastHud=hud;
-    action.hidden=!status;
-    action.textContent='E · '+status;
+    action.hidden=!nearby;
+    action.textContent='E · '+nearby;
     $('#alt').textContent=Math.round(altitude(s))+' m';
     $('#next').textContent=[title,active.counter,active.guide].filter(Boolean).join(' · ');
     $('#tip').textContent=info;

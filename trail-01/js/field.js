@@ -72,18 +72,23 @@ export function field(scene, state, tone, save, complete) {
       f.guide=direction?direction+' '+Math.ceil(dist)+' m':'';
       f.tick?.(x,s,dt);
     },
-    use(duration=0){
+    use(){
       if(!focus)return;
       until=0;
-      f.interact(focus,duration);
+      f.interact(focus);
+    },
+    retire(){
+      for(const o of objects)o.arrow.visible=false;
+      f.cleanup?.();
+      f.cleanup=null;
     },
     dispose(){
       root.removeFromParent();
       const resources=new Set([pointer,gold]);
       root.traverse(o=>{
-        if(!o.isMesh)return;
-        resources.add(o.geometry);
-        if(o.material.map?.isCanvasTexture)resources.add(o.material.map);
+        if(!o.isMesh&&!o.isSprite)return;
+        if(o.isMesh)resources.add(o.geometry);
+        if(o.isMesh&&o.material.map?.isCanvasTexture)resources.add(o.material.map);
         resources.add(o.material);
       });
       for(const r of resources)r.dispose();

@@ -13,8 +13,7 @@ export const APUSENI_MISSIONS = {
       config: {
         id: 'apuseni-afine',
         title: 'Afinele',
-        text: 'Pe lângă potecă cresc tufe de afine. La fiecare popas, atinge tufa cu afine coapte, albastre-închis. Pe cele verzi le lăsăm să se coacă.',
-        pairs: 4,
+        text: 'Apropie-te de tufele de pe ambele margini ale potecii. Culege afinele albastre și lasă-le pe cele verzi să se coacă.',
         fact: 'Afinele cresc în tufe mici, cât până la genunchi, în pădurile de molid și în poienile de munte. Se coc vara, în iulie și august.',
       },
     },
@@ -24,8 +23,7 @@ export const APUSENI_MISSIONS = {
       config: {
         id: 'apuseni-busola',
         title: 'Busola pe platou',
-        text: 'Am ieșit într-o poiană unde se despart trei poteci și nu se vede niciun marcaj. Bubu scoate harta și busola. Acul roșu al busolei arată mereu spre nord. Întoarce harta până când N de pe ea arată în aceeași parte, apoi alege poteca.',
-        notBefore: 0.64,
+        text: 'Am ieșit într-o poiană unde se despart trei poteci cu marcaje diferite. Bubu scoate harta și busola. Acul roșu al busolei arată mereu spre nord. Întoarce harta până când N de pe ea arată în aceeași parte, apoi alege poteca.',
         fact: 'Acul busolei e un magnet mic, care se întoarce mereu spre nord. Pe platoul Padiș ceața vine repede și potecile se despart des, așa că drumeții au la ei hartă și busolă. Întâi întorci harta după busolă, apoi alegi drumul.',
       },
     },
@@ -35,8 +33,7 @@ export const APUSENI_MISSIONS = {
       config: {
         id: 'apuseni-bete',
         title: 'Bețele de drumeție',
-        text: 'Bețele de drumeție te ajută să mergi pe pantă. Se fac mai lungi sau mai scurte, ca o lunetă. Trage de mânerul bățului până când cotul face un unghi drept, ca litera L.',
-        at: [0.2, 0.38],
+        text: 'Bețele de drumeție te ajută să mergi pe pantă. Se fac mai lungi sau mai scurte, ca o lunetă. Ia perechea de pe potecă și schimbă lungimea la marcajele albastre.',
         fact: 'La urcare scurtăm bețele, pentru că pământul din fața noastră e mai sus. La coborâre le lungim, ca să ne sprijinim mai jos, în fața noastră. Cu cotul în unghi drept, brațele obosesc mai greu.',
       },
     },
@@ -46,8 +43,6 @@ export const APUSENI_MISSIONS = {
         id: 'apuseni-doline',
         title: 'Dolinele',
         text: 'O dolină e o groapă rotundă ca o pâlnie, făcută de apa care topește încet piatra de calcar. La fiecare popas, dolinele din iarba de sub potecă au un contur auriu. Apropie-te de margine și ascultă cum se scurge apa.',
-        // (out of the forest, among the limestone rocks)
-        notBefore: 0.55,
         fact: 'Pe platoul Padiș sunt foarte multe doline. Apa de ploaie se scurge prin fundul lor, în crăpăturile calcarului, și ajunge în peșteri.',
       },
     },
@@ -57,7 +52,6 @@ export const APUSENI_MISSIONS = {
         id: 'apuseni-cabluri',
         title: 'Cablurile',
         text: 'Coborâm spre peșteră pe stâncă și pe trepte. La fiecare inel din stâncă, prinde de cablu carabiniera, cârligul de metal care te ține să nu cazi.',
-        anchors: 4,
         fact: 'Unde poteca e foarte abruptă, în stâncă sunt prinse cabluri și lanțuri de oțel. Te ții de ele când urci sau cobori, ca să nu aluneci.',
       },
     },
@@ -66,7 +60,7 @@ export const APUSENI_MISSIONS = {
       config: {
         id: 'apuseni-urme',
         title: 'Urmele din noroi',
-        text: 'După ploaie, poteca prin pădure e plină de noroi, și animalele și-au lăsat urmele în el. Ghicește cine a trecut pe aici.',
+        text: 'După ploaie, poteca prin pădure e plină de noroi, și animalele și-au lăsat urmele în el. Cercetează urmele și privește animalele de la distanță.',
         tracks: [
           { animal: 'deer', hint: 'Urma are două jumătăți ascuțite: e o copită despicată.', says: 'Copita cerbului e despicată în două. Cerbii trec des prin poienile pădurii.' },
           { animal: 'fox', hint: 'Urma e mică, cu patru degete, ca a unui cățel.', says: 'Vulpea calcă ușor și își pune labele una în fața celeilalte, ca pe o linie.' },
@@ -81,7 +75,7 @@ export const APUSENI_MISSIONS = {
       config: {
         id: 'apuseni-serpentina',
         title: 'Serpentina',
-        text: 'Poteca urcă pe o pantă abruptă din pădure. Desenează cu degetul drumul de jos până sus. Dacă îl tragi drept în sus, e prea abrupt. Fă-l în zigzag, de la o margine la alta: așa se numește serpentină.',
+        text: 'Poteca urcă pe o pantă abruptă din pădure. Treci printre stâlpii portocalii, în zigzag, de la o margine la alta.',
         fact: 'Pe pantele abrupte, potecile urcă în serpentine, adică în zigzag. Așa urci mai ușor, iar apa de ploaie nu sapă poteca și nu duce pământul la vale. De aceea nu tăiem serpentinele pe scurtătură.',
       },
     },
@@ -138,7 +132,7 @@ export const APUSENI_MISSIONS = {
       config: {
         id: 'apuseni-picatura',
         title: 'Drumul picăturii',
-        text: 'Unde se duce apa din Poiana Ponor? Urmărește o picătură de ploaie: alege, pe rând, pe unde trece.',
+        text: 'Unde se duce apa din Poiana Ponor? Urmărește picătura de la pârâu până la izbuc.',
         fact: 'Ponorul e gaura prin care un pârâu intră în pământ. Izbucul e locul unde apa iese din nou la lumină. În Poiana Ponor le vezi pe amândouă.',
       },
     },
@@ -147,9 +141,7 @@ export const APUSENI_MISSIONS = {
       config: {
         id: 'apuseni-harta',
         title: 'Harta',
-        text: 'Găsește pe hartă drumul de la cabană până la Poiana Ponor. Pe drum se ascund trei izvoare: le găsești?',
-        hidden: 3,
-        doneText: 'Drumul e marcat cu punct albastru!',
+        text: 'Ia harta de lângă cabană și marchează izvoarele de lângă potecă.',
         fact: 'Potecile de munte sunt marcate cu semne pictate pe copaci și pe pietre: bandă, cruce, triunghi sau punct, roșu, albastru sau galben. Spre Cetățile Ponorului urmezi punctul albastru.',
       },
     },
