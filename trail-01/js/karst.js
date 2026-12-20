@@ -1,6 +1,6 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {ball,box,cylinder,group,line,batch} from '../../mountain/three/shared/art.js?v=20261219-6';
-import {ring,metal,ivory,gold,sign} from './objects.js';
+import {ring,metal,ivory,gold} from './objects.js';
 import {center,height,clamp} from './path.js';
 
 export function photo(f){
@@ -28,7 +28,7 @@ export function photo(f){
           const x=center(301)-6.8,y=height(301,x)+4;
           camera.position.set(x+11,y+2,-288);
           camera.lookAt(x,y,-301);
-          camera.fov=2*Math.atan(Math.max(.43,.58/camera.aspect)/zoom)*180/Math.PI;
+          camera.fov=2*Math.atan(Math.max(.56,.71/camera.aspect)/zoom)*180/Math.PI;
           camera.updateProjectionMatrix();
         }
       };
@@ -69,84 +69,6 @@ export function cables(f){
     rope.lookAt(end);
   };
   f.interact=()=>f.next(4);
-}
-
-function formation(p,id){
-  const stone=0xefd2a3;
-  if(id===3){
-    ball(p,0x211c23,0,1.09,0,.21,.38,.2);
-    for(const d of [-1,1]){
-      ball(p,0x332732,.44*d,1.25,0,.46,.22,.11).rotation.z=d*.43;
-      ball(p,ivory,d*.079,1.22,.19,.04);
-    }
-  }else{
-    if(id===0)box(p,0x695749,0,1.91,0,1.21,.2,.79);
-    cylinder(p,stone,0,1.07,0,id===1?.01:.38,id===0?.01:.38,1.5,8);
-  }
-  batch(p);
-}
-
-export function memory(f){
-  const {state}=f;
-  if(!state.order){
-    state.order=[0,0,1,1,2,2,3,3];
-    for(let i=7;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [state.order[i],state.order[j]]=[state.order[j],state.order[i]];
-    }
-  }
-  const names=['Stalactită','Stalagmită','Coloană','Liliac'];
-  const stones=state.order.map((id,i)=>{
-    const o=f.at(289+Math.floor(i/2)*3.95,i%2?1.91:-1.91,'Luminează piatra',2.33);
-    const p=o.model;
-    ball(p,0x574b42,0,.12,0,.93,.34,.81,new T.IcosahedronGeometry(1));
-    o.cover=group(p);
-    ball(o.cover,0x867e77,0,.8,0,.67,.91,.65,new T.DodecahedronGeometry(1));
-    sign(o.cover,String(i+1),1.04,.63);
-    o.cover.children[3].position.z=.69;
-    o.cover.children[2].position.z=.61;
-    o.figure=group(p);
-    formation(o.figure,id);
-    sign(o.figure,names[id],.49,1.63);
-    o.figure.children[o.figure.children.length-1].position.z=.57;
-    o.figure.children[o.figure.children.length-2].position.z=.49;
-    return o;
-  });
-  let first=-1,second=-1,closeAt=0;
-  f.refresh=()=>{
-    const options=[];
-    stones.forEach((o,i)=>{
-      const solved=!!(state.mask&(1<<i));
-      o.figure.visible=solved||i===first||i===second;
-      o.cover.visible=!o.figure.visible;
-      if(!o.figure.visible&&second===-1)options.push(o);
-    });
-    f.set(first===-1?'Caută perechi printre cele opt pietre. Poți merge și înapoi.':
-      'Găsește perechea pentru '+names[state.order[first]].toLowerCase()+'.',options,302,state.step+'/4');
-  };
-  f.tick=()=>{
-    if(second!==-1&&f.time>closeAt){
-      first=second=-1;
-      f.refresh();
-    }
-  };
-  f.interact=o=>{
-    const i=stones.indexOf(o);
-    if(first===-1){
-      first=i;
-      f.tone(470);
-      f.refresh();
-    }else if(state.order[first]===state.order[i]){
-      state.mask|=(1<<first)|(1<<i);
-      first=-1;
-      f.next(4);
-    }else{
-      second=i;
-      closeAt=f.time+1.9;
-      f.refresh();
-      f.miss('Ai găsit altceva. Ține minte locurile!',1.9);
-    }
-  };
 }
 
 function animal(p,id){

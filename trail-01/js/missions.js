@@ -2,8 +2,9 @@ import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,ball,cylinder,box,light,line,batch} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {field} from './field.js';
 import {map,blueberries,compassFork,waterPath,trekking,dolines} from './meadows.js';
-import {photo,cables,memory,tracks,serpentine} from './karst.js';
+import {photo,cables,tracks,serpentine} from './karst.js';
 import {sign,ring,wood,metal,gold} from './objects.js';
+import {gallery} from './gallery.js';
 import {center,height} from './path.js';
 
 function horn(f,config){
@@ -158,7 +159,7 @@ function sunlight(f){
 
 const missions={
   map,blueberries,compass:compassFork,'drop-path':waterPath,'trekking-poles':trekking,
-  dolines,'portal-photo':photo,cables,'cave-memory':memory,'mud-tracks':tracks,
+  dolines,'portal-photo':photo,cables,gallery,'mud-tracks':tracks,
   serpentine,tulnic:horn,storm,sunbeam:sunlight
 };
 

@@ -116,13 +116,11 @@ export const APUSENI_MISSIONS = {
       },
     },
     portalul: {
-      type: 'cave-memory',
+      type: 'gallery',
       config: {
         id: 'apuseni-pestera',
-        title: 'Stalactită sau stalagmită?',
-        text: 'Ne uităm în gura peșterii. Găsește perechile de cartonașe și citește ce e pe fiecare.',
-        motifs: ['stalactite', 'stalagmite', 'column', 'bat'],
-        doneText: 'Știi acum ce crește în peșteră!',
+        title: 'Galeria cu lilieci',
+        text: 'Ia lanterna și luminează formațiunile din galerie. Stinge lumina înainte de a ajunge la lilieci.',
         fact: 'Stalactitele atârnă din tavan, iar stalagmitele cresc din podea. Când se unesc, se face o coloană. Cresc foarte încet: un centimetru în zeci sau sute de ani.',
       },
     },

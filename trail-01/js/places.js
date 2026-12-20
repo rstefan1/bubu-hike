@@ -66,6 +66,7 @@ export function places(scene,economy){
   const signs=[];
   cabin(place(scene,16,-11));
   for(let s=5;s<459;s+=13){
+    if(s>=288&&s<=305)continue;
     const p=place(scene,s,2.32);
     signs.push([s,p]);
     cylinder(p,bark,0,.95,0,.1,.15,2.4);
@@ -88,7 +89,7 @@ export function places(scene,economy){
   cave(portal);
   cave(place(scene,467,0),true);
   for(let j=0;j<3;j++){
-    const tent=place(scene,386+j*5,j%2?-6:6);
+    const tent=place(scene,396+j*4,j%2?-7:6);
     tent.rotation.y=j*.6;
     cylinder(tent,[0xf69a21,0x357d91,0xdf5522][j],0,1,0,.04,2,2,8);
     cylinder(tent,dark,0,.64,.65,.05,1.48,1.32,8);
