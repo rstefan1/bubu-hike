@@ -16,7 +16,10 @@ export function photo(f){
   ball(p,0x356482,0,1.62,.47,.18,.18,.05);
   batch(p);
   let zoom=2.1;
-  f.refresh=()=>f.set('Mergi la trepiedul de pe balcon.',[tripod],206);
+  f.refresh=()=>{
+    tripod.action='Privește prin aparat';
+    f.set('Mergi la trepiedul de pe balcon.',[tripod],206);
+  };
   f.interact=()=>{
     if(!f.view){
       f.instruction='Trage înapoi cu S, ↓ sau joystickul până încape portalul.';
@@ -78,6 +81,10 @@ function animal(p,id){
   ball(p,fur,0,h*.64,0,.44,.36,.6);
   for(const d of [-1,1])for(const z of [-.3,.3])
     cylinder(p,fur,.24*d,h*.27,z,.115,.084,h*.6,7);
+  if(fox){
+    ball(p,fur,0,h*.78,-.77,.16,.17,.47).rotation.x=.39;
+    ball(p,ivory,0,h*1.01,-1.14,.13,.14,.22).rotation.x=.39;
+  }
   const head=group(p,0,h,.28);
   ball(head,fur,0,0,0,.41,.42,.42);
   ball(head,ivory,0,-.14,.36,.21,.17,.16);
@@ -95,10 +102,9 @@ function animal(p,id){
 }
 
 export function tracks(f,config){
-  const types=['fox','bear','deer'],labels=['Vulpe','Urs','Cerb'];
   const areas=config.tracks.map(({animal:id},i)=>{
     const s=310+i*14;
-    const mud=f.at(s,-.95,'Cercetează urma',.88,2);
+    const mud=f.at(s,i%2?1.05:-1.05,'Cercetează urma',.88,2);
     const p=mud.model;
     ball(p,0x93532f,0,.085,0,1.02,.08,1.27);
     const print=0x30170c;
@@ -113,32 +119,48 @@ export function tracks(f,config){
       }
     }
     batch(p);
-    const animals=types.map((_,j)=>{
-      const k=(j+i)%3;
-      const o=f.at(s+5,(j-1)*2.34,'Urma de '+labels[k].toLowerCase(),2.51,1.24);
-      o.id=types[k];
-      animal(o.model,o.id);
-      return o;
-    });
-    return {mud,animals};
+    const creature=group(f.root);
+    animal(creature,id);
+    creature.visible=false;
+    const tracks=group(f.root);
+    for(let j=0;j<7;j++){
+      const t=s+1.23+j*.82;
+      const x=center(t)+Math.sin(j*.55)*.74+(j%2?.13:-.13);
+      const mark=group(tracks,x,height(t,x)+.09,-t);
+      mark.rotation.x=Math.atan((height(t+.4)-height(t-.4))/.8);
+      for(const d of [-1,1])ball(mark,print,.05*d,0,0,.063,.029,.16);
+    }
+    batch(tracks);
+    tracks.visible=false;
+    return {mud,creature,tracks};
   });
+  let sighting=null;
   f.refresh=()=>{
-    const n=f.state.step;
-    const {mud,animals}=areas[n];
-    areas.forEach((area,i)=>{
-      area.animals.forEach(o=>o.model.visible=i===n&&!!f.state.inspected);
-    });
-    if(!f.state.inspected)f.set('Caută o urmă în noroi.',[mud],mud.s-.56,n+'/3');
-    else f.set('Mergi la animalul potrivit. '+config.tracks[n].hint,animals,mud.s+5,n+'/3');
+    const n=f.state.step,mud=areas[n].mud;
+    f.set('Examinează urmele din noroi ca să vezi cine a trecut pe aici.',[mud],mud.s-.56,n+'/3');
   };
-  f.interact=o=>{
-    const track=config.tracks[f.state.step];
-    if(!o.id){f.state.inspected=true;f.changed();}
-    else if(o.id===track.animal){
-      f.say(track.says,3);
-      f.state.inspected=false;
-      f.next(config.tracks.length);
-    }else f.miss(track.hint);
+  f.interact=()=>{
+    const n=f.state.step,area=areas[n];
+    area.creature.visible=area.tracks.visible=true;
+    sighting=f.time;
+    f.set(config.tracks[n].says,[],area.mud.s-.56);
+  };
+  f.tick=()=>{
+    if(sighting===null)return;
+    const elapsed=f.time-sighting;
+    const n=f.state.step;
+    const {creature,mud}=areas[n];
+    const d=n%2?-1:1;
+    const t=mud.s+6.6;
+    const x=center(t)+d*(-2.6+elapsed*1.52);
+    creature.rotation.y=d*1.21;
+    creature.position.set(x,height(t,x)+.064*Math.abs(Math.sin(elapsed*9)),-t);
+    creature.rotation.z=.034*Math.sin(elapsed*9);
+    if(elapsed>4.3){
+      sighting=null;
+      creature.visible=false;
+      f.next(areas.length);
+    }
   };
 }
 

@@ -100,6 +100,7 @@ export function gallery(f,config,bubu){
     f.set('Privește cum ies liliecii din galerie!',[],304);
   };
   f.tick=(x,s,dt)=>{
+    f.inGallery=s>286;
     const i=f.state.step-1;
     const o=features[i];
     if(o){
@@ -126,7 +127,7 @@ export function gallery(f,config,bubu){
     const age=flight===null?0:f.time-flight;
     bats.forEach((bat,j)=>{
       const t=Math.max(0,age-.12*j);
-      bat.position.set(center(304)+Math.sin(j*2.1+t*2)*2.1,height(304)+3.6+Math.cos(j+t*4)*.42,
+      bat.position.set(center(304)+Math.sin(j*2.1+t*2)*2.1,height(304)+2.57+Math.cos(j+t*4)*.35,
         -306-j*.54-t*4.8);
       for(const wing of bat.wings)
         wing.rotation.z=Math.sign(wing.position.x)*Math.sin(j+f.time*(t?19:5))*.74;
