@@ -134,5 +134,8 @@ export function gallery(f,config,bubu){
     });
     if(age>2.25)f.next(5);
   };
-  f.cleanup=()=>held.removeFromParent();
+  f.cleanup=()=>{
+    held.removeFromParent();
+    for(const bat of bats)bat.visible=false;
+  };
 }

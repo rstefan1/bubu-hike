@@ -6,7 +6,6 @@ import {photo,cables,tracks,serpentine} from './karst.js';
 import {sign,ring,wood,metal,gold} from './objects.js';
 import {gallery} from './gallery.js';
 import {center,height} from './path.js';
-
 import {horn} from './tulnic.js';
 
 function storm(f,config,bubu,scene){
@@ -45,6 +44,7 @@ function storm(f,config,bubu,scene){
     if(elapsed>2.14)f.next(1);
   };
   f.cleanup=()=>{
+    rain.visible=false;
     scene.fog.color.copy(fog);
     for(const [lamp,value] of lights)lamp.intensity=value;
   };

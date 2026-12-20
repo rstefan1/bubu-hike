@@ -51,6 +51,7 @@ export function cables(f){
     return o;
   });
   const rope=line(f.root,0xed602b,[[0,0,0],[0,0,1]],.029,4);
+  f.cleanup=()=>{rope.visible=false;};
   const end=new T.Vector3();
   f.refresh=()=>{
     const n=f.state.step;

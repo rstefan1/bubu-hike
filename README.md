@@ -49,9 +49,16 @@ can be played: until then its sign shows "În curând"). The hikes:
 
 Open `trail-01/`. Hold WASD or the arrow keys to walk. Space jumps and
 dragging rotates the view. Touchscreens have a joystick and a jump
-button. Approach the gold star and press Enter or select the mission
-button. The 14 activities award one star each. Completed missions and
-the last position are stored under `hike/trail-01/3d`.
+button. Approach a marked object and use E or the gold action button.
+The 14 missions take place along the trail. Walk through the switchback
+gates, pause by the cave formations to light them up and use W/S or the
+joystick to zoom at the tripod. In Glăvoi, listen to the woman playing
+the tulnic and repeat her call with 1 (long), 2 (short) or the on-screen
+buttons. R replays the call. There is no time limit for the answer.
+
+Select the star counter to read the journal. Each finished activity earns
+one star. Mission progress and the last position are stored under
+`hike/trail-01/3d`.
 
 The menu under **Grafică** lets the player override automatic detail.
 `?quality=low` loads fewer textures, simpler meshes and no shadow maps.

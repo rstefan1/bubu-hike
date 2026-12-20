@@ -127,7 +127,7 @@ export function landscape(scene,{center,height,biome},small) {
     for(let j=0;j<82;j++){
       const s=start+24*rnd(), type=biome(s), side=j%2?1:-1;
       const d=side*(6.25+rnd()*22), x=center(s)+d,y=height(s,x);
-      if(s>375&&s<399&&Math.abs(d)<12)continue;
+      if((s>375&&s<399&&Math.abs(d)<12)||(s>142&&s<192&&Math.abs(d)<9))continue;
       if((s>283&&s<311&&d<0)||(s<32&&Math.abs(d)<12)||(s<15 && d<0) || (s>198&&s<216&&d>0) || (s>450&&Math.abs(d)<9))continue;
       if(type==='karst' && rnd()<.52){
         const r=1+rnd()*3;
@@ -236,7 +236,7 @@ export function simpleLandscape(scene,{center,height,biome}){
     }
     for(let i=0;i<29;i++){
       const s=start+rnd()*12,x=center(s)+(i%2?1:-1)*(5+rnd()*17),y=height(s,x);
-      if((s>375&&s<399&&Math.abs(x-center(s))<12)||(s>150&&s<190&&Math.abs(x-center(s))<7.7))continue;
+      if((s>375&&s<399&&Math.abs(x-center(s))<12)||(s>142&&s<192&&Math.abs(x-center(s))<9))continue;
       if((s>283&&s<311&&x<center(s))||(s<24&&s>0&&Math.abs(x-center(s))<12)||(s>450&&Math.abs(x-center(s))<10))continue;
       if(biome(s)==='karst'){
         const o=add(stone,0xb7b4ab);
