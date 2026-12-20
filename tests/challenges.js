@@ -1,80 +1,140 @@
 async ()=>{
- const {tasks,center}=await import('./js/path.js')
- const test=window.hikeTest
- const send=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}))
- function walkTo(target){
-   const start=test.s
-   for(let j=0;j<20;j++)test.update(.05)
-   if(start!==test.s)throw Error('Movement without input')
-   send('keydown','Space')
-   test.update(.03)
-   if(!test.jump)throw Error('No jump')
-   send('keyup','Space')
-   let n=0
-   send('keydown','KeyW')
-   while(test.s<target-1){
-     const dx=center(test.s+.24)-test.x
-     const side=dx>0?'KeyD':'KeyA'
-     if(Math.abs(dx)>.12)send('keydown',side)
-     test.update(.04)
-     send('keyup',side)
-     if(n++>900)throw Error('Blocked at '+test.s)
-   }
-   send('keyup','KeyW')
-   test.update(.05)
-   send('keydown','Enter')
-   send('keyup','Enter')
-   if(!test.active)throw Error('Cannot start mission at '+target)
-   return test.active
- }
- const old=setTimeout,rand=Math.random
- const q=[]
- window.setTimeout=fn=>{q.push(fn);return 1}
- const flush=()=>{while(q.length)q.shift()()}
- Math.random=()=>.999
- // Use a reproducible card order and advance the audio and feedback timers
- // synchronously. Project tabletop coordinates through the actual picking ray.
- try{
-   for(const [i,t] of tasks.entries()){
-     const game=walkTo(t.s)
-     let rect
-     const renderer={
-       clearDepth(){},
-       setViewport(l,b,w,h){if(h!==innerHeight)rect=[l,b,w,h]},
-       render(scene,camera){scene.updateMatrixWorld();camera.updateMatrixWorld()}
-     }
-     function tap(x,y,z=.35){
-       game.render(renderer)
-       const [l,b,w,h]=rect
-       game.pick({clientX:l+w*(.5+x/11.2),clientY:innerHeight-b-h*(.5+(y*.966+z*.257)/7.1)})
-       flush()
-     }
-     function btn(name){
-       const button=[...document.querySelectorAll('#actions button')].find(o=>o.textContent.includes(name))
-       if(!button)throw Error('Missing button '+name+' '+t.type)
-       button.click()
-       flush()
-     }
-     flush()
-     switch(i){
-       case 0:tap(-2.8,1.73);tap(-1.5,-2.26);tap(1.84,1.44);break
-       case 1:for(let j=0;j<4;j++)tap(2.38,0);break
-       case 2:btn('Stânga');btn('Dreapta');break
-       case 3:['Pârâu','Ponor','Peșteră','Izbuc'].forEach(btn);break
-       case 4:for(const sign of ['−','+']){btn(sign);btn(sign);btn('Verifică')}break
-       case 5:[2,3,4].forEach(btn);break
-       case 6:for(let j=0;j<4;j++)btn('−');btn('Fotografiază');break
-       case 7:tap(-3.72,1.9);tap(-1.28,.6);tap(1.28,-.6);tap(3.72,-1.9);break
-       case 8:for(const x of [-3.78,-1.26,1.26,3.78]){tap(x,1.43);tap(x,-1.43)}break
-       case 9:['Cerb','Vulpe','Urs'].forEach(btn);break
-       case 10:tap(-3.3,-1.2);tap(3.3,.04);tap(-3.3,1.25);tap(0,2.38);break
-       case 11:for(const c of 'LSSSLSLLLSSL')btn(c==='L'?'Lung':'Scurt');break
-       case 12:tap(0,-1);break
-       case 13:tap(-1.54,1.74);tap(-1.54,-1.35);break
-     }
-     if(test.index!==i+1)throw Error(t.type+' '+document.querySelector('#tip').textContent)
-     document.querySelector('article .primary').click()
-   }
- }finally{Math.random=rand;window.setTimeout=old}
- return test.index
+  const {center,tasks}=await import('./js/path.js');
+  const h=window.hikeTest;
+  const send=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}));
+  function assert(ok,detail){
+    if(!ok)throw Error('Mission '+h.index+' at '+h.s.toFixed(2)+': '+detail);
+  }
+  function wait(seconds){
+    for(let i=0;i<seconds*25;i++)h.update(.04);
+  }
+  function press(seconds=0){
+    // Use real key handlers, including the duration of a tulnic note.
+    const now=performance.now.bind(performance);
+    send('keydown','KeyE');
+    performance.now=()=>now()+seconds*1000;
+    try{send('keyup','KeyE');}finally{delete performance.now;}
+    if(h.active)h.update(.04);
+  }
+  function go(target){
+    assert(target,'Target missing');
+    const before=h.index;
+    for(let i=0;i<700;i++){
+      if(h.index!==before||h.active.focus===target)return;
+      const ds=target.s-h.s;
+      const aim=Math.abs(ds)>2?center(h.s+Math.sign(ds)*.4):target.x;
+      const dx=aim-h.x;
+      const keys=[];
+      if(Math.abs(ds)>.11)keys.push(ds>0?'KeyW':'KeyS');
+      if(Math.abs(dx)>.12)keys.push(dx>0?'KeyD':'KeyA');
+      assert(keys.length,'No focus for '+target.action);
+      for(const k of keys)send('keydown',k);
+      h.update(.04);
+      for(const k of keys)send('keyup',k);
+    }
+    throw Error('Cannot reach '+target.action+' at '+target.s);
+  }
+  function use(target=h.active.targets[0]){
+    go(target);
+    press();
+  }
+  function side(d){
+    use(h.active.targets.find(o=>Math.sign(o.d)===d));
+  }
+  for(const [i,task] of tasks.entries()){
+    assert(h.index===i,'Previous mission did not finish');
+    const start=h.s;
+    wait(.4);
+    assert(h.s===start,'Bubu moved without input');
+    send('keydown','Space');
+    h.update(.03);
+    assert(h.jump>0,'No jump');
+    send('keyup','Space');
+    wait(1);
+    switch(task.type){
+      case 'map':
+        press();
+        assert(h.active.state.step===0,'Interaction out of reach');
+        for(let j=0;j<4;j++)use();
+        break;
+      case 'blueberries':
+        side(1);
+        assert(h.active.state.step===0,'Collected green berries');
+        for(const d of [-1,1,1,-1])side(d);
+        break;
+      case 'compass':
+        use();use();side(-1);side(1);
+        break;
+      case 'drop-path':
+      case 'cables':
+        for(let j=0;j<4;j++)use();
+        break;
+      case 'trekking-poles':
+        side(1);side(-1);side(1);
+        break;
+      case 'dolines':
+        side(0);side(-1);side(1);
+        break;
+      case 'portal-photo':
+        use();
+        press();
+        assert(h.active.view,'Too close to fit the portal');
+        send('keydown','KeyS');
+        wait(1.3);
+        send('keyup','KeyS');
+        press();
+        break;
+      case 'cave-memory': {
+        const stones=[...h.active.targets];
+        const order=h.active.state.order;
+        use(stones[0]);
+        use(stones[order.findIndex(k=>k!==order[0])]);
+        wait(2.2);
+        for(let j=0;j<4;j++){
+          use(stones[order.indexOf(j)]);
+          use(stones[order.lastIndexOf(j)]);
+        }
+        break;
+      }
+      case 'mud-tracks':
+        for(const {animal} of task.config.tracks){
+          use();
+          use(h.active.targets.find(o=>o.id===animal));
+        }
+        break;
+      case 'serpentine':
+        for(let j=0;j<5;j++){
+          const gate=h.active.targets[0];
+          // Walk through the gate, without using E.
+          go(gate);
+          const direction=h.x<gate.x?'KeyD':'KeyA';
+          send('keydown','KeyW');
+          if(Math.abs(h.x-gate.x)>.58)send('keydown',direction);
+          for(let k=0;k<12&&h.index===i&&h.active.targets[0]===gate;k++){
+            if(Math.abs(h.x-gate.x)<.35)send('keyup',direction);
+            h.update(.04);
+          }
+          send('keyup','KeyW');
+          send('keyup',direction);
+          assert(h.index!==i||h.active.targets[0]!==gate,'Missed gate');
+        }
+        break;
+      case 'tulnic':
+        for(const call of task.config.calls){
+          use();
+          wait(7);
+          for(const note of call)press(note==='L'?.6:0);
+        }
+        break;
+      case 'storm':
+        side(-1);side(1);
+        break;
+      case 'sunbeam':
+        for(let j=0;j<4;j++)use();
+        wait(2);
+        break;
+    }
+    assert(h.index===i+1,task.type+' unfinished');
+  }
+  return h.index;
 }
