@@ -1,5 +1,5 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
-import {beginScene,shadow,star,light,glow} from '../../mountain/three/shared/art.js?v=20261219-6';
+import {beginScene,shadow} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {createBubu} from '../../mountain/three/shared/bubu.js';
 import {FrameMonitor,startingProfile,profiles,steps} from '../../mountain/three/shared/quality.js';
 import {horizon,landscape,simpleLandscape} from '../../mountain/three/nature.js';
@@ -9,23 +9,24 @@ import {places} from './places.js';
 import {APUSENI_CHAPTERS} from './chapters-data.js';
 import {challenge} from './missions.js';
 
-const {tasks,center,height,altitude,clamp,stops,stations}=path;
+const {tasks,center,height,altitude,clamp,stops}=path;
 const $=q=>document.querySelector(q);
 const canvas=$('#world'), overlay=$('#overlay'), walk=$('#walk'), pad=$('#pad');
 const key='hike/trail-01/3d';
-let index=0, s=0, x=center(0), muted=false;
+let state={step:0},index=0, s=0, x=center(0), muted=false;
 try{
   const data=JSON.parse(localStorage.getItem(key));
   if(data && Number.isInteger(data.index) && data.index>=0 && data.index<=tasks.length){
     index=data.index;
-    s=clamp(Number(data.s)||0,0,tasks[index]?.s??stops[stops.length-1]);
+    if(data.field)state=data.field;
+    s=clamp(Number(data.s)||0,0,stops[stops.length-1]);
     x=clamp(Number(data.x)||0,center(s)-3,center(s)+3);
     muted=!!data.muted;
   }
 }catch{}
 function save(){
   const stars=tasks.slice(0,index).map(m=>[m.config.id,1]);
-  try{localStorage.setItem(key,JSON.stringify({index,s,x,muted,state:{stars},finished:index===tasks.length}));}catch{}
+  try{localStorage.setItem(key,JSON.stringify({index,s,x,muted,field:state,state:{stars},finished:index===tasks.length}));}catch{}
 }
 function dialog(title,text,actions){
   reset();
@@ -89,32 +90,35 @@ const bubu=createBubu(scene);
 bubu.root.rotation.y=Math.PI;
 bubu.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});
 const shade=shadow(scene,0,0,0,1.95,2.4,.74);
-const marker=star(scene,light(0xffd544),0,0,0,.41);
-glow(marker,0,0,-.1,2.5);
+const action=$('#start');
 const keys=new Set(), stick=new T.Vector2();
 let yaw=0,pitch=0,look=null,pointer=null,jump=0,vy=0,active=null,time=0;
-let moving=false,near=false;
+let moving=false,held=null,noticeUntil=0,notice='',lift=0;
 const directions=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 function reset(){
+  held=null;
   stick.set(0,0);
   pad.firstElementChild.style.transform='';
   look=pointer=null;
   keys.clear();
 }
 function leap(){
-  if(overlay.hidden&&!active&&!jump){vy=5.8;tone(392,.12);}
+  if(overlay.hidden&&!active?.view&&!jump){vy=5.8;tone(392,.12);}
 }
 window.addEventListener('keydown',e=>{
   if(e.code==='Escape'&&!e.repeat && overlay.hidden)menu();
-  if(!overlay.hidden||active)return;
+  if(!overlay.hidden)return;
   if(directions.includes(e.code)){
     e.preventDefault();
     if(!e.repeat)keys.add(e.code);
   }
   if(e.code==='Space'){e.preventDefault();if(!e.repeat)leap();}
-  if(e.code==='Enter'&&near&&!e.repeat){e.preventDefault();start();}
+  if(e.code==='KeyE'){e.preventDefault();if(!e.repeat)press('keyboard');}
 });
-window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('keyup',e=>{
+  keys.delete(e.code);
+  if(e.code==='KeyE')release('keyboard');
+});
 window.addEventListener('blur',reset);
 window.addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{reset();save();});
@@ -129,7 +133,7 @@ pad.onpointermove=joystick;
 pad.onlostpointercapture=()=>{pointer=null;stick.set(0,0);pad.firstElementChild.style.transform='';};
 $('#jump').onpointerdown=leap;
 canvas.onpointerdown=e=>{
-  if(active){active.pick(e);return;}
+  if(active?.view)return;
   canvas.setPointerCapture(e.pointerId);
   look=[e.clientX,e.clientY,yaw,pitch];
 };
@@ -167,7 +171,7 @@ function full(){
 $('#full').onclick=full;
 const home=['Trasee',()=>{save();location.href='../';}];
 const restart=['De la început',()=>dialog('Reiei traseul?', 'Stelele acestei drumeții se vor reseta.',[
-  ['Înapoi',menu],['Reîncepe',()=>{index=s=0;x=center(0);save();location.reload();}]
+  ['Înapoi',menu],['Reîncepe',()=>{index=s=0;state={step:0};x=center(0);save();location.reload();}]
 ])];
 function quality(value){
   save();
@@ -182,7 +186,7 @@ function quality(value){
 }
 function menu(){
   if(index===tasks.length)return finish();
-  dialog(APUSENI_CHAPTERS[index>8?1:0].title,'Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Mergi până la stea și apasă Enter sau butonul misiunii.',[
+  dialog(APUSENI_CHAPTERS[index>8?1:0].title,'Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Apropie-te de obiectele marcate. Apasă E sau butonul auriu. Stelele deschid jurnalul.',[
     ['Continuă',()=>{}],
     ['Grafică',()=>dialog('Grafică',context?'Alege cât de detaliată să fie poteca. Progresul rămâne salvat.':'Bubu folosește grafica simplă pentru a rula fără WebGL 2.',[
       ['Înapoi',menu],['Automată',()=>quality(null)],['Economică',()=>quality('low')],
@@ -190,55 +194,83 @@ function menu(){
     ])],
     [muted?'Pornește sunetul':'Oprește sunetul',()=>{sound();menu();}],
     ...(document.fullscreenEnabled?[[document.fullscreenElement?'Ieși din ecran complet':'Ecran complet',full]]:[]),
-    ...(active?[['Înapoi pe potecă',closeMission]]:[]),restart,home
+    ...(active?.view?[['Lasă aparatul',()=>{active.view=null;active.refresh();resize();}]]:[]),restart,home
   ]);
 }
 $('#pause').onclick=menu;
 function finish(){
   dialog('Ai ajuns la Focul Viu!', 'Ai câștigat toate cele 14 stele și ai descoperit lumea de sub munte.',[home,restart]);
 }
-function closeMission(){
+function journal(i){
+  if(!index)return dialog('Jurnalul lui Bubu','Aici vei găsi ce descoperi pe potecă.',[['Continuă',()=>{}]]);
+  const entry=tasks[i].config;
+  dialog(entry.title,entry.fact,[
+    ['Continuă',()=>{}],
+    ...(i?[['←',()=>journal(i-1)]]:[]),
+    ...(i<index-1?[['→',()=>journal(i+1)]]:[])
+  ]);
+}
+$('#score').onclick=()=>journal(index-1);
+
+function loadMission(){
+  active=challenge(scene,bubu,tasks[index],state,tone,save,complete);
+  // A save from the previous release could be past the first new objective.
+  if(s>active.limit){s=active.limit;x=center(s);}
+  active.update(x,s,0);
+}
+function complete(){
+  reset();
+  if(active.view)resize();
   active.dispose();
   active=null;
-  document.body.classList.remove('busy');
-  $('#mission').hidden=true;
-  walk.hidden=false;
-  reset();
+  notice='★ '+tasks[index].config.title;
+  noticeUntil=time+2.35;
+  index++;
+  state={step:0};
+  tone(880,.52);
+  save();
+  $('#score b').textContent=index;
+  if(index===tasks.length)finish();
+  else loadMission();
 }
-function start(){
-  if(!near||active||!tasks[index]||!overlay.hidden)return;
-  reset();
-  tone(620);
-  walk.hidden=true;
-  $('#mission').hidden=false;
-  document.body.classList.add('busy');
-  const task=tasks[index];
-  active=challenge(task,index,tone,()=>{
-    closeMission();
-    index++;
-    save();
-    tone(880,.52);
-    dialog('★ '+task.config.title,task.config.fact,[
-      [index===tasks.length?'Vezi rezultatul':'Continuă drumeția',()=>{if(index===tasks.length)finish();}]
-    ]);
-  });
+function press(id){
+  if(held||!overlay.hidden||!active?.focus?.action)return;
+  noticeUntil=0;
+  if(tasks[index].type==='tulnic'&&active.focus.action==='Cântă'){
+    held={id,at:performance.now(),item:active.focus};
+    return;
+  }
+  active.use();
 }
-$('#start').onclick=start;
-if(small)$('#hint').textContent='Mișcă joystickul spre stea · Apasă ↥ ca să sari';
+function release(id){
+  if(held?.id!==id)return;
+  if(held.item===active?.focus)active.use((performance.now()-held.at)/1000);
+  held=null;
+}
+action.onpointerdown=e=>{
+  action.setPointerCapture(e.pointerId);
+  press(e.pointerId);
+};
+action.onpointerup=e=>release(e.pointerId);
+action.onpointercancel=()=>{held=null;};
+action.onclick=e=>{if(e.detail===0){press('click');release('click');}};
+if(small)$('#hint').textContent='Mișcă joystickul · Atinge butonul auriu lângă obiecte';
 $('#hint').hidden=s>1;
 overlay.hidden=true;
 if(index===tasks.length)finish();
+else loadMission();
 
 const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
 let lastHud='';
 function update(dt){
-  const task=tasks[index],prevS=s,prevX=x;
+  const prevS=s,prevX=x;
   const dir=new T.Vector2(pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+stick.x,
     pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown')-stick.y).clampLength(0,1);
-  if(dir.length()>.12){
+  if(active.view)active.view.adjust(dir.y,dt);
+  else if(dir.length()>.12){
     dir.rotateAround(new T.Vector2(),yaw);
     const ds=dir.y*dt*5.7,dx=dir.x*dt*5.7;
-    const target=clamp(s+ds,0,task.s+1.4);
+    const target=clamp(s+ds,0,active.limit);
     // Reject a move into the verge without steering the player along the track.
     if(Math.abs(x+dx-center(target))<3.12){s=target;x+=dx;}
     else if(Math.abs(x+dx-center(s))<3.12)x+=dx;
@@ -254,39 +286,46 @@ function update(dt){
   jump=Math.max(0,jump+vy*dt);
   if(!jump)vy=0;
   if(!look){yaw*=Math.exp(-dt*3);pitch*=Math.exp(-dt*3);}
-  const distance=Math.hypot(task.s-s,center(task.s)-x);
-  near=distance<2.6;
-  const hud=[index,Math.ceil(distance),Math.round(altitude(s)),near].join('/');
+  active.update(x,s,dt);
+  if(!active)return;
+  const nearby=active.focus?.action||'';
+  const close=active.targets.some(o=>Math.abs(o.s-s)<6);
+  lift+=((close?1.32:0)-lift)*(1-Math.exp(-dt*5));
+  const title=tasks[index].config.title;
+  const status=held&&performance.now()-held.at>380?'━ Lung':nearby;
+  const info=time<noticeUntil?notice:active.message;
+  const hud=[title,active.guide,active.counter,info,status,Math.round(altitude(s)),!!active.view].join('/');
   if(hud!==lastHud){
     lastHud=hud;
-    $('#start').hidden=!near;
-    $('#start').textContent=task.config.title+'  ›';
+    action.hidden=!status;
+    action.textContent='E · '+status;
     $('#alt').textContent=Math.round(altitude(s))+' m';
-    $('#next').textContent=(task.segment===undefined?stations[task.i].short:task.config.title)+' · '+Math.ceil(distance)+' m';
+    $('#next').textContent=[title,active.counter,active.guide].filter(Boolean).join(' · ');
+    $('#tip').textContent=info;
     $('#track i').style.width=s/stops[stops.length-1]*100+'%';
     $('#score b').textContent=index;
+    $('#finder').hidden=!active.view;
+    $('#jump').hidden=!!active.view;
   }
-  marker.position.set(center(task.s),height(task.s)+1.62+.15*Math.sin(time*3),-task.s);
-  marker.rotation.y=.48*Math.sin(time*2);
-  marker.visible=!near;
 }
 
 function view(){
   const y=height(s,x);
   bubu.root.position.set(x,y+jump,-s);
-  bubu.animate(time,moving&&!active?1:0,jump>0);
+  bubu.animate(time,moving?1:0,jump>0);
   shade.position.set(x,y+.062,-s);
   shade.rotation.x=-Math.PI/2+Math.atan((height(s+.4,x)-height(s-.4,x))/.8);
-  terrain(s,step);
+  terrain(active?.view?288:s,step);
   sun.target.position.set(x,y,-s-5);
   sun.position.copy(sun.target.position).add(new T.Vector3(-15,22,-9));
   const dist=camera.aspect<.86?6.7:6.25;
   const rise=(height(s+4)-height(s))*.55;
-  camera.position.set(x-dist*Math.sin(yaw),y+2.94+pitch*3-rise+jump*.35,-s+dist*Math.cos(yaw));
+  camera.position.set(x-dist*Math.sin(yaw),y+2.94+lift+pitch*3-rise+jump*.35,-s+dist*Math.cos(yaw));
   camera.position.y=Math.max(camera.position.y,height(s-dist*Math.cos(yaw),camera.position.x)+1.08);
   camera.lookAt(x,y+1.57+jump*.35,-s);
+  active?.view?.aim(camera);
   if(dome)dome.position.copy(camera.position);
-  updatePlaces(s);
+  updatePlaces(active?.view?301:s);
   renderer.render(scene,camera);
 }
 let last=performance.now(),lastDraw=0;
@@ -294,16 +333,15 @@ function frame(now){
   if(document.hidden){last=now;requestAnimationFrame(frame);return;}
   const delta=(now-last)/1000,dt=Math.min(.14,delta);
   last=now;
-  const next=active||!overlay.hidden?step:monitor.sample(delta,step);
+  const next=!overlay.hidden?step:monitor.sample(delta,step);
   if(next!==step){step=next;resize();}
   if(overlay.hidden){
     time+=dt;
-    if(!active)update(dt);
+    update(dt);
   }
-  // Menus and puzzles need no continuous world animation.
-  if((overlay.hidden&&!active)||now-lastDraw>120){
+  // Throttle drawing behind the pause menu.
+  if(overlay.hidden||now-lastDraw>120){
     view();
-    active?.render(renderer,time);
     lastDraw=now;
   }
   requestAnimationFrame(frame);
