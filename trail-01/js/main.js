@@ -263,6 +263,7 @@ else loadMission();
 const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
 let lastHud='';
 function update(dt){
+  if(!active||!overlay.hidden)return;
   const prevS=s,prevX=x;
   const dir=new T.Vector2(pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+stick.x,
     pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown')-stick.y).clampLength(0,1);

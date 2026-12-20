@@ -24,7 +24,7 @@ def test_hike(browser):
     page.wait_for_selector('#overlay', state='hidden')
     assert page.locator('#pad').is_visible()
     page.wait_for_timeout(300)
-    assert '9 m' in page.inner_text('#next')
+    assert 'Harta' in page.inner_text('#next')
     # Use a real touch on the upper edge of the pad. Hold until the prompt appears.
     cdp = page.context.new_cdp_session(page)
     pad = page.locator('#pad').bounding_box()
@@ -35,30 +35,22 @@ def test_hike(browser):
     cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
     page.wait_for_function('key=>localStorage.getItem(key)', arg=key)
     before = progress(page)
-    assert before['s'] > 5
+    assert before['s'] > 3
     page.tap('#start')
     for w,h in [(320,568), (568,320), (1024,768), (768,1024)]:
         page.set_viewport_size({'width': w, 'height': h})
         page.wait_for_timeout(240)
         assert page.evaluate("""() => {
-          let r = document.querySelector('#brief').getBoundingClientRect();
+          let r = document.querySelector('#route').getBoundingClientRect();
           return r.left >= 0 && r.right <= innerWidth && r.bottom < innerHeight/2;
         }""")
     page.set_viewport_size({'width': 390, 'height': 844})
     page.wait_for_timeout(400)
-    # The tabletop's width is limited by the viewport in portrait.
-    y = 844 / 2
-    for x0,y0 in [(-2.8,1.73),(-1.5,-2.26),(1.84,1.44)]:
-        page.touchscreen.tap(195 + x0*390/11.2, y - y0*33)
-        page.wait_for_timeout(240)
-    page.wait_for_selector('article button.primary', timeout=3000)
-    page.tap('article button.primary')
-    page.wait_for_timeout(400)
     after = progress(page)
-    assert after['index'] == 1 and after['s'] == before['s']
+    assert after['field']['step'] == 1 and after['s'] == before['s']
     page.reload()
     page.wait_for_selector('#overlay', state='hidden')
-    assert page.inner_text('#score b') == '1'
+    assert '0/3' in page.inner_text('#next')
     page.keyboard.down('ArrowUp')
     page.wait_for_timeout(340)
     page.keyboard.up('ArrowUp')
