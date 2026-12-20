@@ -3,8 +3,8 @@ import {group,mesh,box,cylinder,ball,paint,random,batch,light} from '../../mount
 import {surface} from '../../mountain/three/nature.js';
 import {center,height,stops,stations} from './path.js';
 
-const bark=surface('bark_willow'), stone=surface('rock_face_03',0xe8edfa);
-const timber=0x9d5429, trim=0xffdb94, dark=0x352521;
+let bark=0x663913,stone=0xafafa9,timber=0x9d5429,logs=0x874125;
+const trim=0xffdb94, dark=0x352521;
 function place(scene,s,d){
   const x=center(s)+d;
   return group(scene,x,height(s,x),-s);
@@ -21,7 +21,7 @@ function label(p,text,w,h,y,z){
 function cabin(p){
   p.rotation.y=.53;
   box(p,stone,0,.24,0,6.6,1.55,5.3);
-  for(let i=0;i<17;i++)box(p,i%2?timber:0x874125,0,1+i*.192,0,6.45,.19,5);
+  for(let i=0;i<17;i++)box(p,i%2?timber:logs,0,1+i*.192,0,6.45,.19,5);
   for(let i=0;i<13;i++)box(p,timber,0,4.2+i*.2,0,6.4-i*.49,.2,5);
   for(const a of [-1,1]){
     box(p,0x732f23,1.82*a,5.55,0,4.8,.22,6.6).rotation.z=-a*.68;
@@ -54,7 +54,15 @@ function rail(p,n){
   for(let j=0;j<n;j++)box(p,bark,0,.53,-j*1.5,.15,1.3,.15);
   for(const y of [.44,1])box(p,timber,0,y,-.75*(n-1),.13,.14,(n-1)*1.5);
 }
-export function places(scene){
+export function places(scene,economy){
+  if(!economy){
+    bark=surface('bark_willow');
+    stone=surface('rock_face_03',0xe8edfa);
+    timber=new T.MeshLambertMaterial({map:bark.map,color:0xffbc76});
+    timber.emissive.setHex(0x65340f);
+    logs=timber.clone();
+    logs.emissive.setHex(0x51290c);
+  }
   const signs=[];
   cabin(place(scene,15,-9));
   for(let s=5;s<459;s+=13){
@@ -70,11 +78,12 @@ export function places(scene){
     batch(p);
   }
   const bridge=place(scene,84,0);
+  bridge.rotation.y=-Math.atan((center(86)-center(82))/4);
   box(bridge,0x409ba8,0,-.08,0,26,.1,3.8);
-  for(let j=-6;j<=6;j++)box(bridge,timber,0,.04,j*.38,3.6,.1,.36);
+  for(let j=-6;j<=6;j++)box(bridge,timber,0,-.015,j*.38,3.6,.1,.36);
   for(const a of [-1,1])rail(group(bridge,a*1.68,0,2.25),4);
   rail(place(scene,202,2),6);
-  const portal=place(scene,302,-7);
+  const portal=place(scene,301,-6.8);
   portal.rotation.y=.72;
   cave(portal);
   cave(place(scene,467,0),true);

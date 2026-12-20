@@ -41,7 +41,7 @@ export function table(){
     const bottom=document.querySelector('#actions').getBoundingClientRect().top;
     h=Math.min(560,bottom-y,innerWidth/1.58);
     w=h*1.58;
-    top=(y+bottom-h)/2;
+    top=Math.max(y,Math.min((innerHeight-h)/2,bottom-h));
     left=(innerWidth-w)/2;
     renderer.autoClear=false;
     renderer.clearDepth();
