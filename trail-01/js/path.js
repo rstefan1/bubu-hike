@@ -50,7 +50,9 @@ function ground(s,x,d) {
   const side=Math.max(0,Math.abs(d)-2);
   // A level timber deck crosses the stream at 84 m.
   const blend=clamp((Math.abs(s-84)-2.5)/4,0,1);
-  const road=(altitude(s)-1280)*.087 + Math.sin(s*.26)*.23;
+  // Spread the steep drop across the approach to the Glăvoi clearing.
+  const trailAltitude=s>359&&s<390?altitude(359)+(1010-altitude(359))*(s-359)/31:altitude(s);
+  const road=(trailAltitude-1280)*.087 + Math.sin(s*.26)*.23;
   return road*blend+deck*(1-blend)
     + Math.min(side**1.65*.054,7)*(1.1*Math.sin(x*.17+s*.1)+.72)
     + blend*.048*Math.sin(2*x+s)*Math.sin(s*1.6);

@@ -84,18 +84,16 @@ async ()=>{
         send('keyup','KeyS');
         press();
         break;
-      case 'cave-memory': {
-        const stones=[...h.active.targets];
-        const order=h.active.state.order;
-        use(stones[0]);
-        use(stones[order.findIndex(k=>k!==order[0])]);
-        wait(2.2);
-        for(let j=0;j<4;j++){
-          use(stones[order.indexOf(j)]);
-          use(stones[order.lastIndexOf(j)]);
+      case 'gallery':
+        use();
+        for(let j=0;j<3;j++){
+          go(h.active.targets[0]);
+          wait(1.7);
+          assert(h.active.state.step===j+2,'Mineral did not light up');
         }
+        use();
+        wait(2.5);
         break;
-      }
       case 'mud-tracks':
         for(const {animal} of task.config.tracks){
           use();
