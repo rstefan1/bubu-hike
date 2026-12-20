@@ -30,8 +30,24 @@ export function altitude(s) {
   }
 }
 const deck=(altitude(84)-1280)*.087;
+// The rims stay outside the walking corridor. Both terrain meshes and the
+// water animation use the same profile, including in software rendering.
+export const sinks=[[153,-1],[169,1],[187,-1]].map(([s,side])=>({
+  s,side,x:center(s)+side*4.05,r:1.88
+}));
 export function height(s,x=center(s)) {
-  const d=x-center(s), side=Math.max(0,Math.abs(d)-2);
+  const d=x-center(s);
+  let y=ground(s,x,d);
+  if(s>150&&s<190){
+    for(const hole of sinks){
+      const r2=((s-hole.s)**2+(x-hole.x)**2)/hole.r**2;
+      if(r2<1)y-=1.48*(1-r2)**2;
+    }
+  }
+  return y;
+}
+function ground(s,x,d) {
+  const side=Math.max(0,Math.abs(d)-2);
   // A level timber deck crosses the stream at 84 m.
   const blend=clamp((Math.abs(s-84)-2.5)/4,0,1);
   const road=(altitude(s)-1280)*.087 + Math.sin(s*.26)*.23;

@@ -45,8 +45,7 @@ export const APUSENI_MISSIONS = {
       config: {
         id: 'apuseni-doline',
         title: 'Dolinele',
-        text: 'O dolină e o groapă rotundă ca o pâlnie, făcută de apa care topește încet piatra de calcar. La fiecare popas, dolinele din iarba de sub potecă au un contur auriu. Numără-le și alege câte sunt.',
-        counts: [2, 3, 4],
+        text: 'O dolină e o groapă rotundă ca o pâlnie, făcută de apa care topește încet piatra de calcar. La fiecare popas, dolinele din iarba de sub potecă au un contur auriu. Apropie-te de margine și ascultă cum se scurge apa.',
         // (out of the forest, among the limestone rocks)
         notBefore: 0.55,
         fact: 'Pe platoul Padiș sunt foarte multe doline. Apa de ploaie se scurge prin fundul lor, în crăpăturile calcarului, și ajunge în peșteri.',
