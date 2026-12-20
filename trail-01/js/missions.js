@@ -7,61 +7,7 @@ import {sign,ring,wood,metal,gold} from './objects.js';
 import {gallery} from './gallery.js';
 import {center,height} from './path.js';
 
-function horn(f,config){
-  const o=f.at(390,-1.67,'Ascultă tulnicul',2.2);
-  const horn=group(o.model,0,1.08,-1.5);
-  horn.rotation.x=1.26;
-  cylinder(horn,wood,0,0,0,.088,.29,3.8,16);
-  cylinder(horn,0xbc6c25,0,-1.88,0,.28,.52,.65,16);
-  for(let i=0;i<4;i++)cylinder(horn,gold,0,-1.24+i*.84,0,.29-i*.044,.29-i*.044,.075);
-  batch(horn);
-  const bell=ball(o.model,light(0xffc81d),0,1.81,.48,.16);
-  let playing=false,note=0,nextAt=0,lightUntil=0,answer='';
-  const marks=s=>Array.from(s,c=>c==='L'?'━':'●').join(' ');
-  function listen(){
-    playing=true;
-    note=0;
-    nextAt=f.time;
-    answer='';
-    f.refresh();
-  }
-  f.refresh=()=>{
-    o.action=playing?'':note?'Cântă':'Ascultă tulnicul';
-    f.set(playing?'Ascultă: '+marks(config.calls[f.state.step].slice(0,note)):
-      note?'● apasă scurt · ━ ține apăsat   '+marks(config.calls[f.state.step])+'   '+marks(answer):
-      'Încearcă tulnicul din poiană.',[o],391,(f.state.step+1)+'/3');
-  };
-  f.tick=()=>{
-    bell.visible=f.time<lightUntil;
-    if(!playing||f.time<nextAt)return;
-    const call=config.calls[f.state.step];
-    if(note===call.length)playing=false;
-    else{
-      const length=call[note++]==='L'?.86:.22;
-      f.tone(294,length);
-      lightUntil=f.time+length;
-      nextAt=lightUntil+.35;
-    }
-    f.refresh();
-  };
-  f.interact=(_,duration)=>{
-    if(playing)return;
-    if(!note)return listen();
-    const call=config.calls[f.state.step],symbol=duration>=.38?'L':'S';
-    if(call[answer.length]!==symbol){
-      listen();
-      f.miss('Încearcă din nou. Ascultă chemarea.');
-      return;
-    }
-    f.tone(294,symbol==='L'?.82:.22);
-    answer+=symbol;
-    if(answer===call){
-      answer='';
-      note=0;
-      f.next(config.calls.length);
-    }else f.refresh();
-  };
-}
+import {horn} from './tulnic.js';
 
 function storm(f,config,bubu,scene){
   const tree=f.at(420,-2.16,'Așteaptă sub brad',3.31);
