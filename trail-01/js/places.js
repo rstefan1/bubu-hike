@@ -64,7 +64,7 @@ export function places(scene,economy){
     logs.emissive.setHex(0x51290c);
   }
   const signs=[];
-  cabin(place(scene,15,-9));
+  cabin(place(scene,16,-11));
   for(let s=5;s<459;s+=13){
     const p=place(scene,s,2.32);
     signs.push([s,p]);

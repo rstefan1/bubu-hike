@@ -49,7 +49,10 @@ function dialog(title,text,actions){
 
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(54,1,.08,300);
 const small=matchMedia('(any-pointer:coarse)').matches;
-const mode=new URLSearchParams(location.search).get('quality');
+let mode=new URLSearchParams(location.search).get('quality');
+if(!mode){
+  try{mode=localStorage.getItem(key+'/quality');}catch{}
+}
 const low=mode==='low'||(mode!=='high'&&!startingProfile(navigator));
 const context=mode==='cpu'?null:canvas.getContext('webgl2',{antialias:!small&&!low,alpha:false});
 const economy=low||!context;
@@ -168,6 +171,10 @@ const restart=['De la început',()=>dialog('Reiei traseul?', 'Stelele acestei dr
 ])];
 function quality(value){
   save();
+  try{
+    if(value)localStorage.setItem(key+'/quality',value);
+    else localStorage.removeItem(key+'/quality');
+  }catch{}
   const url=new URL(location.href);
   if(value)url.searchParams.set('quality',value);
   else url.searchParams.delete('quality');
@@ -177,7 +184,11 @@ function menu(){
   if(index===tasks.length)return finish();
   dialog(APUSENI_CHAPTERS[index>8?1:0].title,'Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Mergi până la stea și apasă Enter sau butonul misiunii.',[
     ['Continuă',()=>{}],
-    [mode?'Grafică automată':'Grafică economică',()=>quality(mode?null:'low')], [muted?'Pornește sunetul':'Oprește sunetul',()=>{sound();menu();}],
+    ['Grafică',()=>dialog('Grafică',context?'Alege cât de detaliată să fie poteca. Progresul rămâne salvat.':'Bubu folosește grafica simplă pentru a rula fără WebGL 2.',[
+      ['Înapoi',menu],['Automată',()=>quality(null)],['Economică',()=>quality('low')],
+      ...(context?[['Detaliată',()=>quality('high')]]:[])
+    ])],
+    [muted?'Pornește sunetul':'Oprește sunetul',()=>{sound();menu();}],
     ...(document.fullscreenEnabled?[[document.fullscreenElement?'Ieși din ecran complet':'Ecran complet',full]]:[]),
     ...(active?[['Înapoi pe potecă',closeMission]]:[]),restart,home
   ]);
@@ -219,6 +230,7 @@ overlay.hidden=true;
 if(index===tasks.length)finish();
 
 const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
+let lastHud='';
 function update(dt){
   const task=tasks[index],prevS=s,prevX=x;
   const dir=new T.Vector2(pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+stick.x,
@@ -244,12 +256,16 @@ function update(dt){
   if(!look){yaw*=Math.exp(-dt*3);pitch*=Math.exp(-dt*3);}
   const distance=Math.hypot(task.s-s,center(task.s)-x);
   near=distance<2.6;
-  $('#start').hidden=!near;
-  $('#start').textContent=task.config.title+'  ›';
-  $('#alt').textContent=Math.round(altitude(s))+' m';
-  $('#next').textContent=(task.segment===undefined?stations[task.i].short:task.config.title)+' · '+Math.ceil(distance)+' m';
-  $('#track i').style.width=s/stops[stops.length-1]*100+'%';
-  $('#score b').textContent=index;
+  const hud=[index,Math.ceil(distance),Math.round(altitude(s)),near].join('/');
+  if(hud!==lastHud){
+    lastHud=hud;
+    $('#start').hidden=!near;
+    $('#start').textContent=task.config.title+'  ›';
+    $('#alt').textContent=Math.round(altitude(s))+' m';
+    $('#next').textContent=(task.segment===undefined?stations[task.i].short:task.config.title)+' · '+Math.ceil(distance)+' m';
+    $('#track i').style.width=s/stops[stops.length-1]*100+'%';
+    $('#score b').textContent=index;
+  }
   marker.position.set(center(task.s),height(task.s)+1.62+.15*Math.sin(time*3),-task.s);
   marker.rotation.y=.48*Math.sin(time*2);
   marker.visible=!near;

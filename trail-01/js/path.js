@@ -29,12 +29,13 @@ export function altitude(s) {
     y=h;
   }
 }
+const deck=(altitude(84)-1280)*.087;
 export function height(s,x=center(s)) {
   const d=x-center(s), side=Math.max(0,Math.abs(d)-2);
   // A level timber deck crosses the stream at 84 m.
   const blend=clamp((Math.abs(s-84)-2.5)/4,0,1);
   const road=(altitude(s)-1280)*.087 + Math.sin(s*.26)*.23;
-  return road*blend+(altitude(84)-1280)*.087*(1-blend)
+  return road*blend+deck*(1-blend)
     + Math.min(side**1.65*.054,7)*(1.1*Math.sin(x*.17+s*.1)+.72)
     + blend*.048*Math.sin(2*x+s)*Math.sin(s*1.6);
 }

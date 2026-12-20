@@ -18,6 +18,7 @@ export function softwareRenderer(canvas){
   const color=new T.Color(),light=new T.Vector3(-.44,.78,.45).normalize();
   const normal=new T.Vector3(),normalMatrix=new T.Matrix3(),frustum=new T.Frustum();
   let w,h,ratio,depth,image,left,top,width,height;
+  let cameraFog=false;
   let points=new Float32Array(0);
   function setViewport(x,y,w0,h0){
     width=w0*ratio;
@@ -83,7 +84,10 @@ export function softwareRenderer(canvas){
             r=texture.data[k];g=texture.data[k+1];bv=texture.data[k+2];
           }
           depth[j]=z;
-          buf[4*j]=r*red*l;buf[4*j+1]=g*green*l;buf[4*j+2]=bv*blue*l;
+          const fog=cameraFog?Math.min(.76,Math.max(0,(z-.991)*108)):0;
+          buf[4*j]=r*red*l*(1-fog)+144*fog;
+          buf[4*j+1]=g*green*l*(1-fog)+205*fog;
+          buf[4*j+2]=bv*blue*l*(1-fog)+247*fog;
         }
       }
     }
@@ -108,6 +112,7 @@ export function softwareRenderer(canvas){
           buf[i]=144;buf[i+1]=205;buf[i+2]=247;buf[i+3]=255;
         }
       }
+      cameraFog=camera.isPerspectiveCamera;
       camera.updateMatrixWorld();
       scene.updateMatrixWorld();
       vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);

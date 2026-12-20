@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {paint,random as rnd} from './shared/art.js';
+import {batch,paint,random as rnd} from './shared/art.js';
 
 export function surface(name,color=0xffffff) {
   const map=new T.TextureLoader().load(new URL('./assets/'+name+'.webp',import.meta.url).href);
@@ -81,14 +81,18 @@ function meadow() {
 // Blend the track into the grass using distance from the centre and soil detail.
 function ground() {
   const dirt=surface('grass_path_2'), grass=surface('aerial_grass_rock');
+  const forest=surface('forest_ground_04');
   dirt.onBeforeCompile=shader=>{
+    shader.uniforms.forest={value:forest.map};
     shader.uniforms.meadow={value:grass.map};
     shader.vertexShader='attribute float verge; varying float edge;\n'+shader.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\n edge = verge;');
-    shader.fragmentShader='uniform sampler2D meadow; varying float edge;\n'+shader.fragmentShader
+    shader.fragmentShader='uniform sampler2D forest; uniform sampler2D meadow; varying float edge;\n'+shader.fragmentShader
       .replace('#include <map_fragment>',`
         vec3 soil=texture2D(map,vMapUv).rgb;
         vec3 lawn=texture2D(meadow,vMapUv*.54).rgb;
+        vec3 litter=texture2D(forest,vMapUv*1.35).rgb;
+        soil=mix(soil,litter,.28);
         float f=smoothstep(1.13,1.98,edge+soil.r*1.2-lawn.g);
         diffuseColor.rgb=mix(soil*vec3(1.15,.98,.85),lawn*vec3(.62,1.26,.62),f);
       `);
@@ -187,7 +191,7 @@ export function horizon(scene) {
 // A sparse mesh for the CPU mode. No landscape textures or instancing needed.
 export function simpleLandscape(scene,{center,height,biome}){
   const chunks=[];
-  const trunk=new T.CylinderGeometry(.13,.21,2,5);
+  const trunk=new T.CylinderGeometry(.13,.21,4,5);
   const crown=new T.ConeGeometry(1,1,7);
   const stone=new T.IcosahedronGeometry(1,0);
   const materials=new Map();
@@ -202,7 +206,7 @@ export function simpleLandscape(scene,{center,height,biome}){
       return o;
     }
     for(const side of [-1,0,1]){
-      const geo=new T.PlaneGeometry(1,1,side?5:3,12),p=geo.attributes.position;
+      const geo=new T.PlaneGeometry(1,1,side?9:3,12),p=geo.attributes.position;
       for(let i=0;i<p.count;i++){
         const s=start+(p.getY(i)+.5)*12;
         const x=center(s)+(side?side*14.75+26*p.getX(i):p.getX(i)*3.5);
@@ -211,15 +215,27 @@ export function simpleLandscape(scene,{center,height,biome}){
       geo.computeVertexNormals();
       add(geo,side?0x84b344:0xd9ac71);
     }
+    for(let i=0;i<30;i++){
+      const s=start+rnd()*12,x=center(s)+(i%2?1:-1)*(2.1+rnd()*3.2);
+      const r=.08+rnd()*.29;
+      const o=add(stone,i%4?0x558836:0xa59c88);
+      o.scale.set(r,r*.8,r);
+      o.position.set(x,height(s,x),-s);
+      if(i%5===1){
+        const bloom=add(stone,i%2?0xffbe24:0xfff6d8);
+        bloom.scale.setScalar(.078);
+        bloom.position.set(x,o.position.y+r*.86,-s);
+      }
+    }
     for(let i=0;i<29;i++){
       const s=start+rnd()*12,x=center(s)+(i%2?1:-1)*(5+rnd()*17),y=height(s,x);
-      if((s<24&&s>0)||(s>450&&Math.abs(x-center(s))<10))continue;
+      if((s<24&&s>0&&Math.abs(x-center(s))<12)||(s>450&&Math.abs(x-center(s))<10))continue;
       if(biome(s)==='karst'){
         const o=add(stone,0xb7b4ab);
         o.scale.set(2,2+rnd()*6,2);
         o.position.set(x,y,-s);
       }else if(biome(s)==='spruce'||i%3===0){
-        add(trunk,0x765030).position.set(x,y+.9,-s);
+        add(trunk,0x765030).position.set(x,y-.1,-s);
         const h=4+rnd()*7;
         for(let j=0;j<2;j++){
           const o=add(crown,j?0x33864c:0x296543);
@@ -228,6 +244,7 @@ export function simpleLandscape(scene,{center,height,biome}){
         }
       }
     }
+    batch(chunk);
   }
   return s=>{for(const [d,chunk] of chunks)chunk.visible=d>s-22&&d<s+56;};
 }
