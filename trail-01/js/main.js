@@ -9,7 +9,7 @@ import {places} from './places.js';
 import {APUSENI_CHAPTERS} from './chapters-data.js';
 import {challenge} from './missions.js';
 
-const {tasks,center,height,altitude,clamp,stops}=path;
+const {tasks,center,height,altitude,clamp,stops,sinks}=path;
 const $=q=>document.querySelector(q);
 const canvas=$('#world'), overlay=$('#overlay'), walk=$('#walk'), pad=$('#pad');
 const key='hike/trail-01/3d';
@@ -262,6 +262,10 @@ else loadMission();
 
 const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
 let lastHud='';
+function onTrail(x,s){
+  if(Math.abs(x-center(s))>=3.12)return false;
+  return s<150||s>190||sinks.every(o=>Math.hypot(x-o.x,s-o.s)>o.r+.32);
+}
 function update(dt){
   if(!active||!overlay.hidden)return;
   const prevS=s,prevX=x;
@@ -273,9 +277,9 @@ function update(dt){
     const ds=dir.y*dt*5.7,dx=dir.x*dt*5.7;
     const target=clamp(s+ds,0,active.limit);
     // Reject a move into the verge without steering the player along the track.
-    if(Math.abs(x+dx-center(target))<3.12){s=target;x+=dx;}
-    else if(Math.abs(x+dx-center(s))<3.12)x+=dx;
-    else if(Math.abs(x-center(target))<3.12)s=target;
+    if(onTrail(x+dx,target)){s=target;x+=dx;}
+    else if(onTrail(x+dx,s))x+=dx;
+    else if(onTrail(x,target))s=target;
     const angle=Math.atan2(dir.x,-dir.y)-bubu.root.rotation.y;
     bubu.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-14*dt));
   }
@@ -291,7 +295,8 @@ function update(dt){
   if(!active)return;
   const nearby=active.focus?.action||'';
   const close=active.targets.some(o=>Math.abs(o.s-s)<6);
-  lift+=((close?1.32:0)-lift)*(1-Math.exp(-dt*5));
+  const desired=active.overlook?3.5:close?1.32:0;
+  lift+=(desired-lift)*(1-Math.exp(-dt*5));
   const title=tasks[index].config.title;
   const status=held&&performance.now()-held.at>380?'━ Lung':nearby;
   const info=time<noticeUntil?notice:active.message;
@@ -322,7 +327,13 @@ function view(){
   const dist=camera.aspect<.86?6.7:6.25;
   const rise=(height(s+4)-height(s))*.55;
   camera.position.set(x-dist*Math.sin(yaw),y+2.94+lift+pitch*3-rise+jump*.35,-s+dist*Math.cos(yaw));
-  camera.position.y=Math.max(camera.position.y,height(s-dist*Math.cos(yaw),camera.position.x)+1.08);
+  // Check the whole sight line on a steep descent, including crests
+  // between the camera and Bubu.
+  for(let i=1;i<=8;i++){
+    const t=i/8;
+    const floor=height(s-dist*t*Math.cos(yaw),x-dist*t*Math.sin(yaw));
+    camera.position.y=Math.max(camera.position.y,y+(floor-y)/t+1.05);
+  }
   camera.lookAt(x,y+1.57+jump*.35,-s);
   active?.view?.aim(camera);
   if(dome)dome.position.copy(camera.position);

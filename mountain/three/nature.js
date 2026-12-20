@@ -139,12 +139,14 @@ export function landscape(scene,{center,height,biome},small) {
     }
     for(let j=0;j<230;j++){
       const s=start+24*rnd(), d=(j%2?1:-1)*rnd()**.65*5.5,x=center(s)+d;
+      if(s>150&&s<190&&Math.abs(d)>2)continue;
       const r=.025+rnd()**3*(Math.abs(d)>3.4?.62:.074);
       rocks.push([x,height(s,x),-s,r,r*.75,r*.85,rnd()*6]);
     }
     for(let j=0;j<(small?490:960);j++){
       const s=start+24*rnd(), d=(j%2?1:-1)*(1.46+rnd()**1.45*9);
       const x=center(s)+d, y=height(s,x), h=(.19+rnd()*.53)*Math.min(1,Math.abs(d)-1);
+      if(s>150&&s<190&&Math.abs(d)>2&&Math.abs(d)<6)continue;
       blades.push([x,y+h*.29,-s,h*1.35,h,1,rnd()*Math.PI]);
       if(j%14===0){
         const color=[0xffd132,0xfffcdd,0x9664ff,0xffaf12][j%6/2];
@@ -206,10 +208,13 @@ export function simpleLandscape(scene,{center,height,biome}){
       return o;
     }
     for(const side of [-1,0,1]){
-      const geo=new T.PlaneGeometry(1,1,side?9:3,12),p=geo.attributes.position;
+      const karst=start>=144&&start<192;
+      const geo=new T.PlaneGeometry(1,1,side?(karst?26:9):3,karst?30:12);
+      const p=geo.attributes.position;
       for(let i=0;i<p.count;i++){
         const s=start+(p.getY(i)+.5)*12;
-        const x=center(s)+(side?side*14.75+26*p.getX(i):p.getX(i)*3.5);
+        const u=p.getX(i)+.5;
+        const x=center(s)+(side?side*(1.75+26*(karst?u*u:u)):p.getX(i)*3.5);
         p.setXYZ(i,x,height(s,x),-s);
       }
       geo.computeVertexNormals();
@@ -229,7 +234,7 @@ export function simpleLandscape(scene,{center,height,biome}){
     }
     for(let i=0;i<29;i++){
       const s=start+rnd()*12,x=center(s)+(i%2?1:-1)*(5+rnd()*17),y=height(s,x);
-      if((s<24&&s>0&&Math.abs(x-center(s))<12)||(s>450&&Math.abs(x-center(s))<10))continue;
+      if((s>283&&s<311&&x<center(s))||(s<24&&s>0&&Math.abs(x-center(s))<12)||(s>450&&Math.abs(x-center(s))<10))continue;
       if(biome(s)==='karst'){
         const o=add(stone,0xb7b4ab);
         o.scale.set(2,2+rnd()*6,2);

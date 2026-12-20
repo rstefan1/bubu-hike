@@ -70,10 +70,10 @@ async ()=>{
         for(let j=0;j<4;j++)use();
         break;
       case 'trekking-poles':
-        side(1);side(-1);side(1);
+        for(let j=0;j<4;j++)use();
         break;
       case 'dolines':
-        side(0);side(-1);side(1);
+        for(let j=0;j<3;j++){use();wait(1.6);}
         break;
       case 'portal-photo':
         use();

@@ -1,7 +1,7 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {ball,box,cylinder,group,line,light,batch} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {bush,pool,marker,compass,ring,sign,wood,water,metal,ivory} from './objects.js';
-import {center,height} from './path.js';
+import {center,height,sinks} from './path.js';
 
 export function map(f){
   const post=f.at(6,-1.56,'Ia harta',2.45);
@@ -126,67 +126,98 @@ function poles(p,h){
   batch(p);
 }
 export function trekking(f,config,bubu){
-  const stands=[115,135].map(s=>[-1,1].map(d=>{
-    const o=f.at(s,d*1.93,d===1?'Ia bețele lungi':'Ia bețele scurte',2.72);
-    poles(o.model,d===1?2.16:1.04);
-    sign(o.model,d===1?'Lungi':'Scurte',.48,1.35);
-    return o;
-  }));
+  const rack=f.at(111,-1.84,'Ia bețele',2.08);
+  poles(rack.model,1.56);
+  const ascent=f.at(117,1.82,'Scurtează bețele',2.05);
+  const descent=f.at(129,-1.82,'Lungește bețele',2.05);
+  marker(ascent.model,0x1350d2);
+  marker(descent.model,0x1350d2);
+  const end=f.at(145,1.72,'Strânge bețele',1.8);
+  sign(end.model,'Poiana');
+  const stops=[rack,ascent,descent,end];
+  const hints=['Ia bețele de lângă potecă.','Reglează bețele la începutul urcușului.',
+    'Pregătește bețele pentru coborâre.','La intrarea în poiană poți strânge bețele.'];
   const gear=group(bubu.root);
   for(const d of [-1,1]){
-    const pole=group(gear,d*.88,0,.48);
-    cylinder(pole,metal,0,.42,0,.034,.02,1.03);
-    cylinder(pole,0xf46d17,0,.95,0,.06,.06,.24);
+    const pole=group(gear,d*.83,.83,.44);
+    cylinder(pole,metal,0,-.47,0,.041,.025,.97);
+    cylinder(pole,0xf46d17,0,.02,0,.06,.06,.25);
+    ring(pole,d*.06,.05,0,.086);
   }
   f.cleanup=()=>gear.removeFromParent();
   f.refresh=()=>{
     const n=f.state.step;
     gear.visible=n>0;
-    stands[0][0].model.visible=!n;
-    f.set(n?'Acum cobori. Ce bețe te ajută să ajungi mai jos?':'Poteca urcă. Ce lungime alegi?',stands[n],stands[n][0].s,n+'/2');
+    rack.model.visible=!n;
+    f.set(hints[n],[stops[n]],stops[n].s);
   };
-  f.tick=()=>gear.children.forEach((pole,i)=>pole.rotation.x=.22*Math.sin(10*f.time+i*Math.PI));
-  f.interact=o=>{
-    const n=f.state.step;
-    if(o!==stands[n][n])return f.miss(n?'La coborâre lungești bețele.':'La urcare scurtezi bețele.');
-    f.next(2);
+  let stride=0,prev;
+  f.tick=(x,s,dt)=>{
+    if(prev)stride+=Math.hypot(x-prev.x,s-prev.s)*2.65;
+    prev={x,s};
+    const length=[1,1,.77,1.18][f.state.step];
+    gear.children.forEach((pole,i)=>{
+      pole.scale.y+=(length-pole.scale.y)*(1-Math.exp(-7*dt));
+      pole.rotation.x=-.48+.38*Math.sin(stride+i*Math.PI);
+    });
   };
+  f.interact=()=>f.next(stops.length);
 }
 
-export function dolines(f,config){
-  const clearings=[];
-  const counts=[config.counts[1],config.counts[0],config.counts[2]];
-  const groups=counts.map((count,i)=>{
-    clearings.push(group(f.root));
-    const s=153+i*16;
-    for(let j=0;j<count;j++){
-      const d=(j%2?1:-1)*2.65,t=s+3+Math.floor(j/2)*3.35;
-      const x=center(t)+d;
-      const p=group(clearings[i],x,height(t,x)+.15,-t);
-      for(let k=0;k<4;k++){
-        const r=1.06-k*.215;
-        ball(p,[0x8caa38,0x4c7028,0x334016,0x191d12][k],0,.041*k,0,r,.12,r);
-      }
-      ring(p,0,.14,0,1.05).rotation.x=Math.PI/2;
-      batch(p);
+export function dolines(f){
+  const ripple=light(0x56deff);
+  const hollows=sinks.map(({s,x,side,r})=>{
+    const o=f.at(s,side*2.35,'Ascultă dolina',1.42,1.95);
+    const rim=[],base=height(s,x);
+    for(let i=0;i<=36;i++){
+      const a=i*Math.PI/18,u=x+r*Math.cos(a),v=s+r*Math.sin(a);
+      rim.push([u,height(v,u)+.11,-v]);
     }
-    return [2,3,4].map((v,k)=>{
-      const o=f.at(s,(k-1)*2.33,'Răspunde: '+v,1.32,1.23);
-      sign(o.model,String(v),.78,.78);
-      return o;
-    });
+    const edge=line(f.root,0xf8c254,rim,.045,54);
+    const spring=group(f.root,x,base+.25,-s);
+    ball(spring,water,0,0,0,.78,.22,.78);
+    const drops=[];
+    for(let i=0;i<12;i++)drops.push(ball(f.root,ripple,0,0,0,.068));
+    return {o,edge,spring,drops,s,x,r};
   });
   f.refresh=()=>{
     const n=f.state.step;
-    for(let i=0;i<groups.length;i++){
-      clearings[i].visible=i===n;
-      groups[i].forEach(o=>o.model.visible=i===n);
-    }
-    f.set('Numără dolinele aurii din poiană. Mergi la numărul ales.',groups[n],groups[n][0].s,n+'/3');
+    hollows.forEach(({edge,spring},i)=>{
+      edge.visible=i===n;
+      spring.visible=i<=n;
+    });
+    const target=hollows[n].o;
+    f.set('Apropie-te de marginea dolinei și ascultă apa.',[target],target.s+.55);
   };
-  f.interact=o=>{
-    const n=f.state.step;
-    if(groups[n].indexOf(o)+2!==counts[n])return f.miss('Fiecare cerc auriu înseamnă o dolină. Numără încă o dată.');
-    f.next(3);
+  let flow=null;
+  f.tick=(px,ps)=>{
+    f.overlook=Math.abs(ps-hollows[f.state.step].s)<5;
+    hollows.forEach(({drops,s,x,r},j)=>{
+      const running=j===f.state.step;
+      drops.forEach((drop,i)=>{
+        drop.visible=running;
+        if(!running)return;
+        const t=(i/12+f.time*(flow ? .74 : .22))%1;
+        const a=i*2.4+t*2.7;
+        const u=x+r*(1-t)*Math.cos(a),v=s+r*(1-t)*Math.sin(a);
+        drop.position.set(u,height(v,u)+.24,-v);
+      });
+    });
+    if(!flow)return;
+    const age=f.time-flow.start;
+    if(age>flow.note*.2){
+      f.tone([740,498,622,392,270,190][flow.note%6],.24);
+      flow.note++;
+    }
+    if(age>1.32){
+      flow=null;
+      f.next(hollows.length);
+    }
+  };
+  f.interact=()=>{
+    flow={start:f.time,note:0};
+    const messages=['Apa se adună în adâncitură.','Apa se strecoară prin crăpăturile calcarului.',
+      'Auzi pârâul de sub potecă?'];
+    f.set(messages[f.state.step],[],f.limit);
   };
 }
