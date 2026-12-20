@@ -120,17 +120,17 @@ export function landscape(scene,{center,height,biome},small) {
     soil.receiveShadow=true;
     chunk.add(soil);
     const trees=[], trunks=[], rocks=[], blades=[], flowers=[];
-    for(let j=0;j<130;j++){
+    for(let j=0;j<82;j++){
       const s=start+24*rnd(), type=biome(s), side=j%2?1:-1;
-      const d=side*(4.4+rnd()*24), x=center(s)+d,y=height(s,x);
-      if((s<32&&Math.abs(d)<12)||(s<15 && d<0) || (s>198&&s<216&&d>0) || (s>450&&Math.abs(d)<9))continue;
+      const d=side*(6.25+rnd()*22), x=center(s)+d,y=height(s,x);
+      if((s>283&&s<311&&d<0)||(s<32&&Math.abs(d)<12)||(s<15 && d<0) || (s>198&&s<216&&d>0) || (s>450&&Math.abs(d)<9))continue;
       if(type==='karst' && rnd()<.52){
         const r=1+rnd()*3;
         rocks.push([x,y,-s,r,r*(1+rnd()*1.8),r,rnd()*6]);
       }else if(type==='spruce'||Math.abs(d)>14||rnd()<.17){
         const h=5+rnd()*10, a=rnd()*6;
         trunks.push([x,y+.42*h,-s,h*.145,h*1.16,h*.145]);
-        for(let k=0;k<3;k++)trees.push([x,y+h*.48,-s,h*.49,h,1,a+k*Math.PI/3]);
+        for(let k=0;k<2;k++)trees.push([x,y+h*.48,-s,h*.49,h,1,a+k*Math.PI/2]);
       }
     }
     for(let j=0;j<230;j++){
@@ -153,7 +153,15 @@ export function landscape(scene,{center,height,biome},small) {
     instances(chunk,plane,grass,blades,false);
     instances(chunk,bloom,petals,flowers,false);
   }
-  return s=>{for(const [start,chunk] of chunks)chunk.visible=start<s+84&&start>s-45;};
+  return (s,step)=>{
+    for(const [start,chunk] of chunks){
+      chunk.visible=start<s+(step>2?74:49)&&start>s-36;
+      const close=start<s+(step>2?32:15);
+      for(const obj of chunk.children){
+        if(obj.material===grass||obj.material===petals)obj.visible=close;
+      }
+    }
+  };
 }
 
 // Distant ridges, kept at the horizon as the player travels.
@@ -171,7 +179,55 @@ export function horizon(scene) {
       p.setXYZ(i,r*Math.sin(a),t*(h+32)-32,-r*Math.cos(a));
     }
     geo.computeVertexNormals();
-    dome.add(new T.Mesh(geo,new T.MeshLambertMaterial({color:[0x294e34,0x456272,0x909aab][k],side:T.DoubleSide,fog:false})));
+    dome.add(new T.Mesh(geo,new T.MeshLambertMaterial({color:[0x73989b,0x87a9b5,0xaac0d3][k],side:T.DoubleSide,fog:false})));
   }
   return dome;
+}
+
+// A sparse mesh for the CPU mode. No landscape textures or instancing needed.
+export function simpleLandscape(scene,{center,height,biome}){
+  const chunks=[];
+  const trunk=new T.CylinderGeometry(.13,.21,2,5);
+  const crown=new T.ConeGeometry(1,1,7);
+  const stone=new T.IcosahedronGeometry(1,0);
+  const materials=new Map();
+  for(let start=-12;start<480;start+=12){
+    const chunk=new T.Group();
+    scene.add(chunk);
+    chunks.push([start,chunk]);
+    function add(geo,color){
+      if(!materials.has(color))materials.set(color,new T.MeshLambertMaterial({color}));
+      const o=new T.Mesh(geo,materials.get(color));
+      chunk.add(o);
+      return o;
+    }
+    for(const side of [-1,0,1]){
+      const geo=new T.PlaneGeometry(1,1,side?5:3,12),p=geo.attributes.position;
+      for(let i=0;i<p.count;i++){
+        const s=start+(p.getY(i)+.5)*12;
+        const x=center(s)+(side?side*14.75+26*p.getX(i):p.getX(i)*3.5);
+        p.setXYZ(i,x,height(s,x),-s);
+      }
+      geo.computeVertexNormals();
+      add(geo,side?0x84b344:0xd9ac71);
+    }
+    for(let i=0;i<29;i++){
+      const s=start+rnd()*12,x=center(s)+(i%2?1:-1)*(5+rnd()*17),y=height(s,x);
+      if((s<24&&s>0)||(s>450&&Math.abs(x-center(s))<10))continue;
+      if(biome(s)==='karst'){
+        const o=add(stone,0xb7b4ab);
+        o.scale.set(2,2+rnd()*6,2);
+        o.position.set(x,y,-s);
+      }else if(biome(s)==='spruce'||i%3===0){
+        add(trunk,0x765030).position.set(x,y+.9,-s);
+        const h=4+rnd()*7;
+        for(let j=0;j<2;j++){
+          const o=add(crown,j?0x33864c:0x296543);
+          o.position.set(x,y+1+h*(.37+j*.28),-s);
+          o.scale.set(2-j*.55,h*.75,2-j*.55);
+        }
+      }
+    }
+  }
+  return s=>{for(const [d,chunk] of chunks)chunk.visible=d>s-22&&d<s+56;};
 }

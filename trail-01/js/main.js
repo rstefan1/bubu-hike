@@ -1,9 +1,10 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {beginScene,shadow,star,light,glow} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {createBubu} from '../../mountain/three/shared/bubu.js';
-import {FrameMonitor,profiles,steps} from '../../mountain/three/shared/quality.js';
-import {horizon,landscape} from '../../mountain/three/nature.js';
+import {FrameMonitor,startingProfile,profiles,steps} from '../../mountain/three/shared/quality.js';
+import {horizon,landscape,simpleLandscape} from '../../mountain/three/nature.js';
 import * as path from './path.js';
+import {softwareRenderer} from '../../mountain/three/software.js';
 import {places} from './places.js';
 import {challenge} from './missions.js';
 
@@ -16,7 +17,7 @@ try{
   const data=JSON.parse(localStorage.getItem(key));
   if(data && Number.isInteger(data.index) && data.index>=0 && data.index<=tasks.length){
     index=data.index;
-    s=clamp(Number(data.s)||0,0,tasks[index]?.s??stops.at(-1));
+    s=clamp(Number(data.s)||0,0,tasks[index]?.s??stops[stops.length-1]);
     x=clamp(Number(data.x)||0,center(s)-3,center(s)+3);
     muted=!!data.muted;
   }
@@ -47,18 +48,17 @@ function dialog(title,text,actions){
 
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(54,1,.08,300);
 const small=matchMedia('(any-pointer:coarse)').matches;
-const context=canvas.getContext('webgl2',{antialias:!small,alpha:false});
-if(!context){
-  $('article').innerHTML='<h1>Avem nevoie de WebGL 2</h1>Încearcă un browser cu accelerarea grafică activată.<p><a style="color:white" href="../">Înapoi la trasee</a></p>';
-  throw Error('WebGL 2 unavailable');
-}
-const renderer=new T.WebGLRenderer({canvas,context,antialias:!small});
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=T.PCFShadowMap;
-const monitor=new FrameMonitor();
-let step=small?3:4;
+const mode=new URLSearchParams(location.search).get('quality');
+const low=mode==='low'||(mode!=='high'&&!startingProfile(navigator));
+const context=mode==='cpu'?null:canvas.getContext('webgl2',{antialias:!small&&!low,alpha:false});
+const economy=low||!context;
+const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(canvas);
+if(context)renderer.shadowMap.type=T.PCFShadowMap;
+const monitor=new FrameMonitor(economy?2:4);
+let step=economy?2:small?3:4;
 function resize(){
   const w=innerWidth,h=innerHeight,{profile,scale}=steps[step], limits=profiles[profile];
+  if(context)renderer.shadowMap.enabled=step>2;
   renderer.setPixelRatio(Math.min(devicePixelRatio,limits.ratio,Math.sqrt(limits.pixels/w/h))*scale);
   renderer.setSize(w,h,false);
   camera.aspect=w/h;
@@ -67,7 +67,7 @@ function resize(){
 }
 window.addEventListener('resize',resize);
 resize();
-beginScene(small?1:2);
+beginScene(economy?0:small?1:2);
 scene.background=new T.Color(0xade0ff);
 scene.fog=new T.FogExp2(0xc3dbec,.021);
 const sun=new T.DirectionalLight(0xffedc4,2.38);
@@ -78,8 +78,9 @@ sun.shadow.normalBias=.033;
 sun.shadow.bias=-.00022;
 const skyLight=new T.HemisphereLight(0xe4f3ff,0xffddb4,1.58);
 scene.add(skyLight,sun,sun.target);
-places(scene);
-const dome=horizon(scene), terrain=landscape(scene,path,small);
+const updatePlaces=places(scene);
+const dome=economy?null:horizon(scene);
+const terrain=economy?simpleLandscape(scene,path):landscape(scene,path,small);
 const bubu=createBubu(scene);
 bubu.root.rotation.y=Math.PI;
 bubu.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});
@@ -164,10 +165,18 @@ const home=['Trasee',()=>{save();location.href='../';}];
 const restart=['De la început',()=>dialog('Reiei traseul?', 'Stelele acestei drumeții se vor reseta.',[
   ['Înapoi',menu],['Reîncepe',()=>{index=s=0;x=center(0);save();location.reload();}]
 ])];
+function quality(value){
+  save();
+  const url=new URL(location.href);
+  if(value)url.searchParams.set('quality',value);
+  else url.searchParams.delete('quality');
+  location.replace(url);
+}
 function menu(){
   if(index===tasks.length)return finish();
   dialog('Lumea de sub munte','Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Mergi până la stea și apasă Enter sau butonul misiunii.',[
-    ['Continuă',()=>{}], [muted?'Pornește sunetul':'Oprește sunetul',()=>{sound();menu();}],
+    ['Continuă',()=>{}],
+    [mode?'Grafică automată':'Grafică economică',()=>quality(mode?null:'low')], [muted?'Pornește sunetul':'Oprește sunetul',()=>{sound();menu();}],
     ...(document.fullscreenEnabled?[[document.fullscreenElement?'Ieși din ecran complet':'Ecran complet',full]]:[]),
     ...(active?[['Înapoi pe potecă',closeMission]]:[]),restart,home
   ]);
@@ -238,7 +247,7 @@ function update(dt){
   $('#start').textContent=task.config.title+'  ›';
   $('#alt').textContent=Math.round(altitude(s))+' m';
   $('#next').textContent=(task.segment===undefined?stations[task.i].short:task.config.title)+' · '+Math.ceil(distance)+' m';
-  $('#track i').style.width=s/stops.at(-1)*100+'%';
+  $('#track i').style.width=s/stops[stops.length-1]*100+'%';
   $('#score b').textContent=index;
   marker.position.set(center(task.s),height(task.s)+1.62+.15*Math.sin(time*3),-task.s);
   marker.rotation.y=.48*Math.sin(time*2);
@@ -251,28 +260,34 @@ function view(){
   bubu.animate(time,moving&&!active?1:0,jump>0);
   shade.position.set(x,y+.062,-s);
   shade.rotation.x=-Math.PI/2+Math.atan((height(s+.4,x)-height(s-.4,x))/.8);
-  terrain(s);
+  terrain(s,step);
   sun.target.position.set(x,y,-s-5);
   sun.position.copy(sun.target.position).add(new T.Vector3(-15,22,-9));
   const dist=camera.aspect<.86?6.7:6.25;
   const rise=(height(s+4)-height(s))*.55;
   camera.position.set(x-dist*Math.sin(yaw),y+2.94+pitch*3-rise+jump*.35,-s+dist*Math.cos(yaw));
   camera.lookAt(x,y+1.57+jump*.35,-s);
-  dome.position.copy(camera.position);
+  if(dome)dome.position.copy(camera.position);
+  updatePlaces(s);
   renderer.render(scene,camera);
 }
-let last=performance.now();
+let last=performance.now(),lastDraw=0;
 function frame(now){
-  const delta=(now-last)/1000,dt=Math.min(.09,delta);
+  if(document.hidden){last=now;requestAnimationFrame(frame);return;}
+  const delta=(now-last)/1000,dt=Math.min(.14,delta);
   last=now;
-  const next=monitor.sample(delta,step);
+  const next=active||!overlay.hidden?step:monitor.sample(delta,step);
   if(next!==step){step=next;resize();}
   if(overlay.hidden){
     time+=dt;
     if(!active)update(dt);
   }
-  view();
-  active?.render(renderer,time);
+  // Menus and puzzles need no continuous world animation.
+  if((overlay.hidden&&!active)||now-lastDraw>120){
+    view();
+    active?.render(renderer,time);
+    lastDraw=now;
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
