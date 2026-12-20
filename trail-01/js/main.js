@@ -1,67 +1,278 @@
-/**
- * @file Entry point of the Apuseni hike (Cabana Padiș → Ghețarul Focul Viu):
- * Bubu rides in the backpack of a child, a girl or a boy chosen by the
- * player. Everything else is the common start of a hike
- * (mountain/js/game/hike-game.js, where the testing parameters are listed);
- * this hike adds one:
- *   ?child=girl|boy      who carries Bubu (not saved)
- */
+import * as T from '../../mountain/three/vendor/three.module.min.js';
+import {beginScene,shadow,star,light,glow} from '../../mountain/three/shared/art.js?v=20261219-6';
+import {createBubu} from '../../mountain/three/shared/bubu.js';
+import {FrameMonitor,profiles,steps} from '../../mountain/three/shared/quality.js';
+import {horizon,landscape} from '../../mountain/three/nature.js';
+import * as path from './path.js';
+import {places} from './places.js';
+import {challenge} from './missions.js';
 
-import { ChildHiker } from '../../mountain/js/hiker/child-hiker.js';
-import { startHike } from '../../mountain/js/game/hike-game.js';
-import { BlueberriesMission } from '../../mountain/js/missions/blueberries-mission.js';
-import { DolinesMission } from '../../mountain/js/missions/dolines-mission.js';
-import { PortalPhotoMission } from '../../mountain/js/missions/portal-photo-mission.js';
-import { CablesMission } from '../../mountain/js/missions/cables-mission.js';
-import { MudTracksMission } from '../../mountain/js/missions/mud-tracks-mission.js';
-import { TulnicMission } from '../../mountain/js/missions/tulnic-mission.js';
-import { StormMission } from '../../mountain/js/missions/storm-mission.js';
-import { SunbeamMission } from '../../mountain/js/missions/sunbeam-mission.js';
-import { CaveMemoryMission } from '../../mountain/js/missions/cave-memory-mission.js';
-import { DropPathMission } from '../../mountain/js/missions/drop-path-mission.js';
-import { MapMission } from '../../mountain/js/missions/map-mission.js';
-import { CompassMission } from '../../mountain/js/missions/compass-mission.js';
-import { TrekkingPolesMission } from '../../mountain/js/missions/trekking-poles-mission.js';
-import { SerpentineMission } from '../../mountain/js/missions/serpentine-mission.js';
-import { ChildChoice } from '../../mountain/js/ui/child-choice.js';
-import { APUSENI_BIOMES } from '../../mountain/js/world/biomes/apuseni.js';
-import { APUSENI_CHAPTERS } from './chapters-data.js';
-import { APUSENI_MISSIONS } from './missions-data.js';
-import { APUSENI_ROUTE, APUSENI_TRAIL } from './route-data.js';
+const {tasks,center,height,altitude,clamp,stops,stations}=path;
+const $=q=>document.querySelector(q);
+const canvas=$('#world'), overlay=$('#overlay'), walk=$('#walk'), pad=$('#pad');
+const key='hike/trail-01/3d';
+let index=0, s=0, x=center(0), muted=false;
+try{
+  const data=JSON.parse(localStorage.getItem(key));
+  if(data && Number.isInteger(data.index) && data.index>=0 && data.index<=tasks.length){
+    index=data.index;
+    s=clamp(Number(data.s)||0,0,tasks[index]?.s??stops.at(-1));
+    x=clamp(Number(data.x)||0,center(s)-3,center(s)+3);
+    muted=!!data.muted;
+  }
+}catch{}
+function save(){
+  const stars=tasks.slice(0,index).map(m=>[m.config.id,1]);
+  try{localStorage.setItem(key,JSON.stringify({index,s,x,muted,state:{stars},finished:index===tasks.length}));}catch{}
+}
+function dialog(title,text,actions){
+  reset();
+  overlay.hidden=false;
+  const panel=$('article');
+  panel.replaceChildren();
+  for(const [tag,content] of [['small','MUNȚII APUSENI'],['h1',title],['p',text]]){
+    const el=document.createElement(tag);
+    el.textContent=content;
+    panel.append(el);
+  }
+  actions.forEach(([name,fn],i)=>{
+    const el=document.createElement('button');
+    el.textContent=name;
+    if(!i)el.className='primary';
+    el.onclick=()=>{overlay.hidden=true;fn();};
+    panel.append(el);
+  });
+  panel.querySelector('button').focus({preventScroll:true});
+}
 
-/** Who carries Bubu is kept apart from the saved hike: starting over does not forget it. */
-const CHILD_KEY = 'hike/trail-01/child';
-
-const child = new URLSearchParams(location.search).get('child');
-const hiker = new ChildHiker();
-const choice = new ChildChoice(CHILD_KEY, kind => hiker.setKind(kind), child === 'boy' || child === 'girl' ? child : null);
-hiker.setKind(choice.kind);
-
-const { bubuLoaded } = startHike({
-  route: APUSENI_ROUTE,
-  trail: APUSENI_TRAIL,
-  chapters: APUSENI_CHAPTERS,
-  missions: APUSENI_MISSIONS,
-  missionTypes: {
-    map: MapMission,
-    blueberries: BlueberriesMission,
-    'drop-path': DropPathMission,
-    dolines: DolinesMission,
-    'portal-photo': PortalPhotoMission,
-    cables: CablesMission,
-    'cave-memory': CaveMemoryMission,
-    'mud-tracks': MudTracksMission,
-    tulnic: TulnicMission,
-    storm: StormMission,
-    sunbeam: SunbeamMission,
-    compass: CompassMission,
-    'trekking-poles': TrekkingPolesMission,
-    serpentine: SerpentineMission,
-  },
-  biomes: APUSENI_BIOMES,
-  hiker,
-  saveKey: 'hike/trail-01',
-  month: 6,
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(54,1,.08,300);
+const small=matchMedia('(any-pointer:coarse)').matches;
+const context=canvas.getContext('webgl2',{antialias:!small,alpha:false});
+if(!context){
+  $('article').innerHTML='<h1>Avem nevoie de WebGL 2</h1>Încearcă un browser cu accelerarea grafică activată.<p><a style="color:white" href="../">Înapoi la trasee</a></p>';
+  throw Error('WebGL 2 unavailable');
+}
+const renderer=new T.WebGLRenderer({canvas,context,antialias:!small});
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFShadowMap;
+const monitor=new FrameMonitor();
+let step=small?3:4;
+function resize(){
+  const w=innerWidth,h=innerHeight,{profile,scale}=steps[step], limits=profiles[profile];
+  renderer.setPixelRatio(Math.min(devicePixelRatio,limits.ratio,Math.sqrt(limits.pixels/w/h))*scale);
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h;
+  camera.fov=clamp(52/Math.sqrt(camera.aspect),49,73);
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);
+resize();
+beginScene(small?1:2);
+scene.background=new T.Color(0xade0ff);
+scene.fog=new T.FogExp2(0xc3dbec,.021);
+const sun=new T.DirectionalLight(0xffedc4,2.38);
+sun.castShadow=true;
+sun.shadow.mapSize.setScalar(small?1024:2048);
+Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:.1,far:68});
+sun.shadow.normalBias=.033;
+sun.shadow.bias=-.00022;
+const skyLight=new T.HemisphereLight(0xe4f3ff,0xffddb4,1.58);
+scene.add(skyLight,sun,sun.target);
+places(scene);
+const dome=horizon(scene), terrain=landscape(scene,path,small);
+const bubu=createBubu(scene);
+bubu.root.rotation.y=Math.PI;
+bubu.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+const shade=shadow(scene,0,0,0,1.95,2.4,.74);
+const marker=star(scene,light(0xffd544),0,0,0,.41);
+glow(marker,0,0,-.1,2.5);
+const keys=new Set(), stick=new T.Vector2();
+let yaw=0,pitch=0,look=null,pointer=null,jump=0,vy=0,active=null,time=0;
+let moving=false,near=false;
+const directions=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+function reset(){
+  stick.set(0,0);
+  pad.firstElementChild.style.transform='';
+  look=pointer=null;
+  keys.clear();
+}
+function leap(){
+  if(overlay.hidden&&!active&&!jump)vy=5.8;
+}
+window.addEventListener('keydown',e=>{
+  if(e.code==='Escape'&&!e.repeat && overlay.hidden)menu();
+  if(!overlay.hidden||active)return;
+  if(directions.includes(e.code)){
+    e.preventDefault();
+    if(!e.repeat)keys.add(e.code);
+  }
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)leap();}
+  if(e.code==='Enter'&&near&&!e.repeat){e.preventDefault();start();}
 });
-// Bubu is in the backpack in the portraits of the children too
-bubuLoaded.then(() => choice.paintPortraits());
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',reset);
+window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{reset();save();});
+function joystick(e){
+  if(e.pointerId!==pointer)return;
+  const {left,top,width}=pad.getBoundingClientRect(),r=width/2;
+  stick.set(e.clientX-left-r,e.clientY-top-r).divideScalar(.7*r).clampLength(0,1);
+  pad.firstElementChild.style.transform='translate('+stick.x*r*.58+'px,'+stick.y*r*.58+'px)';
+}
+pad.onpointerdown=e=>{pointer=e.pointerId;pad.setPointerCapture(pointer);joystick(e);};
+pad.onpointermove=joystick;
+pad.onlostpointercapture=()=>{pointer=null;stick.set(0,0);pad.firstElementChild.style.transform='';};
+$('#jump').onpointerdown=leap;
+canvas.onpointerdown=e=>{
+  if(active){active.pick(e);return;}
+  canvas.setPointerCapture(e.pointerId);
+  look=[e.clientX,e.clientY,yaw,pitch];
+};
+canvas.onpointermove=e=>{
+  if(!look)return;
+  yaw=clamp(look[2]+(look[0]-e.clientX)*.006,-1.23,1.23);
+  pitch=clamp(look[3]+(e.clientY-look[1])*.006,-.23,.52);
+};
+canvas.onlostpointercapture=()=>{look=null;};
+let audio;
+function tone(freq,duration=.17){
+  if(muted||!window.AudioContext)return;
+  audio??=new AudioContext();
+  audio.resume();
+  const t=audio.currentTime, osc=audio.createOscillator(),gain=audio.createGain();
+  osc.type='triangle';
+  osc.frequency.value=freq;
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(.14,t+.025);
+  gain.gain.exponentialRampToValueAtTime(.001,t+duration);
+  osc.connect(gain).connect(audio.destination);
+  osc.start();osc.stop(t+duration);
+}
+function sound(){
+  muted=!muted;
+  $('#sound').textContent=muted?'×':'♫';
+  tone(540);save();
+}
+$('#sound').textContent=muted?'×':'♫';
+$('#sound').onclick=sound;
+function full(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.();
+}
+$('#full').onclick=full;
+const home=['Trasee',()=>{save();location.href='../';}];
+const restart=['De la început',()=>dialog('Reiei traseul?', 'Stelele acestei drumeții se vor reseta.',[
+  ['Înapoi',menu],['Reîncepe',()=>{index=s=0;x=center(0);save();location.reload();}]
+])];
+function menu(){
+  if(index===tasks.length)return finish();
+  dialog('Lumea de sub munte','Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Mergi până la stea și apasă Enter sau butonul misiunii.',[
+    ['Continuă',()=>{}], [muted?'Pornește sunetul':'Oprește sunetul',()=>{sound();menu();}],
+    ...(document.fullscreenEnabled?[[document.fullscreenElement?'Ieși din ecran complet':'Ecran complet',full]]:[]),
+    ...(active?[['Înapoi pe potecă',closeMission]]:[]),restart,home
+  ]);
+}
+$('#pause').onclick=menu;
+function finish(){
+  dialog('Ai ajuns la Focul Viu!', 'Ai câștigat toate cele 14 stele și ai descoperit lumea de sub munte.',[home,restart]);
+}
+function closeMission(){
+  active.dispose();
+  active=null;
+  document.body.classList.remove('busy');
+  $('#mission').hidden=true;
+  walk.hidden=false;
+  reset();
+}
+function start(){
+  if(!near||active||!tasks[index])return;
+  reset();
+  tone(620);
+  walk.hidden=true;
+  $('#mission').hidden=false;
+  document.body.classList.add('busy');
+  const task=tasks[index];
+  active=challenge(task,index,tone,()=>{
+    closeMission();
+    index++;
+    save();
+    tone(880,.52);
+    dialog('★ '+task.config.title,task.config.fact,[
+      [index===tasks.length?'Vezi rezultatul':'Continuă drumeția',()=>{if(index===tasks.length)finish();}]
+    ]);
+  });
+}
+$('#start').onclick=start;
+if(small)$('#hint').textContent='Mișcă joystickul spre stea · Apasă ↥ ca să sari';
+$('#hint').hidden=s>1;
+overlay.hidden=true;
+if(index===tasks.length)finish();
+
+const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
+function update(dt){
+  const task=tasks[index],prevS=s,prevX=x;
+  const dir=new T.Vector2(pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+stick.x,
+    pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown')-stick.y).clampLength(0,1);
+  if(dir.length()>.12){
+    dir.rotateAround(new T.Vector2(),yaw);
+    const ds=dir.y*dt*5.7,dx=dir.x*dt*5.7;
+    const target=clamp(s+ds,0,task.s+1.4);
+    // Reject a move into the verge without steering the player along the track.
+    if(Math.abs(x+dx-center(target))<3.12){s=target;x+=dx;}
+    else if(Math.abs(x+dx-center(s))<3.12)x+=dx;
+    else if(Math.abs(x-center(target))<3.12)s=target;
+    const angle=Math.atan2(dir.x,-dir.y)-bubu.root.rotation.y;
+    bubu.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-14*dt));
+  }
+  const moved=s!==prevS||x!==prevX;
+  if(moving&&!moved)save();
+  moving=moved;
+  if(moved)$('#hint').hidden=true;
+  vy-=15*dt;
+  jump=Math.max(0,jump+vy*dt);
+  if(!jump)vy=0;
+  if(!look){yaw*=Math.exp(-dt*3);pitch*=Math.exp(-dt*3);}
+  const distance=Math.hypot(task.s-s,center(task.s)-x);
+  near=distance<2.6;
+  $('#start').hidden=!near;
+  $('#start').textContent=task.config.title+'  ›';
+  $('#alt').textContent=Math.round(altitude(s))+' m';
+  $('#next').textContent=(task.segment===undefined?stations[task.i].short:task.config.title)+' · '+Math.ceil(distance)+' m';
+  $('#track i').style.width=s/stops.at(-1)*100+'%';
+  $('#score b').textContent=index;
+  marker.position.set(center(task.s),height(task.s)+1.62+.15*Math.sin(time*3),-task.s);
+  marker.rotation.y=.48*Math.sin(time*2);
+  marker.visible=!near;
+}
+
+function view(){
+  const y=height(s,x);
+  bubu.root.position.set(x,y+jump,-s);
+  bubu.animate(time,moving&&!active?1:0,jump>0);
+  shade.position.set(x,y+.062,-s);
+  shade.rotation.x=-Math.PI/2+Math.atan((height(s+.4,x)-height(s-.4,x))/.8);
+  terrain(s);
+  sun.target.position.set(x,y,-s-5);
+  sun.position.copy(sun.target.position).add(new T.Vector3(-15,22,-9));
+  const dist=camera.aspect<.86?6.7:6.25;
+  const rise=(height(s+4)-height(s))*.55;
+  camera.position.set(x-dist*Math.sin(yaw),y+2.94+pitch*3-rise+jump*.35,-s+dist*Math.cos(yaw));
+  camera.lookAt(x,y+1.57+jump*.35,-s);
+  dome.position.copy(camera.position);
+  renderer.render(scene,camera);
+}
+let last=performance.now();
+function frame(now){
+  const delta=(now-last)/1000,dt=Math.min(.09,delta);
+  last=now;
+  const next=monitor.sample(delta,step);
+  if(next!==step){step=next;resize();}
+  if(overlay.hidden){
+    time+=dt;
+    if(!active)update(dt);
+  }
+  view();
+  active?.render(renderer,time);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);

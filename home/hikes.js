@@ -68,11 +68,11 @@ export const HIKES = [
       { mark: { shape: 'dot', color: 'blue' }, place: 'Cetățile Ponorului' },
       { mark: { shape: 'dot', color: 'yellow' }, place: 'Ghețarul Focul Viu' },
     ],
-    companion: 'În rucsac',
+    companion: 'Pe potecă · 3D',
     month: 'Iulie',
     stops: 6,
     chapters: 2,
-    saveKey: 'hike/trail-01',
+    saveKey: 'hike/trail-01/3d',
     picture: 'caves',
   },
   {
