@@ -7,13 +7,13 @@ import * as path from './path.js';
 import {softwareRenderer} from '../../mountain/three/software.js';
 import {places} from './places.js';
 import {APUSENI_CHAPTERS} from './chapters-data.js';
-import {tulnicNote} from '../../mountain/js/audio/hike-sounds.js';
+import {firefly} from './firefly.js';
 import {challenge} from './missions.js';
 
 const {tasks,center,height,altitude,clamp,stops,sinks}=path;
 const $=q=>document.querySelector(q);
 const canvas=$('#world'), overlay=$('#overlay'), walk=$('#walk'), pad=$('#pad');
-const key='hike/trail-01/3d';
+const key='hike/trail-01/lica';
 const params=new URLSearchParams(location.search);
 const preview=tasks.findIndex(t=>t.type===params.get('preview'));
 let state={step:0},index=0, s=0, x=center(0), muted=false;
@@ -98,6 +98,7 @@ const terrain=economy?simpleLandscape(scene,path):landscape(scene,path,small);
 const bubu=createBubu(scene);
 bubu.root.rotation.y=Math.PI;
 bubu.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+const fly=firefly(scene);
 const shade=shadow(scene,0,0,0,1.95,2.4,.74);
 const action=$('#start');
 const keys=new Set(), stick=new T.Vector2();
@@ -112,16 +113,11 @@ function reset(){
   keys.clear();
 }
 function leap(){
-  if(overlay.hidden&&!active?.view&&!active?.sheltered&&!jump){vy=5.8;tone(392,.12);}
+  if(overlay.hidden&&!active?.view&&!jump){vy=5.8;tone(392,.12);}
 }
 window.addEventListener('keydown',e=>{
   if(e.code==='Escape'&&!e.repeat && overlay.hidden)menu();
   if(!overlay.hidden)return;
-  if(active?.duet){
-    const note={Digit1:'L',Digit2:'S',Numpad1:'L',Numpad2:'S',KeyR:'replay'}[e.code];
-    if(note&&!e.repeat)active.duet.respond(note);
-    return;
-  }
   if(directions.includes(e.code)){
     e.preventDefault();
     if(!e.repeat)keys.add(e.code);
@@ -146,7 +142,7 @@ pad.onpointermove=joystick;
 pad.onlostpointercapture=()=>{pointer=null;stick.set(0,0);pad.firstElementChild.style.transform='';};
 $('#jump').onpointerdown=leap;
 canvas.onpointerdown=e=>{
-  if(active?.view||active?.duet)return;
+  if(active?.view)return;
   canvas.setPointerCapture(e.pointerId);
   look=[e.clientX,e.clientY,yaw,pitch];
 };
@@ -162,22 +158,9 @@ function enableSound(){
   if(!audio)audio=new AudioContext();
   audio.resume();
 }
-function tone(freq,duration=.17,pan){
+function tone(freq,duration=.17){
   enableSound();
   if(!audio||muted)return;
-  if(pan!==undefined){
-    const voice=(level,side)=>{
-      const gain=audio.createGain();
-      gain.gain.value=level;
-      if(audio.createStereoPanner){
-        const panner=audio.createStereoPanner();
-        panner.pan.value=side;
-        gain.connect(panner).connect(audio.destination);
-      }else gain.connect(audio.destination);
-      return gain;
-    };
-    return tulnicNote({ctx:audio,ready:true,voice},duration,freq,pan);
-  }
   const t=audio.currentTime, osc=audio.createOscillator(),gain=audio.createGain();
   osc.type='triangle';
   osc.frequency.value=freq;
@@ -222,7 +205,7 @@ function quality(value){
 }
 function menu(){
   if(index===tasks.length)return finish();
-  dialog(APUSENI_CHAPTERS[index>8?1:0].title,'Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Apropie-te de obiectele marcate. Apasă E sau butonul auriu. Stelele deschid jurnalul.',[
+  dialog(APUSENI_CHAPTERS[s>=294?1:0].title,'Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Apropie-te de obiectele marcate. Apasă E sau butonul auriu. Stelele deschid jurnalul.',[
     ['Continuă',()=>{}],
     ['Grafică',()=>dialog('Grafică',context?'Alege cât de detaliată să fie poteca. Progresul rămâne salvat.':'Bubu folosește grafica simplă pentru a rula fără WebGL 2.',[
       ['Înapoi',menu],['Automată',()=>quality(null)],['Economică',()=>quality('low')],
@@ -230,12 +213,12 @@ function menu(){
     ])],
     [muted?'Pornește sunetul':'Oprește sunetul',()=>{sound();menu();}],
     ...(document.fullscreenEnabled?[[document.fullscreenElement?'Ieși din ecran complet':'Ecran complet',full]]:[]),
-    ...(active?.view?[['Lasă aparatul',()=>{active.view=null;active.refresh();resize();}]]:[]),restart,preview>=0?returnToHike:home
+    ...(active?.view?[['Lasă binoclul',()=>{active.view=null;active.refresh();resize();}]]:[]),restart,preview>=0?returnToHike:home
   ]);
 }
 $('#pause').onclick=menu;
 function finish(){
-  dialog('Ai ajuns la Focul Viu!', 'Ai câștigat toate cele 14 stele și ai descoperit lumea de sub munte.',[home,['Jurnal',()=>journal(index-1)],restart]);
+  dialog('Ai ajuns la Focul Viu!', 'Ai strâns toate cele '+tasks.length+' stele! Lică te invită la o plimbare cu un adult. Ce marcaje puteți descoperi împreună în natură?',[home,['Jurnal',()=>journal(index-1)],restart]);
 }
 function journal(i){
   if(!index)return dialog('Jurnalul lui Bubu','Aici vei găsi ce descoperi pe potecă.',[['Continuă',()=>{}]]);
@@ -249,8 +232,7 @@ function journal(i){
 $('#score').onclick=()=>journal(index-1);
 
 function loadMission(){
-  active=challenge(scene,bubu,tasks[index],state,tone,save,complete);
-  // A save from the previous release could be past the first new objective.
+  active=challenge(scene,tasks[index],state,tone,save,complete);
   if(preview>=0){
     s=Math.max(0,Math.min(...active.targets.map(o=>o.s))-4);
     x=center(s);
@@ -259,8 +241,7 @@ function loadMission(){
 }
 function complete(){
   reset();
-  if(active.view||active.duet)resize();
-  walk.hidden=false;
+  if(active.view)resize();
   // Keep the recently visited spot until it is behind the chase camera.
   // Never keep more than one previous mission on low-memory devices.
   previous?.dispose();
@@ -268,7 +249,7 @@ function complete(){
   previous=active;
   leaveAt=Math.max(s,active.limit)+12;
   active=null;
-  notice='★ '+tasks[index].config.title;
+  notice='★ '+(tasks[index].type==='blue'?'Pe traseu urmărim și forma, și culoarea marcajului.':tasks[index].config.title);
   if(preview>=0){
     tone(880,.52);
     dialog(notice,tasks[index].config.fact,[replay,returnToHike]);
@@ -288,9 +269,8 @@ function press(){
   noticeUntil=0;
   enableSound();
   active.use();
-  if(active?.duet){
+  if(active?.view){
     reset();
-    walk.hidden=true;
     jump=vy=0;
   }
 }
@@ -312,18 +292,22 @@ function update(dt){
   const prevS=s,prevX=x;
   const dir=new T.Vector2(pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+stick.x,
     pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown')-stick.y).clampLength(0,1);
-  if(active.view)active.view.adjust(dir.y,dt);
-  else if(!active.duet&&!active.sheltered&&dir.length()>.12){
+  if(active.view)active.view.adjust(dir.x,dt);
+  else if(!active.celebrating&&dir.length()>.12){
     dir.rotateAround(new T.Vector2(),yaw);
     const ds=dir.y*dt*5.7,dx=dir.x*dt*5.7;
     const target=clamp(s+ds,0,active.limit);
-    // Reject a move into the verge without steering the player along the track.
+    // Slide along the verge when holding forward on a bend.
     if(onTrail(x+dx,target)){s=target;x+=dx;}
-    else if(onTrail(x+dx,s))x+=dx;
     else if(onTrail(x,target))s=target;
+    else if(ds&&Math.abs(dx)<Math.abs(ds)*.5){
+      const inward=x+Math.sign(center(target)-x)*Math.abs(ds);
+      if(onTrail(inward,target)){x=inward;s=target;}
+    }else if(onTrail(x+dx,s))x+=dx;
     const angle=Math.atan2(dir.x,-dir.y)-bubu.root.rotation.y;
     bubu.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-14*dt));
   }
+  previous?.hideBehind(s);
   if(previous&&s>leaveAt){
     previous.dispose();
     previous=null;
@@ -336,7 +320,7 @@ function update(dt){
   jump=Math.max(0,jump+vy*dt);
   if(!jump)vy=0;
   if(!look){yaw*=Math.exp(-dt*3);pitch*=Math.exp(-dt*3);}
-  active.update(x,s,dt);
+  active.update(x,s,dt,jump,moving);
   if(!active)return;
   const nearby=active.focus?.action||'';
   const close=active.targets.some(o=>Math.abs(o.s-s)<6);
@@ -345,22 +329,22 @@ function update(dt){
   let framing=0;
   if(camera.aspect<.82&&close){
     const visible=active.targets.filter(o=>Math.abs(o.s-s)<6);
-    const middle=tasks[index].type==='tulnic'?center(391):
-      visible.reduce((sum,o)=>sum+o.x,0)/visible.length;
-    framing=clamp((middle-x)*.39,-1.34,1.34);
+    const middle=visible.reduce((sum,o)=>sum+o.x,0)/visible.length;
+    framing=clamp((middle-x)*.58,-2.25,2.25);
   }
   pan+=(framing-pan)*(1-Math.exp(-dt*6));
-  const desired=active.overlook?3.5:active.inGallery?-.62:close?1.32:0;
+  const desired=close?(active.targets.length>1?3.4:1.75):0;
   lift+=(desired-lift)*(1-Math.exp(-dt*5));
   const title=tasks[index].config.title;
-  const info=time<noticeUntil&&!active.focus?notice:active.message;
-  const hud=[title,active.guide,active.counter,info,nearby,Math.round(altitude(s)),!!active.view].join('/');
+  const info=active.message;
+  const heading=time<noticeUntil&&!active.focus?notice:[title,active.counter,active.guide].filter(Boolean).join(' · ');
+  const hud=[heading,info,nearby,Math.round(altitude(s)),!!active.view].join('/');
   if(hud!==lastHud){
     lastHud=hud;
     action.hidden=!nearby;
-    action.textContent='E · '+nearby;
+    action.textContent=(small?'':'E · ')+nearby;
     $('#alt').textContent=Math.round(altitude(s))+' m';
-    $('#next').textContent=[title,active.counter,active.guide].filter(Boolean).join(' · ');
+    $('#next').textContent=heading;
     $('#tip').textContent=info;
     $('#track i').style.width=s/stops[stops.length-1]*100+'%';
     $('#score b').textContent=index;
@@ -371,15 +355,21 @@ function update(dt){
 
 function view(){
   const y=height(s,x);
-  bubu.root.visible=shade.visible=!active?.sheltered;
+  bubu.root.visible=shade.visible=!active?.view;
+  const type=tasks[index]?.type;
+  const visible=!active?.view&&type!=='peek'&&(type!=='gift'||state.step>0);
+  // Stay within the portrait frame when the camera turns to the left verge.
+  const offset=clamp(1.29+pan*.43,.48,1.29);
+  fly(visible,x+offset,y+2.42,-s+.28,time);
   bubu.root.position.set(x,y+jump,-s);
   bubu.animate(time,moving?1:0,jump>0);
   shade.position.set(x,y+.062,-s);
   shade.rotation.x=-Math.PI/2+Math.atan((height(s+.4,x)-height(s-.4,x))/.8);
-  terrain(active?.view?288:s,step);
+  terrain(s,step);
   sun.target.position.set(x,y,-s-5);
   sun.position.copy(sun.target.position).add(new T.Vector3(-15,22,-9));
-  const dist=camera.aspect<.86?6.7:6.25;
+  // Pull back to keep verge objects below the instruction panel.
+  const dist=(camera.aspect<.86?6.7:6.25)+lift*.62;
   const rise=(height(s+4)-height(s))*.55;
   camera.position.set(x-dist*Math.sin(yaw),y+2.94+lift+pitch*3-rise+jump*.35,-s+dist*Math.cos(yaw));
   // Check the whole sight line on a steep descent, including crests
@@ -389,11 +379,17 @@ function view(){
     const floor=height(s-dist*t*Math.cos(yaw),x-dist*t*Math.sin(yaw));
     camera.position.y=Math.max(camera.position.y,y+(floor-y)/t+1.05);
   }
-  camera.lookAt(x+pan,y+(active?.inGallery?1.99:1.57)+jump*.35,-s);
+  const framingHeight=camera.aspect>=.86?lift*.23:0;
+  camera.lookAt(x+pan,y+1.57+framingHeight+jump*.35,-s);
+  if(active?.celebrating){
+    const c=center(458)-3.35,h=height(458);
+    camera.position.set(c,h+2.7,-448);
+    camera.lookAt(c,h+2.75,-460);
+  }
   active?.view?.aim(camera);
-  active?.duet?.aim(camera);
+
   if(dome)dome.position.copy(camera.position);
-  updatePlaces(active?.view?301:s);
+  updatePlaces(s);
   renderer.render(scene,camera);
 }
 let last=performance.now(),lastDraw=0;

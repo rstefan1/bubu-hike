@@ -1,5 +1,5 @@
 import { APUSENI_ROUTE as route, APUSENI_TRAIL as trail } from './route-data.js';
-import { APUSENI_MISSIONS as plan } from './missions-data.js';
+export {tasks} from './missions-data.js';
 
 export const stops = [8, 92, 206, 294, 390, 458];
 export const stations = route.stations;
@@ -57,11 +57,3 @@ function ground(s,x,d) {
     + Math.min(side**1.65*.054,7)*(1.1*Math.sin(x*.17+s*.1)+.72)
     + blend*.048*Math.sin(2*x+s)*Math.sin(s*1.6);
 }
-
-export const tasks = stations.flatMap(({id},i)=>{
-  const visit = {...plan.stations[id], s:stops[i], i};
-  const travel = plan.travel.filter(m=>m.segment===i).map(m=>({
-    ...m, i, s:stops[i]+(stops[i+1]-stops[i])*(m.from+m.to)/2
-  }));
-  return [visit,...travel];
-});

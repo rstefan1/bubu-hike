@@ -74,7 +74,7 @@ export const APUSENI_TRAIL = {
     maxScale: 1.1,
     points: [
       [[0.2, 1290], [0.4, 1240], [0.6, 1255], [0.8, 1180]],
-      // (a climb and a descent in the forest, where the trekking poles are set)
+      // (a climb and a descent in the forest)
       [[0.12, 1135], [0.28, 1200], [0.48, 1150], [0.75, 1195]],
       [[0.5, 1060]],
       // (the steep climb of the switchbacks, out of the forest)
