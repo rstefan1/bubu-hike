@@ -92,9 +92,9 @@ async ()=>{
         wait(2.5);
         break;
       case 'mud-tracks':
-        for(const {animal} of task.config.tracks){
+        for(let j=0;j<task.config.tracks.length;j++){
           use();
-          use(h.active.targets.find(o=>o.id===animal));
+          wait(4.6);
         }
         break;
       case 'serpentine':
@@ -131,7 +131,7 @@ async ()=>{
         }
         break;
       case 'storm':
-        side(-1);side(1);
+        use();wait(2.4);
         break;
       case 'sunbeam':
         for(let j=0;j<4;j++)use();

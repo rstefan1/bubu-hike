@@ -10,7 +10,7 @@ import {center,height} from './path.js';
 import {horn} from './tulnic.js';
 
 function storm(f,config,bubu,scene){
-  const tree=f.at(420,-2.16,'Așteaptă sub brad',3.31);
+  const tree=f.at(420,-2.16,'',3.31);
   cylinder(tree.model,wood,0,2,0,.12,.33,4);
   for(let i=0;i<3;i++)cylinder(tree.model,0x235431,0,3.45+i,0,.04,1.56-i*.24,3,14);
   const hut=f.at(424,2.1,'Intră în refugiu',2.82,2.13);
@@ -33,19 +33,28 @@ function storm(f,config,bubu,scene){
   batch(rain);
   const lights=scene.children.filter(o=>o.isLight).map(o=>[o,o.intensity]);
   const fog=scene.fog.color.clone();
-  f.refresh=()=>f.set('Vine furtuna. Caută un adăpost închis.',[tree,hut],425);
+  let sheltered=null;
+  f.refresh=()=>f.set('Vine furtuna. Lasă bradul în urmă și caută refugiul.',[hut],424);
   f.tick=(x,s)=>{
-    const wet=T.MathUtils.clamp((s-395)/12,0,1);
+    const elapsed=sheltered===null?0:f.time-sheltered;
+    const wet=T.MathUtils.clamp(Math.min(1,(s-395)/12)-elapsed*.57,0,1);
     rain.visible=wet>0;
     rain.position.set(x,height(s)-(f.time*8)%2,-s);
     for(const [lamp,value] of lights)lamp.intensity=value*(1-wet*.51);
     scene.fog.color.copy(fog).multiplyScalar(1-.68*wet);
+    if(elapsed>2.14)f.next(1);
   };
   f.cleanup=()=>{
     scene.fog.color.copy(fog);
     for(const [lamp,value] of lights)lamp.intensity=value;
   };
-  f.interact=o=>o===hut?f.next(1):f.miss('Evită copacul izolat. Caută clădirea cu ușă.');
+  f.interact=()=>{
+    sheltered=f.time;
+    f.set('Așteaptă în refugiu până se oprește ploaia.',[],424);
+    f.sheltered=true;
+    const window=light(0xffdf7c);
+    for(const d of [-1,1])box(p,window,1.32*d,1.54,1.98,.65,.78,.08);
+  };
 }
 
 function sunlight(f){

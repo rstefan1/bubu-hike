@@ -285,7 +285,7 @@ function update(dt){
   const dir=new T.Vector2(pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+stick.x,
     pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown')-stick.y).clampLength(0,1);
   if(active.view)active.view.adjust(dir.y,dt);
-  else if(!active.duet&&dir.length()>.12){
+  else if(!active.duet&&!active.sheltered&&dir.length()>.12){
     dir.rotateAround(new T.Vector2(),yaw);
     const ds=dir.y*dt*5.7,dx=dir.x*dt*5.7;
     const target=clamp(s+ds,0,active.limit);
@@ -308,7 +308,7 @@ function update(dt){
   if(!active)return;
   const nearby=active.focus?.action||'';
   const close=active.targets.some(o=>Math.abs(o.s-s)<6);
-  const desired=active.overlook?3.5:close?1.32:0;
+  const desired=active.overlook?3.5:active.inGallery?-.62:close?1.32:0;
   lift+=(desired-lift)*(1-Math.exp(-dt*5));
   const title=tasks[index].config.title;
   const status=nearby;
@@ -330,6 +330,7 @@ function update(dt){
 
 function view(){
   const y=height(s,x);
+  bubu.root.visible=shade.visible=!active?.sheltered;
   bubu.root.position.set(x,y+jump,-s);
   bubu.animate(time,moving?1:0,jump>0);
   shade.position.set(x,y+.062,-s);
@@ -347,7 +348,7 @@ function view(){
     const floor=height(s-dist*t*Math.cos(yaw),x-dist*t*Math.sin(yaw));
     camera.position.y=Math.max(camera.position.y,y+(floor-y)/t+1.05);
   }
-  camera.lookAt(x,y+1.57+jump*.35,-s);
+  camera.lookAt(x,y+(active?.inGallery?1.99:1.57)+jump*.35,-s);
   active?.view?.aim(camera);
   active?.duet?.aim(camera);
   if(dome)dome.position.copy(camera.position);
