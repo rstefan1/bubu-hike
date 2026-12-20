@@ -6,6 +6,7 @@ import {horizon,landscape,simpleLandscape} from '../../mountain/three/nature.js'
 import * as path from './path.js';
 import {softwareRenderer} from '../../mountain/three/software.js';
 import {places} from './places.js';
+import {APUSENI_CHAPTERS} from './chapters-data.js';
 import {challenge} from './missions.js';
 
 const {tasks,center,height,altitude,clamp,stops,stations}=path;
@@ -78,7 +79,7 @@ sun.shadow.normalBias=.033;
 sun.shadow.bias=-.00022;
 const skyLight=new T.HemisphereLight(0xe4f3ff,0xffddb4,1.58);
 scene.add(skyLight,sun,sun.target);
-const updatePlaces=places(scene);
+const updatePlaces=places(scene,economy);
 const dome=economy?null:horizon(scene);
 const terrain=economy?simpleLandscape(scene,path):landscape(scene,path,small);
 const bubu=createBubu(scene);
@@ -98,7 +99,7 @@ function reset(){
   keys.clear();
 }
 function leap(){
-  if(overlay.hidden&&!active&&!jump)vy=5.8;
+  if(overlay.hidden&&!active&&!jump){vy=5.8;tone(392,.12);}
 }
 window.addEventListener('keydown',e=>{
   if(e.code==='Escape'&&!e.repeat && overlay.hidden)menu();
@@ -138,7 +139,7 @@ canvas.onlostpointercapture=()=>{look=null;};
 let audio;
 function tone(freq,duration=.17){
   if(muted||!window.AudioContext)return;
-  audio??=new AudioContext();
+  if(!audio)audio=new AudioContext();
   audio.resume();
   const t=audio.currentTime, osc=audio.createOscillator(),gain=audio.createGain();
   osc.type='triangle';
@@ -174,7 +175,7 @@ function quality(value){
 }
 function menu(){
   if(index===tasks.length)return finish();
-  dialog('Lumea de sub munte','Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Mergi până la stea și apasă Enter sau butonul misiunii.',[
+  dialog(APUSENI_CHAPTERS[index>8?1:0].title,'Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Mergi până la stea și apasă Enter sau butonul misiunii.',[
     ['Continuă',()=>{}],
     [mode?'Grafică automată':'Grafică economică',()=>quality(mode?null:'low')], [muted?'Pornește sunetul':'Oprește sunetul',()=>{sound();menu();}],
     ...(document.fullscreenEnabled?[[document.fullscreenElement?'Ieși din ecran complet':'Ecran complet',full]]:[]),
@@ -194,7 +195,7 @@ function closeMission(){
   reset();
 }
 function start(){
-  if(!near||active||!tasks[index])return;
+  if(!near||active||!tasks[index]||!overlay.hidden)return;
   reset();
   tone(620);
   walk.hidden=true;
@@ -266,6 +267,7 @@ function view(){
   const dist=camera.aspect<.86?6.7:6.25;
   const rise=(height(s+4)-height(s))*.55;
   camera.position.set(x-dist*Math.sin(yaw),y+2.94+pitch*3-rise+jump*.35,-s+dist*Math.cos(yaw));
+  camera.position.y=Math.max(camera.position.y,height(s-dist*Math.cos(yaw),camera.position.x)+1.08);
   camera.lookAt(x,y+1.57+jump*.35,-s);
   if(dome)dome.position.copy(camera.position);
   updatePlaces(s);
