@@ -7,7 +7,7 @@ trail, stops, landscapes, missions and curiosities.
 
 The game runs entirely in the browser (laptop, tablet and phone, held
 upright or sideways) and is published with GitHub Pages. It uses plain
-HTML, CSS and JavaScript modules, with no libraries and no build step. It
+HTML, CSS and JavaScript modules with no build step. Trail 01 uses a local copy of Three.js. It
 is a sibling of [bubu-train](../bubu-train) ("Bubu în tren") and reuses its
 engine.
 
@@ -19,7 +19,8 @@ home/            the home page's script, style, landscape, season and the list o
 shared/          the engine copied from bubu-train, unchanged (see below)
 mountain/        what only the hikes need: the trail view and its rise and fall
                  (profile.js), the summer and alpine landscapes, the hikers
-                 (the child, Bubu on her own, Bujor), the hike's HUD and screens
+                 (Bubu on her own, Bujor), the hike's HUD and screens
+mountain/three/  3D terrain, plush model, graphics assets and renderers
 trail-01/        the Apuseni hike (its page, trail, chapters and missions)
 trail-02/        the Parâng hike
 trail-03/        the Retezat hike
@@ -37,12 +38,32 @@ can be played: until then its sign shows "În curând"). The hikes:
 
 | Hike | Mountains | Trail | Bubu travels |
 |------|-----------|-------|--------------|
-| 1 | Apuseni | Cabana Padiș → Cetățile Ponorului → Ghețarul Focul Viu | in a child's backpack (the player picks a girl or a boy) |
+| 1 | Apuseni | Cabana Padiș → Cetățile Ponorului → Ghețarul Focul Viu | on her own, controlled by the player in 3D |
 | 2 | Parâng | Telescaunul Parâng → Vârful Parângu Mare → Lacul Mândra → Cabana Groapa Seacă | alone, with a hat and a backpack |
 | 3 | Retezat | Poiana Pelegii → Lacul Bucura (a night at the tent) → Vârful Peleaga | with Bujor, a Carpathian sheepdog |
 | 4 | Cheile Nerei (autumn) | Sasca Montană → La Tunele → Valea Beiului → Cascada Beușnița | alone, with Tomiță the squirrel in the treetops |
 | 5 | Bucegi (winter) | Bușteni (cable car) → Babele → Sfinxul → Platoul Bucegilor → Cabana Piatra Arsă | alone, in a winter hat, gathering a snowman on the way |
 | 6 | Ceahlău (spring) | Durău → Cascada Duruitoarea → Cabana Dochia (a night at the hut) → Stânca Panaghia → Vârful Toaca | alone, with a hat, noting the signs of spring on the way |
+
+## Apuseni in 3D
+
+Open `trail-01/`. Hold WASD or the arrow keys to walk. Space jumps and
+dragging rotates the view. Touchscreens have a joystick and a jump
+button. Approach the gold star and press Enter or select the mission
+button. The 14 activities award one star each. Completed missions and
+the last position are stored under `hike/trail-01/3d`.
+
+The menu under **Grafică** lets the player override automatic detail.
+`?quality=low` loads fewer textures, simpler meshes and no shadow maps.
+`?quality=high` selects detailed scenery. The renderer adjusts resolution
+using measured frame times. Without WebGL 2 the same controls and mission
+models run on a small software depth buffer. Use `?quality=cpu` to test it.
+See [asset credits](mountain/three/README.md).
+
+With the local server running, Python Playwright and its Chromium browser
+installed, run `python3 tests/trail01.py`. The test disables WebGL 2,
+uses emulated touch and keyboard input, resizes the viewport, reloads a
+saved game and solves all 14 activities with deterministic inputs.
 
 ## Code shared with bubu-train
 
