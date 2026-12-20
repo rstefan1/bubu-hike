@@ -7,6 +7,7 @@ import * as path from './path.js';
 import {softwareRenderer} from '../../mountain/three/software.js';
 import {places} from './places.js';
 import {APUSENI_CHAPTERS} from './chapters-data.js';
+import {tulnicNote} from '../../mountain/js/audio/hike-sounds.js';
 import {challenge} from './missions.js';
 
 const {tasks,center,height,altitude,clamp,stops,sinks}=path;
@@ -93,10 +94,9 @@ const shade=shadow(scene,0,0,0,1.95,2.4,.74);
 const action=$('#start');
 const keys=new Set(), stick=new T.Vector2();
 let yaw=0,pitch=0,look=null,pointer=null,jump=0,vy=0,active=null,time=0;
-let moving=false,held=null,noticeUntil=0,notice='',lift=0;
+let moving=false,noticeUntil=0,notice='',lift=0;
 const directions=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 function reset(){
-  held=null;
   stick.set(0,0);
   pad.firstElementChild.style.transform='';
   look=pointer=null;
@@ -108,16 +108,20 @@ function leap(){
 window.addEventListener('keydown',e=>{
   if(e.code==='Escape'&&!e.repeat && overlay.hidden)menu();
   if(!overlay.hidden)return;
+  if(active?.duet){
+    const note={Digit1:'L',Digit2:'S',Numpad1:'L',Numpad2:'S',KeyR:'replay'}[e.code];
+    if(note&&!e.repeat)active.duet.respond(note);
+    return;
+  }
   if(directions.includes(e.code)){
     e.preventDefault();
     if(!e.repeat)keys.add(e.code);
   }
   if(e.code==='Space'){e.preventDefault();if(!e.repeat)leap();}
-  if(e.code==='KeyE'){e.preventDefault();if(!e.repeat)press('keyboard');}
+  if(e.code==='KeyE'){e.preventDefault();if(!e.repeat)press();}
 });
 window.addEventListener('keyup',e=>{
   keys.delete(e.code);
-  if(e.code==='KeyE')release('keyboard');
 });
 window.addEventListener('blur',reset);
 window.addEventListener('pagehide',save);
@@ -133,7 +137,7 @@ pad.onpointermove=joystick;
 pad.onlostpointercapture=()=>{pointer=null;stick.set(0,0);pad.firstElementChild.style.transform='';};
 $('#jump').onpointerdown=leap;
 canvas.onpointerdown=e=>{
-  if(active?.view)return;
+  if(active?.view||active?.duet)return;
   canvas.setPointerCapture(e.pointerId);
   look=[e.clientX,e.clientY,yaw,pitch];
 };
@@ -144,10 +148,27 @@ canvas.onpointermove=e=>{
 };
 canvas.onlostpointercapture=()=>{look=null;};
 let audio;
-function tone(freq,duration=.17){
+function enableSound(){
   if(muted||!window.AudioContext)return;
   if(!audio)audio=new AudioContext();
   audio.resume();
+}
+function tone(freq,duration=.17,pan){
+  enableSound();
+  if(!audio||muted)return;
+  if(pan!==undefined){
+    const voice=(level,side)=>{
+      const gain=audio.createGain();
+      gain.gain.value=level;
+      if(audio.createStereoPanner){
+        const panner=audio.createStereoPanner();
+        panner.pan.value=side;
+        gain.connect(panner).connect(audio.destination);
+      }else gain.connect(audio.destination);
+      return gain;
+    };
+    return tulnicNote({ctx:audio,ready:true,voice},duration,freq,pan);
+  }
   const t=audio.currentTime, osc=audio.createOscillator(),gain=audio.createGain();
   osc.type='triangle';
   osc.frequency.value=freq;
@@ -220,7 +241,8 @@ function loadMission(){
 }
 function complete(){
   reset();
-  if(active.view)resize();
+  if(active.view||active.duet)resize();
+  walk.hidden=false;
   active.dispose();
   active=null;
   notice='★ '+tasks[index].config.title;
@@ -233,27 +255,18 @@ function complete(){
   if(index===tasks.length)finish();
   else loadMission();
 }
-function press(id){
-  if(held||!overlay.hidden||!active?.focus?.action)return;
+function press(){
+  if(!overlay.hidden||!active?.focus?.action)return;
   noticeUntil=0;
-  if(tasks[index].type==='tulnic'&&active.focus.action==='Cântă'){
-    held={id,at:performance.now(),item:active.focus};
-    return;
-  }
+  enableSound();
   active.use();
+  if(active?.duet){
+    reset();
+    walk.hidden=true;
+    jump=vy=0;
+  }
 }
-function release(id){
-  if(held?.id!==id)return;
-  if(held.item===active?.focus)active.use((performance.now()-held.at)/1000);
-  held=null;
-}
-action.onpointerdown=e=>{
-  action.setPointerCapture(e.pointerId);
-  press(e.pointerId);
-};
-action.onpointerup=e=>release(e.pointerId);
-action.onpointercancel=()=>{held=null;};
-action.onclick=e=>{if(e.detail===0){press('click');release('click');}};
+action.onclick=press;
 if(small)$('#hint').textContent='Mișcă joystickul · Atinge butonul auriu lângă obiecte';
 $('#hint').hidden=s>1;
 overlay.hidden=true;
@@ -272,7 +285,7 @@ function update(dt){
   const dir=new T.Vector2(pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+stick.x,
     pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown')-stick.y).clampLength(0,1);
   if(active.view)active.view.adjust(dir.y,dt);
-  else if(dir.length()>.12){
+  else if(!active.duet&&dir.length()>.12){
     dir.rotateAround(new T.Vector2(),yaw);
     const ds=dir.y*dt*5.7,dx=dir.x*dt*5.7;
     const target=clamp(s+ds,0,active.limit);
@@ -298,7 +311,7 @@ function update(dt){
   const desired=active.overlook?3.5:close?1.32:0;
   lift+=(desired-lift)*(1-Math.exp(-dt*5));
   const title=tasks[index].config.title;
-  const status=held&&performance.now()-held.at>380?'━ Lung':nearby;
+  const status=nearby;
   const info=time<noticeUntil?notice:active.message;
   const hud=[title,active.guide,active.counter,info,status,Math.round(altitude(s)),!!active.view].join('/');
   if(hud!==lastHud){
@@ -336,6 +349,7 @@ function view(){
   }
   camera.lookAt(x,y+1.57+jump*.35,-s);
   active?.view?.aim(camera);
+  active?.duet?.aim(camera);
   if(dome)dome.position.copy(camera.position);
   updatePlaces(active?.view?301:s);
   renderer.render(scene,camera);

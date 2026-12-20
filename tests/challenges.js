@@ -8,12 +8,9 @@ async ()=>{
   function wait(seconds){
     for(let i=0;i<seconds*25;i++)h.update(.04);
   }
-  function press(seconds=0){
-    // Use real key handlers, including the duration of a tulnic note.
-    const now=performance.now.bind(performance);
+  function press(){
     send('keydown','KeyE');
-    performance.now=()=>now()+seconds*1000;
-    try{send('keyup','KeyE');}finally{delete performance.now;}
+    send('keyup','KeyE');
     if(h.active)h.update(.04);
   }
   function go(target){
@@ -118,10 +115,19 @@ async ()=>{
         }
         break;
       case 'tulnic':
+        use();
+        assert(h.active.duet,'Missing musician');
+        wait(5);
+        send('keydown','Digit2'); // Wrong first note. She repeats the call.
         for(const call of task.config.calls){
-          use();
-          wait(7);
-          for(const note of call)press(note==='L'?.6:0);
+          wait(8);
+          for(const note of call){
+            const key=note==='L'?'Digit1':'Digit2';
+            send('keydown',key);
+            send('keyup',key);
+            wait(1.1);
+          }
+          wait(1);
         }
         break;
       case 'storm':

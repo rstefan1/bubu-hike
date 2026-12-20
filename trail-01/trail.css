@@ -72,3 +72,24 @@ article button{margin:4px}
  #route{width:calc(100vw - 148px)}
  #hint{top:auto;bottom:calc(var(--bottom) + 112px)}
 }
+#music{position:fixed;left:0;right:0;bottom:var(--bottom);text-align:center}
+.sounds,#notes{display:flex;align-items:center;justify-content:center;gap:8px}
+.sounds button{background:#ffdf8a;color:#173c36}
+.sounds button:disabled{background:var(--pine);color:#e5efdc;cursor:default}
+kbd{font:inherit;font-size:.8em;border:1px solid currentColor;border-radius:6px;padding:1px 5px}
+#notes{margin-bottom:9px}
+#notes span{width:48px;line-height:34px;background:var(--pine);border-radius:11px;font-size:23px}
+#notes .heard{color:#ffdc81}
+#notes .current{background:var(--gold);color:#12372a}
+#notes .sung{color:#8df2b3}
+@media(any-pointer:coarse),(max-width:480px){kbd{display:none}}
+@media(max-height:500px),(max-width:450px){
+ .sounds{gap:4px}
+ .sounds button{font-size:13px;padding:5px 7px;min-height:40px}
+ #notes{margin-bottom:4px}
+ #notes span{line-height:26px;width:38px;font-size:18px}
+}
+.duet #track{display:none}
+@media(max-height:500px){
+ .duet #route small{display:none}
+}
