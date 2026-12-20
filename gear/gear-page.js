@@ -3,9 +3,7 @@
  * its picture, drawn by the same painters as the hikes, that stays in
  * sight while the child chooses:
  *
- *   - the backpack: its colour, a pattern and a charm on the zipper (the
- *     child's backpack in the Apuseni, Bubu's own on the Parâng and in the
- *     Retezat);
+ *   - the backpack: its colour, a pattern and a charm on the zipper (Parâng and Retezat);
  *   - Bubu's hat (Parâng): its kind and its colour;
  *   - Bujor's breed (Retezat).
  *
@@ -21,7 +19,7 @@ import {
 } from '../mountain/js/gear/gear.js';
 import { BubuHiker, BUBU_SIZE, drawMountainHat } from '../mountain/js/hiker/bubu-hiker.js';
 import { Bujor } from '../mountain/js/hiker/bujor.js';
-import { ChildHiker, drawCharm } from '../mountain/js/hiker/child-hiker.js';
+import { drawCharm } from '../mountain/js/hiker/charm.js';
 import { BREEDS } from '../mountain/js/hiker/dog-breeds.js';
 
 /** @typedef {import('../mountain/js/gear/gear.js').Gear} Gear */
@@ -30,7 +28,7 @@ const workshop = /** @type {HTMLElement} */ (document.getElementById('workshop')
 
 /** The tabs: what is chosen in each, its drawing (SVG shapes) and where it is seen. */
 const TABS = [
-  { id: 'pack', icon: '<rect x="9" y="9" width="22" height="26" rx="6" fill="#d7372d"/><path d="M14 9a6 6 0 0 1 12 0" fill="none" stroke="#8a2a20" stroke-width="3"/><rect x="11" y="7" width="18" height="8" rx="4" fill="#a82920"/><rect x="13" y="21" width="14" height="10" rx="3" fill="#a82920"/><rect x="17" y="23" width="6" height="2" rx="1" fill="#f2c230"/>', label: 'Rucsacul', where: 'Rucsacul copilului (Apuseni) și al lui Bubu (Parâng, Retezat)' },
+  { id: 'pack', icon: '<rect x="9" y="9" width="22" height="26" rx="6" fill="#d7372d"/><path d="M14 9a6 6 0 0 1 12 0" fill="none" stroke="#8a2a20" stroke-width="3"/><rect x="11" y="7" width="18" height="8" rx="4" fill="#a82920"/><rect x="13" y="21" width="14" height="10" rx="3" fill="#a82920"/><rect x="17" y="23" width="6" height="2" rx="1" fill="#f2c230"/>', label: 'Rucsacul', where: 'Rucsacul lui Bubu (Parâng, Retezat)' },
   { id: 'hat', icon: '<ellipse cx="20" cy="27" rx="17" ry="5" fill="#577040"/><path d="M10 27q0-15 10-15t10 15z" fill="#6f8c50"/><path d="M17 12q3 3 6 0" fill="#577040"/><rect x="10" y="22" width="20" height="3.5" fill="#c62828"/><circle cx="26" cy="23.5" r="2.4" fill="#f6f4ec"/><circle cx="26" cy="23.5" r="1" fill="#e0b52c"/>', label: 'Pălăria', where: 'Pălăria lui Bubu, pe creasta Parângului' },
   { id: 'dog', icon: '<g fill="#8a5a33"><ellipse cx="20" cy="27" rx="8" ry="7"/><ellipse cx="10" cy="17" rx="3.5" ry="4.5"/><ellipse cx="16.5" cy="11" rx="3.5" ry="4.5"/><ellipse cx="23.5" cy="11" rx="3.5" ry="4.5"/><ellipse cx="30" cy="17" rx="3.5" ry="4.5"/></g>', label: 'Cățelul', where: 'Bujor, cățelul lui Bubu, în Munții Retezat' },
 ];
@@ -76,16 +74,10 @@ function ground(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */
 /** Draws the picture of the open tab. */
 function drawPicture() {
   if (tab === 'pack') {
-    // the girl and the boy with the backpack, and Bubu with hers
-    fit(picture, 760, 350, c => {
-      ground(c, 760, 330);
-      for (const [kind, x] of /** @type {Array<['girl' | 'boy', number]>} */ ([['girl', 150], ['boy', 400]])) {
-        const child = new ChildHiker(kind);
-        child.update(0.5, 0, 0);
-        child.draw(c, x, 330);
-      }
+    fit(picture, 300, 240, c => {
+      ground(c, 300, 214);
       const bubu = new BubuHiker({ hat: false });
-      bubu.draw(c, 640, 330);
+      bubu.draw(c, 150, 214);
     });
   } else if (tab === 'hat') {
     fit(picture, 420, 300, c => {

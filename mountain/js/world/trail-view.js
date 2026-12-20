@@ -69,7 +69,7 @@ const HIKER_AT = 0.36;
 
 /**
  * Who carries Bubu: what the view needs from a hiker renderer (see
- * mountain/js/hiker/child-hiker.js).
+ * mountain/js/hiker/bubu-hiker.js).
  * @typedef {object} Hiker
  * @property {number} length
  * @property {number} [lamp]  how dark it is, 0..1 (set every frame: a hiker may carry a lantern)

@@ -30,8 +30,16 @@ import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { el } from '../../../shared/js/ui/dom.js';
 import { drawHintPill } from '../gfx/hint-pill.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
-import { drawCloud } from './drop-path-mission.js';
 import { HikeScene, inBox } from './kit/hike-scene.js';
+
+export function drawCloud(c, x, y, s) {
+  c.fillStyle = '#f4f7fb';
+  for (const [dx, dy, r] of [[-70, 10, 38], [-25, -12, 50], [30, -5, 46], [75, 12, 34], [0, 20, 40]]) {
+    c.beginPath();
+    c.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2);
+    c.fill();
+  }
+}
 
 const W = 1000;
 const H = 620;
