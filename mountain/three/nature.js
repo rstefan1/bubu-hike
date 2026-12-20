@@ -1,0 +1,177 @@
+import * as T from './vendor/three.module.min.js';
+import {paint,random as rnd} from './shared/art.js';
+
+export function surface(name,color=0xffffff) {
+  const map=new T.TextureLoader().load(new URL('./assets/'+name+'.webp',import.meta.url).href);
+  map.colorSpace=T.SRGBColorSpace;
+  map.anisotropy=4;
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  return new T.MeshLambertMaterial({map,color});
+}
+
+// Irregular needle sprays on intersecting vertical planes. The trunk is solid.
+function spruce() {
+  const map=paint(512,1024,c=>{
+    function twig(x,y,length,angle,depth,shade) {
+      const dx=Math.cos(angle)*length, dy=Math.sin(angle)*length;
+      c.strokeStyle=depth ? '#364125' : 'hsl('+(92+rnd()*40)+',37%,'+shade+'%)';
+      c.lineWidth=depth*1.4+1.5;
+      c.beginPath();
+      c.moveTo(x,y);
+      c.quadraticCurveTo(x+dx*.5,y+dy*.82+length*.11,x+dx,y+dy);
+      c.stroke();
+      if(!depth)return;
+      const n=depth===2?28:12;
+      for(let j=0;j<n;j++){
+        const f=j/n;
+        twig(x+dx*f,y+dy*f+length*.28*f*(1-f),length*(.12+rnd()*.29)*(1-f*.63),
+          angle+(j%2?1:-1)*(.35+rnd())+.16,depth-1,shade+rnd()*12);
+      }
+    }
+    for(let i=0;i<195;i++){
+      const y=882-i*4.45, length=(.5+rnd()*.49)*(18+218*(y/880)**.75);
+      c.save();
+      c.translate(256,y);
+      c.scale(i%2?-1:1,1);
+      twig(0,0,length,.57*y/882-.32+rnd()*.5,2,6+rnd()*13);
+      c.restore();
+    }
+  });
+  return new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.47});
+}
+
+export function instances(parent,geometry,material,list,cast=true) {
+  if(!list.length)return;
+  const obj=new T.InstancedMesh(geometry,material,list.length);
+  const dummy=new T.Object3D();
+  list.forEach(([x,y,z,w,h,d,angle=0,color],i)=>{
+    dummy.position.set(x,y,z);
+    dummy.rotation.y=angle;
+    dummy.scale.set(w,h,d);
+    dummy.updateMatrix();
+    obj.setMatrixAt(i,dummy.matrix);
+    if(color)obj.setColorAt(i,new T.Color(color));
+  });
+  obj.castShadow=cast;
+  obj.receiveShadow=true;
+  parent.add(obj);
+}
+
+function meadow() {
+  const map=paint(256,128,c=>{
+    for(let j=0;j<190;j++){
+      const x=rnd()*256,y=6+rnd()*92+Math.abs(x-128)*.42,dx=(rnd()-.55)*59;
+      c.fillStyle=['#a7b649','#859738','#d9cd66','#658129','#557428'][j%5];
+      c.beginPath();
+      c.moveTo(x-3,128);
+      c.quadraticCurveTo(x,y+24,x+dx,y);
+      c.quadraticCurveTo(x+3,y+22,x+2,128);
+      c.fill();
+    }
+    const g=c.createLinearGradient(0,56,0,128);
+    g.addColorStop(0,'#1a280800');
+    g.addColorStop(1,'#24320ade');
+    c.globalCompositeOperation='source-atop';
+    c.fillStyle=g;
+    c.fillRect(0,0,256,128);
+  });
+  return new T.MeshLambertMaterial({map,alphaTest:.5,side:T.DoubleSide});
+}
+
+// Blend the track into the grass using distance from the centre and soil detail.
+function ground() {
+  const dirt=surface('grass_path_2'), grass=surface('aerial_grass_rock');
+  dirt.onBeforeCompile=shader=>{
+    shader.uniforms.meadow={value:grass.map};
+    shader.vertexShader='attribute float verge; varying float edge;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n edge = verge;');
+    shader.fragmentShader='uniform sampler2D meadow; varying float edge;\n'+shader.fragmentShader
+      .replace('#include <map_fragment>',`
+        vec3 soil=texture2D(map,vMapUv).rgb;
+        vec3 lawn=texture2D(meadow,vMapUv*.54).rgb;
+        float f=smoothstep(1.13,1.98,edge+soil.r*1.2-lawn.g);
+        diffuseColor.rgb=mix(soil*vec3(1.15,.98,.85),lawn*vec3(.62,1.26,.62),f);
+      `);
+  };
+  return dirt;
+}
+export function landscape(scene,{center,height,biome},small) {
+  const dirt=ground(), fir=spruce(), grass=meadow(), rock=surface('rock_face_03',0xe8edfa);
+  const bark=surface('bark_willow'), plane=new T.PlaneGeometry(), trunk=new T.CylinderGeometry(.026,.16,1,7);
+  const stone=new T.DodecahedronGeometry(1,0);
+  const petals=new T.MeshLambertMaterial(), bloom=new T.IcosahedronGeometry(1,0);
+  const chunks=[];
+  for(let start=-24;start<504;start+=24){
+    const chunk=new T.Group();
+    scene.add(chunk);
+    chunks.push([start,chunk]);
+    const geo=new T.PlaneGeometry(1,1,100,60);
+    const {position,uv}=geo.attributes, edge=[];
+    for(let i=0;i<position.count;i++){
+      const s=start+(position.getY(i)+.5)*24, t=position.getX(i)*2;
+      const d=t*12+t**5*23,x=center(s)+d;
+      position.setXYZ(i,x,height(s,x),-s);
+      uv.setXY(i,x*.24,s*.24);
+      edge.push(Math.abs(d)+.15*Math.sin(4*s)+.12*Math.cos(x*7));
+    }
+    geo.setAttribute('verge',new T.Float32BufferAttribute(edge,1));
+    geo.computeVertexNormals();
+    const soil=new T.Mesh(geo,dirt);
+    soil.receiveShadow=true;
+    chunk.add(soil);
+    const trees=[], trunks=[], rocks=[], blades=[], flowers=[];
+    for(let j=0;j<130;j++){
+      const s=start+24*rnd(), type=biome(s), side=j%2?1:-1;
+      const d=side*(4.4+rnd()*24), x=center(s)+d,y=height(s,x);
+      if((s<32&&Math.abs(d)<12)||(s<15 && d<0) || (s>198&&s<216&&d>0) || (s>450&&Math.abs(d)<9))continue;
+      if(type==='karst' && rnd()<.52){
+        const r=1+rnd()*3;
+        rocks.push([x,y,-s,r,r*(1+rnd()*1.8),r,rnd()*6]);
+      }else if(type==='spruce'||Math.abs(d)>14||rnd()<.17){
+        const h=5+rnd()*10, a=rnd()*6;
+        trunks.push([x,y+.42*h,-s,h*.145,h*1.16,h*.145]);
+        for(let k=0;k<3;k++)trees.push([x,y+h*.48,-s,h*.49,h,1,a+k*Math.PI/3]);
+      }
+    }
+    for(let j=0;j<230;j++){
+      const s=start+24*rnd(), d=(j%2?1:-1)*rnd()**.65*5.5,x=center(s)+d;
+      const r=.025+rnd()**3*(Math.abs(d)>3.4?.62:.074);
+      rocks.push([x,height(s,x),-s,r,r*.75,r*.85,rnd()*6]);
+    }
+    for(let j=0;j<(small?490:960);j++){
+      const s=start+24*rnd(), d=(j%2?1:-1)*(1.46+rnd()**1.45*9);
+      const x=center(s)+d, y=height(s,x), h=(.19+rnd()*.53)*Math.min(1,Math.abs(d)-1);
+      blades.push([x,y+h*.29,-s,h*1.35,h,1,rnd()*Math.PI]);
+      if(j%14===0){
+        const color=[0xffd132,0xfffcdd,0x9664ff,0xffaf12][j%6/2];
+        for(let k=0;k<6;k++)flowers.push([x+rnd()*.24,y+h*(.48+rnd()*.4),-s+rnd()*.26,.044,.032,.044,0,color]);
+      }
+    }
+    instances(chunk,trunk,bark,trunks);
+    instances(chunk,plane,fir,trees);
+    instances(chunk,stone,rock,rocks);
+    instances(chunk,plane,grass,blades,false);
+    instances(chunk,bloom,petals,flowers,false);
+  }
+  return s=>{for(const [start,chunk] of chunks)chunk.visible=start<s+84&&start>s-45;};
+}
+
+// Distant ridges, kept at the horizon as the player travels.
+export function horizon(scene) {
+  const sky=new T.TextureLoader().load(new URL('./assets/sky.webp',import.meta.url).href);
+  sky.colorSpace=T.SRGBColorSpace;
+  const dome=new T.Mesh(new T.SphereGeometry(240,64,32),new T.MeshBasicMaterial({map:sky,side:T.BackSide,fog:false}));
+  scene.add(dome);
+  for(let k=0;k<3;k++){
+    const geo=new T.PlaneGeometry(1,1,360,22), p=geo.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const a=p.getX(i)*Math.PI*2, t=p.getY(i)+.5;
+      const r=78+44*k+t*30, b=a+k*7;
+      const h=12+k*13+7*Math.sin(6*b)+4*Math.cos(13*b)+2*Math.sin(29*b)+rnd()*2;
+      p.setXYZ(i,r*Math.sin(a),t*(h+32)-32,-r*Math.cos(a));
+    }
+    geo.computeVertexNormals();
+    dome.add(new T.Mesh(geo,new T.MeshLambertMaterial({color:[0x294e34,0x456272,0x909aab][k],side:T.DoubleSide,fog:false})));
+  }
+  return dome;
+}
