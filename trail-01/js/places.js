@@ -1,7 +1,7 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,mesh,box,cylinder,ball,paint,random,batch,light} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {surface} from '../../mountain/three/nature.js';
-import {center,height,stops,stations,segment} from './path.js';
+import {center,height,stops,stations} from './path.js';
 
 const bark=surface('bark_willow'), stone=surface('rock_face_03',0xe8edfa);
 const timber=0x9d5429, trim=0xffdb94, dark=0x352521;
@@ -55,15 +55,17 @@ function rail(p,n){
   for(const y of [.44,1])box(p,timber,0,y,-.75*(n-1),.13,.14,(n-1)*1.5);
 }
 export function places(scene){
+  const signs=[];
   cabin(place(scene,15,-9));
   for(let s=5;s<459;s+=13){
     const p=place(scene,s,2.32);
+    signs.push([s,p]);
     cylinder(p,bark,0,.95,0,.1,.15,2.4);
     box(p,0xfefbf0,0,1.74,.11,.5,.5,.07);
     cylinder(p,s<390?0x0957cd:0xffb400,0,1.74,.16,.17,.17,.02).rotation.x=Math.PI/2;
     if(stops.some(stop=>Math.abs(stop-s)<7)){
       box(p,0x593015,0,2.41,0,2.83,.62,.18);
-      label(p,stations[Math.min(5,segment(s)+1)].short,2.68,.64,2.41,.1);
+      label(p,stations[stops.findIndex(stop=>Math.abs(stop-s)<7)].short,2.68,.64,2.41,.1);
     }
     batch(p);
   }
@@ -72,8 +74,8 @@ export function places(scene){
   for(let j=-6;j<=6;j++)box(bridge,timber,0,.04,j*.38,3.6,.1,.36);
   for(const a of [-1,1])rail(group(bridge,a*1.68,0,2.25),4);
   rail(place(scene,202,2),6);
-  const portal=place(scene,298,-8);
-  portal.rotation.y=.98;
+  const portal=place(scene,302,-7);
+  portal.rotation.y=.72;
   cave(portal);
   cave(place(scene,467,0),true);
   for(let j=0;j<3;j++){
@@ -90,4 +92,7 @@ export function places(scene){
     cable.lookAt(x,y+1,-s);
   }
   scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  return s=>{
+    for(const [d,post] of signs)post.visible=d>=s-.65;
+  };
 }
