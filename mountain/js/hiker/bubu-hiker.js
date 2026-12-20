@@ -7,14 +7,14 @@
  * hat against the sun; both as chosen on the gear page (mountain/js/gear/).
  *
  * The hops are driven by the distance walked (so she never slides on the
- * trail), with the same interface as the child (child-hiker.js): react,
+ * trail), with the usual hiker interface: react,
  * setBubuVisible, spin, lookAt, bubuAt; it is "the train" of the shared
  * missions.
  */
 
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { hatLook, packLook } from '../gear/gear.js';
-import { drawCharm } from './child-hiker.js';
+import { drawCharm } from './charm.js';
 
 /** Bubu's size on the trail (stage units): big enough to be seen, small next to a dog. */
 export const BUBU_SIZE = 150;

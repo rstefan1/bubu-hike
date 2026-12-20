@@ -5,7 +5,7 @@
  * breed of Bujor, her dog on the Retezat hike.
  *
  * Kept in this browser (localStorage), read once when a hike starts: the
- * child's backpack (Apuseni), Bubu's backpack and hat (Parâng, Retezat)
+ * Bubu's backpack and hat (Parâng, Retezat)
  * and Bujor (Retezat, and every mission that draws him) look as chosen.
  * Nothing here is tied to a season.
  */
@@ -15,7 +15,7 @@ export const GEAR_KEY = 'hike/gear';
 
 /**
  * @typedef {object} PackGear
- * @property {string} color    a colour of PACK_COLORS, or 'default' (each child's own, Bubu's red)
+ * @property {string} color    a colour of PACK_COLORS, or 'default' (Bubu's red)
  * @property {string} pattern  a pattern of PACK_PATTERNS
  * @property {string} charm    a charm of PACK_CHARMS
  */
@@ -151,7 +151,7 @@ export function gear() {
 /**
  * The backpack's look for the drawings, or null for each one's own colours.
  * @param {PackGear} [pack]
- * @returns {import('../hiker/child-hiker.js').PackLook | null}
+ * @returns {import('../hiker/charm.js').PackLook | null}
  */
 export function packLook(pack = gear().pack) {
   const color = PACK_COLORS.find(p => p.id === pack.color);

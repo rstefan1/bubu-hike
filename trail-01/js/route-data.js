@@ -10,14 +10,8 @@
  * markings are those painted on the trees and rocks along the way (blue
  * dot to the Fortresses and Glăvoi, yellow dot to Focul Viu).
  *
- * Bubu rides in the backpack of a child (girl or boy, chosen by the
- * player). The day starts in the morning and ends in the early afternoon,
- * in full daylight (the summer day sky of shared/js/world/lighting.js).
- *
- * Every segment's `duration` is its play time in seconds (as on the train
- * journeys; see shared/js/journey/route.js); its biomes are those of
- * mountain/js/world/biomes/apuseni.js. A hike has no weather: no snowfall, no
- * snow on the ground.
+ * The game compresses distance and height for play. path.js samples the
+ * profile and biome transitions. Only the player controls travel speed.
  */
 
 /** @type {import('../../shared/js/journey/route.js').RouteData} */
