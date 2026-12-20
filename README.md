@@ -50,18 +50,18 @@ can be played: until then its sign shows "În curând"). The hikes:
 Open `trail-01/`. Hold WASD or the arrow keys to walk. Space jumps and
 dragging rotates the view. Touchscreens have a joystick and a jump
 button. Approach a marked object and use E or the gold action button.
-The 14 missions take place along the trail. Walk through the switchback
-gates, pause by the cave formations to light them up and use W/S or the
-joystick to zoom at the tripod. In Glăvoi, listen to the woman playing
-the tulnic and repeat her call with 1 (long), 2 (short) or the on-screen
-buttons. R replays the call. There is no time limit for the answer.
+The 12 activities follow Lică the firefly from Padiș to Focul Viu.
+Jump for sparks, pause beside flowers, blow dandelion seeds into the wind
+and scan the treetops with A/D, the arrows or the joystick.
+The main hiking lesson is to match both the shape and the colour of
+a trail marker. Mistakes can be retried without losing stars.
 
 Select the star counter to read the journal. Each finished activity earns
 one star. Mission progress and the last position are stored under
-`hike/trail-01/3d`.
+`hike/trail-01/lica`, separately from the previous adventure.
 
-For a practice run, add `?preview=blueberries`, `?preview=dolines`,
-`?preview=gallery` or `?preview=tulnic` to the trail URL. A preview
+For a practice run, add `?preview=dandelions`, `?preview=blue`,
+`?preview=birds` or `?preview=chimes` to the trail URL. A preview
 starts a few steps before that activity and leaves the saved hike untouched.
 
 The menu under **Grafică** lets the player override automatic detail.
@@ -74,7 +74,7 @@ See [asset credits](mountain/three/README.md).
 With the local server running, Python Playwright and its Chromium browser
 installed, run `python3 tests/trail01.py`. The test disables WebGL 2,
 uses emulated touch and keyboard input, resizes the viewport, reloads a
-saved game and solves all 14 activities with deterministic inputs.
+saved game and solves all 12 activities with deterministic inputs.
 
 ## Code shared with bubu-train
 

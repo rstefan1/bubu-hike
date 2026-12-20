@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 url = os.getenv('HIKE_URL', 'http://127.0.0.1:8000/trail-01/')
-key = 'hike/trail-01/3d'
+key = 'hike/trail-01/lica'
 
 
 def progress(page):
@@ -24,7 +24,7 @@ def test_hike(browser):
     page.wait_for_selector('#overlay', state='hidden')
     assert page.locator('#pad').is_visible()
     page.wait_for_timeout(300)
-    assert 'Harta' in page.inner_text('#next')
+    page.wait_for_function("document.querySelector('#next').textContent.includes('Cutia')")
     # Use a real touch on the upper edge of the pad. Hold until the prompt appears.
     cdp = page.context.new_cdp_session(page)
     pad = page.locator('#pad').bounding_box()
@@ -42,7 +42,10 @@ def test_hike(browser):
         page.wait_for_timeout(240)
         assert page.evaluate("""() => {
           let r = document.querySelector('#route').getBoundingClientRect();
-          return r.left >= 0 && r.right <= innerWidth && r.bottom < innerHeight/2;
+          const tip = document.querySelector('#tip');
+          return r.left >= 0 && r.right <= innerWidth && r.bottom < innerHeight/2
+            && parseFloat(getComputedStyle(tip).fontSize) >= 17
+            && tip.scrollWidth <= tip.clientWidth;
         }""")
     page.set_viewport_size({'width': 390, 'height': 844})
     page.wait_for_timeout(400)
@@ -50,15 +53,15 @@ def test_hike(browser):
     assert after['field']['step'] == 1 and after['s'] == before['s']
     page.reload()
     page.wait_for_selector('#overlay', state='hidden')
-    assert '0/3' in page.inner_text('#next')
+    page.wait_for_function("document.querySelector('#tip').textContent.includes('Lică')")
     page.keyboard.down('ArrowUp')
     page.wait_for_timeout(340)
     page.keyboard.up('ArrowUp')
-    page.wait_for_function('s=>JSON.parse(localStorage.getItem("hike/trail-01/3d")).s>s',
+    page.wait_for_function('s=>JSON.parse(localStorage.getItem("hike/trail-01/lica")).s>s',
                            arg=after['s'], timeout=4000)
     # Direct practice links must never replace a child's saved hike.
     snapshot = progress(page)
-    for name in ['blueberries', 'dolines', 'gallery', 'tulnic']:
+    for name in ['sparkles', 'blue', 'chimes', 'birds']:
         page.goto(url + '?preview=' + name)
         page.wait_for_selector('#overlay', state='hidden')
         assert page.is_hidden('#score')
@@ -67,9 +70,9 @@ def test_hike(browser):
     page.wait_for_selector('#start', timeout=6000)
     page.keyboard.up('KeyW')
     page.tap('#start')
-    page.wait_for_selector('#music button[value=L]:enabled', timeout=12000)
-    page.tap('#music button[value=L]')
-    assert page.inner_text('#notes .sung') == '━'
+    page.wait_for_selector('#finder')
+    page.tap('#start')
+    page.wait_for_function("document.querySelector('#next').textContent.includes('1/3')")
     assert progress(page) == snapshot
     assert not errors, errors
     page.close()
@@ -95,7 +98,7 @@ def test_route(browser):
     page.goto(url + '?quality=cpu')
     page.wait_for_selector('#overlay', state='hidden')
     script = Path(__file__).with_name('challenges.js').read_text()
-    assert page.evaluate(script) == 14
+    assert page.evaluate(script) == 12
     assert progress(page)['finished']
     page.reload()
     assert 'Ai ajuns la Focul Viu!' in page.inner_text('article')
@@ -108,5 +111,5 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
         test_hike(browser)
         test_route(browser)
-        print('Apuseni controls, orientation, progress and 14 missions OK')
+        print('Apuseni controls, orientation, progress and 12 missions OK')
         browser.close()

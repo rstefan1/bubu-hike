@@ -42,18 +42,21 @@ export function field(scene, state, tone, save, complete) {
       tone(185);
       f.say(text);
     },
-    changed(){
+    changed(note=660){
+      until=0;
       focus=null;
-      tone(660);
+      if(note)tone(note);
       f.refresh();
       save();
     },
-    next(total){
+    next(total,note){
       state.step++;
       if(state.step===total)complete();
-      else f.changed();
+      else f.changed(note);
     },
-    update(x,s,dt){
+    update(x,s,dt,jump=0,moving=false){
+      f.jump=jump;
+      f.moving=moving;
       clock+=dt;
       let nearest=null,dist=Infinity;
       focus=null;
@@ -68,14 +71,18 @@ export function field(scene, state, tone, save, complete) {
       }
       if(nearest&&dist<=nearest.radius)focus=nearest;
       for(const o of targets)o.arrow.scale.setScalar(o===focus?1.38:1);
-      const direction=!nearest||focus?'':nearest.s<s-1?'↓':nearest.x<x-1?'↖':nearest.x>x+1?'↗':'↑';
-      f.guide=direction?direction+' '+Math.ceil(dist)+' m':'';
+      const direction=!nearest||focus?'':nearest.s<s-1?'↓':
+        nearest.s-s<1?(nearest.x<x?'←':'→'):nearest.x<x-1?'↖':nearest.x>x+1?'↗':'↑';
+      f.guide=direction?direction+' '+Math.ceil(dist)+' m':'';
       f.tick?.(x,s,dt);
     },
     use(){
       if(!focus)return;
       until=0;
       f.interact(focus);
+    },
+    hideBehind(s){
+      for(const o of objects)if(o.s<s-.85)o.model.visible=false;
     },
     retire(){
       for(const o of objects)o.arrow.visible=false;

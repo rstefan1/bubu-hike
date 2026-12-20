@@ -15,9 +15,10 @@ async ()=>{
   }
   function go(target){
     assert(target,'Target missing');
+    assert(Math.abs(target.d)>=2.5,'Objective on the path');
     const before=h.index;
     for(let i=0;i<700;i++){
-      if(h.index!==before||h.active.focus===target)return;
+      if(h.index!==before||h.active.focus===target||!h.active.targets.includes(target))return;
       const ds=target.s-h.s;
       const aim=Math.abs(ds)>2?center(h.s+Math.sign(ds)*.4):target.x;
       const dx=aim-h.x;
@@ -49,94 +50,67 @@ async ()=>{
     send('keyup','Space');
     wait(1);
     switch(task.type){
-      case 'map':
+      case 'gift':
         press();
-        assert(h.active.state.step===0,'Interaction out of reach');
-        for(let j=0;j<4;j++)use();
+        assert(!h.active.state.step,'Opened from afar');
+        use();use();
         break;
-      case 'blueberries':
-        side(1);
-        assert(h.active.state.step===0,'Collected green berries');
-        for(const d of [-1,1,1,-1])side(d);
-        break;
-      case 'compass':
-        use();use();side(-1);side(1);
-        break;
-      case 'drop-path':
-      case 'cables':
-        for(let j=0;j<4;j++)use();
-        break;
-      case 'trekking-poles':
-        for(let j=0;j<4;j++)use();
-        break;
-      case 'dolines':
-        for(let j=0;j<3;j++){use();wait(1.6);}
-        break;
-      case 'portal-photo':
-        use();
-        press();
-        assert(h.active.view,'Too close to fit the portal');
-        send('keydown','KeyS');
-        wait(1.3);
-        send('keyup','KeyS');
-        press();
-        break;
-      case 'gallery':
-        use();
-        for(let j=0;j<3;j++){
+      case 'sparkles':
+        for(let j=0;j<4;j++){
           go(h.active.targets[0]);
-          wait(1.7);
-          assert(h.active.state.step===j+2,'Mineral did not light up');
-        }
-        use();
-        wait(2.5);
-        break;
-      case 'mud-tracks':
-        for(let j=0;j<task.config.tracks.length;j++){
-          use();
-          wait(4.6);
-        }
-        break;
-      case 'serpentine':
-        for(let j=0;j<5;j++){
-          const gate=h.active.targets[0];
-          // Walk through the gate, without using E.
-          go(gate);
-          const direction=h.x<gate.x?'KeyD':'KeyA';
-          send('keydown','KeyW');
-          if(Math.abs(h.x-gate.x)>.58)send('keydown',direction);
-          for(let k=0;k<12&&h.index===i&&h.active.targets[0]===gate;k++){
-            if(Math.abs(h.x-gate.x)<.35)send('keyup',direction);
-            h.update(.04);
-          }
-          send('keyup','KeyW');
-          send('keyup',direction);
-          assert(h.index!==i||h.active.targets[0]!==gate,'Missed gate');
-        }
-        break;
-      case 'tulnic':
-        use();
-        assert(h.active.duet,'Missing musician');
-        wait(5);
-        send('keydown','Digit2'); // Wrong first note. She repeats the call.
-        for(const call of task.config.calls){
-          wait(8);
-          for(const note of call){
-            const key=note==='L'?'Digit1':'Digit2';
-            send('keydown',key);
-            send('keyup',key);
-            wait(1.1);
-          }
+          send('keydown','Space');send('keyup','Space');
           wait(1);
         }
         break;
-      case 'storm':
-        use();wait(2.4);
+      case 'wings':
+        for(let j=0;j<3;j++){
+          go(h.active.targets[0]);
+          wait(2.2);
+        }
         break;
-      case 'sunbeam':
-        for(let j=0;j<4;j++)use();
-        wait(2);
+      case 'dandelions':
+        for(const [i,d] of [-1,1,-1].entries()){
+          const plant=h.active.targets[0];
+          assert(plant.action==='Suflă','Missing blow prompt');
+          side(d);
+          press();
+          assert(h.active.counter===(i+1)+'/3','Each plant counts once');
+          wait(2.2);
+          assert(!plant.puff.visible,'Seeds did not disperse');
+        }
         break;
+      case 'blue':
+      case 'yellow':
+        use(h.active.targets.find(o=>!o.correct));
+        assert(!h.active.state.step,'Wrong marker');
+        for(const d of task.type==='blue'?[-1,1,1,-1]:[1,-1,1])side(d);
+        break;
+      case 'birds':
+        use();
+        press();press();
+        assert(h.active.state.step===1,'Same bird counted twice');
+        for(const code of ['KeyA','KeyD']){
+          send('keydown',code);wait(2.4);send('keyup',code);press();
+        }
+        break;
+      case 'kite':
+        for(let j=0;j<4;j++)go(h.active.targets[0]);
+        break;
+      case 'chimes':
+        side(-1);
+        assert(!h.active.state.step,'Wrong crystal');
+        for(const i of [1,0,2,2,1])use(h.active.targets[i]);
+        break;
+      case 'peek':
+        for(const d of [-1,1,-1,-1])side(d);
+        break;
+      case 'camp':
+        use();use(h.active.targets[1]);use();use();
+        break;
+      case 'party':
+        use();wait(5.2);
+        break;
+      default: throw Error(task.type);
     }
     assert(h.index===i+1,task.type+' unfinished');
   }

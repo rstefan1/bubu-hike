@@ -66,7 +66,9 @@ export function places(scene,economy){
   const signs=[];
   cabin(place(scene,16,-11));
   for(let s=5;s<459;s+=13){
-    if(s>=288&&s<=305)continue;
+    // Leave space around the playable marker pairs.
+    if([44,226,317,343,369].includes(s))continue;
+    if((s>=105&&s<=194)||(s>=288&&s<=305)||(s>=402&&s<=448))continue;
     const p=place(scene,s,2.32);
     signs.push([s,p]);
     cylinder(p,bark,0,.95,0,.1,.15,2.4);
@@ -83,7 +85,6 @@ export function places(scene,economy){
   box(bridge,0x409ba8,0,-.08,0,26,.1,3.8);
   for(let j=-6;j<=6;j++)box(bridge,timber,0,-.015,j*.38,3.6,.1,.36);
   for(const a of [-1,1])rail(group(bridge,a*1.68,0,2.25),4);
-  rail(place(scene,202,2),6);
   const portal=place(scene,301,-6.8);
   portal.rotation.y=.72;
   cave(portal);
@@ -95,9 +96,9 @@ export function places(scene,economy){
     cylinder(tent,dark,0,.64,.65,.05,1.48,1.32,8);
   }
   for(let s=226;s<284;s+=2){
-    const x=center(s)-1.65,y=height(s,x);
+    const x=center(s)-3.65,y=height(s,x);
     cylinder(scene,0x555351,x,y+.5,-s,.05,.06,1.22);
-    const v=new T.Vector3(center(s+2)-1.65-x,height(s+2)-y,-2);
+    const v=new T.Vector3(center(s+2)-3.65-x,height(s+2)-y,-2);
     const cable=box(scene,0x90959c,x+v.x/2,y+1+v.y/2,-s-1,.05,.05,v.length());
     cable.lookAt(x,y+1,-s);
   }

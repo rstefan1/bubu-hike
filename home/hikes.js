@@ -72,7 +72,7 @@ export const HIKES = [
     month: 'Iulie',
     stops: 6,
     chapters: 2,
-    saveKey: 'hike/trail-01/3d',
+    saveKey: 'hike/trail-01/lica',
     picture: 'caves',
   },
   {
