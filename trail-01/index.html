@@ -12,21 +12,18 @@
   <canvas id="world" aria-label="Bubu pe potecă în Munții Apuseni"></canvas>
   <header>
     <button id="pause" aria-label="Meniu">☰</button>
-    <div id="route"><small>APUSENI <span id="alt"></span></small><b id="next"></b><div id="track"><i></i></div></div>
-    <div id="score">★ <b>0</b></div>
+    <div id="route"><small>APUSENI <span id="alt"></span></small><b id="next"></b><div id="tip" aria-live="polite"></div><div id="track"><i></i></div></div>
+    <button id="score" aria-label="Jurnalul descoperirilor">★ <b>0</b></button>
     <button id="sound" aria-label="Sunet">♫</button>
     <button id="full" aria-label="Ecran complet">⛶</button>
   </header>
   <div id="walk">
-    <div id="hint">WASD sau săgeți · Space pentru salt · Trage pentru a privi în jur</div>
+    <div id="hint">WASD sau săgeți · Space pentru salt · E pentru acțiune</div>
     <div id="pad" aria-label="Direcție"><i></i></div>
     <button id="jump" aria-label="Sari">↥</button>
     <button id="start" hidden></button>
   </div>
-  <section id="mission" hidden>
-    <div id="brief"><small id="count"></small><b id="title"></b><div id="tip" aria-live="polite"></div></div>
-    <div id="actions"></div>
-  </section>
+  <div id="finder" hidden></div>
   <div id="overlay"><article><small>MUNȚII APUSENI</small><h1>Se pregătește poteca…</h1></article></div>
   <script type="module" src="js/main.js"></script>
 </body>
