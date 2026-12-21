@@ -134,7 +134,9 @@ async ()=>{
         for(const d of [-1,1,-1,-1])side(d);
         break;
       case 'camp':
-        use();use(h.active.targets[1]);use();use();
+        use();use(h.active.targets[1]);use();
+        assert(h.active.targets[0].action==='Întinde sacul de dormit','Wrong final camp task');
+        use();
         break;
       case 'party':
         use();wait(5.2);

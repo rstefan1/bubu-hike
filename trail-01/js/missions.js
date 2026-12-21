@@ -53,20 +53,29 @@ function camp(f){
     o.rope=line(p,cream,[[0,2.28,1.2],[d*1.38,.9,1.28],[end.x,end.y+.6,end.z]],.035);
     return o;
   });
-  const lamp=ball(p,light(0xfff883),0,1.55,.93,.24);
+  const bag=group(p,0,.2,.04);
+  bag.name='sleeping-bag';
+  box(bag,0x184769,0,.06,0,1.02,.12,2.1,.055);
+  ball(bag,cream,0,.19,-.74,.44,.135,.29);
+  for(let i=0;i<6;i++){
+    box(bag,0x18baa5,0,.175,-.36+i*.25,.96,.2,.27,.098);
+  }
+  box(bag,0x184769,.416,.273,.265,.032,.018,1.46);
+  box(bag,gold,.416,.29,-.39,.065,.028,.12);
+
   f.refresh=()=>{
     const n=f.state.step;
-    lamp.visible=false;
+    bag.visible=false;
     roof.scale.y=n?1:.14;
     stakes.forEach((o,i)=>o.rope.visible=!!(f.state.tied&(1<<i)));
-    tent.action=n?'Aprinde felinarul':'Ridică pânza';
+    tent.action=n?'Întinde sacul de dormit':'Ridică pânza';
     f.set(['Ridică pânza cortului din stânga.','Leagă cortul de cei doi țăruși.',
-      'Mai e o sfoară de prins.','Aprinde felinarul din cort.'][n],
+      'Mai e o sfoară de prins.','Întinde sacul de dormit în cort.'][n],
       n===0||n===3?[tent]:stakes.filter(o=>!o.rope.visible),392,n+'/4');
   };
   f.interact=o=>{
     if(o!==tent)f.state.tied=(f.state.tied||0)|(1<<stakes.indexOf(o));
-    if(f.state.step===3)lamp.visible=true;
+    if(f.state.step===3)bag.visible=true;
     f.next(4);
   };
 }
