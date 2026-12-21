@@ -1,34 +1,10 @@
+import {profile} from '../../mountain/three/profile.js';
 import { APUSENI_ROUTE as route, APUSENI_TRAIL as trail } from './route-data.js';
 export {tasks} from './missions-data.js';
 
 export const stops = [8, 92, 206, 294, 390, 458];
-export const stations = route.stations;
-export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const center = s => 3.7*Math.sin(s*.073-1) + 2.5*Math.sin(s*.128-2);
-export function segment(s) {
-  let i=0;
-  while(i<stops.length-2&&s>=stops[i+1])i++;
-  return i;
-}
-const {altitudes,points}=trail.profile;
-const slopes=points.map((list,i)=>[...list,[1,altitudes[i+1]]]);
-const fraction = (s,i) => clamp((s-stops[i])/(stops[i+1]-stops[i]),0,1);
-
-export function biome(s) {
-  const i = segment(s);
-  const zones=route.segments[i].biomes.filter(([t])=>t<=fraction(s,i));
-  return zones[zones.length-1][1];
-}
-export function altitude(s) {
-  const i = segment(s), t = fraction(s,i);
-
-  let a = 0, y = altitudes[i];
-  for (const [b,h] of slopes[i]) {
-    if(t<=b) return y+(h-y)*(t-a)/(b-a);
-    a=b;
-    y=h;
-  }
-}
+export const {stations,clamp,segment,biome,altitude}=profile(route,trail,stops);
 const deck=(altitude(84)-1280)*.087;
 // The rims stay outside the walking corridor. Both terrain meshes and the
 // water animation use the same profile, including in software rendering.

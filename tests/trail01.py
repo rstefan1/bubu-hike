@@ -109,7 +109,7 @@ def test_route(browser):
     def expose(route):
         # Expose the simulation clock and read-only state in this page alone.
         response = route.fetch()
-        route.fulfill(response=response, body=response.text() + """
+        route.fulfill(response=response, body=response.text().rstrip()[:-1] + """
           window.hikeTest = {
             update, get campReady(){
               const camp=scene.getObjectByName('glavoi-camp');
@@ -129,7 +129,7 @@ def test_route(browser):
             }, get s(){return s}, get x(){return x}, get active(){return active},
             get index(){return index}, get jump(){return jump}
           };
-        """)
+        }""")
 
     def expose_mission(route):
         response = route.fetch()
@@ -137,7 +137,7 @@ def test_route(browser):
             'this.active.push(m);', 'this.active.push(m); window.stopMission=m;'))
 
     page.route('**/director.js', expose_mission)
-    page.route('**/main.js', expose)
+    page.route('**/three/trail.js', expose)
     page.goto(url + '?quality=cpu')
     page.wait_for_selector('#overlay', state='hidden')
     script = Path(__file__).with_name('challenges.js').read_text()

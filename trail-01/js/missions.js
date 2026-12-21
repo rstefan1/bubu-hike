@@ -1,5 +1,6 @@
 import {group,ball,box,cylinder,light,star,line} from '../../mountain/three/shared/art.js?v=20261219-6';
-import {field} from './field.js';
+import {field} from '../../mountain/three/field.js';
+import * as path from './path.js';
 import {gift,sparkles,wings,dandelions} from './meadows.js';
 import {birds,kite,marks} from './karst.js';
 import {cream,gold,wood,pink,giftBox} from './objects.js';
@@ -126,7 +127,7 @@ export function keepScenery(scene,task,live){
     live?.dispose();
     return;
   }
-  const f=live||field(scene,{step:0});
+  const f=live||field(path,scene,{step:0});
   if(!live){
     f.restoring=true;
     missions[task.type](f);
@@ -143,7 +144,7 @@ export function keepScenery(scene,task,live){
 }
 
 export function challenge(scene,task,state,tone,save,complete){
-  const f=field(scene,state,tone,save,complete);
+  const f=field(path,scene,state,tone,save,complete);
   missions[task.type](f);
   f.refresh();
   return f;

@@ -1,5 +1,4 @@
-import { startHike } from '../../mountain/js/game/hike-game.js';
-import { BubuHiker } from '../../mountain/js/hiker/bubu-hiker.js';
+import {startStop} from '../../mountain/three/stop.js';
 import { APUSENI_BIOMES } from '../../mountain/js/world/biomes/apuseni.js';
 import { APUSENI_ROUTE, APUSENI_TRAIL } from './route-data.js';
 import { APUSENI_CHAPTERS } from './chapters-data.js';
@@ -81,21 +80,7 @@ const missions = {
   },
 };
 
-const stationId = new URLSearchParams(location.search).get('from');
-const station = APUSENI_ROUTE.stations.find(s => s.id === stationId) ?? APUSENI_ROUTE.stations[0];
-const byId = id => document.getElementById(id);
-const mission = missions.stations[station.id];
-byId('stopName').textContent = station.short;
-byId('next').textContent = mission.config.title;
-byId('tip').textContent = mission.config.tip;
-
-const back = () => parent.postMessage('stop-back', location.origin);
-document.getElementById('btnExit').onclick = back;
-window.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !byId('stopMenu').open) back();
-});
-
-const { audio, missionHud } = startHike({
+startStop({
   route: APUSENI_ROUTE,
   trail: APUSENI_TRAIL,
   chapters: APUSENI_CHAPTERS,
@@ -109,39 +94,6 @@ const { audio, missionHud } = startHike({
     sunbeam: SunbeamMission,
   },
   biomes: APUSENI_BIOMES,
-  hiker: new BubuHiker({ hat: true }),
   month: 6,
   saveKey: 'hike/trail-01',
-  onStationDone: () => parent.postMessage('stop-done', location.origin),
 });
-
-const menu = byId('stopMenu');
-function renderSound() {
-  byId('sound').textContent = audio.muted ? '×' : '♫';
-  byId('toggleSound').textContent = audio.muted ? 'Pornește sunetul' : 'Oprește sunetul';
-  byId('sound').setAttribute('aria-label', byId('toggleSound').textContent);
-}
-audio.setMuted(new URLSearchParams(location.search).get('muted') === '1', false);
-renderSound();
-byId('sound').onclick = byId('toggleSound').onclick = () => {
-  audio.setMuted(!audio.muted, false);
-  renderSound();
-  parent.postMessage('stop-sound', location.origin);
-};
-const host = parent.document;
-function renderFull() {
-  byId('toggleFull').hidden = !host.fullscreenEnabled;
-  byId('toggleFull').textContent = host.fullscreenElement ? 'Ieși din ecran complet' : 'Ecran complet';
-}
-byId('full').onclick = byId('toggleFull').onclick = async () => {
-  if (host.fullscreenElement) await host.exitFullscreen();
-  else await host.documentElement.requestFullscreen?.();
-  renderFull();
-};
-byId('pause').onclick = () => {
-  missionHud.paused = true;
-  renderFull();
-  menu.showModal();
-};
-menu.onclose = () => { missionHud.paused = false; };
-byId('resume').onclick = byId('btnHelp').onclick = () => menu.close();

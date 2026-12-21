@@ -1,10 +1,9 @@
-import * as T from '../../mountain/three/vendor/three.module.min.js';
-import {group,mesh,light} from '../../mountain/three/shared/art.js?v=20261219-6';
-import {center,height} from './path.js';
+import * as T from './vendor/three.module.min.js';
+import {group,mesh,light} from './shared/art.js?v=20261219-6';
 
 // Interactions live at fixed world coordinates. Distances use the player's
 // actual position, so walking along the middle cannot collect both verges.
-export function field(scene, state, tone, save, complete) {
+export function field({center,height}, scene, state, tone, save, complete) {
   const root=group(scene);
   const gold=light(0xffd24b);
   const pointer=new T.ConeGeometry(.19,.28,5);
