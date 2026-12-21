@@ -91,7 +91,7 @@ export const HIKES = [
     month: 'August',
     stops: 8,
     chapters: 2,
-    saveKey: 'hike/trail-02',
+    saveKey: 'hike/trail-02/creasta',
     picture: 'ridge',
   },
   {

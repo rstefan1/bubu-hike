@@ -123,6 +123,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-stampila',
         title: 'Ștampila potrivită',
+        tip: 'Elimină ștampilele care nu se potrivesc.',
         text: 'La Cabana Groapa Seacă sunt ștampilele locurilor din Parâng. Cabanierul îți dă indicii: dă deoparte ștampilele care nu se potrivesc, iar pe cea rămasă pune-o în carnetul lui Bubu.',
         fact: 'Pe lângă cabană trece Transalpina, cel mai înalt drum asfaltat din România: urcă până la 2145 m. Iarna e închisă, pentru că o acoperă zăpada.',
       },
@@ -132,6 +133,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-pranzul',
         title: 'Pauza de prânz',
+        tip: 'Alege merindele pentru drumeție.',
         text: 'Lângă Lacul Zănoaga Stânei, Bubu face pauză de prânz. Ajut-o să-și pună în traistă mâncare bună pentru munte.',
         fact: 'Pe munte ai nevoie de mâncare care dă putere și nu se strică în rucsac: nuci, fructe uscate, pâine, brânză, mere. Și de apă multă, băută des, câte puțin.',
       },
@@ -141,6 +143,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-oglinda',
         title: 'Oglinda lacului',
+        tip: 'Completează muntele reflectat în apă.',
         text: 'Lacul Mândra e atât de liniștit încât muntele se vede în apă, cu susul în jos. Dar oglinda are goluri: completeaz-o!',
         fact: 'Lacul Mândra e cel mai înalt lac din Munții Parâng. E un lac glaciar: stă într-o groapă săpată demult de un ghețar, iar apa lui e rece toată vara.',
       },
@@ -150,6 +153,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-indicatorul',
         title: 'Indicatorul de la șa',
+        tip: 'Alege săgeata spre destinația cerută.',
         text: 'La șa, locul cel mai jos dintre două vârfuri, potecile se despart. Fiecare săgeată arată unde duce poteca, ce marcaj are și cât durează drumul. Atinge săgeata potrivită.',
         fact: 'Pe indicatoarele de munte timpul e socotit pentru un drumeț obișnuit, fără pauze. Marcajul desenat pe săgeată e cel pe care îl urmezi apoi pe copaci și pe pietre.',
       },
@@ -159,6 +163,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-cat-de-sus',
         title: 'Cât de sus suntem?',
+        tip: 'Potrivește numele cu vârfurile.',
         text: 'Bubu a urcat pe Parângu Mare, la 2519 m! Oare cât de sus e, față de cele mai înalte vârfuri din România? Pune fiecare nume pe muntele lui.',
         fact: 'Cele mai înalte trei vârfuri din România sunt în Munții Făgăraș: Moldoveanu, Negoiu și Viștea Mare. Imediat după ele vine Parângu Mare.',
       },
@@ -168,6 +173,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-capra',
         title: 'Capra neagră',
+        tip: 'Caută și fotografiază caprele negre.',
         text: 'Pe stâncile de sub vârf stau capre negre. Nu ne apropiem, ca să nu le speriem: le căutăm de aici, cu lupa aparatului, și le fotografiem.',
         fact: 'Capra neagră sare din stâncă în stâncă fără să alunece: copitele ei au margini tari și o pernuță moale la mijloc. E ocrotită de lege, iar pe munte o privim doar de departe.',
       },
@@ -177,6 +183,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-bocancii',
         title: 'Bocancii',
+        tip: 'Încrucișează șireturile de jos în sus.',
         text: 'Înainte de creastă, Bubu își leagă bine bocancii. Cele două capete ale șiretului urcă încrucișat, prin toate găurile, până sus.',
         rows: 5,
         fact: 'Bocancii de munte țin glezna strânsă și au talpa groasă, cu crestături, ca să nu aluneci pe pietre. Legați bine, nu lasă piciorul să alunece în față la coborâre.',
@@ -187,6 +194,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-telescaun',
         title: 'Urcarea pe telescaun',
+        tip: 'Urmează pașii pentru urcare și coborâre.',
         text: 'Bubu urcă spre creastă cu telescaunul. Ajut-o să urce în siguranță, pas cu pas. Nu te grăbi: scaunul o așteaptă.',
         fact: 'Pe telescaun stai cu spatele lipit de spătar și cobori bara de siguranță imediat ce te-ai așezat. O ridici abia când ajungi la stația de sus.',
       },

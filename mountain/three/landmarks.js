@@ -1,0 +1,33 @@
+import * as T from './vendor/three.module.min.js';
+import {mesh,box,paint} from './shared/art.js?v=20261219-6';
+
+export function label(p,text,w,h,y,z){
+  const map=paint(512,128,c=>{
+    c.fillStyle='#ffedbd';
+    c.font='bold 62px sans-serif';
+    c.textAlign='center';
+    c.fillText(text,256,86,480);
+  });
+  mesh(p,new T.MeshBasicMaterial({map,transparent:true}),new T.PlaneGeometry(w,h),0,y,z);
+}
+export function cabin(p,name,stone=0xafafa9,timber=0x9d5429,logs=0x874125){
+  const trim=0xffdb94, dark=0x352521;
+  p.rotation.y=.53;
+  box(p,stone,0,.24,0,6.6,1.55,5.3);
+  for(let i=0;i<17;i++)box(p,i%2?timber:logs,0,1+i*.192,0,6.45,.19,5);
+  for(let i=0;i<13;i++)box(p,timber,0,4.2+i*.2,0,6.4-i*.49,.2,5);
+  for(const a of [-1,1]){
+    box(p,0x732f23,1.82*a,5.55,0,4.8,.22,6.6).rotation.z=-a*.68;
+    box(p,trim,1.82*a,5.55,3.32,4.83,.18,.15).rotation.z=-a*.68;
+    for(let i=0;i<21;i++)box(p,0x57251e,1.82*a,5.65,3-i*.31,4.78,.075,.05).rotation.z=-a*.68;
+    box(p,trim,a*1.94,2.52,2.53,1.36,1.54,.12);
+    for(const b of [-1,1])for(const d of [-1,1])
+      box(p,0x314346,1.94*a+b*.29,2.52+d*.32,2.61,.51,.58,.06);
+    box(p,dark,3*a,2.1,3,.18,4,.21);
+  }
+  box(p,stone,-2,5.4,-1,.78,3,.85);
+  box(p,dark,0,2,2.52,1.3,2.38,.2);
+  box(p,0x512919,0,4.14,2.61,4,.84,.16);
+  label(p,name,3.65,.88,4.14,2.71);
+  for(let i=0;i<5;i++)box(p,timber,0,.86-i*.19,3+i*.32,2.3,.19,.55);
+}

@@ -99,13 +99,13 @@ function ground() {
   };
   return dirt;
 }
-export function landscape(scene,{center,height,biome},small) {
+export function landscape(scene,{center,height,biome,stops,alpine=false},small) {
   const dirt=ground(), fir=spruce(), grass=meadow(), rock=surface('rock_face_03',0xe8edfa);
   const bark=surface('bark_willow'), plane=new T.PlaneGeometry(), trunk=new T.CylinderGeometry(.026,.16,1,7);
   const stone=new T.DodecahedronGeometry(1,0);
   const petals=new T.MeshLambertMaterial(), bloom=new T.IcosahedronGeometry(1,0);
   const chunks=[];
-  for(let start=-24;start<504;start+=24){
+  for(let start=-24;start<stops.at(-1)+46;start+=24){
     const chunk=new T.Group();
     scene.add(chunk);
     chunks.push([start,chunk]);
@@ -127,27 +127,38 @@ export function landscape(scene,{center,height,biome},small) {
     for(let j=0;j<82;j++){
       const s=start+24*rnd(), type=biome(s), side=j%2?1:-1;
       const d=side*(6.25+rnd()*22), x=center(s)+d,y=height(s,x);
-      if((s>375&&s<399&&Math.abs(d)<12)||(s>142&&s<192&&Math.abs(d)<9))continue;
-      if((s>283&&s<311&&d<0)||(s<32&&Math.abs(d)<12)||(s<15 && d<0) || (s>198&&s<216&&d>0) || (s>450&&Math.abs(d)<9))continue;
+      if(alpine){
+        if(type==='cirque'||s<24||s>445)continue;
+        if(type==='ridge'){
+          if(j%3===0){
+            const r=.5+rnd()*2.2;
+            rocks.push([x,y,-s,r,r*(.5+rnd()),r,rnd()*6]);
+          }
+          continue;
+        }
+      }else{
+        if((s>375&&s<399&&Math.abs(d)<12)||(s>142&&s<192&&Math.abs(d)<9))continue;
+        if((s>283&&s<311&&d<0)||(s<32&&Math.abs(d)<12)||(s<15 && d<0) || (s>198&&s<216&&d>0) || (s>450&&Math.abs(d)<9))continue;
+      }
       if(type==='karst' && rnd()<.52){
         const r=1+rnd()*3;
         rocks.push([x,y,-s,r,r*(1+rnd()*1.8),r,rnd()*6]);
       }else if(type==='spruce'||Math.abs(d)>14||rnd()<.17){
-        const h=5+rnd()*10, a=rnd()*6;
+        const h=type==='jneapan'?1+rnd()*2:5+rnd()*10, a=rnd()*6;
         trunks.push([x,y+.42*h,-s,h*.145,h*1.16,h*.145]);
         for(let k=0;k<2;k++)trees.push([x,y+h*.48,-s,h*.49,h,1,a+k*Math.PI/2]);
       }
     }
     for(let j=0;j<230;j++){
       const s=start+24*rnd(), d=(j%2?1:-1)*rnd()**.65*5.5,x=center(s)+d;
-      if(s>150&&s<190&&Math.abs(d)>2)continue;
+      if(!alpine&&s>150&&s<190&&Math.abs(d)>2)continue;
       const r=.025+rnd()**3*(Math.abs(d)>3.4?.62:.074);
       rocks.push([x,height(s,x),-s,r,r*.75,r*.85,rnd()*6]);
     }
     for(let j=0;j<(small?490:960);j++){
       const s=start+24*rnd(), d=(j%2?1:-1)*(1.46+rnd()**1.45*9);
       const x=center(s)+d, y=height(s,x), h=(.19+rnd()*.53)*Math.min(1,Math.abs(d)-1);
-      if(s>150&&s<190&&Math.abs(d)>2&&Math.abs(d)<6)continue;
+      if(!alpine&&s>150&&s<190&&Math.abs(d)>2&&Math.abs(d)<6)continue;
       blades.push([x,y+h*.29,-s,h*1.35,h,1,rnd()*Math.PI]);
       if(j%14===0){
         const color=[0xffd132,0xfffcdd,0x9664ff,0xffaf12][j%6/2];
@@ -192,13 +203,13 @@ export function horizon(scene) {
 }
 
 // A sparse mesh for the CPU mode. No landscape textures or instancing needed.
-export function simpleLandscape(scene,{center,height,biome}){
+export function simpleLandscape(scene,{center,height,biome,stops,alpine=false}){
   const chunks=[];
   const trunk=new T.CylinderGeometry(.13,.21,4,5);
   const crown=new T.ConeGeometry(1,1,7);
   const stone=new T.IcosahedronGeometry(1,0);
   const materials=new Map();
-  for(let start=-12;start<480;start+=12){
+  for(let start=-12;start<stops.at(-1)+22;start+=12){
     const chunk=new T.Group();
     scene.add(chunk);
     chunks.push([start,chunk]);
@@ -209,7 +220,7 @@ export function simpleLandscape(scene,{center,height,biome}){
       return o;
     }
     for(const side of [-1,0,1]){
-      const karst=start>=144&&start<192;
+      const karst=!alpine&&start>=144&&start<192;
       const geo=new T.PlaneGeometry(1,1,side?(karst?26:9):3,karst?30:12);
       const p=geo.attributes.position;
       for(let i=0;i<p.count;i++){
@@ -223,7 +234,7 @@ export function simpleLandscape(scene,{center,height,biome}){
     }
     for(let i=0;i<30;i++){
       const s=start+rnd()*12,x=center(s)+(i%2?1:-1)*(2.1+rnd()*3.2);
-      if(s>150&&s<190)continue;
+      if(!alpine&&s>150&&s<190)continue;
       const r=.08+rnd()*.29;
       const o=add(stone,i%4?0x558836:0xa59c88);
       o.scale.set(r,r*.8,r);
@@ -236,8 +247,24 @@ export function simpleLandscape(scene,{center,height,biome}){
     }
     for(let i=0;i<29;i++){
       const s=start+rnd()*12,x=center(s)+(i%2?1:-1)*(5+rnd()*17),y=height(s,x);
-      if((s>375&&s<399&&Math.abs(x-center(s))<12)||(s>142&&s<192&&Math.abs(x-center(s))<9))continue;
-      if((s>283&&s<311&&x<center(s))||(s<24&&s>0&&Math.abs(x-center(s))<12)||(s>450&&Math.abs(x-center(s))<10))continue;
+      if(alpine){
+        if(biome(s)==='cirque'||s<24||s>445)continue;
+        if(biome(s)==='ridge'){
+          const o=add(stone,0x939497);
+          o.scale.set(1.6,.6+rnd()*2,1.3);
+          o.position.set(x,y,-s);
+          continue;
+        }
+        if(biome(s)==='jneapan'){
+          const o=add(stone,0x386443);
+          o.scale.set(1.6,1+rnd(),1.4);
+          o.position.set(x,y,-s);
+          continue;
+        }
+      }else{
+        if((s>375&&s<399&&Math.abs(x-center(s))<12)||(s>142&&s<192&&Math.abs(x-center(s))<9))continue;
+        if((s>283&&s<311&&x<center(s))||(s<24&&s>0&&Math.abs(x-center(s))<12)||(s>450&&Math.abs(x-center(s))<10))continue;
+      }
       if(biome(s)==='karst'){
         const o=add(stone,0xb7b4ab);
         o.scale.set(2,2+rnd()*6,2);
