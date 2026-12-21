@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="../shared/css/game.css">
   <link rel="stylesheet" href="../mountain/css/hike.css">
   <link rel="stylesheet" href="../mountain/css/missions.css">
+  <link rel="stylesheet" href="hud.css">
+  <link rel="stylesheet" href="stop.css">
 </head>
 <body>
   <!-- The world is drawn on this canvas (mountain/js/world/trail-view.js). -->
@@ -20,18 +22,24 @@
 
   <!-- ===== Heads-up display ===== -->
   <header class="hud" aria-label="Informații despre drumeție">
-    <button class="hud-btn back-btn" id="btnExit" type="button" title="Înapoi" aria-label="Înapoi: ieși din drumeție">←</button>
-    <strong class="hud-card stop-name" id="stopName"></strong>
-    <!-- the mission's help and progress: below the HUD on large screens,
-         inside it on phones (shared/css/game.css) -->
-    <button class="hud-btn help-btn" id="btnHelp" type="button" title="Ce am de făcut?" aria-label="Ce am de făcut?" hidden>?</button>
-    <div class="mission-counter" id="missionCounter" aria-live="polite" hidden></div>
-    <div class="hud-card stars-card" title="Stelele câștigate în misiuni">
-      <span class="stars-icon" aria-hidden="true">★</span>
-      <span class="stars-count" id="hudStars" aria-label="Stele">0</span>
+    <button id="pause" aria-label="Meniu">☰</button>
+    <div id="route">
+      <small id="stopName"></small><b id="next"></b>
+      <span id="missionCounter" aria-live="polite" hidden></span>
+      <div id="tip"></div>
     </div>
-    <button class="hud-btn" id="btnSound" type="button" title="Oprește sunetul" aria-label="Oprește sunetul">🔊</button>
+    <div id="score" aria-label="Stele la popas">★ <b id="hudStars">0</b></div>
+    <button id="sound" aria-label="Sunet">♫</button>
+    <button id="full" aria-label="Ecran complet">⛶</button>
   </header>
+  <dialog id="stopMenu" aria-labelledby="menuTitle">
+    <h2 id="menuTitle">Misiunea de la popas</h2>
+    <button id="resume">Continuă</button>
+    <button id="btnHelp" hidden>Ce am de făcut?</button>
+    <button id="toggleSound"></button>
+    <button id="toggleFull"></button>
+    <button id="btnExit">Înapoi la plăcuță</button>
+  </dialog>
 
   <!-- ===== Missions: announcement, progress, result, panels ===== -->
   <div class="mission-card" id="missionCard" role="status" hidden>

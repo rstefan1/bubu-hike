@@ -2,10 +2,3 @@
   --glass: rgba(30, 84, 50, .86);
   --station-blue: #2d6b41;
 }
-
-.stop-name {
-  display: grid;
-  place-items: center;
-  flex: 1;
-  text-align: center;
-}

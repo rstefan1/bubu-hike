@@ -45,9 +45,14 @@ def test_hike(browser):
     frame.locator('#btnBriefingOk').wait_for()
     assert frame.locator('#briefingTitle').inner_text() == 'Harta'
     frame.locator('#btnBriefingOk').click(force=True)
-    frame.locator('#btnExit').evaluate('button=>button.click()')
+    frame.locator('#pause').click()
+    frame.locator('#toggleSound').click()
+    page.wait_for_function('key=>JSON.parse(localStorage[key]).muted', arg=key)
+    assert frame.locator('#sound').text_content() == '×'
+    frame.locator('#btnExit').click()
     page.wait_for_selector('iframe', state='detached')
     assert not progress(page)['field'].get('stopDone')
+    assert page.locator('#sound').text_content() == '×'
     page.goto(url + "?preview=gift")
     page.evaluate("key=>{let d=JSON.parse(localStorage[key]);d.field.stopDone=true;d.s=7;d.x=-6.8;localStorage[key]=JSON.stringify(d)}", key)
     page.goto(url)

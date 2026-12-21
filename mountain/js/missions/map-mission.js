@@ -66,6 +66,7 @@ export class MapMission extends MazeMission {
     const stage = this.ctx.stage;
     const m = stage.viewBottom - stage.viewTop > stage.viewRight - stage.viewLeft ? MARGIN.upright : MARGIN.wide;
     const left = stage.viewLeft + m.side;
+    top = Math.max(top, stage.toStage(0, this.ctx.hud.hudBottom + 12).y);
     const bottom = stage.viewBottom - m.bottom;
     return { left, top, w: stage.viewRight - m.side - left, h: bottom - top };
   }

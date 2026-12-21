@@ -251,7 +251,7 @@ function stationWalk(i){
       save();
       stopFrame=document.createElement('iframe');
       stopFrame.title=station.name;
-      stopFrame.src='stop.html?from='+station.id;
+      stopFrame.src='stop.html?from='+station.id+'&muted='+Number(muted);
       document.body.append(stopFrame);
       stopFrame.focus();
     }
@@ -259,6 +259,7 @@ function stationWalk(i){
 }
 window.addEventListener('message',event=>{
   if(!stopFrame||event.source!==stopFrame.contentWindow||event.origin!==location.origin)return;
+  if(event.data==='stop-sound'){sound();return;}
   if(!['stop-done','stop-back'].includes(event.data))return;
   stopFrame.remove();
   stopFrame=null;

@@ -1,0 +1,15 @@
+#missionCounter{display:inline-block;margin-left:6px;color:var(--gold);font-weight:800}
+#missionCounter img{height:1em;width:1em}
+#score{align-self:center}
+#stopMenu{max-width:min(94vw,560px);padding:22px}
+#stopMenu button{margin:4px}
+#stopMenu::backdrop,.briefing{background:#0b241e70}
+.briefing .briefing__card{background:#102e27;padding:clamp(12px,3vmin,26px)}
+.briefing .mission-title,.briefing .mission-result__title{color:white;font-weight:850}
+.briefing .mission-kicker,.briefing .mission-result__fact{color:var(--gold)}
+.briefing .briefing__text,.briefing .mission-result__text,.briefing .briefing__note{color:#fff9e4}
+.briefing .mission-result__fact{background:#ffffff0d;border-color:#fff4}
+.briefing button.big-btn,#resume{background:var(--gold);color:#163d34;border-color:#fff8bc;animation:none}
+@media(max-width:550px) and (min-height:501px){
+  #missionCounter:not([hidden]){display:block;margin:0}
+}

@@ -364,10 +364,11 @@ export class AudioEngine {
    * no processor time and no battery; it goes on from where it was when the
    * sound is turned on again.
    * @param {boolean} muted
+   * @param {boolean} [persist] Use the shared preference unless the host saves its own.
    */
-  setMuted(muted) {
+  setMuted(muted, persist = true) {
     this.muted = muted;
-    writeFlag(MUTE_KEY, muted);
+    if (persist) writeFlag(MUTE_KEY, muted);
     if (!this.out || !this.ctx) return;
     const ctx = this.ctx;
     this.out.gain.setTargetAtTime(muted ? 0 : VOLUME, ctx.currentTime, 0.05);

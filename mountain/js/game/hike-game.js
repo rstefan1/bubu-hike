@@ -65,7 +65,7 @@ const WALK_ACCELERATION = 1000;
 
 /**
  * @param {HikeSetup} setup
- * @returns {{bubuLoaded: Promise<unknown>}}
+ * @returns {{bubuLoaded: Promise<unknown>, audio: AudioEngine, missionHud: MissionHud}}
  */
 export function startHike(setup) {
   // the emoji written in the page (buttons, titles), drawn the same on every system
@@ -93,7 +93,7 @@ export function startHike(setup) {
 
   // ---------------------------------------------------------- sound
   const audio = new AudioEngine();
-  setupSoundButton(audio, /** @type {HTMLButtonElement} */ (byId('btnSound')));
+  if (!setup.onStationDone) setupSoundButton(audio, /** @type {HTMLButtonElement} */ (byId('btnSound')));
   audio.on('unlock', () => setTimeout(() => balanceSounds(audio), 1500));
   document.addEventListener('click', e => {
     if (e.target instanceof Element && e.target.closest('button')) clickSound(audio);
@@ -223,5 +223,5 @@ export function startHike(setup) {
     });
     campaign.open();
   }
-  return { bubuLoaded };
+  return { bubuLoaded, audio, missionHud };
 }
