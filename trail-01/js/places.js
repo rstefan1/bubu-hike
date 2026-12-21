@@ -9,6 +9,12 @@ function place(scene,s,d){
   const x=center(s)+d;
   return group(scene,x,height(s,x),-s);
 }
+// A little before each landmark, clear of the activity at the stop.
+export const stopSigns=stops.map((stop,i)=>{
+  const s=stop-1.6,d=2.55,x=center(s)+d;
+  return {s,d,x,y:height(s,x)+2.41,action:stations[i].short};
+});
+
 function label(p,text,w,h,y,z){
   const map=paint(512,128,c=>{
     c.fillStyle='#ffedbd';
@@ -65,20 +71,24 @@ export function places(scene,economy){
   }
   const signs=[];
   cabin(place(scene,16,-11));
-  for(let s=5;s<459;s+=13){
-    // Leave space around the playable marker pairs.
-    if([44,226,317,343,369].includes(s))continue;
-    if((s>=105&&s<=194)||(s>=288&&s<=305)||(s>=402&&s<=448))continue;
-    const p=place(scene,s,2.32);
+  function post(s,d,name){
+    const p=place(scene,s,d);
     signs.push([s,p]);
     cylinder(p,bark,0,.95,0,.1,.15,2.4);
     box(p,0xfefbf0,0,1.74,.11,.5,.5,.07);
     cylinder(p,s<390?0x0957cd:0xffb400,0,1.74,.16,.17,.17,.02).rotation.x=Math.PI/2;
-    if(stops.some(stop=>Math.abs(stop-s)<7)){
+    if(name){
       box(p,0x593015,0,2.41,0,2.83,.62,.18);
-      label(p,stations[stops.findIndex(stop=>Math.abs(stop-s)<7)].short,2.68,.64,2.41,.1);
+      label(p,name,2.68,.64,2.41,.1);
     }
     batch(p);
+  }
+  for(const sign of stopSigns)post(sign.s,sign.d,sign.action);
+  for(let s=5;s<459;s+=13){
+    // Leave space around the playable marker pairs.
+    if([44,226,317,343,369].includes(s))continue;
+    if((s>=105&&s<=194)||(s>=288&&s<=305)||(s>=402&&s<=448))continue;
+    if(stopSigns.every(sign=>Math.abs(sign.s-s)>7))post(s,2.32);
   }
   const bridge=place(scene,84,0);
   bridge.rotation.y=-Math.atan((center(86)-center(82))/4);

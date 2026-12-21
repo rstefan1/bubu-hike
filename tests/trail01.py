@@ -31,8 +31,12 @@ def test_hike(browser):
     cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [
         {'x': pad['x'] + pad['width']/2, 'y': pad['y'] + 6}
     ]})
-    page.wait_for_selector('#start', timeout=15000)
+    page.wait_for_function("document.querySelector('#next').textContent.includes('→')")
+    assert page.is_hidden('#start')
     cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    page.keyboard.down('KeyD')
+    page.wait_for_selector('#start.sign', timeout=5000)
+    page.keyboard.up('KeyD')
     page.wait_for_function('key=>localStorage.getItem(key)', arg=key)
     before = progress(page)
     assert before['s'] > 3

@@ -43,9 +43,9 @@ async ()=>{
     assert(h.index===i,'Previous mission did not finish');
     if(h.active.title){
       const title=h.active.title;
-      send('keydown','KeyW');
-      for(let j=0;j<600&&!h.active.focus;j++)h.update(.04);
-      send('keyup','KeyW');
+      press();
+      assert(!document.querySelector('iframe'),'Opened away from sign');
+      go(h.active.targets[0]);
       assert(h.active.focus,'Missing stop '+title);
       press();
       const until=async fn=>{

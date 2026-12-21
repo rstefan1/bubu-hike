@@ -5,7 +5,7 @@ import {FrameMonitor,startingProfile,profiles,steps} from '../../mountain/three/
 import {horizon,landscape,simpleLandscape} from '../../mountain/three/nature.js';
 import * as path from './path.js';
 import {softwareRenderer} from '../../mountain/three/software.js';
-import {places} from './places.js';
+import {places,stopSigns} from './places.js';
 import {APUSENI_CHAPTERS} from './chapters-data.js';
 import {firefly} from './firefly.js';
 import {challenge} from './missions.js';
@@ -237,13 +237,14 @@ $('#score').onclick=()=>journal(index-1);
 // inside this activity's save so that resuming never repeats a solved stop.
 const stopTasks=['gift','dandelions','birds','chimes','camp','party'];
 function stationWalk(i){
-  const station=path.stations[i],limit=stops[i];
+  const station=path.stations[i],sign=stopSigns[i];
   return {
-    title:station.name,limit,targets:[],
+    title:station.name,limit:sign.s,targets:[sign],
     update(x,s){
-      this.focus=s>=limit-3?{action:station.short}:null;
-      this.guide=this.focus?'':'↑ '+Math.ceil(limit-s)+' m';
-      this.message=this.focus?(small?'Atinge numele popasului.':'Apasă E pentru misiunea popasului.'):'Mergi până la popas.';
+      const distance=Math.hypot(x-sign.x,s-sign.s);
+      this.focus=distance<=1.05?sign:null;
+      this.guide=this.focus?'':(sign.s-s<1?'→ ':'↗ ')+Math.ceil(distance)+' m';
+      this.message=this.focus?(small?'Atinge numele popasului.':'Apasă E pentru misiunea popasului.'):'Mergi la plăcuța din dreapta.';
     },
     use(){
       reset();
@@ -386,6 +387,8 @@ function update(dt){
   const hud=[heading,info,nearby,Math.round(altitude(s)),!!active.view].join('/');
   if(hud!==lastHud){
     lastHud=hud;
+    action.classList.toggle('sign',!!active.title);
+    if(!active.title)action.removeAttribute('style');
     action.hidden=!nearby;
     action.textContent=(small?'':'E · ')+nearby;
     $('#alt').textContent=Math.round(altitude(s))+' m';
@@ -436,6 +439,12 @@ function view(){
   if(dome)dome.position.copy(camera.position);
   updatePlaces(s);
   renderer.render(scene,camera);
+  if(active?.title&&active.focus){
+    const sign=active.focus;
+    const pos=new T.Vector3(sign.x,sign.y,.1-sign.s).project(camera);
+    action.style.left=(1+pos.x)*50+'%';
+    action.style.top=(1-pos.y)*50+'%';
+  }
 }
 let last=performance.now(),lastDraw=0;
 function frame(now){

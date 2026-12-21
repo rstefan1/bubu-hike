@@ -50,7 +50,7 @@ can be played: until then its sign shows "În curând"). The hikes:
 Open `trail-01/`. Hold WASD or the arrow keys to walk. Space jumps and
 dragging rotates the view. Touchscreens have a joystick and a jump
 button. Approach a marked object and use E or the gold action button.
-At each of the six stops, press E or tap the stop name to open its 2D
+At each of the six stops, approach the sign on the right, then press E or tap its name to open its 2D
 mission. Finish it and choose “Mai departe” to resume walking in 3D.
 Use the back arrow to leave an unfinished mission and retry it later.
 The 12 activities follow Lică the firefly from Padiș to Focul Viu.
