@@ -58,8 +58,14 @@ export function places(scene,economy){
     label(p,action,3,.68,2.41,.11);
     return p;
   });
-  chairlift(place(14,-10));
-  for(const s of stops.slice(1,4))summit(place(s,-4.75),s);
+  const lift=place(19,-9);
+  lift.position.y=height(13)-.6;
+  chairlift(lift);
+  const peaks=stops.slice(1,4).map(s=>{
+    const p=place(s,-4.75);
+    summit(p,s);
+    return p;
+  });
   for(const {s,x,y} of lakes){
     const p=place(s,x-center(s));
     p.position.y=y;
@@ -87,6 +93,7 @@ export function places(scene,economy){
   }
   return s=>{
     for(const [at,p] of models)p.visible=Math.abs(at-s)<80;
+    peaks.forEach((peak,i)=>peak.visible=stops[i+1]>=s-1&&stops[i+1]<s+70);
     signs.forEach((post,i)=>post.visible=stops[i]>=s-.65&&stops[i]<s+70);
   };
 }

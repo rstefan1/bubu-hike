@@ -1,3 +1,4 @@
+import {challenge,keepScenery} from './missions.js';
 import {startTrail} from '../../mountain/three/trail.js';
 import * as path from './path.js';
 import {places,stopSigns} from './places.js';
@@ -9,5 +10,5 @@ startTrail({
   finishTitle:'Ai ajuns la Cabana Groapa Seacă!',
   invitation:'De la telescaun până la cabană ai trecut peste trei vârfuri și pe lângă două lacuri. Ce ai vrea să revezi?',
   stationFor:task=>task.station,
-  keepScenery:()=>{},
+  challenge,keepScenery,
 });

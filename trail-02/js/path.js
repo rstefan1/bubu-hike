@@ -4,9 +4,10 @@ import {PARANG_MISSIONS as plan} from './missions-data.js';
 
 export const stops=[8,80,156,214,278,333,390,458];
 export const {stations,clamp,segment,biome,altitude}=profile(route,trail,stops);
-export const tasks=stations.map(({id},station)=>({
-  type:'station',station,config:plan.stations[id].config
-}));
+export const tasks=stations.flatMap(({id},station)=>[
+  {type:'station',station,config:plan.stations[id].config},
+  ...plan.travel.filter(task=>task.segment===station)
+]);
 export const alpine=true;
 export const center=s=>3.6*Math.sin(.072*s-.6)+1.55*Math.sin(.132*s);
 export const lakes=[333,390].map(s=>({s,x:center(s)-15,y:road(s)-1.4}));
@@ -28,5 +29,12 @@ export function height(s,x=center(s)){
       y+=(lake.y+(r-1)*7-y)*blend;
     }
   }
+  if(s<23&&d<-3)y+=(road(13)-.6-y)*clamp(-d-3,0,1)*clamp((23-s)/3,0,1);
+  if(s>460&&Math.abs(d)<12)y+=(road(458)-y)*clamp((s-460)/3,0,1);
   return y;
+}
+
+// Bubu walks on the planks while the ground dips under the stream.
+export function terrainHeight(s,x){
+  return height(s,x)-.85*clamp(3.6-Math.abs(s-437),0,1);
 }

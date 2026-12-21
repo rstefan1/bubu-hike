@@ -99,7 +99,7 @@ function ground() {
   };
   return dirt;
 }
-export function landscape(scene,{center,height,biome,stops,alpine=false},small) {
+export function landscape(scene,{center,height:road,terrainHeight:height=road,biome,stops,alpine=false},small) {
   const dirt=ground(), fir=spruce(), grass=meadow(), rock=surface('rock_face_03',0xe8edfa);
   const bark=surface('bark_willow'), plane=new T.PlaneGeometry(), trunk=new T.CylinderGeometry(.026,.16,1,7);
   const stone=new T.DodecahedronGeometry(1,0);
@@ -203,7 +203,7 @@ export function horizon(scene) {
 }
 
 // A sparse mesh for the CPU mode. No landscape textures or instancing needed.
-export function simpleLandscape(scene,{center,height,biome,stops,alpine=false}){
+export function simpleLandscape(scene,{center,height:road,terrainHeight:height=road,biome,stops,alpine=false}){
   const chunks=[];
   const trunk=new T.CylinderGeometry(.13,.21,4,5);
   const crown=new T.ConeGeometry(1,1,7);
