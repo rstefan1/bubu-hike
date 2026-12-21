@@ -98,6 +98,12 @@ async ()=>{
           wait(2.2);
         }
         break;
+      case 'wheel':
+        side(-1);
+        assert(h.active.state.step===1,'Missing paddle');
+        side(1);
+        wait(2);
+        break;
       case 'dandelions':
         for(const [i,d] of [-1,1,-1].entries()){
           const plant=h.active.targets[0];

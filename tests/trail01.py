@@ -117,7 +117,7 @@ def test_route(browser):
                 camp.children.every(model=>model.visible);
             }, get sceneryCounts(){
               const counts={};
-              for(const type of ['gift','wings','dandelions','blue','birds','recycling','peek','yellow','party']){
+              for(const type of ['gift','wings','wheel','dandelions','blue','birds','recycling','peek','yellow','party']){
                 const root=scene.getObjectByName('trail-'+type);
                 if(!root)continue;
                 // Simulate returning to each landmark from the finish.
@@ -141,8 +141,8 @@ def test_route(browser):
     page.goto(url + '?quality=cpu')
     page.wait_for_selector('#overlay', state='hidden')
     script = Path(__file__).with_name('challenges.js').read_text()
-    assert page.evaluate(script) == 12
-    expected = dict(gift=1, wings=3, dandelions=3, blue=4, birds=4,
+    assert page.evaluate(script) == 13
+    expected = dict(gift=1, wings=3, wheel=1, dandelions=3, blue=4, birds=4,
                     recycling=2, peek=6, yellow=3, party=1)
     assert progress(page)['finished']
     assert page.evaluate('hikeTest.campReady')
@@ -160,5 +160,5 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
         test_hike(browser)
         test_route(browser)
-        print('Apuseni controls, orientation, progress and 12 missions OK')
+        print('Apuseni controls, orientation, progress and 13 missions OK')
         browser.close()

@@ -1,4 +1,5 @@
 import {group,ball,box,cylinder,light,star,line} from '../../mountain/three/shared/art.js?v=20261219-6';
+import {waterwheel} from './waterwheel.js';
 import {field} from './field.js';
 import {gift,sparkles,wings,dandelions} from './meadows.js';
 import {birds,kite,marks} from './karst.js';
@@ -117,7 +118,7 @@ function party(f){
   };
 }
 
-const missions={gift,sparkles,wings,dandelions,blue:f=>marks(f,false),birds,kite,
+const missions={gift,sparkles,wings,wheel:waterwheel,dandelions,blue:f=>marks(f,false),birds,kite,
   recycling,peek,camp,yellow:f=>marks(f,true),party};
 
 // Reuse the live models on completion. On reload only build permanent props.
