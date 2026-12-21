@@ -2,37 +2,9 @@ import {group,ball,box,cylinder,light,star,line} from '../../mountain/three/shar
 import {field} from './field.js';
 import {gift,sparkles,wings,dandelions} from './meadows.js';
 import {birds,kite,marks} from './karst.js';
-import {cream,gold,wood,pink,mint,giftBox} from './objects.js';
+import {cream,gold,wood,pink,giftBox} from './objects.js';
+import {recycling} from './recycling.js';
 import {tasks} from './missions-data.js';
-
-function chimes(f){
-  const song=[1,0,2,2,1];
-  const notes=[[292,-2.5],[294,2.65],[295,-3.45]].map(([s,d],i)=>{
-    const o=f.at(s,d,'Cântă '+(i+1),2.6,1.28);
-    const color=[mint,pink,gold][i];
-    o.crystal=group(o.model);
-    cylinder(o.crystal,color,0,.8,0,.46,.36,1.6,6);
-    cylinder(o.crystal,color,0,1.88,0,.01,.46,.56,6);
-    for(let j=0;j<=i;j++)ball(o.crystal,cream,.21*(j-i/2),1.31,.45,.085);
-    return o;
-  });
-  let played=null,at=0;
-  f.refresh=()=>{
-    const n=f.state.step;
-    const score=song.map((v,i)=>i<n?'✓':i===n?'【'+(v+1)+'】':v+1).join(' ');
-    f.set('Alege cristalul cu '+(song[n]+1)+(song[n]===0?' punct. ':' puncte. ')+score,notes,295);
-  };
-  f.interact=o=>{
-    const i=notes.indexOf(o);
-    played=o;at=f.time;
-    f.tone([392,494,587][i],.55);
-    if(i===song[f.state.step])f.next(song.length,0);
-    else f.say('Încearcă nota '+(song[f.state.step]+1)+'. Melodia te așteaptă!');
-  };
-  f.tick=()=>{
-    if(played)played.crystal.position.y=.36*Math.max(0,1-(f.time-at)*2);
-  };
-}
 
 function peek(f){
   const rows=[319,345,368].map((s,i)=>[-2.85,2.85].map((d,j)=>{
@@ -131,7 +103,7 @@ function party(f){
 }
 
 const missions={gift,sparkles,wings,dandelions,blue:f=>marks(f,false),birds,kite,
-  chimes,peek,camp,yellow:f=>marks(f,true),party};
+  recycling,peek,camp,yellow:f=>marks(f,true),party};
 
 export function challenge(scene,task,state,tone,save,complete){
   const f=field(scene,state,tone,save,complete);

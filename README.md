@@ -64,7 +64,7 @@ one star. Mission progress and the last position are stored under
 `hike/trail-01/lica`, separately from the previous adventure.
 
 For a practice run, add `?preview=dandelions`, `?preview=blue`,
-`?preview=birds` or `?preview=chimes` to the trail URL. A preview
+`?preview=birds` or `?preview=recycling` to the trail URL. A preview
 starts a few steps before that activity and leaves the saved hike untouched.
 
 The menu under **Grafică** lets the player override automatic detail.

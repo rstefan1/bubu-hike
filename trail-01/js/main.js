@@ -235,7 +235,7 @@ $('#score').onclick=()=>journal(index-1);
 
 // Each stop precedes the activity at the same landmark. Keep the flag
 // inside this activity's save so that resuming never repeats a solved stop.
-const stopTasks=['gift','dandelions','birds','chimes','camp','party'];
+const stopTasks=['gift','dandelions','birds','recycling','camp','party'];
 function stationWalk(i){
   const station=path.stations[i],sign=stopSigns[i];
   return {

@@ -122,10 +122,13 @@ async ()=>{
       case 'kite':
         for(let j=0;j<4;j++)go(h.active.targets[0]);
         break;
-      case 'chimes':
+      case 'recycling':
+        use();
         side(-1);
-        assert(!h.active.state.step,'Wrong crystal');
-        for(const i of [1,0,2,2,1])use(h.active.targets[i]);
+        assert(h.active.state.step===1,'Wrong bin accepted');
+        side(1);
+        use();side(-1);
+        use();side(1);
         break;
       case 'peek':
         for(const d of [-1,1,-1,-1])side(d);

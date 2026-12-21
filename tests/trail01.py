@@ -83,7 +83,7 @@ def test_hike(browser):
                            arg=after['s'], timeout=4000)
     # Direct practice links must never replace a child's saved hike.
     snapshot = progress(page)
-    for name in ['sparkles', 'blue', 'chimes', 'birds']:
+    for name in ['sparkles', 'blue', 'recycling', 'birds']:
         page.goto(url + '?preview=' + name)
         page.wait_for_selector('#overlay', state='hidden')
         assert page.is_hidden('#score')

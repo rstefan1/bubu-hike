@@ -7,7 +7,7 @@ export const tasks = [
   ['blue', 'Semnul din pădure', 'Am urmărit un punct albastru pe fond alb. Pe munte verificăm împreună cu un adult și forma, și culoarea marcajului de pe traseul ales.'],
   ['birds', 'Balconul cu pene', 'Cu binoclul am văzut chiar și ciocurile păsărilor. Ce ai vrea să vezi de la un balcon de munte?'],
   ['kite', 'Zmeul lui Lică', 'Am desenat un șarpe colorat pe cer. Coada zmeului a trecut pe deasupra stâncilor de la Cetățile Ponorului.'],
-  ['chimes', 'Ecoul de cristal', 'La portal am inventat un cântec din trei note. Oare cum ar suna dacă l-am fredona împreună?'],
+  ['recycling', 'Poteca fără deșeuri', 'La Portal am sortat ambalajele cu Lică. Am pus cartonul în coșul albastru, iar plasticul și metalul în cel galben.'],
   ['peek', 'De-a v-ați ascunselea', 'Lică se pricepe la ascuns. Doar că uită să stingă luminița! În pădure îmi place să caut detalii mici.'],
   ['camp', 'Cortul de sărbătoare', 'În poiana Glăvoi am întins un cort în culorile apusului. Dacă ai dormi la cort, ce ți-ar plăcea să auzi dimineața?'],
   ['yellow', 'Spre Focul Viu', 'La Glăvoi am verificat indicatorul. Pentru ultima parte a jocului am schimbat punctul albastru cu cel galben.'],
