@@ -2,6 +2,7 @@ import {group,ball,box,cylinder,light} from '../../mountain/three/shared/art.js?
 import {field} from '../../mountain/three/field.js';
 import {label} from '../../mountain/three/landmarks.js';
 import * as path from './path.js';
+import {flock} from './sheep.js';
 import {marker} from './places.js';
 
 const wood=0x874325,cream=0xffefbf,gold=0xffb52b,blue=0x226dcc;
@@ -87,21 +88,10 @@ function hat(f){
 }
 
 function sheepfold(f,{situations}){
+  const animate=flock(f.root);
+  f.tick=(_,distance)=>animate(distance,f.time);
   const rows=situations.map(({labels,right},i)=>{
     const s=226+i*13;
-    for(let n=0;n<3;n++){
-      const x=path.center(s+n)-5.6-n*.77;
-      const p=group(f.root,x,path.height(s+n,x),-s-n);
-      const wool=i===0?0xab7744:cream;
-      for(const dx of [-.35,.35])for(const dz of [-.21,.21])cylinder(p,0x463523,dx,.31,dz,.085,.07,.63);
-      ball(p,wool,0,.74,0,.73,.48,.46);
-      ball(p,0x443332,.59,.92,.19,.32,.36,.33);
-      for(const dx of [-.14,.14]){
-        ball(p,wool,.59+dx*2,1.08,.23,.15,.09,.11);
-        ball(p,cream,.59+dx,1,.49,.04);
-      }
-      if(i===2)p.scale.setScalar(.68);
-    }
     return labels.map((text,j)=>{
       const o=f.at(s,(j-1)*2.65,text,2.06,1.18);
       o.correct=j===right;
