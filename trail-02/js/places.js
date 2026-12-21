@@ -1,3 +1,4 @@
+import {signpost} from './sign.js';
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,box,cylinder,ball,line,batch,light,random} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {label,cabin} from '../../mountain/three/landmarks.js';
@@ -6,7 +7,7 @@ import {center,height,stops,stations,altitude,lakes} from './path.js';
 const red=0xde292c,wood=0x663817,steel=0x485665;
 export const stopSigns=stops.map((s,i)=>{
   const d=2.55,x=center(s)+d;
-  return {s,d,x,y:height(s,x)+2.41,action:stations[i].short};
+  return {s,d,x,y:height(s,x)+1.55,action:stations[i].short};
 });
 
 export function marker(p,dot,color=red){
@@ -53,9 +54,7 @@ export function places(scene,economy){
   }
   const signs=stopSigns.map(({s,d,action})=>{
     const p=place(s,d);
-    marker(p,s>=stops[4]);
-    box(p,wood,0,2.41,0,3.12,.66,.2);
-    label(p,action,3,.68,2.41,.11);
+    signpost(p,action,s>=stops[4]);
     return p;
   });
   const lift=place(19,-9);
