@@ -125,7 +125,9 @@ function lakes(f){
 
 function clock(f,{now,walk}){
   const start=now[0]*60+now[1];
-  const o=f.at(409,2.6,'+ 10 minute',4.4);
+  const format=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  const duration=Math.floor(walk/60)+' h '+walk%60+' min';
+  const o=f.at(409,2.6,'Adaugă 10 minute',4.4);
   const check=f.at(409,-2.6,'Verifică ora',2.24);
   cylinder(check.model,wood,0,.81,0,.09,.11,1.66);
   box(check.model,wood,0,1.59,0,2.62,.76,.17);
@@ -156,12 +158,22 @@ function clock(f,{now,walk}){
   box(minute,blue,0,.365,0,.062,.77,.05);
   box(hour,wood,0,.23,0,.098,.54,.06);
   ball(p,0xcd492c,0,1.74,.38,.093);
-  f.refresh=()=>{
-    const t=start+f.state.step*10;
+  const setTime=t=>{
     minute.rotation.z=-Math.PI*t/30;
     hour.rotation.z=-Math.PI*t/360;
-    const time=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-    f.set('15:10 + 1 h 20 min. Reglează ceasul, apoi verifică la panou.',[o,check],409,time);
+  };
+  f.refresh=()=>{
+    const t=start+f.state.step*10;
+    setTime(t);
+    f.set('',[o,check],409,'Ceasul tău arată '+format(t));
+  };
+  const button=matchMedia('(any-pointer:coarse)').matches?'Atinge butonul':'Apasă E';
+  f.tick=()=>{
+    const goal='Acum e ora '+format(start)+'. Până la cabană faci '+duration+'. ';
+    const instruction=f.focus===check?button+' pentru a verifica ora sosirii.':
+      f.focus===o?button+' pentru +10 min. Verifică ora la panoul din stânga.':
+      f.state.step?'Verifică ora sosirii la panoul din stânga.':'Mergi la ceas și setează ora sosirii.';
+    f.instruction=goal+instruction;
   };
   f.interact=target=>{
     if(target===o){
@@ -172,14 +184,11 @@ function clock(f,{now,walk}){
     if(f.state.step*10>walk){
       f.state.step=0;
       f.changed();
-      return f.miss('Ai trecut de ora sosirii. Pornim iar de la 15:10.');
+      return f.miss('Ai trecut de ora sosirii. Pornim iar de la '+format(start)+'.');
     }
     f.miss('E prea devreme. Mai adaugă minute la ceas.');
   };
-  f.settle=()=>{
-    minute.rotation.z=-Math.PI*(start+walk)/30;
-    hour.rotation.z=-Math.PI*(start+walk)/360;
-  };
+  f.settle=()=>setTime(start+walk);
 }
 
 function bridge(f,{holes}){

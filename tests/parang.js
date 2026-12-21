@@ -91,7 +91,10 @@ async ()=>{
       wait(1.5);
     }else if(task.type==='arrival-clock'||task.type==='footbridge'){
       for(let j=0;j<8;j++)use();
-      if(task.type==='arrival-clock')use(h.active.targets[1]);
+      if(task.type==='arrival-clock'){
+        assert(h.active.message.includes('15:10')&&h.active.counter.includes('16:30'),'Clock times unclear');
+        use(h.active.targets[1]);
+      }
     }else{
       const solutions={fog:[0,1,1,0],herbarium:[1,0,0,1],sheepfold:[1,1,1,0],'cirque-lakes':[1,0,1]};
       for(let j=h.active.state.step;j<solutions[task.type].length;j++){

@@ -96,8 +96,8 @@ export const PARANG_MISSIONS = {
       segment: 6, from: 0.05, to: 0.4, type: 'arrival-clock',
       config: {
         id: 'parang-ceasul',
-        title: 'Ajungem înainte de întuneric?',
-        text: 'Pe indicator scrie cât ține drumul până la cabană. Pe ceasul lui Bubu, acul mare arată minutele, iar acul mic arată ora. Rotește acul mare până la ora la care ajungem la cabană. Acul mic merge singur după el.',
+        title: 'La ce oră ajungem?',
+        text: 'Acum e ora 15:10. Până la cabană mai ai de mers o oră și 20 de minute. Adaugă câte 10 minute la ceas, apoi verifică ora sosirii la panoul din stânga.',
         now: [15, 10],
         walk: 80,
         place: 'Cabana Groapa Seacă',
