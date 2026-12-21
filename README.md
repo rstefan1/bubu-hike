@@ -7,7 +7,7 @@ trail, stops, landscapes, missions and curiosities.
 
 The game runs entirely in the browser (laptop, tablet and phone, held
 upright or sideways) and is published with GitHub Pages. It uses plain
-HTML, CSS and JavaScript modules with no build step. Trail 01 uses a local copy of Three.js. It
+HTML, CSS and JavaScript modules with no build step. Trails 01 and 02 use a local copy of Three.js. It
 is a sibling of [bubu-train](../bubu-train) ("Bubu în tren") and reuses its
 engine.
 
@@ -39,7 +39,7 @@ can be played: until then its sign shows "În curând"). The hikes:
 | Hike | Mountains | Trail | Bubu travels |
 |------|-----------|-------|--------------|
 | 1 | Apuseni | Cabana Padiș → Cetățile Ponorului → Ghețarul Focul Viu | on her own, controlled by the player in 3D |
-| 2 | Parâng | Telescaunul Parâng → Vârful Parângu Mare → Lacul Mândra → Cabana Groapa Seacă | alone, with a hat and a backpack |
+| 2 | Parâng | Telescaunul Parâng → Vârful Parângu Mare → Lacul Mândra → Cabana Groapa Seacă | on her own, controlled by the player in 3D |
 | 3 | Retezat | Poiana Pelegii → Lacul Bucura (a night at the tent) → Vârful Peleaga | with Bujor, a Carpathian sheepdog |
 | 4 | Cheile Nerei (autumn) | Sasca Montană → La Tunele → Valea Beiului → Cascada Beușnița | alone, with Tomiță the squirrel in the treetops |
 | 5 | Bucegi (winter) | Bușteni (cable car) → Babele → Sfinxul → Platoul Bucegilor → Cabana Piatra Arsă | alone, in a winter hat, gathering a snowman on the way |
@@ -52,7 +52,7 @@ dragging rotates the view. Touchscreens have a joystick and a jump
 button. Approach a marked object and use E or the gold action button.
 At each of the six stops, approach the sign on the right, then press E or tap its name to open its 2D
 mission. Finish it and choose “Mai departe” to resume walking in 3D.
-Use the back arrow to leave an unfinished mission and retry it later.
+Use the pause menu to leave an unfinished mission and retry it later.
 The 12 activities follow Lică the firefly from Padiș to Focul Viu.
 Jump for sparks, pause beside flowers, blow dandelion seeds into the wind
 and scan the treetops with A/D, the arrows or the joystick.
@@ -78,6 +78,27 @@ With the local server running, Python Playwright and its Chromium browser
 installed, run `python3 tests/trail01.py`. The test disables WebGL 2,
 uses emulated touch and keyboard input, resizes the viewport, reloads a
 saved game and solves all 12 activities with deterministic inputs.
+
+## Parâng in 3D
+
+Open `trail-02/` with the same movement, camera and graphics controls as
+Apuseni. At each of the eight stops, walk up to the named sign on the
+right and press **E** or tap the name. The original 2D mission opens.
+Choose **Mai departe** after the result to return to the trail, or
+**Înapoi la plăcuță** from the pause menu to leave without finishing.
+
+Eight activities take place directly on the path. Follow the red bands,
+photograph flowers, jump for the hat, choose how to pass the flock, fill
+the water bottle, identify lake shapes, set the clock and repair the bridge.
+Try individual activities with `?preview=fog`, `?preview=herbarium`,
+`?preview=windy-hat`, `?preview=sheepfold`, `?preview=spring`,
+`?preview=cirque-lakes`, `?preview=arrival-clock` or `?preview=footbridge`.
+
+Each stop and each field activity adds one star and one journal entry.
+The 3D hike saves under `hike/trail-02/creasta`, leaving earlier 2D saves
+untouched. Run `python3 tests/trail02.py` with the same setup as the
+Apuseni test. It plays all eight field activities, checks the mission
+at every sign and simulates 2D puzzle completion to test the return trip.
 
 ## Code shared with bubu-train
 

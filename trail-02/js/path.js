@@ -24,8 +24,8 @@ export function height(s,x=center(s)){
   let y=road(s)+Math.min(11,edge**1.5*.16)*(.52+.46*Math.cos(x*.29+s*.19)-ridge*1.35);
   for(const lake of lakes){
     const r=Math.hypot((x-lake.x)/10,(s-lake.s)/16);
-    if(r<1.3&&d<-3){
-      const blend=clamp((1.3-r)*4,0,1)*clamp(-d-3,0,1);
+    if(r<1.3&&d<-4){
+      const blend=clamp((1.3-r)*4,0,1)*clamp((-d-4)/2,0,1);
       y+=(lake.y+(r-1)*7-y)*blend;
     }
   }

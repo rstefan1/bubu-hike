@@ -167,8 +167,8 @@ function lakes(f){
 
 function clock(f,{now,walk}){
   const start=now[0]*60+now[1];
-  const o=f.at(404,2.6,'+ 10 minute',3.05);
-  const check=f.at(404,-2.6,'Verifică ora',2.24);
+  const o=f.at(409,2.6,'+ 10 minute',3.05);
+  const check=f.at(409,-2.6,'Verifică ora',2.24);
   cylinder(check.model,wood,0,.81,0,.09,.11,1.66);
   box(check.model,wood,0,1.59,0,2.62,.76,.17);
   label(check.model,'Groapa Seacă',2.54,.69,1.59,.1);
@@ -187,7 +187,7 @@ function clock(f,{now,walk}){
     minute.rotation.z=-Math.PI*t/30;
     hour.rotation.z=-Math.PI*t/360;
     const time=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-    f.set('15:10 + 1 h 20 min. Reglează ceasul, apoi verifică la panou.',[o,check],404,time);
+    f.set('15:10 + 1 h 20 min. Reglează ceasul, apoi verifică la panou.',[o,check],409,time);
   };
   f.interact=target=>{
     if(target===o){
