@@ -58,6 +58,7 @@ async ()=>{
       const frame=document.querySelector('iframe').contentWindow;
       const button=id=>frame.document.querySelector(id);
       await until(()=>button('#briefing')?.classList.contains('is-visible'));
+      assert(!button('#hudTrack')&&button('#stopName').textContent===h.active.focus.action,'Wrong stop HUD');
       assert(frame.stopMission.id===({0:'apuseni-harta',3:'apuseni-picatura',5:'apuseni-portal',
         7:'apuseni-pestera',9:'apuseni-tulnic',11:'apuseni-raza'})[i],'Wrong stop');
       button('#btnBriefingOk').click();

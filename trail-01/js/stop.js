@@ -75,6 +75,10 @@ const missions = {
   },
 };
 
+const stationId = new URLSearchParams(location.search).get('from');
+const station = APUSENI_ROUTE.stations.find(s => s.id === stationId) ?? APUSENI_ROUTE.stations[0];
+document.getElementById('stopName').textContent = station.short;
+
 const back = () => parent.postMessage('stop-back', location.origin);
 document.getElementById('btnExit').onclick = back;
 window.addEventListener('keydown', e => {

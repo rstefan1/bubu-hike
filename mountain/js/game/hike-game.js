@@ -86,7 +86,7 @@ export function startHike(setup) {
 
   const state = new GameState();
   const world = new TrailView(stage, journey, { hiker: setup.hiker, biomes: setup.biomes, features: setup.trail, look: setup.look });
-  const hud = new HikeHud(route, { month: setup.month }, () => world.profile.altitudeAt(world.distance));
+  const hud = setup.onStationDone ? null : new HikeHud(route, { month: setup.month }, () => world.profile.altitudeAt(world.distance));
   const missionHud = new MissionHud(state);
   world.flags = state.flags;
   world.snap();
@@ -112,7 +112,7 @@ export function startHike(setup) {
     if (what === 'flags') world.flags = state.flags;
   });
   journey.on('arrive', (/** @type {import('../../../shared/js/journey/route.js').Station} */ station) => {
-    hud.showStation(station.name);
+    hud?.showStation(station.name);
   });
 
   // ---------------------------------------------------------- input and loop
@@ -148,7 +148,11 @@ export function startHike(setup) {
     ctx.beginPath();
     ctx.rect(stage.viewLeft, stage.viewTop, stage.viewRight - stage.viewLeft, stage.viewBottom - stage.viewTop);
     ctx.clip();
-    world.draw(ctx);
+    if (setup.onStationDone) {
+      // The stop scenes fade in from a plain background, without a second hike.
+      ctx.fillStyle = '#1f5a3a';
+      ctx.fillRect(stage.viewLeft, stage.viewTop, stage.viewRight - stage.viewLeft, stage.viewBottom - stage.viewTop);
+    } else world.draw(ctx);
     if (missions) director.draw(ctx);
     ctx.restore();
   };
@@ -181,7 +185,7 @@ export function startHike(setup) {
     world.update(step);
   }, () => {
     render();
-    hud.update(journey);
+    hud?.update(journey);
     const cursor = director.wantsPointer ? 'pointer' : 'default';
     if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
   });
@@ -190,9 +194,8 @@ export function startHike(setup) {
 
   loop.start();
   if (setup.onStationDone) {
-    director.on('ready', setup.onStationDone);
-    director.on('complete', setup.onStationDone);
-    director.atStation(journey.station);
+    director.on('stationResultClosed', setup.onStationDone);
+    director.atStation(journey.station, { wait: 0 });
   } else if (testMode) {
     director.on('complete', () => setTimeout(async () => {
       finaleSound(audio);

@@ -306,6 +306,7 @@ export class MissionDirector extends Emitter {
       m.clearTimers();
       m.dispose();
       if (!this.active.length) this.ctx.world.zoomOn(null);
+      if (!m.window) this.emit('stationResultClosed', m);
     });
     successSound(this.ctx.audio);
     this.ctx.world.train.react('joy');

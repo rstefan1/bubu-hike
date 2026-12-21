@@ -16,30 +16,16 @@
 </head>
 <body>
   <!-- The world is drawn on this canvas (mountain/js/world/trail-view.js). -->
-  <canvas id="game" aria-label="Bubu merge în rucsac pe poteca din Munții Apuseni"></canvas>
+  <canvas id="game" aria-label="Misiunea de la popas"></canvas>
 
   <!-- ===== Heads-up display ===== -->
   <header class="hud" aria-label="Informații despre drumeție">
     <button class="hud-btn back-btn" id="btnExit" type="button" title="Înapoi" aria-label="Înapoi: ieși din drumeție">←</button>
-    <div class="hud-card clock-card" aria-live="off">
-      <span class="clock-time" id="hudTime">1280 m</span>
-      <span class="clock-date" id="hudDate">altitudine</span>
-    </div>
+    <strong class="hud-card stop-name" id="stopName"></strong>
     <!-- the mission's help and progress: below the HUD on large screens,
          inside it on phones (shared/css/game.css) -->
     <button class="hud-btn help-btn" id="btnHelp" type="button" title="Ce am de făcut?" aria-label="Ce am de făcut?" hidden>?</button>
     <div class="mission-counter" id="missionCounter" aria-live="polite" hidden></div>
-    <div class="hud-card route-card">
-      <div class="route-line">
-        <ol class="route-track" id="hudTrack" aria-hidden="true">
-          <!-- Bubu herself walks along the line -->
-          <li class="route-marker" id="hudMarker">
-            <img class="route-marker__bubu" src="../shared/assets/bubu.webp" alt="" width="34" height="34">
-          </li>
-        </ol>
-      </div>
-      <p class="route-next" id="hudNext">Popas: <b>Cabana Padiș</b></p>
-    </div>
     <div class="hud-card stars-card" title="Stelele câștigate în misiuni">
       <span class="stars-icon" aria-hidden="true">★</span>
       <span class="stars-count" id="hudStars" aria-label="Stele">0</span>
@@ -73,12 +59,6 @@
     </div>
   </div>
   <section class="mission-panel" id="missionPanel" aria-label="Misiune" hidden></section>
-
-  <!-- ===== The name of the stop, shown when the hiker stops ===== -->
-  <div class="station-banner" id="stationBanner" role="status" hidden>
-    <span class="station-banner__label">Popas</span>
-    <span class="station-banner__name" id="stationBannerName"></span>
-  </div>
 
   <script type="module" src="js/stop.js"></script>
 </body>
