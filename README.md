@@ -89,10 +89,10 @@ Choose **Mai departe** after the result to return to the trail, or
 
 Eight activities take place directly on the path. Follow the red bands,
 photograph flowers, jump for the hat, choose how to pass the flock, fill
-the water bottle, identify lake shapes, set the clock and repair the bridge.
+the water bottle, photograph marmots, set the clock and repair the bridge.
 Try individual activities with `?preview=fog`, `?preview=herbarium`,
 `?preview=windy-hat`, `?preview=sheepfold`, `?preview=spring`,
-`?preview=cirque-lakes`, `?preview=arrival-clock` or `?preview=footbridge`.
+`?preview=marmots`, `?preview=arrival-clock` or `?preview=footbridge`.
 
 Each stop and each field activity adds one star and one journal entry.
 The 3D hike saves under `hike/trail-02/creasta`, leaving earlier 2D saves

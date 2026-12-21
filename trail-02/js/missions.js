@@ -1,3 +1,4 @@
+import {marmots} from './marmots.js';
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {spring} from './spring.js';
 import {group,ball,box,cylinder,light,paint,mesh} from '../../mountain/three/shared/art.js?v=20261219-6';
@@ -106,23 +107,6 @@ function sheepfold(f,{situations}){
   choices(f,rows,i=>situations[i].ask,i=>situations[i].why);
 }
 
-function lakes(f){
-  const shapes=['rotund','alungit','cu două părți'];
-  const rows=shapes.map((shape,i)=>sides.map((d,j)=>{
-    const o=f.at(347+i*15,d,'Alege lacul',2.55,1.45);
-    o.correct=j===[1,0,1][i];
-    const k=o.correct?i:(i+1)%3;
-    cylinder(o.model,wood,0,.9,0,.075,.09,1.8);
-    box(o.model,wood,0,1.53,0,2.1,1.58,.2,.08);
-    box(o.model,0xd4e399,0,1.53,.1,1.94,1.42,.09);
-    for(const x of k===2?[-.36,.36]:[0]){
-      ball(o.model,blue,x,1.53,.15,k===1?.83:k===2?.41:.59,k===1?.26:k===2?.42:.59,.09);
-    }
-    return o;
-  }));
-  choices(f,rows,i=>'Pe care hartă vezi un lac '+shapes[i]+'?',()=> 'Privește conturul albastru de pe cealaltă hartă.');
-}
-
 function clock(f,{now,walk}){
   const start=now[0]*60+now[1];
   const format=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -224,7 +208,7 @@ function bridge(f,{holes}){
   };
 }
 
-const missions={fog,herbarium,'windy-hat':hat,sheepfold,spring,'cirque-lakes':lakes,'arrival-clock':clock,footbridge:bridge};
+const missions={fog,herbarium,'windy-hat':hat,sheepfold,spring,marmots,'arrival-clock':clock,footbridge:bridge};
 export function challenge(scene,task,state,tone,save,complete){
   const f=field(path,scene,state,tone,save,complete);
   missions[task.type](f,task.config);

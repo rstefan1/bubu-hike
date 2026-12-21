@@ -312,7 +312,9 @@ export function startTrail({
     if(stopFrame||!overlay.hidden||!active?.focus?.action)return;
     noticeUntil=0;
     enableSound();
+    const wasViewing=!!active.view;
     active.use();
+    if(wasViewing&&active&&!active.view)resize();
     if(active?.view){
       reset();
       jump=vy=0;

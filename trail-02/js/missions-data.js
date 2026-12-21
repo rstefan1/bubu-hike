@@ -83,12 +83,12 @@ export const PARANG_MISSIONS = {
       },
     },
     {
-      segment: 5, from: 0.06, to: 0.9, type: 'cirque-lakes',
+      segment: 5, from: 0.06, to: 0.9, type: 'marmots',
       config: {
-        id: 'parang-lacurile',
-        title: 'Lacurile din căldare',
-        text: 'De pe potecă se vede o căldare: o vale rotundă, ca un castron uriaș, cu lacuri mici pe fund. Harta lui Bubu arată fiecare lac de sus: găsește-l jos și atinge-l.',
-        fact: 'Căldarea a fost săpată de un ghețar, un râu uriaș de gheață, acum multe mii de ani. Când s-a topit, apa a umplut gropile: așa s-au făcut lacurile glaciare.',
+        id: 'parang-marmote',
+        title: 'Marmotele dintre stânci',
+        text: 'Folosește cele trei aparate foto de lângă potecă. Încadrează câte o marmotă și fă-i o poză.',
+        fact: 'Am fotografiat trei marmote fără să ies de pe potecă. Le-am urmărit de la distanță, ca să nu le sperii.',
       },
     },
     {

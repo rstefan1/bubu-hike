@@ -78,6 +78,17 @@ async ()=>{
         send('keydown','Space');send('keyup','Space');
         wait(1);
       }
+    }else if(task.type==='marmots'){
+      for(const [j,key] of ['KeyA','KeyD','KeyA'].entries()){
+        use();
+        press();
+        assert(h.active.view&&h.active.state.step===j,'Photo accepted outside frame');
+        send('keydown',key);
+        wait(.68);
+        send('keyup',key);
+        press();
+        assert(!h.active.view,'Camera still active');
+      }
     }else if(task.type==='spring'){
       use();
       wait(1.2);
@@ -96,7 +107,7 @@ async ()=>{
         use(h.active.targets[1]);
       }
     }else{
-      const solutions={fog:[0,1,1,0],herbarium:[1,0,0,1],sheepfold:[1,1,1,0],'cirque-lakes':[1,0,1]};
+      const solutions={fog:[0,1,1,0],herbarium:[1,0,0,1],sheepfold:[1,1,1,0]};
       for(let j=h.active.state.step;j<solutions[task.type].length;j++){
         const right=solutions[task.type][j];
         if(!j){
