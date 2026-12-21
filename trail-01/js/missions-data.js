@@ -10,6 +10,7 @@ export const tasks = [
   ['kite', 'Zmeul lui Lică', 'Am desenat un șarpe colorat pe cer. Coada zmeului a trecut pe deasupra stâncilor de la Cetățile Ponorului.'],
   ['recycling', 'Poteca fără deșeuri', 'La Portal am sortat ambalajele cu Lică. Am pus cartonul în coșul albastru, iar plasticul și metalul în cel galben.'],
   ['peek', 'De-a v-ați ascunselea', 'Lică se pricepe la ascuns. Doar că uită să stingă luminița! În pădure îmi place să caut detalii mici.'],
+  ['owls', 'Duetul bufnițelor', 'Am ascultat două bufnițe la marginea poienii. Una cânta mai gros, cealaltă mai subțire. Am ținut minte ordinea și am cântat cu ele!'],
   ['camp', 'Cortul de sărbătoare', 'În poiana Glăvoi am întins un cort în culorile apusului. Dacă ai dormi la cort, ce ți-ar plăcea să auzi dimineața?'],
   ['yellow', 'Spre Focul Viu', 'La Glăvoi am verificat indicatorul. Pentru ultima parte a jocului am schimbat punctul albastru cu cel galben.'],
   ['party', 'Surpriza din gheață', 'Am adunat o constelație întreagă cu Lică! Următoarea mea dorință e o plimbare în natură. Pe cine invităm?'],

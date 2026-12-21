@@ -53,17 +53,22 @@ button. Approach a marked object and use E or the gold action button.
 At each of the six stops, approach the sign on the right, then press E or tap its name to open its 2D
 mission. Finish it and choose “Mai departe” to resume walking in 3D.
 Use the back arrow to leave an unfinished mission and retry it later.
-The 12 activities follow Lică the firefly from Padiș to Focul Viu.
+The 14 outdoor activities follow Lică the firefly from Padiș to Focul Viu.
 Jump for sparks, pause beside flowers, blow dandelion seeds into the wind
 and scan the treetops with A/D, the arrows or the joystick.
+Before Poiana Ponor, take the turquoise paddle to the waterwheel at the
+bridge. Before Glăvoi, watch the two owls light up, then visit them in
+the order shown by the arrows and use E to repeat their calls.
 The main hiking lesson is to match both the shape and the colour of
 a trail marker. Mistakes can be retried without losing stars.
 
-Select the star counter to read the journal. Each finished activity earns
+Select the star counter to read the journal. Each finished 3D activity earns
 one star. Mission progress and the last position are stored under
 `hike/trail-01/lica`, separately from the previous adventure.
+Existing saves resume at the same activity. New activities behind the
+player are skipped until the next hike and can be tried in preview mode.
 
-For a practice run, add `?preview=dandelions`, `?preview=blue`,
+For a practice run, add `?preview=wheel`, `?preview=owls`,
 `?preview=birds` or `?preview=recycling` to the trail URL. A preview
 starts a few steps before that activity and leaves the saved hike untouched.
 
@@ -77,7 +82,9 @@ See [asset credits](mountain/three/README.md).
 With the local server running, Python Playwright and its Chromium browser
 installed, run `python3 tests/trail01.py`. The test disables WebGL 2,
 uses emulated touch and keyboard input, resizes the viewport, reloads a
-saved game and solves all 12 activities with deterministic inputs.
+saved game and solves all 14 outdoor activities with deterministic inputs.
+It opens each original 2D mission via its sign, checks the mission ID
+and simulates completion to verify the return to 3D.
 
 ## Code shared with bubu-train
 

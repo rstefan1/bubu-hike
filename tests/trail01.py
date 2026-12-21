@@ -83,7 +83,7 @@ def test_hike(browser):
                            arg=after['s'], timeout=4000)
     # Direct practice links must never replace a child's saved hike.
     snapshot = progress(page)
-    for name in ['sparkles', 'blue', 'recycling', 'birds']:
+    for name in ['sparkles', 'wheel', 'blue', 'recycling', 'owls', 'birds']:
         page.goto(url + '?preview=' + name)
         page.wait_for_selector('#overlay', state='hidden')
         assert page.is_hidden('#score')
@@ -117,7 +117,7 @@ def test_route(browser):
                 camp.children.every(model=>model.visible);
             }, get sceneryCounts(){
               const counts={};
-              for(const type of ['gift','wings','wheel','dandelions','blue','birds','recycling','peek','yellow','party']){
+              for(const type of ['gift','wings','wheel','dandelions','blue','birds','recycling','peek','owls','yellow','party']){
                 const root=scene.getObjectByName('trail-'+type);
                 if(!root)continue;
                 // Simulate returning to each landmark from the finish.
@@ -141,9 +141,9 @@ def test_route(browser):
     page.goto(url + '?quality=cpu')
     page.wait_for_selector('#overlay', state='hidden')
     script = Path(__file__).with_name('challenges.js').read_text()
-    assert page.evaluate(script) == 13
+    assert page.evaluate(script) == 14
     expected = dict(gift=1, wings=3, wheel=1, dandelions=3, blue=4, birds=4,
-                    recycling=2, peek=6, yellow=3, party=1)
+                    recycling=2, peek=6, owls=2, yellow=3, party=1)
     assert progress(page)['finished']
     assert page.evaluate('hikeTest.campReady')
     assert page.evaluate('hikeTest.sceneryCounts') == expected
@@ -151,6 +151,23 @@ def test_route(browser):
     assert page.evaluate('hikeTest.campReady')
     assert page.evaluate('hikeTest.sceneryCounts') == expected
     assert 'Ai ajuns la Focul Viu!' in page.inner_text('article')
+
+    # A pre-wheel save was halfway through pitching the tent after the tulnic.
+    old = progress(page)
+    old['state']['stars'] = [entry for entry in old['state']['stars']
+                              if entry[0] not in ('apuseni-wheel', 'apuseni-owls')][:9]
+    old.update(index=9, finished=False, s=390, field=dict(stopDone=True, step=2, tied=1))
+    old.pop('current', None)
+    page.goto(url + "?quality=cpu&preview=gift")  # no pagehide autosave
+    page.evaluate('([k,d])=>localStorage.setItem(k,JSON.stringify(d))', [key, old])
+    page.goto(url + "?quality=cpu")
+    page.wait_for_function("hikeTest.active?.counter === '2/4'")
+    assert page.evaluate('hikeTest.active.targets[0].action') == 'Fixează sfoara'
+    page.click('#sound')
+    assert progress(page)['current'] == 'camp'
+    assert progress(page)['state']['stars'] == old['state']['stars']
+    page.reload()
+    page.wait_for_function("hikeTest.active?.counter === '2/4'")
     assert not errors, errors
     page.close()
 
@@ -160,5 +177,5 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
         test_hike(browser)
         test_route(browser)
-        print('Apuseni controls, orientation, progress and 13 missions OK')
+        print('Apuseni controls, orientation, progress and 14 missions OK')
         browser.close()

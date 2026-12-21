@@ -375,17 +375,18 @@ function update(dt){
   active.update(x,s,dt,jump,moving);
   if(!active)return;
   const nearby=active.focus?.action||'';
-  const close=active.targets.some(o=>Math.abs(o.s-s)<6);
+  const subjects=active.subjects??active.targets;
+  const close=subjects.some(o=>Math.abs(o.s-s)<6);
   // On a narrow display frame both sides of the activity, even when
   // Bubu approaches from the opposite verge.
   let framing=0;
   if(camera.aspect<.82&&close){
-    const visible=active.targets.filter(o=>Math.abs(o.s-s)<6);
+    const visible=subjects.filter(o=>Math.abs(o.s-s)<6);
     const middle=visible.reduce((sum,o)=>sum+o.x,0)/visible.length;
     framing=clamp((middle-x)*.58,-2.25,2.25);
   }
   pan+=(framing-pan)*(1-Math.exp(-dt*6));
-  const desired=close?(active.targets.length>1?3.4:1.75):0;
+  const desired=close?(subjects.length>1?3.4:1.75):0;
   lift+=(desired-lift)*(1-Math.exp(-dt*5));
   const title=active.title||tasks[index].config.title;
   const info=active.message;
@@ -456,7 +457,7 @@ function view(){
 let last=performance.now(),lastDraw=0;
 function frame(now){
   if(document.hidden||stopFrame){last=now;requestAnimationFrame(frame);return;}
-  const delta=(now-last)/1000,dt=Math.min(.14,delta);
+  const delta=(now-last)/1000,dt=clamp(delta,0,.14);
   last=now;
   const next=!overlay.hidden?step:monitor.sample(delta,step);
   if(next!==step){step=next;resize();}

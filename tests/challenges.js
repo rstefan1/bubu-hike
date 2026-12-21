@@ -143,6 +143,14 @@ async ()=>{
       case 'peek':
         for(const d of [-1,1,-1,-1])side(d);
         break;
+      case 'owls':
+        go(h.active.targets[0]);
+        assert(!h.active.targets.length,'Owl demonstration did not start');
+        wait(4);
+        side(1);
+        assert(!h.active.state.step,'Wrong owl accepted');
+        for(const d of [-1,1,1,-1])side(d);
+        break;
       case 'camp':
         use();use(h.active.targets[1]);use();
         assert(h.active.targets[0].action==='Întinde sacul de dormit','Wrong final camp task');
