@@ -1,4 +1,5 @@
-import {group,ball,cylinder,light,star,batch} from '../../mountain/three/shared/art.js?v=20261219-6';
+import * as T from "../../mountain/three/vendor/three.module.min.js";
+import {mesh,group,ball,cylinder,light,star,batch} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {giftBox,ring,cream,mint} from './objects.js';
 
 import {meadowFlower,leaves} from './blossoms.js';
@@ -69,10 +70,21 @@ export function wings(f){
 }
 
 export function dandelions(f){
+  // Shared parachute of tapered hairs, open enough to see the seeds inside.
   const white=light(0xfffdf0);
+  white.side=T.DoubleSide;
+  const hairs=[];
+  for(let k=0;k<32;k++){
+    const a=k*2.4,r=.08+.065*(k%7)/6;
+    const x=Math.cos(a),z=Math.sin(a);
+    hairs.push(-z*.006,0,x*.006,z*.006,0,-x*.006,r*x,.11-r*.45,r*z);
+  }
+  const crown=new T.BufferGeometry();
+  crown.setAttribute('position',new T.Float32BufferAttribute(hairs,3));
+  const count=72;
   const plants=[-2.7,2.7,-2.7].map((d,i)=>{
     const o=f.at(93+6*i,d,'Suflă',2.24,1.65);
-    cylinder(o.model,0x589526,0,.68,0,.045,.065,1.36);
+    cylinder(o.model,0x589526,0,.68,0,.026,.046,1.36);
     const base=group(o.model);
     leaves(base,true);
     batch(base);
@@ -80,12 +92,14 @@ export function dandelions(f){
     o.puff=group(o.model,0,1.36,0);
     o.puff.visible=i>=f.state.step;
     // Spread the tufts over a sphere, each on its own slender stalk.
-    o.seeds=Array.from({length:32},(_,j)=>{
-      const a=j*2.4,y=(j+.5)/16-1;
+    o.seeds=Array.from({length:count},(_,j)=>{
+      const a=j*2.4,y=(j+.5)*2/count-1;
       const tuft=group(o.puff);
       tuft.rotation.set(0,a,Math.acos(y),'YXZ');
-      cylinder(tuft,cream,0,.23,0,.012,.014,.39,4);
-      ball(tuft,white,0,.44,0,.16,.09,.16);
+      const h=.46+.025*Math.sin(j*13);
+      cylinder(tuft,0x956331,0,.17,0,.013,.028,.105,5);
+      cylinder(tuft,cream,0,(h+.21)/2,0,.005,.008,h-.21,4);
+      mesh(tuft,white,crown,0,h,0).rotation.y=j*1.7;
       return tuft;
     });
     return o;
@@ -112,7 +126,7 @@ export function dandelions(f){
       }
       o.seeds.forEach((seed,j)=>{
         const u=Math.max(0,t-(j%5)*.045);
-        seed.rotation.z=Math.acos((j+.5)/16-1)*Math.exp(-4*u)+.22*Math.sin(4*u);
+        seed.rotation.z=Math.acos((j+.5)*2/count-1)*Math.exp(-4*u)+.22*Math.sin(4*u);
         seed.position.set(-Math.sign(o.d)*u*(.65+.55*Math.sin(j)),
           u*(.55+.12*(j%7))+.13*Math.sin(u*4),-u*(1+.7*Math.cos(j)));
         seed.scale.setScalar(Math.min(1,(2-t)*2));
