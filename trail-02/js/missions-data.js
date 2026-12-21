@@ -78,7 +78,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-izvorul',
         title: 'Izvorul',
-        text: 'Lângă potecă curge un izvor. Bubu își umple apa: ține apăsat ca să curgă apa și ia degetul când ajunge în zona verde.',
+        text: 'Așază bidonul sub țeavă, pornește apa și oprește-o când ajunge în zona verde.',
         fact: 'Pe munte bei des, câte puțin, chiar dacă nu ți-e sete: la urcuș și la soare corpul pierde repede apă.',
       },
     },

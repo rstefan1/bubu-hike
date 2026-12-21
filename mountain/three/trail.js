@@ -215,7 +215,7 @@ export function startTrail({
       ])],
       [muted?'Pornește sunetul':'Oprește sunetul',()=>{sound();menu();}],
       ...(document.fullscreenEnabled?[[document.fullscreenElement?'Ieși din ecran complet':'Ecran complet',full]]:[]),
-      ...(active?.view?[['Lasă binoclul',()=>{active.view=null;active.refresh();resize();}]]:[]),restart,preview>=0?returnToHike:home
+      ...(active?.view?[[active.view.exitLabel||'Lasă binoclul',()=>{active.view=null;active.refresh();resize();}]]:[]),restart,preview>=0?returnToHike:home
     ]);
   }
   $('#pause').onclick=menu;
@@ -336,7 +336,7 @@ export function startTrail({
     const prevS=s,prevX=x;
     const dir=new T.Vector2(pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+stick.x,
       pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown')-stick.y).clampLength(0,1);
-    if(active.view)active.view.adjust(dir.x,dt);
+    if(active.view)active.view.adjust?.(dir.x,dt);
     else if(!active.celebrating&&dir.length()>.12){
       dir.rotateAround(new T.Vector2(),yaw);
       const ds=dir.y*dt*5.7,dx=dir.x*dt*5.7;
@@ -389,14 +389,16 @@ export function startTrail({
       $('#tip').textContent=info;
       $('#track i').style.width=s/stops[stops.length-1]*100+'%';
       $('#score b').textContent=index;
-      $('#finder').hidden=!active.view;
+      $('#finder').hidden=!active.view||!!active.view.closeup;
+      pad.hidden=!!active.view?.closeup;
+      action.classList.toggle('closeup',!!active.view?.closeup);
       $('#jump').hidden=!!active.view;
     }
   }
 
   function view(){
     const y=height(s,x);
-    bubu.root.visible=shade.visible=!active?.view;
+    bubu.root.visible=shade.visible=!active?.view||!!active.view.showPlayer;
     const type=tasks[index]?.type;
     const visible=!active?.view&&type!=='peek'&&(type!=='gift'||state.step>0);
     // Stay within the portrait frame when the camera turns to the left verge.
@@ -427,7 +429,7 @@ export function startTrail({
       camera.position.set(c,h+2.7,10-stops.at(-1));
       camera.lookAt(c,h+2.75,-2-stops.at(-1));
     }
-    active?.view?.aim(camera);
+    active?.view?.aim(camera,!!context);
 
     if(dome)dome.position.copy(camera.position);
     updatePlaces(s);

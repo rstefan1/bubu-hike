@@ -1,3 +1,4 @@
+import {spring} from './spring.js';
 import {group,ball,box,cylinder,light} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {field} from '../../mountain/three/field.js';
 import {label} from '../../mountain/three/landmarks.js';
@@ -102,40 +103,6 @@ function sheepfold(f,{situations}){
     });
   });
   choices(f,rows,i=>situations[i].ask,i=>situations[i].why);
-}
-
-function spring(f){
-  const tap=f.at(305,-2.5,'Pornește apa',2.8);
-  const p=tap.model;
-  for(let i=0;i<5;i++)ball(p,0x78797e,0,.28+i*.41,-.43,.94-i*.09,.41,.42);
-  cylinder(p,0x645344,0,1.92,.17,.1,.1,.84).rotation.x=Math.PI/2;
-  const stream=cylinder(p,0x72e3ff,0,1.51,.59,.05,.05,.8);
-  const water=box(p,light(0x36bcf7),0,.1,.59,.81,1,.53);
-  for(const d of [-1,1])box(p,cream,d*.46,.64,.59,.1,1.25,.58);
-  for(const y of [.09,1.23])box(p,cream,0,y,.59,1,.1,.58);
-  for(const d of [-1,1])box(p,light(0x38bf48),d*.46,.89,.9,.18,.33,.06);
-  let fill=0,running=false;
-  f.refresh=()=>{
-    stream.visible=running;
-    tap.action=running?'Oprește apa':'Pornește apa';
-    f.set(running?'Oprește apa între 60% și 90%.':'Umple bidonul până la semnul verde.',[tap],305);
-  };
-  f.tick=(_x,_s,dt)=>{
-    if(running)fill+=dt*.32;
-    if(fill>1){
-      fill=0;running=false;f.refresh();
-      f.miss('A dat pe afară. Încearcă din nou!');
-    }
-    water.scale.y=fill;
-    water.position.y=.14+fill/2;
-    f.counter=Math.floor(fill*100)+'%';
-  };
-  f.interact=()=>{
-    if(!running){running=true;f.changed();return;}
-    if(fill>=.6&&fill<.91)return f.next(1);
-    f.miss('Mai lasă apa să curgă puțin.');
-  };
-  f.settle=()=>{stream.visible=false;water.scale.y=.8;water.position.y=.54;};
 }
 
 function lakes(f){

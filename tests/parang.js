@@ -80,8 +80,15 @@ async ()=>{
       }
     }else if(task.type==='spring'){
       use();
-      wait(2.2);
+      wait(1.2);
+      assert(h.active.view?.closeup,'No bottle close-up');
       press();
+      wait(4.4);
+      assert(h.active.counter==='0%','Overflow did not reset the bottle');
+      press();
+      wait(2.8);
+      press();
+      wait(1.5);
     }else if(task.type==='arrival-clock'||task.type==='footbridge'){
       for(let j=0;j<8;j++)use();
       if(task.type==='arrival-clock')use(h.active.targets[1]);
