@@ -81,6 +81,8 @@ export function dandelions(f){
   }
   const crown=new T.BufferGeometry();
   crown.setAttribute('position',new T.Float32BufferAttribute(hairs,3));
+  crown.computeVertexNormals();
+  crown.setAttribute('uv',new T.BufferAttribute(new Float32Array(hairs.length/3*2),2));
   const count=72;
   const plants=[-2.7,2.7,-2.7].map((d,i)=>{
     const o=f.at(93+6*i,d,'Suflă',2.24,1.65);
