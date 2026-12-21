@@ -81,13 +81,11 @@ export function field(scene, state, tone, save, complete) {
       until=0;
       f.interact(focus);
     },
-    hideBehind(s){
-      for(const o of objects)if(o.s<s-.85)o.model.visible=false;
-    },
     retire(){
-      for(const o of objects)o.arrow.visible=false;
-      f.cleanup?.();
-      f.cleanup=null;
+      for(const o of objects)o.arrow.removeFromParent();
+      pointer.dispose();
+      gold.dispose();
+      f.settle?.();
     },
     dispose(){
       root.removeFromParent();
@@ -99,7 +97,6 @@ export function field(scene, state, tone, save, complete) {
         resources.add(o.material);
       });
       for(const r of resources)r.dispose();
-      f.cleanup?.();
     }
   };
   return f;

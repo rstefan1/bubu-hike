@@ -7,6 +7,11 @@ import {meadowFlower,leaves} from './blossoms.js';
 export function gift(f){
   const box=f.at(7,-2.92,'Deschide',1.9,2);
   const lid=giftBox(box.model);
+  f.settle=()=>{
+    lid.rotation.x=-1.85;
+    lid.position.y=.93;
+    invite.model.removeFromParent();
+  };
   const invite=f.at(13,2.7,'Acceptă invitația',2.35);
   const seal=star(invite.model,light(0xffda30),0,1.45,0,.53);
   f.refresh=()=>{
@@ -50,6 +55,7 @@ export function wings(f){
     o.flap=meadowFlower(o.model,i);
     return o;
   });
+  f.animateScenery=time=>flowers.forEach(o=>o.flap(time,0));
   let rest=0;
   f.refresh=()=>{
     const n=f.state.step;
@@ -91,6 +97,7 @@ export function dandelions(f){
     leaves(base,true);
     batch(base);
     ball(o.model,0xc0ad56,0,1.36,0,.14);
+    if(f.restoring)return o;
     o.puff=group(o.model,0,1.36,0);
     o.puff.visible=i>=f.state.step;
     // Spread the tufts over a sphere, each on its own slender stalk.
@@ -106,6 +113,7 @@ export function dandelions(f){
     });
     return o;
   });
+  f.settle=()=>plants.forEach(o=>o.puff?.removeFromParent());
   f.refresh=()=>{
     const n=f.state.step;
     const side=plants[n].d<0?'stânga':'dreapta';

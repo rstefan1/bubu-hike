@@ -27,6 +27,10 @@ export function marks(f,last){
       return o;
     });
   });
+  f.settle=()=>rows.flat().forEach(o=>{
+    if(!o.correct)o.model.removeFromParent();
+    o.check.removeFromParent();
+  });
   f.refresh=()=>{
     const n=f.state.step;
     rows.forEach((row,i)=>row.forEach(o=>{
@@ -67,6 +71,8 @@ export function birds(f){
   f.tick=()=>{
     for(const {bird,animate} of flock)if(bird.visible)animate(f.time);
   };
+  f.settle=()=>flock.forEach(({bird})=>bird.visible=true);
+  f.animateScenery=time=>flock.forEach(({animate})=>animate(time));
   let offset=0;
   f.refresh=()=>{
     flock.forEach(({bird},i)=>bird.visible=!((f.state.seen||0)&(1<<i)));
@@ -139,5 +145,4 @@ export function kite(f){
       f.next(4);
     }
   };
-  f.cleanup=()=>p.visible=false;
 }

@@ -90,7 +90,7 @@ export function recycling(f){
     f.state.recycling=true;
     f.state.step=0;
   }
-  const packages=[
+  const packages=f.restoring ? [] : [
     [292,-2.65,'sticla de plastic',bottle,1],
     [295,2.65,'cutia de carton',carton,0],
     [298,-2.65,'doza de metal',can,1]
@@ -115,6 +115,12 @@ export function recycling(f){
     }else carton(icon);
     return o;
   });
+  f.settle=()=>{
+    for(const {o,item} of packages){
+      o.model.removeFromParent();
+      item.removeFromParent();
+    }
+  };
   let carried;
   f.refresh=()=>{
     const n=Math.floor(f.state.step/2),holding=f.state.step%2;

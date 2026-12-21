@@ -21,9 +21,10 @@ function peek(f){
     o.glints.visible=o.hiddenHere;
     return o;
   }));
+  f.settle=()=>rows.flat().forEach(o=>o.glints.removeFromParent());
   f.refresh=()=>{
     const n=f.state.step;
-    rows.forEach((row,i)=>row.forEach(o=>o.model.visible=i>=n));
+    rows.forEach((row,i)=>row.forEach(o=>o.glints.visible=i===n&&o.hiddenHere));
     f.set('Lică se ascunde după o ciupercă. Unde vezi scântei?',rows[n],rows[n][0].s,n+'/3');
   };
   f.tick=()=>{
@@ -39,6 +40,7 @@ function peek(f){
 }
 
 function camp(f){
+  f.root.name='glavoi-camp';
   const tent=f.at(390,-4.05,'Ridică pânza',2.92,2.14);
   const p=group(tent.model);
   p.rotation.y=Math.PI/2;
@@ -83,6 +85,10 @@ function camp(f){
 function party(f){
   const gift=f.at(458,-2.95,'Deschide cadoul',1.96,2);
   const lid=giftBox(gift.model);
+  if(f.restoring){
+    lid.rotation.x=-1.98;
+    return;
+  }
   const colors=[0xffde41,0xff5588,0x48fff1].map(light);
   const stars=tasks.map((_,i)=>star(gift.model,colors[i%3],0,0,0,.26));
   let start=0;
@@ -113,6 +119,28 @@ function party(f){
 
 const missions={gift,sparkles,wings,dandelions,blue:f=>marks(f,false),birds,kite,
   recycling,peek,camp,yellow:f=>marks(f,true),party};
+
+// Reuse the live models on completion. On reload only build permanent props.
+export function keepScenery(scene,task,live){
+  if(task.type==='sparkles'||task.type==='kite'){
+    live?.dispose();
+    return;
+  }
+  const f=live||field(scene,{step:0});
+  if(!live){
+    f.restoring=true;
+    missions[task.type](f);
+  }
+  f.retire();
+  const {root,animateScenery}=f;
+  root.name ||= 'trail-'+task.type;
+  const distances=root.children.map(model=>-model.position.z);
+  const from=Math.min(...distances)-110,to=Math.max(...distances)+110;
+  return (s,time)=>{
+    root.visible=s>=from&&s<=to;
+    if(root.visible)animateScenery?.(time);
+  };
+}
 
 export function challenge(scene,task,state,tone,save,complete){
   const f=field(scene,state,tone,save,complete);

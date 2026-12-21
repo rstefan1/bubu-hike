@@ -8,7 +8,7 @@ import {softwareRenderer} from '../../mountain/three/software.js';
 import {places,stopSigns} from './places.js';
 import {APUSENI_CHAPTERS} from './chapters-data.js';
 import {firefly} from './firefly.js';
-import {challenge} from './missions.js';
+import {challenge,keepScenery} from './missions.js';
 
 const {tasks,center,height,altitude,clamp,stops,sinks}=path;
 const $=q=>document.querySelector(q);
@@ -94,6 +94,7 @@ sun.shadow.bias=-.00022;
 const skyLight=new T.HemisphereLight(0xe4f3ff,0xffddb4,1.58);
 scene.add(skyLight,sun,sun.target);
 const updatePlaces=places(scene,economy);
+const scenery=preview<0 ? tasks.slice(0,index).map(task=>keepScenery(scene,task)).filter(Boolean) : [];
 const dome=economy?null:horizon(scene);
 const terrain=economy?simpleLandscape(scene,path):landscape(scene,path,small);
 const bubu=createBubu(scene);
@@ -105,7 +106,7 @@ const action=$('#start');
 const keys=new Set(), stick=new T.Vector2();
 let yaw=0,pitch=0,look=null,pointer=null,jump=0,vy=0,active=null,time=0;
 let moving=false,noticeUntil=0,notice='',lift=0;
-let previous=null,leaveAt=0,pan=0;
+let pan=0;
 const directions=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 function reset(){
   stick.set(0,0);
@@ -289,12 +290,8 @@ function loadMission(){
 function complete(){
   reset();
   if(active.view)resize();
-  // Keep the recently visited spot until it is behind the chase camera.
-  // Never keep more than one previous mission on low-memory devices.
-  previous?.dispose();
-  active.retire();
-  previous=active;
-  leaveAt=Math.max(s,active.limit)+12;
+  const updateScenery=keepScenery(scene,tasks[index],active);
+  if(updateScenery)scenery.push(updateScenery);
   active=null;
   notice='★ '+(tasks[index].type==='blue'?'Pe traseu urmărim și forma, și culoarea marcajului.':tasks[index].config.title);
   if(preview>=0){
@@ -353,11 +350,6 @@ function update(dt){
     }else if(onTrail(x+dx,s))x+=dx;
     const angle=Math.atan2(dir.x,-dir.y)-bubu.root.rotation.y;
     bubu.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-14*dt));
-  }
-  previous?.hideBehind(s);
-  if(previous&&s>leaveAt){
-    previous.dispose();
-    previous=null;
   }
   const moved=s!==prevS||x!==prevX;
   if(moving&&!moved)save();
@@ -439,6 +431,7 @@ function view(){
 
   if(dome)dome.position.copy(camera.position);
   updatePlaces(s);
+  for(const updateScenery of scenery)updateScenery(s,time);
   renderer.render(scene,camera);
   if(active?.title&&active.focus){
     const sign=active.focus;
