@@ -39,8 +39,13 @@ async ()=>{
   function side(d){
     use(h.active.targets.find(o=>Math.sign(o.d)===d));
   }
+  const stops=new Map([
+    ['gift','apuseni-harta'],['dandelions','apuseni-picatura'],['birds','apuseni-portal'],
+    ['recycling','apuseni-pestera'],['camp','apuseni-tulnic'],['party','apuseni-raza']
+  ]);
   for(const [i,task] of tasks.entries()){
     assert(h.index===i,'Previous mission did not finish');
+    assert(!!h.active.title===stops.has(task.type),'Unexpected or missing stop');
     if(h.active.title){
       const title=h.active.title;
       press();
@@ -59,8 +64,7 @@ async ()=>{
       const button=id=>frame.document.querySelector(id);
       await until(()=>button('#briefing')?.classList.contains('is-visible'));
       assert(!button('#hudTrack')&&button('#stopName').textContent===h.active.focus.action,'Wrong stop HUD');
-      assert(frame.stopMission.id===({0:'apuseni-harta',3:'apuseni-picatura',5:'apuseni-portal',
-        7:'apuseni-pestera',9:'apuseni-tulnic',11:'apuseni-raza'})[i],'Wrong stop');
+      assert(frame.stopMission.id===stops.get(task.type),'Wrong stop');
       button('#btnBriefingOk').click();
       frame.stopMission.complete(3,'Bravo!');
       await until(()=>button('#missionResult').classList.contains('is-visible'));

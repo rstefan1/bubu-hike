@@ -10,7 +10,8 @@ import {APUSENI_CHAPTERS} from './chapters-data.js';
 import {firefly} from './firefly.js';
 import {challenge,keepScenery} from './missions.js';
 
-const {tasks,center,height,altitude,clamp,stops,sinks}=path;
+let tasks=path.tasks;
+const {center,height,altitude,clamp,stops,sinks}=path;
 const $=q=>document.querySelector(q);
 const canvas=$('#world'), overlay=$('#overlay'), walk=$('#walk'), pad=$('#pad');
 const key='hike/trail-01/lica';
@@ -21,6 +22,9 @@ let state={step:0},index=0, s=0, x=center(0), muted=false;
 try{
   const data=JSON.parse(localStorage.getItem(key));
   if(preview<0&&data && Number.isInteger(data.index) && data.index>=0 && data.index<=tasks.length){
+    // A previous hike may have passed the site of a newly added activity.
+    // Keep its earned stars and resume the exact challenge that owns field.
+    tasks=resumeTasks(data);
     index=data.index;
     if(data.field)state=data.field;
     s=clamp(Number(data.s)||0,0,stops[stops.length-1]);
@@ -33,10 +37,19 @@ if(preview>=0){
   $('#score').hidden=true;
   $('#route small').firstChild.textContent='PROBĂ ';
 }
+function resumeTasks(data){
+  const legacy=['gift','sparkles','wings','dandelions','blue','birds','kite','recycling','peek','camp','yellow','party'];
+  const current=data.current??legacy[data.index];
+  const next=data.finished?tasks.length:tasks.findIndex(t=>t.type===current);
+  const earned=new Map(data.state?.stars);
+  const past=tasks.slice(0,next).filter(t=>earned.has(t.config.id));
+  if(next<0||past.length!==data.index)return tasks;
+  return past.concat(tasks.slice(next));
+}
 function save(){
   if(preview>=0)return;
   const stars=tasks.slice(0,index).map(m=>[m.config.id,1]);
-  try{localStorage.setItem(key,JSON.stringify({index,s,x,muted,field:state,state:{stars},finished:index===tasks.length}));}catch{}
+  try{localStorage.setItem(key,JSON.stringify({index,current:tasks[index]?.type,s,x,muted,field:state,state:{stars},finished:index===tasks.length}));}catch{}
 }
 function dialog(title,text,actions){
   reset();
@@ -193,7 +206,7 @@ const returnToHike=['Înapoi la drumeție',()=>{
 }];
 const replay=['Repetă misiunea',()=>location.reload()];
 const restart=preview>=0?replay:['De la început',()=>dialog('Reiei traseul?', 'Stelele acestei drumeții se vor reseta.',[
-  ['Înapoi',menu],['Reîncepe',()=>{index=s=0;state={step:0};x=center(0);save();location.reload();}]
+  ['Înapoi',menu],['Reîncepe',()=>{tasks=path.tasks;index=s=0;state={step:0};x=center(0);save();location.reload();}]
 ])];
 function quality(value){
   save();
