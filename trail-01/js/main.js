@@ -16,6 +16,7 @@ const canvas=$('#world'), overlay=$('#overlay'), walk=$('#walk'), pad=$('#pad');
 const key='hike/trail-01/lica';
 const params=new URLSearchParams(location.search);
 const preview=tasks.findIndex(t=>t.type===params.get('preview'));
+let stopFrame=null;
 let state={step:0},index=0, s=0, x=center(0), muted=false;
 try{
   const data=JSON.parse(localStorage.getItem(key));
@@ -116,6 +117,7 @@ function leap(){
   if(overlay.hidden&&!active?.view&&!jump){vy=5.8;tone(392,.12);}
 }
 window.addEventListener('keydown',e=>{
+  if(stopFrame)return;
   if(e.code==='Escape'&&!e.repeat && overlay.hidden)menu();
   if(!overlay.hidden)return;
   if(directions.includes(e.code)){
@@ -231,7 +233,50 @@ function journal(i){
 }
 $('#score').onclick=()=>journal(index-1);
 
+// Each stop precedes the activity at the same landmark. Keep the flag
+// inside this activity's save so that resuming never repeats a solved stop.
+const stopTasks=['gift','dandelions','birds','chimes','camp','party'];
+function stationWalk(i){
+  const station=path.stations[i],limit=stops[i];
+  return {
+    title:station.name,limit,targets:[],
+    update(x,s){
+      this.focus=s>=limit-3?{action:station.short}:null;
+      this.guide=this.focus?'':'↑ '+Math.ceil(limit-s)+' m';
+      this.message=this.focus?(small?'Atinge numele popasului.':'Apasă E pentru misiunea popasului.'):'Mergi până la popas.';
+    },
+    use(){
+      reset();
+      save();
+      stopFrame=document.createElement('iframe');
+      stopFrame.title=station.name;
+      stopFrame.src='stop.html?from='+station.id;
+      document.body.append(stopFrame);
+      stopFrame.focus();
+    }
+  };
+}
+window.addEventListener('message',event=>{
+  if(!stopFrame||event.source!==stopFrame.contentWindow||event.origin!==location.origin)return;
+  if(!['stop-done','stop-back'].includes(event.data))return;
+  stopFrame.remove();
+  stopFrame=null;
+  window.focus();
+  if(event.data==='stop-done'){
+    state.stopDone=true;
+    save();
+    loadMission();
+  }
+});
+
 function loadMission(){
+  const stop=stopTasks.indexOf(tasks[index].type);
+  if(preview<0&&stop>=0&&!state.stopDone){
+    active=stationWalk(stop);
+    if(s>active.limit){s=active.limit;x=center(s);}
+    active.update(x,s);
+    return;
+  }
   active=challenge(scene,tasks[index],state,tone,save,complete);
   if(preview>=0){
     s=Math.max(0,Math.min(...active.targets.map(o=>o.s))-4);
@@ -265,7 +310,7 @@ function complete(){
   else loadMission();
 }
 function press(){
-  if(!overlay.hidden||!active?.focus?.action)return;
+  if(stopFrame||!overlay.hidden||!active?.focus?.action)return;
   noticeUntil=0;
   enableSound();
   active.use();
@@ -335,7 +380,7 @@ function update(dt){
   pan+=(framing-pan)*(1-Math.exp(-dt*6));
   const desired=close?(active.targets.length>1?3.4:1.75):0;
   lift+=(desired-lift)*(1-Math.exp(-dt*5));
-  const title=tasks[index].config.title;
+  const title=active.title||tasks[index].config.title;
   const info=active.message;
   const heading=time<noticeUntil&&!active.focus?notice:[title,active.counter,active.guide].filter(Boolean).join(' · ');
   const hud=[heading,info,nearby,Math.round(altitude(s)),!!active.view].join('/');
@@ -394,7 +439,7 @@ function view(){
 }
 let last=performance.now(),lastDraw=0;
 function frame(now){
-  if(document.hidden){last=now;requestAnimationFrame(frame);return;}
+  if(document.hidden||stopFrame){last=now;requestAnimationFrame(frame);return;}
   const delta=(now-last)/1000,dt=Math.min(.14,delta);
   last=now;
   const next=!overlay.hidden?step:monitor.sample(delta,step);

@@ -41,6 +41,31 @@ async ()=>{
   }
   for(const [i,task] of tasks.entries()){
     assert(h.index===i,'Previous mission did not finish');
+    if(h.active.title){
+      const title=h.active.title;
+      send('keydown','KeyW');
+      for(let j=0;j<600&&!h.active.focus;j++)h.update(.04);
+      send('keyup','KeyW');
+      assert(h.active.focus,'Missing stop '+title);
+      press();
+      const until=async fn=>{
+        for(let j=0;j<150;j++){
+          if(fn())return;
+          await new Promise(resolve=>setTimeout(resolve,80));
+        }
+        throw Error('Stop timeout '+title);
+      };
+      const frame=document.querySelector('iframe').contentWindow;
+      const button=id=>frame.document.querySelector(id);
+      await until(()=>button('#briefing')?.classList.contains('is-visible'));
+      assert(frame.stopMission.id===({0:'apuseni-harta',3:'apuseni-picatura',5:'apuseni-portal',
+        7:'apuseni-pestera',9:'apuseni-tulnic',11:'apuseni-raza'})[i],'Wrong stop');
+      button('#btnBriefingOk').click();
+      frame.stopMission.complete(3,'Bravo!');
+      await until(()=>button('#missionResult').classList.contains('is-visible'));
+      button('#btnResultNext').click();
+      await until(()=>!document.querySelector('iframe'));
+    }
     const start=h.s;
     wait(.4);
     assert(h.s===start,'Bubu moved without input');

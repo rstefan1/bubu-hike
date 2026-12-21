@@ -9,7 +9,7 @@
  *   - swiping in a direction: she runs along the alley, following its turns,
  *     until the next crossing;
  *   - dragging a finger along the alleys (she follows square by square);
- *   - the arrow keys.
+ *   - WASD or the arrow keys.
  * When Bubu reaches the tree it lights up, and a real fact about the place
  * is shown.
  *
@@ -39,6 +39,13 @@ const DIRS = [
   { bit: S, dx: 0, dy: 1, back: N },
   { bit: W, dx: -1, dy: 0, back: E },
 ];
+const movementKeys = new Map([
+  ['ArrowUp', DIRS[0]], ['KeyW', DIRS[0]],
+  ['ArrowRight', DIRS[1]], ['KeyD', DIRS[1]],
+  ['ArrowDown', DIRS[2]], ['KeyS', DIRS[2]],
+  ['ArrowLeft', DIRS[3]], ['KeyA', DIRS[3]],
+]);
+
 /** Smallest size of a square, in stage units. */
 const CELL = 110;
 /** Largest number of squares in the maze. */
@@ -144,7 +151,8 @@ export class MazeMission extends SceneMission {
     this.reached = false;
     /** @type {(e: KeyboardEvent) => void} */
     this.onKey = e => {
-      const d = { ArrowUp: DIRS[0], ArrowRight: DIRS[1], ArrowDown: DIRS[2], ArrowLeft: DIRS[3] }[e.key];
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const d = movementKeys.get(e.code) ?? movementKeys.get(e.key);
       if (!d || this.reached) return;
       e.preventDefault();
       const from = this.path.length ? this.path[this.path.length - 1] : this.at;

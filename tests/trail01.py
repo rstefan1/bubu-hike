@@ -24,7 +24,7 @@ def test_hike(browser):
     page.wait_for_selector('#overlay', state='hidden')
     assert page.locator('#pad').is_visible()
     page.wait_for_timeout(300)
-    page.wait_for_function("document.querySelector('#next').textContent.includes('Cutia')")
+    page.wait_for_function("document.querySelector('#next').textContent.includes('Cabana')")
     # Use a real touch on the upper edge of the pad. Hold until the prompt appears.
     cdp = page.context.new_cdp_session(page)
     pad = page.locator('#pad').bounding_box()
@@ -36,6 +36,19 @@ def test_hike(browser):
     page.wait_for_function('key=>localStorage.getItem(key)', arg=key)
     before = progress(page)
     assert before['s'] > 3
+    page.tap('#start')
+    frame = page.frame_locator('iframe')
+    frame.locator('#btnBriefingOk').wait_for()
+    assert frame.locator('#briefingTitle').inner_text() == 'Harta'
+    frame.locator('#btnBriefingOk').click(force=True)
+    frame.locator('#btnExit').evaluate('button=>button.click()')
+    page.wait_for_selector('iframe', state='detached')
+    assert not progress(page)['field'].get('stopDone')
+    page.goto(url + "?preview=gift")
+    page.evaluate("key=>{let d=JSON.parse(localStorage[key]);d.field.stopDone=true;d.s=7;d.x=-6.8;localStorage[key]=JSON.stringify(d)}", key)
+    page.goto(url)
+    page.wait_for_selector('#start')
+    before = progress(page)
     page.tap('#start')
     for w,h in [(320,568), (568,320), (1024,768), (768,1024)]:
         page.set_viewport_size({'width': w, 'height': h})
@@ -94,6 +107,12 @@ def test_route(browser):
           };
         """)
 
+    def expose_mission(route):
+        response = route.fetch()
+        route.fulfill(response=response, body=response.text().replace(
+            'this.active.push(m);', 'this.active.push(m); window.stopMission=m;'))
+
+    page.route('**/director.js', expose_mission)
     page.route('**/main.js', expose)
     page.goto(url + '?quality=cpu')
     page.wait_for_selector('#overlay', state='hidden')

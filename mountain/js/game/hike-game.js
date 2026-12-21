@@ -56,6 +56,7 @@ const WALK_ACCELERATION = 1000;
  * @property {Readonly<Record<string, import('../../../shared/js/world/biomes/index.js').Biome>>} biomes
  * @property {import('../world/trail-view.js').Hiker} hiker   whoever carries Bubu
  * @property {string} saveKey   localStorage key, e.g. "hike/trail-01"
+ * @property {() => void} [onStationDone] Return to the host after one stop.
  * @property {number} month     0-based month of the hike (for the HUD)
  * @property {import('../world/trail-view.js').SeasonLook} [look]  the season's colours (summer by default)
  * @property {(ctx: any) => import('../missions/squirrel-friend.js').SquirrelFriend} [secondary]
@@ -128,11 +129,13 @@ export function startHike(setup) {
   input.on('move', (/** @type {import('../../../shared/js/core/input.js').PointerInfo} */ p) => director.pointerMove(p));
   input.on('up', (/** @type {import('../../../shared/js/core/input.js').PointerInfo} */ p) => director.pointerUp(p));
 
-  setupFullscreen(/** @type {HTMLButtonElement} */ (byId('btnFullscreen')));
-  setupExitButton(
-    /** @type {HTMLButtonElement} */ (byId('btnExit')), byId('exitDialog'),
-    /** @type {HTMLButtonElement} */ (byId('btnExitChapters')), /** @type {HTMLButtonElement} */ (byId('btnExitStay')), missionHud,
-  );
+  if (!setup.onStationDone) {
+    setupFullscreen(/** @type {HTMLButtonElement} */ (byId('btnFullscreen')));
+    setupExitButton(
+      /** @type {HTMLButtonElement} */ (byId('btnExit')), byId('exitDialog'),
+      /** @type {HTMLButtonElement} */ (byId('btnExitChapters')), /** @type {HTMLButtonElement} */ (byId('btnExitStay')), missionHud,
+    );
+  }
   keepScreenAwake();
   const bubuLoaded = loadBubu('../shared/assets/bubu.webp');
 
@@ -186,7 +189,11 @@ export function startHike(setup) {
   if (params.has('debug')) Object.assign(window, { hikeDebug: { stage, journey, world, state, director, audio } });
 
   loop.start();
-  if (testMode) {
+  if (setup.onStationDone) {
+    director.on('ready', setup.onStationDone);
+    director.on('complete', setup.onStationDone);
+    director.atStation(journey.station);
+  } else if (testMode) {
     director.on('complete', () => setTimeout(async () => {
       finaleSound(audio);
       await showOverlay(byId('finale'), byId('btnAgain'));
