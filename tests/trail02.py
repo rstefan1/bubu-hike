@@ -17,7 +17,8 @@ def test_route(browser):
         response = route.fetch()
         route.fulfill(response=response, body=response.text().rstrip()[:-1] + """
           window.hikeTest = {
-            update, get s(){return s}, get x(){return x}, get active(){return active},
+            update, view, get pointer(){return scene.getObjectByName('stop-pointer')},
+            get s(){return s}, get x(){return x}, get active(){return active},
             get index(){return index}
           };
         }""")

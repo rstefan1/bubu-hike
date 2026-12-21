@@ -59,6 +59,10 @@ async ()=>{
       press();
       assert(!document.querySelector('iframe'),'Opened away from sign');
       go(h.active.targets[0]);
+      h.view();
+      const sign=h.active.targets[0];
+      assert(h.pointer.visible&&h.pointer.position.x===sign.x&&h.pointer.position.y>sign.y+1.5,
+        'Missing yellow pointer above sign');
       if(!i){
         const {button}=await open(task);
         button('#pause').click();
@@ -72,6 +76,8 @@ async ()=>{
       await until(()=>button('#missionResult').classList.contains('is-visible'));
       button('#btnResultNext').click();
       await until(()=>!document.querySelector('iframe'));
+      h.view();
+      assert(!h.pointer.visible,'Pointer remained after finishing stop');
     }else if(task.type==='windy-hat'){
       for(let j=0;j<3;j++){
         go(h.active.targets[0]);

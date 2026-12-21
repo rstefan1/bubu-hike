@@ -1,6 +1,6 @@
 import {signpost} from './sign.js';
 import * as T from '../../mountain/three/vendor/three.module.min.js';
-import {group,box,cylinder,ball,line,batch,light,random} from '../../mountain/three/shared/art.js?v=20261219-6';
+import {group,mesh,box,cylinder,ball,line,batch,light,random} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {label,cabin} from '../../mountain/three/landmarks.js';
 import {center,height,stops,stations,altitude,lakes} from './path.js';
 
@@ -90,7 +90,15 @@ export function places(scene,economy){
     batch(p);
     if(!economy)p.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true;});
   }
-  return s=>{
+  const pointer=mesh(scene,light(0xffd24b),new T.ConeGeometry(.255,.39,5));
+  pointer.name='stop-pointer';
+  pointer.rotation.z=Math.PI;
+  return (s,time,sign)=>{
+    pointer.visible=!!sign&&sign.s-s<70;
+    if(pointer.visible){
+      pointer.position.set(sign.x,height(sign.s,sign.x)+3.53+.09*Math.sin(time*4),-sign.s);
+      pointer.rotation.y=time*2;
+    }
     for(const [at,p] of models)p.visible=Math.abs(at-s)<80;
     peaks.forEach((peak,i)=>peak.visible=stops[i+1]>=s-1&&stops[i+1]<s+70);
     signs.forEach((post,i)=>post.visible=stops[i]>=s-.65&&stops[i]<s+70);

@@ -236,7 +236,7 @@ export function startTrail({
   function stationWalk(i){
     const station=path.stations[i],sign=stopSigns[i];
     return {
-      title:station.name,limit:sign.s,targets:[sign],
+      sign,title:station.name,limit:sign.s,targets:[sign],
       update(x,s){
         const distance=Math.hypot(x-sign.x,s-sign.s);
         this.focus=distance<=1.05?sign:null;
@@ -434,7 +434,7 @@ export function startTrail({
     active?.view?.aim(camera,!!context);
 
     if(dome)dome.position.copy(camera.position);
-    updatePlaces(s);
+    updatePlaces(s,time,active?.sign);
     for(const updateScenery of scenery)updateScenery(s,time);
     renderer.render(scene,camera);
     if(active?.title&&active.focus){
