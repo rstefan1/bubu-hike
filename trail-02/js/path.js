@@ -15,8 +15,14 @@ export const lakes=[333,390].map(s=>({s,x:center(s)-15,y:road(s)-1.4}));
 function road(s){
   // Compress the vertical scale for the walking camera, keeping the real
   // altitude for the HUD. The bridge and its approaches have a level deck.
-  const blend=clamp((Math.abs(s-437)-4)/6,0,1);
-  return ((altitude(s)-1685)*blend+(altitude(437)-1685)*(1-blend))*.041;
+  let h=altitude(s);
+  // Stretch the approach and descent around one level work area.
+  if(s>426&&s<458){
+    const deck=altitude(426);
+    if(s>441)h=deck+(altitude(458)-deck)*(s-441)/17;
+    else h=deck;
+  }
+  return (h-1685)*.041;
 }
 export function height(s,x=center(s)){
   const d=x-center(s),edge=Math.max(0,Math.abs(d)-3);
@@ -30,6 +36,12 @@ export function height(s,x=center(s)){
     }
   }
   if(s<23&&d<-3)y+=(road(13)-.6-y)*clamp(-d-3,0,1)*clamp((23-s)/3,0,1);
+  // The lumber lies across a small level shelf on the sloping approach.
+  if(s>424&&s<434){
+    const along=clamp((5-Math.abs(s-429))/2,0,1);
+    const across=clamp((8-Math.abs(x-center(429)+2.55))/3,0,1);
+    y+=(road(429)-y)*along*across;
+  }
   if(s>460&&Math.abs(d)<12)y+=(road(458)-y)*clamp((s-460)/3,0,1);
   return y;
 }

@@ -151,6 +151,7 @@ export function landscape(scene,{center,height:road,terrainHeight:height=road,bi
     }
     for(let j=0;j<230;j++){
       const s=start+24*rnd(), d=(j%2?1:-1)*rnd()**.65*5.5,x=center(s)+d;
+      if(alpine&&Math.abs(s-429)<2.4&&Math.abs(x-center(429)+2.55)<.85)continue;
       if(!alpine&&s>150&&s<190&&Math.abs(d)>2)continue;
       const r=.025+rnd()**3*(Math.abs(d)>3.4?.62:.074);
       rocks.push([x,height(s,x),-s,r,r*.75,r*.85,rnd()*6]);
@@ -158,6 +159,7 @@ export function landscape(scene,{center,height:road,terrainHeight:height=road,bi
     for(let j=0;j<(small?490:960);j++){
       const s=start+24*rnd(), d=(j%2?1:-1)*(1.46+rnd()**1.45*9);
       const x=center(s)+d, y=height(s,x), h=(.19+rnd()*.53)*Math.min(1,Math.abs(d)-1);
+      if(alpine&&Math.abs(s-429)<2.4&&Math.abs(x-center(429)+2.55)<.85)continue;
       if(!alpine&&s>150&&s<190&&Math.abs(d)>2&&Math.abs(d)<6)continue;
       blades.push([x,y+h*.29,-s,h*1.35,h,1,rnd()*Math.PI]);
       if(j%14===0){
@@ -234,6 +236,7 @@ export function simpleLandscape(scene,{center,height:road,terrainHeight:height=r
     }
     for(let i=0;i<30;i++){
       const s=start+rnd()*12,x=center(s)+(i%2?1:-1)*(2.1+rnd()*3.2);
+      if(alpine&&Math.abs(s-429)<2.4&&Math.abs(x-center(429)+2.55)<.85)continue;
       if(!alpine&&s>150&&s<190)continue;
       const r=.08+rnd()*.29;
       const o=add(stone,i%4?0x558836:0xa59c88);

@@ -204,7 +204,8 @@ function bridge(f,{holes}){
   }
   boards.reverse();
   const pile=f.at(429,-2.55,'Ia o scândură',1.64);
-  const stacks=boards.map((_,i)=>box(pile.model,0xd59962,0,.19+i*.21,0,.67,.2,3.8));
+  for(const z of [-1.4,1.4])box(pile.model,wood,0,.065,z,1.02,.21,.25);
+  const stacks=boards.map((_,i)=>box(pile.model,i%2?0xd59962:0xb57541,0,.27+i*.2,0,.67,.2,3.8));
   const edge=f.at(433,1.55,'Pune scândura',1.24,1.45);
   const hammer=group(edge.model,0,.76,0);
   cylinder(hammer,wood,0,0,0,.074,.074,.93);
