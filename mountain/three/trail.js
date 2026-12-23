@@ -377,7 +377,7 @@ export function startTrail({
     let framing=0;
     if(camera.aspect<.82&&close){
       const visible=active.targets.filter(o=>Math.abs(o.s-s)<6);
-      const middle=visible.reduce((sum,o)=>sum+o.x,0)/visible.length;
+      const middle=visible.reduce((sum,o)=>sum+(o.lookX??o.x),0)/visible.length;
       framing=clamp((middle-x)*.58,-2.25,2.25);
     }
     pan+=(framing-pan)*(1-Math.exp(-dt*6));
@@ -398,7 +398,7 @@ export function startTrail({
       $('#tip').textContent=info;
       $('#track i').style.width=s/stops[stops.length-1]*100+'%';
       $('#score b').textContent=index;
-      $('#finder').hidden=!active.view||!!active.view.closeup;
+      $('#finder').hidden=!active.view||!!active.view.closeup||!!active.view.wide;
       pad.hidden=!!active.view?.closeup;
       action.classList.toggle('closeup',!!active.view?.closeup);
       $('#jump').hidden=!!active.view;
