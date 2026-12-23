@@ -1,12 +1,10 @@
 /**
  * @file Bubu's gear, as the player decorated it on the gear page
  * (gear/index.html): the backpack (its colour, a pattern, a charm on the
- * zipper), Bubu's hat on the Parâng hike (its kind and colour) and the
- * breed of Bujor, her dog on the Retezat hike.
+ * zipper) and Bubu's hat on the Parâng hike (its kind and colour).
  *
  * Kept in this browser (localStorage), read once when a hike starts: the
- * Bubu's backpack and hat (Parâng, Retezat)
- * and Bujor (Retezat, and every mission that draws him) look as chosen.
+ * backpack (Parâng, Retezat) and the hat look as chosen.
  * Nothing here is tied to a season.
  */
 
@@ -30,7 +28,6 @@ export const GEAR_KEY = 'hike/gear';
  * @typedef {object} Gear
  * @property {PackGear} pack
  * @property {HatGear} hat
- * @property {string} dog      a breed of mountain/js/hiker/dog-breeds.js
  */
 
 /** The colours of the backpack: the main colour and its shade. */
@@ -89,7 +86,6 @@ export const HAT_COLORS = [
 export const DEFAULT_GEAR = Object.freeze({
   pack: Object.freeze({ color: 'default', pattern: 'none', charm: 'none' }),
   hat: Object.freeze({ kind: 'felt', color: 'green' }),
-  dog: 'carpatin',
 });
 
 /** A value of a list, or the fallback when it is not one of them. */
@@ -99,7 +95,7 @@ function pick(/** @type {unknown} */ value, /** @type {Array<{id: string}>} */ l
 
 /**
  * The gear kept in this browser (the default where nothing was kept, or
- * where storage is not allowed). Breeds are checked by the caller.
+ * where storage is not allowed).
  * @returns {Gear}
  */
 export function loadGear() {
@@ -121,7 +117,6 @@ export function loadGear() {
       kind: pick(data?.hat?.kind, HAT_KINDS, d.hat.kind),
       color: pick(data?.hat?.color, HAT_COLORS, d.hat.color),
     },
-    dog: typeof data?.dog === 'string' ? data.dog : d.dog,
   };
 }
 

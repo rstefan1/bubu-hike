@@ -103,7 +103,7 @@ at every sign and simulates 2D puzzle completion to test the return trip.
 ## Retezat in 3D
 
 Open `trail-03/` with the same movement, camera and graphics controls.
-Bujor walks beside Bubu, in the breed chosen on the gear page. At each of
+Bujor, a Carpathian shepherd, walks beside Bubu. At each of
 the seven stops, walk up to the named sign and press **E** or tap the name
 to open its original 2D mission.
 

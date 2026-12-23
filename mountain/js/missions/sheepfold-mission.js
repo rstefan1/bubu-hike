@@ -70,7 +70,7 @@ export class SheepfoldMission extends TrailStopsMission {
     this.config = config;
     this.icon = '🐑';
     /** The two sheepdogs: Carpathian shepherds, drawn like Bujor. */
-    this.dogs = [new Bujor('carpatin'), new Bujor('carpatin')];
+    this.dogs = [new Bujor(), new Bujor()];
   }
 
   /** @param {import('./kit/trail-stops.js').Spot} spot */

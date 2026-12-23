@@ -109,8 +109,6 @@ body.gear {
 .tool-icon { display: block; width: 60px; height: 40px; }
 .choice-stack { display: flex; flex-direction: column; align-items: center; }
 .choice-name { font-size: 13px; font-weight: 800; line-height: 1.15; color: var(--ink); }
-.choice--dog { width: 104px; }
-.choice--dog .tool-icon { width: 90px; height: 60px; }
 /* a colour: a big round blob of paint */
 .choice.swatch-choice {
   min-width: 0;
@@ -159,8 +157,6 @@ body.gear {
   .choices { gap: 7px; }
   .choice { min-width: 66px; min-height: 54px; border-width: 3px; }
   .choice.swatch-choice { width: 44px; height: 44px; }
-  .choice--dog { width: 92px; }
-  .choice--dog .tool-icon { width: 78px; height: 52px; }
   .gear-picture { height: 190px; }
 }
 
@@ -191,8 +187,6 @@ body.gear {
   .choice { min-width: 58px; min-height: 46px; border-width: 3px; }
   .choice.swatch-choice { width: 40px; height: 40px; }
   .tool-icon { width: 48px; height: 32px; }
-  .choice--dog { width: 84px; }
-  .choice--dog .tool-icon { width: 72px; height: 48px; }
   .choice-name { font-size: 12px; }
   .workshop-saved { margin: 6px 0 4px; font-size: 12px; }
   .workshop-reset, .workshop-other { padding: 3px 14px 5px; font-size: 14px; }

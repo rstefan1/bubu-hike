@@ -1,11 +1,10 @@
 /**
- * @file Bubu's gear (instead of bubu-train's depot): three tabs, each with
+ * @file Bubu's gear (instead of bubu-train's depot): two tabs, each with
  * its picture, drawn by the same painters as the hikes, that stays in
  * sight while the child chooses:
  *
  *   - the backpack: its colour, a pattern and a charm on the zipper (Parâng and Retezat);
- *   - Bubu's hat (Parâng): its kind and its colour;
- *   - Bujor's breed (Retezat).
+ *   - Bubu's hat (Parâng): its kind and its colour.
  *
  * Every choice is kept at once (mountain/js/gear/gear.js); the hikes read
  * it when they start. The pictures are still (no animation): they are
@@ -18,9 +17,7 @@ import {
   DEFAULT_GEAR, HAT_COLORS, HAT_KINDS, PACK_CHARMS, PACK_COLORS, PACK_PATTERNS, gear, hatLook, saveGear,
 } from '../mountain/js/gear/gear.js';
 import { BubuHiker, BUBU_SIZE, drawMountainHat } from '../mountain/js/hiker/bubu-hiker.js';
-import { Bujor } from '../mountain/js/hiker/bujor.js';
 import { drawCharm } from '../mountain/js/hiker/charm.js';
-import { BREEDS } from '../mountain/js/hiker/dog-breeds.js';
 
 /** @typedef {import('../mountain/js/gear/gear.js').Gear} Gear */
 
@@ -30,7 +27,6 @@ const workshop = /** @type {HTMLElement} */ (document.getElementById('workshop')
 const TABS = [
   { id: 'pack', icon: '<rect x="9" y="9" width="22" height="26" rx="6" fill="#d7372d"/><path d="M14 9a6 6 0 0 1 12 0" fill="none" stroke="#8a2a20" stroke-width="3"/><rect x="11" y="7" width="18" height="8" rx="4" fill="#a82920"/><rect x="13" y="21" width="14" height="10" rx="3" fill="#a82920"/><rect x="17" y="23" width="6" height="2" rx="1" fill="#f2c230"/>', label: 'Rucsacul', where: 'Rucsacul lui Bubu (Parâng, Retezat)' },
   { id: 'hat', icon: '<ellipse cx="20" cy="27" rx="17" ry="5" fill="#577040"/><path d="M10 27q0-15 10-15t10 15z" fill="#6f8c50"/><path d="M17 12q3 3 6 0" fill="#577040"/><rect x="10" y="22" width="20" height="3.5" fill="#c62828"/><circle cx="26" cy="23.5" r="2.4" fill="#f6f4ec"/><circle cx="26" cy="23.5" r="1" fill="#e0b52c"/>', label: 'Pălăria', where: 'Pălăria lui Bubu, pe creasta Parângului' },
-  { id: 'dog', icon: '<g fill="#8a5a33"><ellipse cx="20" cy="27" rx="8" ry="7"/><ellipse cx="10" cy="17" rx="3.5" ry="4.5"/><ellipse cx="16.5" cy="11" rx="3.5" ry="4.5"/><ellipse cx="23.5" cy="11" rx="3.5" ry="4.5"/><ellipse cx="30" cy="17" rx="3.5" ry="4.5"/></g>', label: 'Cățelul', where: 'Bujor, cățelul lui Bubu, în Munții Retezat' },
 ];
 
 let tab = 'pack';
@@ -79,7 +75,7 @@ function drawPicture() {
       const bubu = new BubuHiker({ hat: false });
       bubu.draw(c, 150, 214);
     });
-  } else if (tab === 'hat') {
+  } else {
     fit(picture, 420, 300, c => {
       ground(c, 420, 280);
       const bubu = new BubuHiker({ hat: true });
@@ -88,16 +84,6 @@ function drawPicture() {
       c.scale(1.5, 1.5);
       bubu.draw(c, 0, 0);
       c.restore();
-    });
-  } else {
-    // Bujor and Bubu, side by side
-    fit(picture, 700, 280, c => {
-      ground(c, 700, 262);
-      const dog = new Bujor(state.dog);
-      dog.update(0.3, 200, 60);
-      dog.draw(c, 420, 262);
-      const bubu = new BubuHiker({ hat: false });
-      bubu.draw(c, 600, 262);
     });
   }
   where.textContent = `Așa vei vedea: ${TABS.find(t => t.id === tab)?.where ?? ''}`;
@@ -227,22 +213,6 @@ const PANELS = {
       onPick: () => change({ ...state, hat: { ...state.hat, color: h.id } }),
     }))),
   ],
-  dog: () => [
-    group('Rasa', BREEDS.map(b => choice({
-      label: b.name, cls: 'choice--named choice--dog', pressed: state.dog === b.id,
-      content: named(icon(c => {
-        const dog = new Bujor(b.id);
-        dog.update(0.3, 200, 60);
-        c.save();
-        c.translate(46, 38);
-        c.scale(0.15, 0.15);
-        dog.draw(c, 0, 0);
-        c.restore();
-      }), b.name),
-      onPick: () => change({ ...state, dog: b.id }),
-    }))),
-    el('p', { class: 'choice-note' }, ['Oricare ar fi rasa, cățelul tot Bujor se numește!']),
-  ],
 };
 
 /** The "none" picture: an empty circle crossed out. */
@@ -309,7 +279,7 @@ reset.addEventListener('click', () => {
   clearTimeout(armed);
   armed = 0;
   reset.textContent = '↺ Ca la început';
-  change({ pack: { ...DEFAULT_GEAR.pack }, hat: { ...DEFAULT_GEAR.hat }, dog: DEFAULT_GEAR.dog });
+  change({ pack: { ...DEFAULT_GEAR.pack }, hat: { ...DEFAULT_GEAR.hat } });
 });
 
 workshop.replaceChildren(
