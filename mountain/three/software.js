@@ -12,6 +12,16 @@ function pixels(map){
   }
   return maps.get(map);
 }
+// Colours painted on the points of a mesh, converted for the screen once.
+const paints=new WeakMap();
+function painted(attribute){
+  if(!paints.has(attribute)){
+    const c=new T.Color(),out=new Float32Array(attribute.count*3);
+    for(let i=0;i<attribute.count;i++)c.fromBufferAttribute(attribute,i).convertLinearToSRGB().toArray(out,i*3);
+    paints.set(attribute,out);
+  }
+  return paints.get(attribute);
+}
 export function softwareRenderer(canvas){
   const ctx=canvas.getContext('2d',{alpha:false});
   const mvp=new T.Matrix4(),vp=new T.Matrix4(),v=new T.Vector4();
@@ -38,6 +48,7 @@ export function softwareRenderer(canvas){
     mvp.multiplyMatrices(vp,o.matrixWorld);
     normalMatrix.getNormalMatrix(o.matrixWorld);
     const texture=pixels(mat.map);
+    const paint=mat.vertexColors&&g.attributes.color?painted(g.attributes.color):null;
     color.copy(mat.color).convertLinearToSRGB();
     if(mat.map&&!texture && !mat.isMeshPhongMaterial){
       color.setRGB(.52,.46,.39);
@@ -73,6 +84,7 @@ export function softwareRenderer(canvas){
       if(area>=-.001)continue;
       const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(w-1,Math.floor(Math.max(ax,bx,cx)));
       const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy))),y1=Math.min(h-1,Math.floor(Math.max(ay,by,cy)));
+      const ka=a/7*3,kb=b/7*3,kc=c/7*3;
       const du=(cy-ay)/area,dv=(ay-by)/area;
       for(let y=y0;y<=y1;y++){
         let u=(x0-ax)*du-(y-ay)*(cx-ax)/area;
@@ -91,6 +103,10 @@ export function softwareRenderer(canvas){
             const k=(ty*texture.width+tx)*4;
             if(texture.data[k+3]<120)continue;
             r=texture.data[k];g=texture.data[k+1];bv=texture.data[k+2];
+          }else if(paint){
+            r=255*(paint[ka]*f+paint[kb]*u+paint[kc]*t);
+            g=255*(paint[ka+1]*f+paint[kb+1]*u+paint[kc+1]*t);
+            bv=255*(paint[ka+2]*f+paint[kb+2]*u+paint[kc+2]*t);
           }
           depth[j]=z;
           const fog=hazy?Math.min(.76,Math.max(0,(z-.991)*108)):0;
