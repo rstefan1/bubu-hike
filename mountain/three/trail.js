@@ -7,12 +7,12 @@ import {softwareRenderer} from './software.js';
 
 export function startTrail({
   path,places,stopSigns,challenge,keepScenery,chapters,key,region,
-  finishTitle,invitation,stationFor,companion
+  finishTitle,invitation,stationFor,companion,follower,atmosphere
 }){
   const {tasks,center,height,altitude,clamp,stops,sinks=[]}=path;
   const $=q=>document.querySelector(q);
   const canvas=$('#world'), overlay=$('#overlay'), walk=$('#walk'), pad=$('#pad');
-  const chapterStart=stops[path.stations.findIndex(o=>o.id===chapters[1].from)];
+  const chapterStarts=chapters.map(({from})=>stops[path.stations.findIndex(o=>o.id===from)]);
   const params=new URLSearchParams(location.search);
   const preview=tasks.findIndex(t=>t.type===params.get('preview'));
   let stopFrame=null;
@@ -100,6 +100,8 @@ export function startTrail({
   bubu.root.rotation.y=Math.PI;
   bubu.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   const fly=companion?.(scene);
+  const follow=follower?.(scene);
+  const relight=atmosphere?.({scene,sun,skyLight,dome,renderer,walker:bubu.root});
   const shade=shadow(scene,0,0,0,1.95,2.4,.74);
   const action=$('#start');
   const keys=new Set(), stick=new T.Vector2();
@@ -146,7 +148,10 @@ export function startTrail({
   pad.onlostpointercapture=()=>{pointer=null;stick.set(0,0);pad.firstElementChild.style.transform='';};
   $('#jump').onpointerdown=leap;
   canvas.onpointerdown=e=>{
-    if(active?.view)return;
+    if(active?.view){
+      if(active.view.tap&&overlay.hidden)active.view.tap(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2,camera);
+      return;
+    }
     canvas.setPointerCapture(e.pointerId);
     look=[e.clientX,e.clientY,yaw,pitch];
   };
@@ -209,7 +214,7 @@ export function startTrail({
   }
   function menu(){
     if(index===tasks.length)return finish();
-    dialog(chapters[s>=chapterStart?1:0].title,'Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Apropie-te de obiectele marcate. Apasă E sau butonul auriu. Stelele deschid jurnalul.',[
+    dialog(chapters[Math.max(0,chapterStarts.filter(start=>s>=start).length-1)].title,'Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Apropie-te de obiectele marcate. Apasă E sau butonul auriu. Stelele deschid jurnalul.',[
       ['Continuă',()=>{}],
       ['Grafică',()=>dialog('Grafică',context?'Alege cât de detaliată să fie poteca. Progresul rămâne salvat.':'Bubu folosește grafica simplă pentru a rula fără WebGL 2.',[
         ['Înapoi',menu],['Automată',()=>quality(null)],['Economică',()=>quality('low')],
@@ -340,7 +345,7 @@ export function startTrail({
     const prevS=s,prevX=x;
     const dir=new T.Vector2(pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+stick.x,
       pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown')-stick.y).clampLength(0,1);
-    if(active.view)active.view.adjust?.(dir.x,dt);
+    if(active.view)active.view.adjust?.(dir.x,dt,dir.y);
     else if(!active.celebrating&&dir.length()>.12){
       dir.rotateAround(new T.Vector2(),yaw);
       const ds=dir.y*dt*5.7,dx=dir.x*dt*5.7;
@@ -363,7 +368,7 @@ export function startTrail({
     jump=Math.max(0,jump+vy*dt);
     if(!jump)vy=0;
     if(!look){yaw*=Math.exp(-dt*3);pitch*=Math.exp(-dt*3);}
-    active.update(x,s,dt,jump,moving);
+    active.update(x,s,dt,jump,moving,bubu.root.rotation.y);
     if(!active)return;
     const nearby=active.focus?.action||'';
     const close=active.targets.some(o=>Math.abs(o.s-s)<6);
@@ -410,6 +415,7 @@ export function startTrail({
     fly?.(visible,x+offset,y+2.42,-s+.28,time);
     bubu.root.position.set(x,y+jump,-s);
     bubu.animate(time,moving?1:0,jump>0);
+    follow?.({s,x,heading:bubu.root.rotation.y,moving,time,portrait:camera.aspect<.82,viewing:!!active?.view});
     shade.position.set(x,y+.062,-s);
     shade.rotation.x=-Math.PI/2+Math.atan((height(s+.4,x)-height(s-.4,x))/.8);
     terrain(s,step);
@@ -434,6 +440,7 @@ export function startTrail({
       camera.lookAt(c,h+2.75,-2-stops.at(-1));
     }
     active?.view?.aim(camera,!!context);
+    relight?.(s,time,camera);
 
     if(dome)dome.position.copy(camera.position);
     updatePlaces(s,time,active?.sign);

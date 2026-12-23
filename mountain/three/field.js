@@ -10,7 +10,7 @@ export function field({center,height}, scene, state, tone, save, complete) {
   const objects=[];
   let targets=[],message='',until=0,clock=0,focus=null;
   const f={
-    root,state,tone,limit:0,instruction:'',counter:'',tick:null,view:null,
+    root,state,tone,limit:0,instruction:'',counter:'',tick:null,view:null,ready:null,heading:Math.PI,
     get time(){return clock;},
     get focus(){return focus;},
     get targets(){return targets;},
@@ -53,7 +53,8 @@ export function field({center,height}, scene, state, tone, save, complete) {
       if(state.step===total)complete();
       else f.changed(note);
     },
-    update(x,s,dt,jump=0,moving=false){
+    update(x,s,dt,jump=0,moving=false,heading=Math.PI){
+      f.heading=heading;
       f.jump=jump;
       f.moving=moving;
       clock+=dt;
@@ -68,7 +69,7 @@ export function field({center,height}, scene, state, tone, save, complete) {
         o.arrow.position.y=o.top+.09*Math.sin(clock*4);
         o.arrow.rotation.y=clock*2;
       }
-      if(nearest&&dist<=nearest.radius)focus=nearest;
+      if(nearest&&dist<=nearest.radius&&(!f.ready||f.ready(nearest,x,s)))focus=nearest;
       for(const o of targets)o.arrow.scale.setScalar(o===focus?1.38:1);
       const direction=!nearest||focus?'':nearest.s<s-1?'↓':
         nearest.s-s<1?(nearest.x<x?'←':'→'):nearest.x<x-1?'↖':nearest.x>x+1?'↗':'↑';

@@ -17,8 +17,8 @@ export function startStop(setup){
   });
 
   const { audio, missionHud } = startHike({
-    ...setup,
     hiker: new BubuHiker({ hat: true }),
+    ...setup,
     onStationDone: () => parent.postMessage('stop-done', location.origin),
   });
 

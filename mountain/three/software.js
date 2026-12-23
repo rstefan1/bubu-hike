@@ -19,6 +19,8 @@ export function softwareRenderer(canvas){
   const normal=new T.Vector3(),normalMatrix=new T.Matrix3(),frustum=new T.Frustum();
   let w,h,ratio,depth,image,left,top,width,height;
   let cameraFog=false;
+  const world=new T.Vector3();
+  const air=[144,205,247],tint=[1,1,1];
   let points=new Float32Array(0);
   function setViewport(x,y,w0,h0){
     width=w0*ratio;
@@ -40,7 +42,9 @@ export function softwareRenderer(canvas){
     if(mat.map&&!texture && !mat.isMeshPhongMaterial){
       color.setRGB(.52,.46,.39);
     }
-    const red=color.r,green=color.g,blue=color.b;
+    const lit=!mat.isMeshBasicMaterial,hazy=cameraFog&&mat.fog!==false;
+    const red=color.r*(lit?tint[0]:1),green=color.g*(lit?tint[1]:1),blue=color.b*(lit?tint[2]:1);
+    const lamp=lit&&self.lamp;
     const p=points;
     for(let i=0,k=0;i<position.count;i++,k+=7){
       v.set(position.getX(i),position.getY(i),position.getZ(i),1).applyMatrix4(mvp);
@@ -52,7 +56,12 @@ export function softwareRenderer(canvas){
       p[k+4]=uv.getX(i);
       p[k+5]=uv.getY(i);
       normal.fromBufferAttribute(n,i).applyNormalMatrix(normalMatrix);
-      p[k+6]=mat.isMeshBasicMaterial?1:.76+.34*normal.dot(light);
+      p[k+6]=lit?.76+.34*normal.dot(light):1;
+      if(lamp){
+        world.fromBufferAttribute(position,i).applyMatrix4(o.matrixWorld).sub(lamp.position);
+        const reach=world.length()||1,aim=world.dot(lamp.direction)/reach;
+        if(aim>.8)p[k+6]+=lamp.power*Math.min(1,(aim-.8)*7)*Math.max(0,1-reach/lamp.range);
+      }
     }
     const buf=image.data;
     const count=indices?indices.length:position.count;
@@ -84,16 +93,18 @@ export function softwareRenderer(canvas){
             r=texture.data[k];g=texture.data[k+1];bv=texture.data[k+2];
           }
           depth[j]=z;
-          const fog=cameraFog?Math.min(.76,Math.max(0,(z-.991)*108)):0;
-          buf[4*j]=r*red*l*(1-fog)+144*fog;
-          buf[4*j+1]=g*green*l*(1-fog)+205*fog;
-          buf[4*j+2]=bv*blue*l*(1-fog)+247*fog;
+          const fog=hazy?Math.min(.76,Math.max(0,(z-.991)*108)):0;
+          buf[4*j]=r*red*l*(1-fog)+air[0]*fog;
+          buf[4*j+1]=g*green*l*(1-fog)+air[1]*fog;
+          buf[4*j+2]=bv*blue*l*(1-fog)+air[2]*fog;
         }
       }
     }
   }
-  return {
+  const self={
     autoClear:true,
+    // A hike may colour the air, dim the daylight and carry a lamp.
+    air,tint,lamp:null,
     setPixelRatio(value){ratio=value;},
     setSize(a,b){
       w=canvas.width=Math.floor(a*ratio);
@@ -109,7 +120,7 @@ export function softwareRenderer(canvas){
         this.clearDepth();
         const buf=image.data;
         for(let i=0;i<buf.length;i+=4){
-          buf[i]=144;buf[i+1]=205;buf[i+2]=247;buf[i+3]=255;
+          buf[i]=air[0];buf[i+1]=air[1];buf[i+2]=air[2];buf[i+3]=255;
         }
       }
       cameraFog=camera.isPerspectiveCamera;
@@ -121,4 +132,5 @@ export function softwareRenderer(canvas){
       ctx.putImageData(image,0,0);
     }
   };
+  return self;
 }
