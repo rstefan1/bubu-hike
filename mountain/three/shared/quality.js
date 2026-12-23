@@ -29,8 +29,8 @@ export class FrameMonitor {
     this.reset();
   }
 
-  reset(){
-    this.warmup=1.5;
+  reset(warmup=1.5){
+    this.warmup=warmup;
     this.seconds=this.frames=this.fast=this.slow=0;
   }
 

@@ -132,7 +132,9 @@ export function startTrail({
   });
   window.addEventListener('blur',reset);
   window.addEventListener('pagehide',save);
-  document.addEventListener('visibilitychange',()=>{reset();save();});
+  // The time away is not a slow frame, and any device is slow while the page wakes up.
+  let returned=false;
+  document.addEventListener('visibilitychange',()=>{reset();save();monitor.reset(4);returned=true;});
   function joystick(e){
     if(e.pointerId!==pointer)return;
     const {left,top,width}=pad.getBoundingClientRect(),r=width/2;
@@ -446,7 +448,7 @@ export function startTrail({
   }
   let last=performance.now(),lastDraw=0;
   function frame(now){
-    if(document.hidden||stopFrame){last=now;requestAnimationFrame(frame);return;}
+    if(document.hidden||stopFrame||returned){returned=false;last=now;requestAnimationFrame(frame);return;}
     const delta=(now-last)/1000,dt=Math.min(.14,delta);
     last=now;
     const next=!overlay.hidden?step:monitor.sample(delta,step);
