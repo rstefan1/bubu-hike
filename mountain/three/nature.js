@@ -99,7 +99,7 @@ function ground() {
   };
   return dirt;
 }
-export function landscape(scene,{center,height:road,terrainHeight:height=road,biome,stops,alpine=false},small) {
+export function landscape(scene,{center,height:road,terrainHeight:height=road,biome,stops,alpine=false,open=()=>false,swept=()=>false},small) {
   const dirt=ground(), fir=spruce(), grass=meadow(), rock=surface('rock_face_03',0xe8edfa);
   const bark=surface('bark_willow'), plane=new T.PlaneGeometry(), trunk=new T.CylinderGeometry(.026,.16,1,7);
   const stone=new T.DodecahedronGeometry(1,0);
@@ -128,7 +128,7 @@ export function landscape(scene,{center,height:road,terrainHeight:height=road,bi
       const s=start+24*rnd(), type=biome(s), side=j%2?1:-1;
       const d=side*(6.25+rnd()*22), x=center(s)+d,y=height(s,x);
       if(alpine){
-        if(type==='cirque'||s<24||s>445)continue;
+        if(type==='cirque'||open(s,x))continue;
         if(type==='ridge'){
           if(j%3===0){
             const r=.5+rnd()*2.2;
@@ -151,7 +151,7 @@ export function landscape(scene,{center,height:road,terrainHeight:height=road,bi
     }
     for(let j=0;j<230;j++){
       const s=start+24*rnd(), d=(j%2?1:-1)*rnd()**.65*5.5,x=center(s)+d;
-      if(alpine&&Math.abs(s-429)<2.4&&Math.abs(x-center(429)+2.55)<.85)continue;
+      if(swept(s,x))continue;
       if(!alpine&&s>150&&s<190&&Math.abs(d)>2)continue;
       const r=.025+rnd()**3*(Math.abs(d)>3.4?.62:.074);
       rocks.push([x,height(s,x),-s,r,r*.75,r*.85,rnd()*6]);
@@ -159,7 +159,7 @@ export function landscape(scene,{center,height:road,terrainHeight:height=road,bi
     for(let j=0;j<(small?490:960);j++){
       const s=start+24*rnd(), d=(j%2?1:-1)*(1.46+rnd()**1.45*9);
       const x=center(s)+d, y=height(s,x), h=(.19+rnd()*.53)*Math.min(1,Math.abs(d)-1);
-      if(alpine&&Math.abs(s-429)<2.4&&Math.abs(x-center(429)+2.55)<.85)continue;
+      if(swept(s,x))continue;
       if(!alpine&&s>150&&s<190&&Math.abs(d)>2&&Math.abs(d)<6)continue;
       blades.push([x,y+h*.29,-s,h*1.35,h,1,rnd()*Math.PI]);
       if(j%14===0){
@@ -205,7 +205,7 @@ export function horizon(scene) {
 }
 
 // A sparse mesh for the CPU mode. No landscape textures or instancing needed.
-export function simpleLandscape(scene,{center,height:road,terrainHeight:height=road,biome,stops,alpine=false}){
+export function simpleLandscape(scene,{center,height:road,terrainHeight:height=road,biome,stops,alpine=false,open=()=>false,swept=()=>false}){
   const chunks=[];
   const trunk=new T.CylinderGeometry(.13,.21,4,5);
   const crown=new T.ConeGeometry(1,1,7);
@@ -236,7 +236,7 @@ export function simpleLandscape(scene,{center,height:road,terrainHeight:height=r
     }
     for(let i=0;i<30;i++){
       const s=start+rnd()*12,x=center(s)+(i%2?1:-1)*(2.1+rnd()*3.2);
-      if(alpine&&Math.abs(s-429)<2.4&&Math.abs(x-center(429)+2.55)<.85)continue;
+      if(swept(s,x))continue;
       if(!alpine&&s>150&&s<190)continue;
       const r=.08+rnd()*.29;
       const o=add(stone,i%4?0x558836:0xa59c88);
@@ -251,7 +251,7 @@ export function simpleLandscape(scene,{center,height:road,terrainHeight:height=r
     for(let i=0;i<29;i++){
       const s=start+rnd()*12,x=center(s)+(i%2?1:-1)*(5+rnd()*17),y=height(s,x);
       if(alpine){
-        if(biome(s)==='cirque'||s<24||s>445)continue;
+        if(biome(s)==='cirque'||open(s,x))continue;
         if(biome(s)==='ridge'){
           const o=add(stone,0x939497);
           o.scale.set(1.6,.6+rnd()*2,1.3);

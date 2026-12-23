@@ -3,10 +3,9 @@ import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {spring} from './spring.js';
 import {group,ball,box,cylinder,light,paint,mesh} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {field} from '../../mountain/three/field.js';
-import {label} from '../../mountain/three/landmarks.js';
+import {label,marker} from '../../mountain/three/landmarks.js';
 import * as path from './path.js';
 import {flock} from './sheep.js';
-import {marker} from './places.js';
 
 const wood=0x874325,cream=0xffefbf,gold=0xffb52b,blue=0x226dcc;
 const sides=[-2.65,2.65];

@@ -1,5 +1,5 @@
-import * as T from '../../mountain/three/vendor/three.module.min.js';
-import {box,cylinder,mesh,paint} from '../../mountain/three/shared/art.js?v=20261219-6';
+import * as T from './vendor/three.module.min.js';
+import {box,cylinder,mesh,paint} from './shared/art.js?v=20261219-6';
 
 // Paint the lettering into the grain so it stays sharp even in CPU mode.
 function board(name){
@@ -47,7 +47,7 @@ function board(name){
   return new T.MeshBasicMaterial({map});
 }
 
-export function signpost(p,name,dot){
+export function signpost(p,name,dot,color=0xd22922){
   const post=0x724324,iron=0x454947;
   box(p,post,0,1.36,-.12,.235,2.96,.24,.02);
   box(p,iron,0,.22,-.12,.27,.54,.27);
@@ -61,6 +61,6 @@ export function signpost(p,name,dot){
   }
   box(p,iron,0,1.59,.05,.71,.71,.075,.035);
   box(p,0xfffcf4,0,1.59,.1,.66,.66,.04);
-  if(dot)cylinder(p,0xd22922,0,1.59,.135,.21,.21,.03,24).rotation.x=Math.PI/2;
-  else box(p,0xd22922,0,1.59,.135,.19,.63,.03);
+  if(dot)cylinder(p,color,0,1.59,.135,.21,.21,.03,24).rotation.x=Math.PI/2;
+  else box(p,color,0,1.59,.135,.19,.63,.03);
 }

@@ -9,6 +9,9 @@ export const tasks=stations.flatMap(({id},station)=>[
   ...plan.travel.filter(task=>task.segment===station)
 ]);
 export const alpine=true;
+// Keep trees off the chairlift and hut clearings, and grass off the lumber.
+export const open=s=>s<24||s>445;
+export const swept=(s,x)=>Math.abs(s-429)<2.4&&Math.abs(x-center(429)+2.55)<.85;
 export const center=s=>3.6*Math.sin(.072*s-.6)+1.55*Math.sin(.132*s);
 export const lakes=[333,390].map(s=>({s,x:center(s)-15,y:road(s)-1.4}));
 

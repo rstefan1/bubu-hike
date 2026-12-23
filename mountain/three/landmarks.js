@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {mesh,box,paint} from './shared/art.js?v=20261219-6';
+import {mesh,box,paint,cylinder,ball} from './shared/art.js?v=20261219-6';
 
 export function label(p,text,w,h,y,z){
   const map=paint(512,128,c=>{
@@ -30,4 +30,20 @@ export function cabin(p,name,stone=0xafafa9,timber=0x9d5429,logs=0x874125){
   box(p,0x512919,0,4.14,2.61,4,.84,.16);
   label(p,name,3.65,.88,4.14,2.71);
   for(let i=0;i<5;i++)box(p,timber,0,.86-i*.19,3+i*.32,2.3,.19,.55);
+}
+
+const red=0xde292c,steel=0x485665;
+export function marker(p,dot,color=red){
+  cylinder(p,steel,0,1,0,.065,.09,2.4);
+  box(p,0xfffcf4,0,1.71,.1,.76,.76,.08);
+  if(dot)cylinder(p,color,0,1.71,.15,.235,.235,.03).rotation.x=Math.PI/2;
+  else box(p,color,0,1.71,.16,.22,.71,.04);
+}
+
+export function summit(p,metres){
+  for(let i=0;i<6;i++)ball(p,i%2?0xa9a49c:0x827d77,0,.18+i*.34,0,1.35-i*.18,.36,1-i*.1);
+  cylinder(p,steel,0,3,0,.055,.07,3.8);
+  for(let j=0;j<3;j++)box(p,[0x174684,0xffce22,red][j],.34+j*.62,4.27,0,.63,1.15,.06);
+  box(p,0x663817,0,2.68,0,2.35,.72,.16);
+  label(p,metres+' m',2.24,.72,2.68,.09);
 }

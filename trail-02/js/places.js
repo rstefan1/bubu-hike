@@ -1,21 +1,14 @@
-import {signpost} from './sign.js';
+import {signpost} from '../../mountain/three/sign.js';
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,mesh,box,cylinder,ball,line,batch,light,random} from '../../mountain/three/shared/art.js?v=20261219-6';
-import {label,cabin} from '../../mountain/three/landmarks.js';
+import {label,cabin,summit} from '../../mountain/three/landmarks.js';
 import {center,height,stops,stations,altitude,lakes} from './path.js';
 
-const red=0xde292c,wood=0x663817,steel=0x485665;
+const red=0xde292c,steel=0x485665;
 export const stopSigns=stops.map((s,i)=>{
   const d=2.55,x=center(s)+d;
   return {s,d,x,y:height(s,x)+1.55,action:stations[i].short};
 });
-
-export function marker(p,dot,color=red){
-  cylinder(p,steel,0,1,0,.065,.09,2.4);
-  box(p,0xfffcf4,0,1.71,.1,.76,.76,.08);
-  if(dot)cylinder(p,color,0,1.71,.15,.235,.235,.03).rotation.x=Math.PI/2;
-  else box(p,color,0,1.71,.16,.22,.71,.04);
-}
 
 function chairlift(p){
   for(const x of [-1,1]){
@@ -37,14 +30,6 @@ function chairlift(p){
   }
 }
 
-function summit(p,s){
-  for(let i=0;i<6;i++)ball(p,i%2?0xa9a49c:0x827d77,0,.18+i*.34,0,1.35-i*.18,.36,1-i*.1);
-  cylinder(p,steel,0,3,0,.055,.07,3.8);
-  for(let j=0;j<3;j++)box(p,[0x174684,0xffce22,red][j],.34+j*.62,4.27,0,.63,1.15,.06);
-  box(p,wood,0,2.68,0,2.35,.72,.16);
-  label(p,altitude(s)+' m',2.24,.72,2.68,.09);
-}
-
 export function places(scene,economy){
   const models=[];
   function place(s,d){
@@ -62,7 +47,7 @@ export function places(scene,economy){
   chairlift(lift);
   const peaks=stops.slice(1,4).map(s=>{
     const p=place(s,-4.75);
-    summit(p,s);
+    summit(p,altitude(s));
     return p;
   });
   for(const {s,x,y} of lakes){
