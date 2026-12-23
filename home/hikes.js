@@ -106,11 +106,11 @@ export const HIKES = [
       { mark: { shape: 'band', color: 'blue' }, place: 'Lacul Bucura', altitude: 2040 },
       { mark: { shape: 'band', color: 'red' }, place: 'Vârful Peleaga', altitude: 2509 },
     ],
-    companion: 'Cu Bujor',
+    companion: 'Cu Bujor · 3D',
     month: 'Iulie',
     stops: 7,
     chapters: 3,
-    saveKey: 'hike/trail-03',
+    saveKey: 'hike/trail-03/bucura',
     picture: 'camp',
   },
   {

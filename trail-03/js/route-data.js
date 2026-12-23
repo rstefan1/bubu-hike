@@ -73,6 +73,7 @@ export const RETEZAT_TRAIL = {
   ],
   profile: {
     altitudes: [1630, 1910, 2040, 1990, 2040, 2206, 2509],
+    points: [[[0.5, 1790]], [[0.45, 1985]], [], [], [[0.35, 2070]], []],
     after: 'mirror',
   },
 };
