@@ -7,7 +7,7 @@ trail, stops, landscapes, missions and curiosities.
 
 The game runs entirely in the browser (laptop, tablet and phone, held
 upright or sideways) and is published with GitHub Pages. It uses plain
-HTML, CSS and JavaScript modules with no build step. Trails 01 and 02 use a local copy of Three.js. It
+HTML, CSS and JavaScript modules with no build step. Trails 01, 02 and 03 use a local copy of Three.js. It
 is a sibling of [bubu-train](../bubu-train) ("Bubu în tren") and reuses its
 engine.
 
@@ -40,7 +40,7 @@ can be played: until then its sign shows "În curând"). The hikes:
 |------|-----------|-------|--------------|
 | 1 | Apuseni | Cabana Padiș → Cetățile Ponorului → Ghețarul Focul Viu | on her own, controlled by the player in 3D |
 | 2 | Parâng | Telescaunul Parâng → Vârful Parângu Mare → Lacul Mândra → Cabana Groapa Seacă | on her own, controlled by the player in 3D |
-| 3 | Retezat | Poiana Pelegii → Lacul Bucura (a night at the tent) → Vârful Peleaga | with Bujor, a Carpathian sheepdog |
+| 3 | Retezat | Poiana Pelegii → Lacul Bucura (a night at the tent) → Vârful Peleaga | with Bujor, a Carpathian sheepdog, controlled by the player in 3D |
 | 4 | Cheile Nerei (autumn) | Sasca Montană → La Tunele → Valea Beiului → Cascada Beușnița | alone, with Tomiță the squirrel in the treetops |
 | 5 | Bucegi (winter) | Bușteni (cable car) → Babele → Sfinxul → Platoul Bucegilor → Cabana Piatra Arsă | alone, in a winter hat, gathering a snowman on the way |
 | 6 | Ceahlău (spring) | Durău → Cascada Duruitoarea → Cabana Dochia (a night at the hut) → Stânca Panaghia → Vârful Toaca | alone, with a hat, noting the signs of spring on the way |
@@ -99,6 +99,26 @@ The 3D hike saves under `hike/trail-02/creasta`, leaving earlier 2D saves
 untouched. Run `python3 tests/trail02.py` with the same setup as the
 Apuseni test. It plays all eight field activities, checks the mission
 at every sign and simulates 2D puzzle completion to test the return trip.
+
+## Retezat in 3D
+
+Open `trail-03/` with the same movement, camera and graphics controls.
+Bujor walks beside Bubu, in the breed chosen on the gear page. At each of
+the seven stops, walk up to the named sign and press **E** or tap the name
+to open its original 2D mission.
+
+Six activities take place on the path. Pick the plant of each vegetation
+belt, send Bujor to follow a scent, find the edelweiss with a magnifying
+glass, join the stars of three constellations, turn the headlamp towards
+eyes in the dark and test the stones of the scree. Try them one by one with
+`?preview=vegetation`, `?preview=search`, `?preview=edelweiss`,
+`?preview=stars`, `?preview=night-eyes` or `?preview=scree`.
+
+The light follows the trail, from the afternoon at Poiana Pelegii through
+the night at Lacul Bucura to the sunrise on Peleaga (`trail-03/js/sky.js`).
+The 3D hike saves under `hike/trail-03/bucura`, leaving earlier 2D saves
+untouched. Run `python3 tests/trail03.py` with the same setup as the
+Apuseni test.
 
 ## Code shared with bubu-train
 
