@@ -10,11 +10,11 @@
 export const NERA_MISSIONS = {
   travel: [
     {
-      segment: 0, from: 0.05, to: 0.99, type: 'leaf-key',
+      segment: 0, from: 0.05, to: 0.99, type: 'leaf-rain',
       config: {
         id: 'nera-frunzele',
-        title: 'Cheia frunzelor',
-        text: 'Pe potecă au căzut frunze din copaci diferiți. Ca să afli din ce copac e fiecare, răspunde la întrebări despre frunză: Da sau Nu. Așa lucrează și cei care studiază plantele, cu o „cheie de determinare”.',
+        title: 'Ploaia de frunze',
+        text: 'Vântul scutură copacii și plouă cu frunze! Aleargă sub frunza cerută și prinde-o pentru ierbar.',
         fact: 'Toamna, frunzele își pierd culoarea verde și se văd culorile galbene și roșii care stăteau ascunse în ele. Apoi copacul le lasă să cadă, ca să treacă iarna fără ele.',
       },
     },

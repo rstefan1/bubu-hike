@@ -67,7 +67,10 @@ export function driver({center,reach,sinks=[]}){
     walk(target,()=>h.index!==before||h.active.focus===target);
     press();
   }
-  const step=()=>h.active?.state.step;
+  const step=()=>h.active?.state?.step,over=()=>!document.querySelector('#overlay').hidden;
+  // Whether the mission being solved still goes on.
+  let begun=0;
+  const busy=()=>!!h.active&&h.index===begun&&!over();
   const named=text=>h.active.targets.find(o=>o.action.includes(text));
   async function until(fn){
     for(let i=0;i<400;i++){
@@ -97,15 +100,17 @@ export function driver({center,reach,sinks=[]}){
   // hike there, to be resumed. With only, it plays the one practice mission.
   async function play(tasks,solve,{gather=()=>{},only=false}={}){
     if(only){
-      const {type}=tasks[h.index],done=()=>!document.querySelector('#overlay').hidden;
+      const {type}=tasks[h.index];
       h.resumed=true;
+      begun=h.index;
       solve[type]();
       keys();
-      assert(done(),'Did not finish '+type);
+      assert(over(),'Did not finish '+type);
       return h.index;
     }
     for(const [i,task] of tasks.entries()){
       if(i<h.index)continue;
+      begun=i;
       assert(i===h.index,'Previous mission did not finish');
       if(task.type==='station'){
         press();
@@ -119,5 +124,5 @@ export function driver({center,reach,sinks=[]}){
     }
     return h.index;
   }
-  return {h,assert,send,keys,tick,hold,tap,press,jump,wait,toward,walk,use,step,named,until,stop,play,center,reach};
+  return {h,assert,send,keys,tick,hold,tap,press,jump,wait,toward,walk,use,step,busy,named,until,stop,play,center,reach};
 }

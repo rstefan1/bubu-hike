@@ -4,24 +4,22 @@ import {spots,album} from '../trail-04/js/tomita.js';
 import {driver} from './drive.js';
 
 export default async function(only){
-  const {h,assert,hold,press,walk,use,step,play}=driver({center,reach});
+  const {h,assert,hold,press,walk,use,step,play,keys,tick,toward,busy}=driver({center,reach});
   const solve={
-    'leaf-key'(){
-      // [has lobes, second answer] for beech, maple, hornbeam and oak.
-      const keys=[[false,false],[true,false],[false,true],[true,true]];
-      for(let i=Math.floor(step()/3);i<4;i++){
-        if(step()%3===0){
-          use();
-          assert(h.active.view&&step()===3*i,'The leaf is not shown up close');
-          press();
-          if(!i&&!h.resumed)return true;
+    'leaf-rain'(){
+      let missed=step()>0;
+      while(busy()){
+        const n=step(),kind=h.active.wanted,at=h.active.targets[0];
+        if(h.s<at.s-4)walk({s:at.s-3,x:center(at.s-3)});
+        const flying=h.active.leaves.filter(o=>o.model.visible&&o.up>.4&&(o.kind===kind)===missed);
+        const leaf=flying.sort((a,b)=>a.up-b.up)[0];
+        keys(...(leaf?toward(leaf.s,leaf.x,.2):[]));
+        tick();
+        if(!missed&&h.active.message.startsWith('Asta e')){
+          assert(step()===n,'Caught the leaf of another tree');
+          missed=true;
         }
-        for(const answer of keys[i]){
-          const n=step(),doors=h.active.targets;
-          use(doors.find(o=>o.yes!==answer));
-          assert(step()===n,'Accepted a wrong answer for leaf '+i);
-          use(doors.find(o=>o.yes===answer));
-        }
+        if(step()===1&&!h.resumed)return true;
       }
     },
     tortoise(){
