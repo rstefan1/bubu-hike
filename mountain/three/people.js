@@ -1,23 +1,25 @@
-import * as T from '../../mountain/three/vendor/three.module.min.js';
-import {sculpt} from '../../mountain/three/fur.js';
-import {group,ball,line,mesh,mat,cloth,batch,detail} from '../../mountain/three/shared/art.js?v=20261219-6';
+import * as T from './vendor/three.module.min.js';
+import {sculpt} from './fur.js';
+import {group,ball,line,mesh,mat,cloth,batch,detail} from './shared/art.js?v=20261219-6';
 
 // Hikers in winter clothes. Body, head, arms and legs are each one smooth
 // skin, painted by the nearest garment. A figure stands on y=0, faces +z and
 // is 1.7 tall before scaling.
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-const blob=(color,[x,y,z],[w,h,l],k=.05)=>({color,k,d(px,py,pz){
+export const blob=(color,[x,y,z],[w,h,l],k=.05)=>({color,k,d(px,py,pz){
   const u=(px-x)/w,v=(py-y)/h,t=(pz-z)/l,r=Math.hypot(u,v,t),g=Math.hypot(u/w,v/h,t/l);
   return g>1e-6?r*(r-1)/g:-Math.min(w,h,l);
 }});
-const limb=(color,a,b,r1,r2,k=.04)=>{
+export const limb=(color,a,b,r1,r2,k=.04)=>{
   const d=b.map((v,i)=>v-a[i]),l2=d[0]**2+d[1]**2+d[2]**2;
   return {color,k,d(x,y,z){
     const u=x-a[0],v=y-a[1],w=z-a[2],t=clamp((u*d[0]+v*d[1]+w*d[2])/l2,0,1);
     return Math.hypot(u-t*d[0],v-t*d[1],w-t*d[2])-(r1+(r2-r1)*t);
   }};
 };
-function skin(parent,volumes,lo,size,fine=1){
+// The volumes in a box from lo, as one mesh. Paint may colour it further:
+// paint(x,y,z,normal,color).
+export function skin(parent,volumes,lo,size,fine=1,paint=null){
   const cell=(detail?.021:.034)*fine;
   const field=(x,y,z,near=volumes)=>{
     let d=9;
@@ -44,6 +46,7 @@ function skin(parent,volumes,lo,size,fine=1){
       tint.r+=other.r*w;tint.g+=other.g*w;tint.b+=other.b*w;
     }
     tint.multiplyScalar(1/sum);
+    paint?.(x,y,z,n,tint);
     colors.push(tint.r,tint.g,tint.b);
   }
   const geo=new T.BufferGeometry(),set=(name,data,width)=>geo.setAttribute(name,new T.Float32BufferAttribute(data,width));
@@ -52,6 +55,7 @@ function skin(parent,volumes,lo,size,fine=1){
   const o=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true}));
   o.castShadow=o.receiveShadow=true;
   parent.add(o);
+  return o;
 }
 
 export function person(parent,{size=1,jacket,trim,trousers=0x2f3b52,boots=0x5a3a26,hat,skin:tone=0xf2c6a2,hair=0x6b4226,braids=false,mitts=0xf4f1ea,beard=false}){

@@ -3,6 +3,7 @@ import {signpost} from '../../mountain/three/sign.js';
 import {group,mesh,box,cylinder,ball,line,batch,light,random,paint} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {marker,cabin,lake} from '../../mountain/three/landmarks.js';
 import {surface} from '../../mountain/three/nature.js';
+import {ripples,river,streaks,strip} from '../../mountain/three/water.js';
 import {center,height,terrainHeight,road,stops,stations,lakes,nera,beu,hanging,stone,tunnels,vault,ease} from './path.js';
 
 const blue=0x1f63bf,red=0xd22922,wood=0x7a4a2a,plank=0xb07a48,steel=0x59646b,cream=0xfff4d6;
@@ -10,51 +11,6 @@ export const stopSigns=stops.map((s,i)=>{
   const d=2.55,x=center(s)+d;
   return {s,d,x,y:height(s,x)+1.55,action:stations[i].short};
 });
-
-/* ---------------------------------------------------------------- water */
-
-function ripples(){
-  const map=paint(256,512,c=>{
-    c.fillStyle='#fff';
-    c.fillRect(0,0,256,512);
-    for(let i=0;i<150;i++){
-      const x=random()*256,y=random()*512,l=12+random()*46;
-      c.strokeStyle=i%3?'#8fc6c266':'#ffffffee';
-      c.lineWidth=1+random()*3;
-      for(const v of [y,y-512,y+512]){
-        c.beginPath();
-        c.moveTo(x-l/3,v);
-        c.quadraticCurveTo(x+l/4,v+l/2,x-l/5,v+l);
-        c.stroke();
-      }
-    }
-  });
-  map.wrapS=map.wrapT=T.RepeatWrapping;
-  return map;
-}
-// A strip of water that follows a river, cut in pieces that can be hidden.
-function river({from,to,off,y,half},material,list,scene){
-  const wide=half*1.9;
-  for(let start=from;start<to;start+=24){
-    const points=[],uv=[],faces=[],n=Math.ceil((Math.min(to,start+24)-start)/1.5);
-    for(let i=0;i<=n;i++){
-      const s=Math.min(to,start+i*1.5),bend=(off(s+1)-off(s-1))/2+(center(s+1)-center(s-1))/2,l=Math.hypot(1,bend);
-      for(const side of [-1,1]){
-        points.push(center(s)+off(s)+side*wide/l,y(s),-(s-side*wide*bend/l));
-        uv.push(side*wide*.12+.5,s*.09);
-      }
-      if(i)faces.push(2*i-2,2*i-1,2*i+1,2*i-2,2*i+1,2*i);
-    }
-    const geo=new T.BufferGeometry();
-    geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
-    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-    geo.setIndex(faces);
-    geo.computeVertexNormals();
-    const water=mesh(scene,material,geo);
-    water.receiveShadow=true;
-    list.push([start+12,water]);
-  }
-}
 
 /* -------------------------------------------------------------- bridges */
 
@@ -180,25 +136,6 @@ function tunnel(p,from,to,rock,dark,fine){
 /* ------------------------------------------------------------ waterfall */
 
 // Travertine steps under moss. Water spreads over every lip in thin veils.
-function streaks(){
-  const map=paint(256,256,c=>{
-    c.fillStyle='#b9dfe0';
-    c.fillRect(0,0,256,256);
-    for(let i=0;i<210;i++){
-      const x=random()*256,y=random()*256,l=60+random()*150;
-      c.strokeStyle=['#ffffffd9','#e9fbfbb0','#86c3c4a0','#5fa3a24d'][i%4];
-      c.lineWidth=1+random()*5;
-      for(const v of [y,y-256]){
-        c.beginPath();
-        c.moveTo(x,v);
-        c.quadraticCurveTo(x+4*Math.sin(i),v+l/2,x+3*Math.cos(i),v+l);
-        c.stroke();
-      }
-    }
-  });
-  map.wrapS=map.wrapT=T.RepeatWrapping;
-  return map;
-}
 // The fall is one uneven surface: u runs across it, v from the pool to the top.
 const terraces=5,tall=10.4;
 function tufa(u,v){
@@ -210,25 +147,6 @@ function tufa(u,v){
     -4.6-(n+shelf)/terraces*8.6-3.2*u*u-1.6*u**6+.42*Math.sin(Math.min(1,f/.74)*Math.PI)+.17*lump,
     f<.74?f/.74:1
   ];
-}
-function strip(p,material,nu,nv,at,paintAt){
-  const points=[],uv=[],colors=[],faces=[],tint=new T.Color();
-  for(let i=0;i<=nv;i++)for(let j=0;j<=nu;j++){
-    const {xyz,st,color}=at(j/nu,i/nv);
-    points.push(...xyz);
-    uv.push(...st);
-    if(paintAt)tint.copy(color).toArray(colors,colors.length);
-    if(!i||!j)continue;
-    const b=i*(nu+1)+j,a=b-1,d=b-nu-1,c=d-1;
-    faces.push(c,d,b,c,b,a);
-  }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
-  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  if(paintAt)geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  geo.setIndex(faces);
-  geo.computeVertexNormals();
-  return mesh(p,material,geo);
 }
 function falls(p,rock,map){
   const fine=!!map,white=light(0xf4ffff);
@@ -329,8 +247,8 @@ export function places(scene,economy){
   /* The turquoise Nera, the Beu and the lake that never freezes. */
   const flow=economy?null:ripples();
   const water=color=>economy?new T.MeshLambertMaterial({color}):new T.MeshPhongMaterial({color,map:flow,shininess:70,specular:0x4c5f60});
-  river(nera,water(0x2f9c9a),models,scene);
-  river(beu,water(0x45aaa8),models,scene);
+  river(nera,water(0x2f9c9a),models,scene,center);
+  river(beu,water(0x45aaa8),models,scene,center);
   for(const {s,x,y,w,l} of lakes){
     const p=place(s,x-center(s),104);
     p.position.y=y;

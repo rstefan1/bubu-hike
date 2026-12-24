@@ -2,7 +2,7 @@ import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,ball,box,line,mesh,mat,cloth,batch} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {board} from '../../mountain/three/choose.js';
 import {lump} from '../../mountain/three/winter.js';
-import {person} from './people.js';
+import {person} from '../../mountain/three/people.js';
 import {center,height,clamp,stops} from './path.js';
 
 // A girl has a white patch on her cheek, the first sign of frostbite. Bubu
