@@ -137,7 +137,29 @@ export default async function(only){
       }
       keys();
     },
-    footbridge(){for(let j=0;j<8;j++)use();}
+    footbridge(){
+      const {bridge}=h.active;
+      const lay=b=>{
+        use(b.spot);
+        assert(bridge.held===b,'The board stays on the grass');
+        const edge=h.active.targets[0];
+        walk(edge,()=>h.active.focus===edge&&Math.abs(h.x-edge.x)<.5);
+        press();
+      };
+      if(!step())for(const b of [bridge.boards[1],bridge.boards[2]]){
+        // Too narrow, then too wide.
+        lay(b);
+        assert(step()===0&&bridge.falling,'A wrong board is accepted');
+        wait(()=>!bridge.falling,60,'The board does not come back');
+      }
+      while(busy()){
+        const n=step();
+        if(n%2===0)lay(bridge.fits[n/2]);
+        assert(h.active.view,'No hammer');
+        for(let i=0;i<900&&busy()&&step()===n+1-n%2;i++){if(bridge.mark<.15)press();tick();}
+        assert(!busy()||step()===n+2-n%2,'The nails are not driven in');
+      }
+    }
   };
   // Leaves the hike once, in the middle, to resume it from the save.
   const leave=solve.spring;

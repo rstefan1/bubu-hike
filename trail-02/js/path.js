@@ -16,7 +16,10 @@ export const dial={s:414.6,r:4.35};
 export const open=(s,x)=>s<24||s>445||s>216&&s<276&&Math.abs(x-center(s))<13||Math.hypot(s-dial.s,x-center(dial.s))<11;
 // Three clumps of flowers for each picture that Bubu takes.
 export const flowerbeds=[[93,2.3],[97.5,-2.4],[102,2.5],[108,-2.4],[112.5,2.3],[117,-2.3],[122.5,2.4],[127,-2.3],[131.5,2.4],[137.5,-2.4],[142,2.4],[146.5,-2.3]].map(([s,d])=>({s,d}));
-export const swept=(s,x)=>Math.abs(s-429)<2.4&&Math.abs(x-center(429)+2.55)<.85||Math.hypot(s-dial.s,x-center(dial.s))<dial.r+.4||flowerbeds.some(o=>Math.hypot(s-o.s,x-center(o.s)-o.d)<.95);
+// Railings keep her on the narrow footbridge.
+export const bridge={s:437};
+export const reach=s=>3.12-1.82*clamp((4.9-Math.abs(s-bridge.s))/.9,0,1);
+export const swept=(s,x)=>Math.abs(s-428.8)<4&&Math.abs(x-center(s)+2.75)<2||Math.hypot(s-dial.s,x-center(dial.s))<dial.r+.4||flowerbeds.some(o=>Math.hypot(s-o.s,x-center(o.s)-o.d)<.95);
 export const center=s=>3.6*Math.sin(.072*s-.6)+1.55*Math.sin(.132*s);
 export const lakes=[333,390].map(s=>({s,x:center(s)-15,y:road(s)-1.4}));
 

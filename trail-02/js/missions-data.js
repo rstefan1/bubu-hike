@@ -80,9 +80,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-podetul',
         title: 'Podețul',
-        text: 'Poteca trece peste un pârâu pe un podeț, un pod mic de lemn. Apele de primăvară i-au luat câteva scânduri: pune scânduri noi și bate cuiele.',
-        holes: 4,
-        notBefore: 0.5,
+        text: 'Poteca trece peste un pârâu pe un podeț, un pod mic de lemn. Apele de primăvară i-au luat câteva scânduri. Alege scânduri la fel de late ca golurile și bate-le în cuie.',
         fact: 'Podețele de pe potecile de munte sunt reparate de salvamontiști și de voluntari. Dacă vezi o scândură ruptă sau un marcaj șters, poți să-i anunți la cabană.',
       },
     },
