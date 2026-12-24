@@ -121,6 +121,8 @@ export function tortoisePath(f){
   const shell={x:stop.x,s:stop.s,r:.5};
   f.solid=[shell];
   let at=stop.s,charge=.7,walk=0,out=.7,shy=0,told=0;
+  // A practice run comes up from afar too, so the tortoise is not startled.
+  f.begin=111;
   f.boughs=boughs;f.pet=stop;
   const place=()=>{
     stop.s=shell.s=at;stop.x=shell.x=center(at);
