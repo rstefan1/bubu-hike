@@ -378,7 +378,9 @@ export function startTrail({
   // A mission may open more ground, put things in the way or raise the floor.
   const floorAt=(x,s)=>active?.floor?.(x,s)??0;
   function onTrail(nx,ns){
-    if(Math.abs(nx-center(ns))>=(active?.reach?.(ns)??reach(ns)))return false;
+    // When the open ground closes after a mission, she may still walk back in.
+    const off=Math.abs(nx-center(ns));
+    if(off>=(active?.reach?.(ns)??reach(ns))&&off>=Math.abs(x-center(s)))return false;
     if(floorAt(nx,ns)-raised>jump+.3)return false;
     // Something that moved onto her lets her step away.
     return [...sinks,...(active?.solid??[])].every(o=>{
