@@ -1,7 +1,8 @@
 import {group,ball,box,cylinder,light,star,line} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {field} from '../../mountain/three/field.js';
 import * as path from './path.js';
-import {gift,sparkles,wings,dandelions} from './meadows.js';
+import {gift,sparkles,dandelions} from './meadows.js';
+import {beeDance} from './bee-dance.js';
 import {birds,kite,marks} from './karst.js';
 import {cream,gold,wood,pink,giftBox} from './objects.js';
 import {recycling} from './recycling.js';
@@ -118,7 +119,7 @@ function party(f){
   };
 }
 
-const missions={gift,sparkles,wings,dandelions,blue:f=>marks(f,false),birds,kite,
+const missions={gift,sparkles,'bee-dance':beeDance,dandelions,blue:f=>marks(f,false),birds,kite,
   recycling,peek,camp,yellow:f=>marks(f,true),party};
 
 // Reuse the live models on completion. On reload only build permanent props.

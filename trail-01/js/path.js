@@ -22,6 +22,8 @@ export function height(s,x=center(s)) {
   }
   return y;
 }
+// Room for the wide missions, where no tree may stand.
+export const open=(s,x)=>s>49&&s<78&&Math.abs(x-center(s))<16;
 function ground(s,x,d) {
   const side=Math.max(0,Math.abs(d)-2);
   // A level timber deck crosses the stream at 84 m.

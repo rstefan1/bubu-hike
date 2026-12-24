@@ -15,7 +15,29 @@ export default async function(only){
       use();use();
     },
     sparkles(){for(let i=0;i<4;i++){go(h.active.targets[0]);jump();if(busy())tick(25);}},
-    wings(){for(let i=0;i<3;i++){go(h.active.targets[0]);keys();for(let k=0;k<55&&busy();k++)tick();}},
+    'bee-dance'(){
+      const {bees}=h.active;
+      for(let n=0;n<3;n++){
+        use(bees.hive);
+        press();
+        assert(h.active.view,'The dance is not watched to its end');
+        tick(65);press();
+        assert(step()===2*n+1,'The dance is not understood');
+        const right=bees.goal(),wrong=bees.patches.find(o=>o.way===right.way&&o!==right),hive=h.active.solid[0];
+        const run=o=>{
+          // Round the hive first, then straight over the meadow.
+          for(let i=0;i<400&&busy()&&step()===2*n+1&&Math.hypot(o.s-h.s,o.x-h.x)>1.3;i++){
+            const close=h.s<hive.s+1.2,s=close?hive.s+(Math.abs(h.x-hive.x)>1.4?2:-1.6):o.s,x=close?hive.x+1.9:o.x;
+            keys(...(s-h.s>.1?['KeyW']:h.s-s>.1?['KeyS']:[]),...(x-h.x>.2?['KeyD']:h.x-x>.2?['KeyA']:[]));
+            tick();
+          }
+          keys();
+        };
+        if(!n&&right.long){run(wrong);assert(step()===1,'Any flower is accepted');}
+        run(right);
+        assert(!busy()||step()===2*n+2,'The flower is not found');
+      }
+    },
     dandelions(){for(let i=0;i<3;i++){use();for(let k=0;k<55&&busy();k++)tick();}},
     blue(){for(const d of [-1,1,1,-1])side(d);},
     birds(){use();press();for(const code of ['KeyA','KeyD']){keys(code);tick(60);keys();press();}},

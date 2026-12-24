@@ -2,7 +2,7 @@ import * as T from "../../mountain/three/vendor/three.module.min.js";
 import {mesh,group,ball,cylinder,light,star,batch} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {giftBox,ring,cream,mint} from './objects.js';
 
-import {meadowFlower,leaves} from './blossoms.js';
+import {leaves} from './blossoms.js';
 
 export function gift(f){
   const box=f.at(7,-2.92,'Deschide',1.9,2);
@@ -45,32 +45,6 @@ export function sparkles(f){
     if(f.focus&&f.jump>.35){
       f.focus.model.visible=false;
       f.next(4);
-    }
-  };
-}
-
-export function wings(f){
-  const flowers=[2.65,-2.65,2.65].map((d,i)=>{
-    const o=f.at(53+i*11,d,'',2.55,1.82);
-    o.flap=meadowFlower(o.model,i);
-    return o;
-  });
-  f.animateScenery=time=>flowers.forEach(o=>o.flap(time,0));
-  let rest=0;
-  f.refresh=()=>{
-    const n=f.state.step;
-    f.set('Oprește-te lângă floare. Lasă fluturele să se așeze.',[flowers[n]],flowers[n].s,n+'/3');
-  };
-  f.tick=(x,s,dt)=>{
-    if(f.focus&&!f.moving&&!f.jump)rest+=dt;
-    else rest=0;
-    flowers.forEach((o,i)=>{
-      const left=i<f.state.step?0:i===f.state.step?Math.max(0,1-rest/1.6):1;
-      o.flap(f.time,left*left*(3-2*left));
-    });
-    if(rest>1.95){
-      rest=0;
-      f.next(3);
     }
   };
 }

@@ -137,6 +137,7 @@ export function landscape(scene,{center,height:road,terrainHeight:height=road,bi
           continue;
         }
       }else{
+        if(open(s,x))continue;
         if((s>375&&s<399&&Math.abs(d)<12)||(s>142&&s<192&&Math.abs(d)<9))continue;
         if((s>283&&s<311&&d<0)||(s<32&&Math.abs(d)<12)||(s<15 && d<0) || (s>198&&s<216&&d>0) || (s>450&&Math.abs(d)<9))continue;
       }
@@ -265,6 +266,7 @@ export function simpleLandscape(scene,{center,height:road,terrainHeight:height=r
           continue;
         }
       }else{
+        if(open(s,x))continue;
         if((s>375&&s<399&&Math.abs(x-center(s))<12)||(s>142&&s<192&&Math.abs(x-center(s))<9))continue;
         if((s>283&&s<311&&x<center(s))||(s<24&&s>0&&Math.abs(x-center(s))<12)||(s>450&&Math.abs(x-center(s))<10))continue;
       }
