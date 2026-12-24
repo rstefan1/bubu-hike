@@ -4,6 +4,7 @@ import {createBubu} from './shared/bubu.js';
 import {FrameMonitor,steps,weak,range,pixelRatio} from './shared/quality.js';
 import {horizon,landscape,simpleLandscape} from './nature.js';
 import {softwareRenderer} from './software.js';
+import {arm} from './field.js';
 
 export function startTrail({
   path,places,stopSigns,challenge,keepScenery,chapters,key,region,
@@ -266,7 +267,7 @@ export function startTrail({
       sign,title:station.name,limit:sign.s,targets:[sign],
       update(x,s){
         const distance=Math.hypot(x-sign.x,s-sign.s);
-        this.focus=distance<=1.05?sign:null;
+        this.focus=distance<=1.05+arm?sign:null;
         this.guide=this.focus?'':(sign.s-s<1?'→ ':'↗ ')+Math.ceil(distance)+' m';
         this.message=this.focus?(small?'Atinge numele popasului.':'Apasă E pentru misiunea popasului.'):'Mergi la plăcuța din dreapta.';
       },

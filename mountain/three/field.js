@@ -3,6 +3,8 @@ import {group,mesh,light} from './shared/art.js?v=20261219-6';
 
 // Interactions live at fixed world coordinates. Distances use the player's
 // actual position, so walking along the middle cannot collect both verges.
+// She reaches an object from a little farther than the edge of its radius.
+export const arm=.35;
 export function field({center,height}, scene, state, tone, save, complete) {
   const root=group(scene);
   const gold=light(0xffd24b);
@@ -69,7 +71,7 @@ export function field({center,height}, scene, state, tone, save, complete) {
         o.arrow.position.y=o.top+.09*Math.sin(clock*4);
         o.arrow.rotation.y=clock*2;
       }
-      if(nearest&&dist<=nearest.radius&&(!f.ready||f.ready(nearest,x,s)))focus=nearest;
+      if(nearest&&dist<=nearest.radius+arm&&(!f.ready||f.ready(nearest,x,s)))focus=nearest;
       for(const o of targets)o.arrow.scale.setScalar(o===focus?1.38:1);
       const direction=!nearest||focus?'':nearest.s<s-1?'↓':
         nearest.s-s<1?(nearest.x<x?'←':'→'):nearest.x<x-1?'↖':nearest.x>x+1?'↗':'↑';
