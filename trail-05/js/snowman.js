@@ -17,7 +17,7 @@ export const parts=[
   [233,-3.7,'pebble','pietricica pentru celălalt ochi','Vântul spulberă zăpada, și atunci se văd pietrele.'],
   [269,3.6,'ball','bulgărele pentru cap','Zăpada scârțâie când e foarte frig: fulgii se rup sub talpă.'],
   [291,-3.6,'buttons','pietricele pentru nasturi','Fiecare fulg are șase brațe, dar nu găsești doi la fel.'],
-  [312,3.7,'twig','încă o crenguță','Zăpada e o pătură: sub ea iarba stă la adăpost de ger.']
+  [277,-3.6,'twig','încă o crenguță','Zăpada e o pătură: sub ea iarba stă la adăpost de ger.']
 ];
 function model(p,kind){
   ball(p,0xeef4fd,0,.02,0,.55,.24,.5,lump(5,1,.12));

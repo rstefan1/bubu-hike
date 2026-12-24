@@ -2,7 +2,7 @@ import {profile} from '../../mountain/three/profile.js';
 import {BUCEGI_ROUTE as route,BUCEGI_TRAIL as trail} from './route-data.js';
 import {BUCEGI_MISSIONS as plan} from './missions-data.js';
 
-export const stops=[8,108,180,284,366];
+export const stops=[8,108,180,284,456];
 export const {stations,clamp,segment,biome,altitude}=profile(route,trail,stops);
 export const tasks=stations.flatMap(({id},station)=>[
   {type:'station',station,config:plan.stations[id].config},
@@ -32,7 +32,10 @@ const climb=s=>{
   return mix(0,(altitude(cliff.to+3)-base)*scale,t**1.75);
 };
 const slope=s=>s<cliff.to?climb(s):Math.max(0,altitude(s)-base)*scale;
-export const road=s=>mix(slope(s),slope(exercise.s),hold(s,exercise.s,6));
+// Three waves of snow, for the sledge to leap over.
+export const swells=[333,376.5,408];
+const swell=s=>swells.reduce((y,at)=>y+1.05*Math.max(0,Math.cos(clamp((s-at)/5,-1,1)*Math.PI/2))**2,0);
+export const road=s=>mix(slope(s),slope(exercise.s),hold(s,exercise.s,6))+swell(s);
 
 // Rocks furred with rime. The feathers point at the wind: (d, s) towards it.
 export const crags=[
@@ -50,6 +53,8 @@ export function reach(s){
   if(s>cliff.from&&s<cliff.to)return 0;
   let wide=3.12;
   for(const o of crags)wide+=2*hold(s,o.s,2.6,4);
+  // The sledge needs room to turn.
+  wide+=2.7*ease(300,310,s)*(1-ease(436,446,s));
   return wide+2.9*hold(s,exercise.s,exercise.half-3,5);
 }
 

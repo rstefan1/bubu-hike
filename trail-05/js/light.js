@@ -1,6 +1,6 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {snowfall} from '../../mountain/three/winter.js';
-import {clamp,mix} from './path.js';
+import {clamp,mix,stops} from './path.js';
 
 const noon=12;
 // The missions may bring fog and gusts.
@@ -21,7 +21,7 @@ const golden={dome:0xffdcb4,air:0xf0d8c4,fog:.0105,sun:0xffbd74,power:3.1,above:
 const colors=['dome','air','sun','above','below','cpu'];
 for(const look of [morning,bright,golden])for(const key of colors)look[key]=new T.Color(look[key]);
 // Along the trail: the look of the light and the hour of the sun.
-const day=[[0,morning,9.4],[30,morning,9.6],[92,bright,9.9],[247,bright,10.5],[290,bright,11.6],[366,golden,15.6],[400,golden,15.6]];
+const day=[[0,morning,9.4],[30,morning,9.6],[92,bright,9.9],[247,bright,10.5],[290,bright,11.6],[stops[4],golden,15.6],[stops[4]+34,golden,15.6]];
 
 export function january({scene,sun,skyLight,dome,renderer,walker}){
   const now={dir:new T.Vector3()},srgb=new T.Color(),flakes=snowfall(scene,dome?130:46);

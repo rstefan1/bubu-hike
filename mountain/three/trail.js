@@ -439,6 +439,7 @@ export function startTrail({
       ({s,x}=active.carry);
       bubu.root.rotation.y=active.carry.turn??bubu.root.rotation.y;
       if(active.carry.once)active.carry=null;
+      else moving=false;
     }
     const nearby=active.focus?.action||'';
     const close=active.targets.some(o=>Math.abs(o.s-s)<6);

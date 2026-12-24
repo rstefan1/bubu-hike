@@ -102,17 +102,24 @@ export default async function(only){
         wait(()=>!busy()||step()===n+2,400,'The dog does not dig out pack '+n);
       }
     },
-    frostnip(){
+    sledge(){
       use();
       assert(h.active.view&&!step(),'The cheek is not shown up close');
       press();
-      choose(o=>o.correct);
-      choose(o=>o.correct);
-      // She cannot run ahead: the trail ends where the girl can follow.
-      const goal=h.active.targets[0];
-      walk(goal,()=>goal.s-h.s<1);
-      wait(()=>h.active.focus===goal,100,'The family did not come');
-      press();
+      use();
+      const {ride,gates,rocks}=h.active;
+      tick(10);
+      // Off the line on purpose, once: it slows down but goes on.
+      for(let i=0;i<2500&&busy();i++){
+        const next=gates.find(o=>o.s>ride.s+.5)??{s:ride.s+9,x:center(ride.s+9)};
+        const rock=rocks.find(o=>!o.hit&&o.s>ride.s&&o.s<Math.min(next.s,ride.s+9)&&Math.abs(o.x-ride.x)<o.r+1);
+        const want=rock?rock.x+Math.sign(ride.x-rock.x||1)*(rock.r+1.4):ride.x+(next.x-ride.x)*Math.min(1,5/(next.s-ride.s+.1));
+        const turn=want-ride.x-ride.a*2.2;
+        keys(...turn>.25?['KeyD']:turn<-.25?['KeyA']:[]);
+        tick();
+      }
+      keys();
+      assert(ride.passed>=6,'Only '+ride.passed+' gates');
     }
   };
   // Pick up the parts of the snowman, wherever the task lets Bubu go.

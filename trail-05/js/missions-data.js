@@ -46,11 +46,11 @@ export const BUCEGI_MISSIONS = {
       },
     },
     {
-      segment: 3, from: 0.04, to: 0.94, type: 'frostnip',
+      segment: 3, from: 0.04, to: 0.94, type: 'sledge',
       config: {
-        id: 'bucegi-degeraturi',
-        title: 'Semnele frigului',
-        text: 'Când pielea îngheață, mai întâi se face albă și nu se mai simte: așa începe o degerătură. Ajut-o pe fetița de pe potecă, pas cu pas, apoi du-o cu tatăl ei la cabană.',
+        id: 'bucegi-sania',
+        title: 'Sania Salvamont',
+        text: 'Unei fetițe i-a înghețat puțin obrazul: s-a făcut alb și nu-l mai simte. Acoperă-l, apoi du-o cu sania Salvamont la cabană, la căldură. Treci printre steaguri și ocolește pietrele!',
         fact: 'Degerăturile apar mai ales pe obraji, nas, urechi și degete. Le ferești cu căciulă, fular și mănuși, și cu haine uscate: pielea udă îngheață mult mai repede.',
       },
     },
