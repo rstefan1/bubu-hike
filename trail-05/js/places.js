@@ -26,7 +26,7 @@ export function rime(p,[wx,ws],points){
   });
 }
 function crag(p,{wind:[wx,ws]},i,rock){
-  const r=1.12,h=2.15+.12*i,side=(x,z)=>(x*wx-z*ws)/Math.max(.2,Math.hypot(x,z));
+  const r=1.12,h=2.15+.24*(i%3),side=(x,z)=>(x*wx-z*ws)/Math.max(.2,Math.hypot(x,z));
   boulder(p,r,h,i*3+1,rock,(x,y,z)=>1.1*ease(.35,.75,side(x,z)));
   const points=[],to=Math.atan2(-ws,wx);
   for(let k=0;k<64;k++){

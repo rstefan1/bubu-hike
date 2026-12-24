@@ -3,7 +3,7 @@ import {parts,album} from '../trail-05/js/snowman.js';
 import {driver} from './drive.js';
 
 export default async function(only){
-  const {h,assert,send,keys,tick,hold,press,wait,walk,use,step,busy,named,play}=driver({center,reach,sinks});
+  const {h,assert,send,keys,tick,hold,press,wait,walk,use,step,busy,named,toward,play}=driver({center,reach,sinks});
   // One wrong answer, which must change nothing, then the right one.
   function choose(right){
     const n=step(),wrong=h.active.targets.find(o=>!right(o));
@@ -39,12 +39,24 @@ export default async function(only){
       }
       assert(h.s>cliff.to,'Bubu did not reach the plateau');
     },
-    rime(){
-      for(let i=0;i<3;i++){
-        choose(o=>o.windy);
-        choose(o=>!o.windy);
-        const now=2*i+2;
-        wait(()=>h.index!==3||step()===now,120,'The gust does not end');
+    gusts(){
+      const {wind}=h.active,{crags,lee}=wind;
+      // In the open, the gust throws her back.
+      walk({s:113,x:center(113)});
+      wait(()=>wind.phase==='blow',200,'No gust');
+      const from=h.x;
+      wait(()=>wind.phase==='calm',100,'The gust does not end');
+      assert(h.x>from+2&&step()===0,'The gust did not move her');
+      for(let i=0;i<4000&&busy();i++){
+        const n=step(),o=crags[n],there=o&&lee(o),near=crags.find(c=>Math.hypot(lee(c).s-h.s,lee(c).x-h.x)<.5);
+        const {s,x}=there??{s:175,x:center(175)};
+        if(wind.phase==='blow'||wind.phase==='warn'&&near)keys();
+        else{
+          // Round a rock that stands in front of her, not through it.
+          const rock=crags.find(c=>c.s>h.s-.4&&c.s<h.s+2.2&&s>c.s+1&&Math.abs(h.x-center(c.s)-c.d)<1.5);
+          keys(...rock?[h.x>center(rock.s)+rock.d?'KeyD':'KeyA']:toward(s,x,.15));
+        }
+        tick();
       }
     },
     snowshoes(){

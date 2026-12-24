@@ -35,9 +35,12 @@ export const road=s=>mix(slope(s),slope(dial.s),hold(s,dial.s,6));
 
 // Rocks furred with rime. The feathers point at the wind: (d, s) towards it.
 export const crags=[
-  {s:126,d:1.7,wind:[-1,0]},
-  {s:145,d:-.4,wind:[0,1]},
-  {s:164,d:-1.3,wind:[1,0]}
+  {s:119,d:1.4,wind:[-1,0]},
+  {s:129,d:-1.2,wind:[-1,0]},
+  {s:139,d:1,wind:[0,1]},
+  {s:148.5,d:-1.3,wind:[0,1]},
+  {s:158.5,d:1.3,wind:[1,0]},
+  {s:168,d:-.6,wind:[1,0]}
 ];
 export const sinks=crags.map(({s,d})=>({s,x:center(s)+d,r:1.05}));
 

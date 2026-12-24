@@ -19,11 +19,11 @@ export const BUCEGI_MISSIONS = {
       },
     },
     {
-      segment: 1, from: 0.03, to: 0.92, type: 'rime',
+      segment: 1, from: 0.03, to: 0.92, type: 'gusts',
       config: {
         id: 'bucegi-chiciura',
-        title: 'Chiciura',
-        text: 'Pe platou, ceața înghețată lasă pe pietre pene albe de gheață: chiciura. Ele cresc spre vânt. Află de unde bate vântul la fiecare stâncă și adăpostește-te pe partea cealaltă.',
+        title: 'Fuga de rafală',
+        text: 'Pe platou bat rafale puternice. Aleargă din stâncă în stâncă cât e liniște și ascunde-te când vine vântul. Penele albe de gheață îți arată de unde bate.',
         fact: 'Chiciura se face când picăturile mici de ceață, mai reci de 0 °C, îngheață pe loc când ating ceva. Penele cresc spre vânt și pot ajunge cât o palmă de lungi.',
       },
     },

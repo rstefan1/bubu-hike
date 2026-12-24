@@ -1,13 +1,13 @@
 import {field} from '../../mountain/three/field.js';
 import * as path from './path.js';
 import {cableRide} from './ride.js';
-import {rimeRocks} from './wind.js';
+import {gustRun} from './wind.js';
 import {snowshoes} from './snowshoes.js';
 import {sundial} from './sundial.js';
 import {frostnip} from './frostnip.js';
 import {wardrobe} from './outfit.js';
 
-const missions={'cable-car':cableRide,rime:rimeRocks,snowshoes,sundial,frostnip};
+const missions={'cable-car':cableRide,gusts:gustRun,snowshoes,sundial,frostnip};
 export function challenge(scene,task,state,tone,save,complete){
   const f=field(path,scene,state,tone,save,complete);
   missions[task.type](f,task.config);
