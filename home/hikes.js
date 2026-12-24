@@ -144,11 +144,11 @@ export const HIKES = [
       { mark: { shape: 'band', color: 'yellow' }, place: 'Babele', altitude: 2200 },
       { mark: { shape: 'band', color: 'blue' }, place: 'Cabana Piatra Arsă' },
     ],
-    companion: 'Singură',
+    companion: 'Singură · 3D',
     month: 'Ianuarie',
     stops: 5,
     chapters: 2,
-    saveKey: 'hike/trail-05',
+    saveKey: 'hike/trail-05/platou',
     picture: 'winter',
   },
   {

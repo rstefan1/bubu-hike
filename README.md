@@ -7,8 +7,8 @@ trail, stops, landscapes, missions and curiosities.
 
 The game runs entirely in the browser (laptop, tablet and phone, held
 upright or sideways) and is published with GitHub Pages. It uses plain
-HTML, CSS and JavaScript modules with no build step. Trails 01, 02 and 03 use a local copy of Three.js. It
-is a sibling of [bubu-train](../bubu-train) ("Bubu în tren") and reuses its
+HTML, CSS and JavaScript modules with no build step. Trails 01 to
+05 use a local copy of Three.js. It is a sibling of [bubu-train](../bubu-train) ("Bubu în tren") and reuses its
 engine.
 
 ## Structure
@@ -42,7 +42,7 @@ can be played: until then its sign shows "În curând"). The hikes:
 | 2 | Parâng | Telescaunul Parâng → Vârful Parângu Mare → Lacul Mândra → Cabana Groapa Seacă | on her own, controlled by the player in 3D |
 | 3 | Retezat | Poiana Pelegii → Lacul Bucura (a night at the tent) → Vârful Peleaga | with Bujor, a Carpathian sheepdog, controlled by the player in 3D |
 | 4 | Cheile Nerei (autumn) | Sasca Montană → La Tunele → Valea Beiului → Cascada Beușnița | on her own, with Tomiță the squirrel in the trees, controlled by the player in 3D |
-| 5 | Bucegi (winter) | Bușteni (cable car) → Babele → Sfinxul → Platoul Bucegilor → Cabana Piatra Arsă | alone, in a winter hat, gathering a snowman on the way |
+| 5 | Bucegi (winter) | Bușteni (cable car) → Babele → Sfinxul → Platoul Bucegilor → Cabana Piatra Arsă | on her own, in a winter hat, gathering a snowman on the way, controlled by the player in 3D |
 | 6 | Ceahlău (spring) | Durău → Cascada Duruitoarea → Cabana Dochia (a night at the hut) → Stânca Panaghia → Vârful Toaca | alone, with a hat, noting the signs of spring on the way |
 
 ## Apuseni in 3D
@@ -144,6 +144,28 @@ Tomiță the squirrel waits beside the path in ten places
 many times he was found. The 3D hike saves under `hike/trail-04/nera`,
 leaving earlier 2D saves untouched. Run `python3 tests/trail04.py` with the
 same setup as the Apuseni test.
+
+## Bucegi in 3D
+
+Open `trail-05/` with the same movement, camera and graphics controls.
+The snow, the frosted spruces and the snowfall come from
+`mountain/three/winter.js`. The cable car carries Bubu from Bușteni up to
+the plateau, where the trail passes Babele and the Sphinx on its way to
+Cabana Piatra Arsă. At each of the five stops, walk up to the named sign and
+press **E** or tap the name to open its original 2D mission.
+
+Five activities take place on the path. Read the thermometer in the cable
+car and guess the cold at Babele, find where the wind comes from by the rime
+on the rocks, strap on the snowshoes, tell the time from a shadow in the snow
+and help a girl with the first sign of frostbite reach the hut. Try them one
+by one with `?preview=cable-car`, `?preview=rime`, `?preview=snowshoes`,
+`?preview=sundial` or `?preview=frostnip`.
+
+Nine things for a snowman lie beside the path (`trail-05/js/snowman.js`).
+Come close to gather them. At the last stop the snowman is built from what
+was found. The 3D hike saves under `hike/trail-05/platou`, leaving earlier 2D
+saves untouched. Run `python3 tests/trail05.py` with the same setup as the
+Apuseni test.
 
 ## Code shared with bubu-train
 
