@@ -1,6 +1,6 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,ball,box,cylinder,mesh,light,paint,batch} from '../../mountain/three/shared/art.js?v=20261219-6';
-import {board} from '../../mountain/three/choose.js';
+import {board,touch} from '../../mountain/three/choose.js';
 import {person} from '../../mountain/three/people.js';
 import {bear} from './bears.js';
 import {center,height,bears as den,clamp,ease,mix} from './path.js';
@@ -96,7 +96,7 @@ export function bearWatch(f){
     look.action=f.view?'Am văzut':'Privește prin binoclu';
     if(n===0)f.set(f.view?'O ursoaică și puiul ei! Sunt departe și caută de mâncare. Stai pe loc.':'Ceva se mișcă sus, pe panta din stânga! Mergi până la săgeată și privește.',[look],spot+.4,'0/4');
     else if(n===1)f.set('Ursoaica a ridicat capul. Bubu s‑a oprit. Ce face mai departe?',signs,spot+1.6,'1/4');
-    else if(n===2)f.set('Acum retrage-te încet, cu spatele, cu ochii la ei: ține apăsat înapoi (↓ sau S).',[home],spot+1.6,'2/4');
+    else if(n===2)f.set('Acum retrage-te încet, cu spatele, cu ochii la ei: '+(touch?'trage maneta în jos.':'ține apăsat înapoi (↓ sau S).'),[home],spot+1.6,'2/4');
     else f.set(f.view?'Unde ai văzut urșii? Alege locul de pe hartă.':'Ursoaica și-a luat puiul și a plecat. Spune-i cabanierului unde i-ai văzut!',[map],table+1.4,'3/4');
     map.action=f.view?'Aici: '+places[pick].name.toLowerCase():'Arată pe hartă';
     look.arrow.visible=!n&&!f.view;

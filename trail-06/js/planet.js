@@ -1,6 +1,7 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,ball,cylinder,mesh,light,mat,batch} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {lump} from '../../mountain/three/winter.js';
+import {touch} from '../../mountain/three/choose.js';
 import {clamp} from './path.js';
 
 // Before dawn Bubu looks for the planet among the stars. The stars tremble,
@@ -66,7 +67,7 @@ export function steadyStar(f){
     if(!o)return;
     o.action=!f.view?'Privește cerul':found?'Mai departe':'Asta nu clipește';
     f.set(!f.view?'Una dintre lumini nu e stea! Mergi la binoclul de pe piatră și caut-o pe cer.':
-      found?sky[n].yes:'Mută cercul cu săgețile, de la o lumină mare la alta. Care stă liniștită și nu clipește?',[o],o.s+1.4,n+'/3');
+      found?sky[n].yes:touch?'Privește luminile mari. Atinge-o pe cea care stă liniștită și nu clipește!':'Mută cercul cu săgețile, de la o lumină mare la alta. Care stă liniștită și nu clipește?',[o],o.s+1.4,n+'/3');
     o.arrow.visible=!f.view;
   };
   function look(o){

@@ -44,6 +44,8 @@ article button{margin:4px}
 #start:active{transform:translateX(-50%) scale(.94)}
 
 #start,button.primary{background:var(--gold);color:#163d34;border-color:#fff8bc}
+/* The round frame darkens the scene, never the controls. */
+#walk{z-index:1}
 #finder{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:46vmin;height:46vmin;border-radius:50%;border:2px solid #fff9;pointer-events:none;box-shadow:0 0 0 100vmax #0004}
 @media(max-width:550px){
  #hint{top:auto;bottom:calc(var(--bottom) + 112px)}
