@@ -18,18 +18,12 @@ export const PARANG_MISSIONS = {
       },
     },
     {
-      segment: 1, from: 0.05, to: 0.94, type: 'herbarium',
+      segment: 1, from: 0.05, to: 0.94, type: 'photographer',
       config: {
         id: 'parang-smirdar',
-        title: 'Smirdarul',
-        text: 'Pe creastă înfloresc flori de munte. Fotografiază-le pentru ierbarul lui Bubu: atinge fiecare floare.',
-        flowers: [
-          { kind: 'smirdar', name: 'Smirdarul', says: 'Un tufiș mic, cu flori roz-roșii. Vara, smirdarul colorează pantele Parângului.' },
-          { kind: 'gentian', name: 'Ghințura', says: 'Are flori albastre ca niște pâlnii. Crește pe pajiștile înalte.' },
-          { kind: 'bellflower', name: 'Clopoțelul', says: 'Florile lui mov atârnă ca niște clopoței.' },
-          { kind: 'arnica', name: 'Arnica', says: 'O floare galbenă de munte, din care se fac alifii pentru vânătăi.' },
-        ],
-        fact: 'Smirdarul e un tufiș mic care crește doar sus la munte, deasupra pădurilor. Florile de munte sunt ocrotite: le fotografiem, dar nu le culegem.',
+        title: 'Fotograf de flori',
+        text: 'Bubu strânge poze cu flori de munte. Caută floarea după indicii, apoi apropie sau depărtează aparatul până când se vede clar.',
+        fact: 'Am fotografiat smirdarul, ghințura, clopoțelul și arnica. Smirdarul e un tufiș mic, cu frunze verzi și iarna, care crește doar sus la munte. Florile de munte le fotografiem, dar nu le culegem.',
       },
     },
     {

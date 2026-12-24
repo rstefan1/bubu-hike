@@ -27,8 +27,25 @@ export default async function(only){
         assert(!busy()||step()===n+1,'Stone '+n+' does not stay');
       }
     },
-    herbarium(){
-      for(const [j,right] of [1,0,0,1].entries()){if(!j)use(h.active.targets[1-right]);use(h.active.targets[right]);}
+    photographer(){
+      while(busy()){
+        const {photo}=h.active,n=step(),r=photo.rounds[n],o=photo.beds[n][r.right];
+        if(!n){use(photo.beds[0][0]);assert(!h.active.view,'The wrong flower opens the camera');}
+        use(o);
+        assert(h.active.view,'No camera');
+        press();
+        assert(step()===n,'A blurred picture is accepted');
+        for(let i=0;i<700&&step()===n&&busy();i++){
+          const list=[];
+          if(Math.abs(photo.far-r.best)>.05)list.push(photo.far>r.best?'KeyW':'KeyS');
+          if(Math.abs(photo.pan)>.05)list.push(photo.pan>0?'KeyA':'KeyD');
+          keys(...list);
+          if(!list.length&&(!r.windy||Math.abs(photo.sway)<.05)&&(!r.guest||photo.sat))press();
+          tick();
+        }
+        keys();
+        assert(!busy()||step()===n+1,'No picture of '+r.name);
+      }
     },
     'windy-hat'(){
       for(let j=0;j<3;j++){walk(h.active.targets[0],()=>h.active.focus);jump();tick(25);}

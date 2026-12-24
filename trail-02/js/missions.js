@@ -1,6 +1,7 @@
 import {marmots} from './marmots.js';
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {cairns} from './cairns.js';
+import {photographer} from './photographer.js';
 import {spring} from './spring.js';
 import {group,ball,box,cylinder,light,paint,mesh} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {field} from '../../mountain/three/field.js';
@@ -26,30 +27,6 @@ function choices(f,rows,question,hint){
     if(!o.correct)return f.miss(hint(f.state.step));
     f.next(rows.length);
   };
-}
-
-function herbarium(f,{flowers}){
-  const colors=[0xf03173,0x345afa,0x9d4af2,0xffc21d];
-  const clues=['roz','albastră','mov','galbenă'];
-  const rows=flowers.map((flower,i)=>sides.map((d,j)=>{
-    const o=f.at(95+i*16,d,'Fotografiază',2,1.42);
-    o.correct=j===[1,0,0,1][i];
-    const k=o.correct?i:(i+2)%4;
-    for(let n=-1;n<=1;n++){
-      const p=group(o.model,n*.36,0,n===0?.12:0);
-      p.rotation.z=-n*.24;
-      const h=n===0?1.27:.89;
-      cylinder(p,0x39752b,0,h/2,0,.026,.045,h);
-      ball(p,0x559d37,.14,.53,0,.22,.073,.1).rotation.z=.62;
-      for(let a=0;a<6;a++){
-        const t=a*Math.PI/3;
-        ball(p,colors[k],.18*Math.cos(t),h+.18*Math.sin(t),0,.19,.12,.1).rotation.z=t;
-      }
-      ball(p,0xffda73,0,h,.1,.13);
-    }
-    return o;
-  }));
-  choices(f,rows,i=>flowers[i].name+' · Caută floarea '+clues[i]+'.',i=>flowers[i].says);
 }
 
 function hat(f){
@@ -194,7 +171,7 @@ function bridge(f,{holes}){
   };
 }
 
-const missions={cairns,herbarium,'windy-hat':hat,sheepfold,spring,marmots,'arrival-clock':clock,footbridge:bridge};
+const missions={cairns,photographer,'windy-hat':hat,sheepfold,spring,marmots,'arrival-clock':clock,footbridge:bridge};
 export function challenge(scene,task,state,tone,save,complete){
   const f=field(path,scene,state,tone,save,complete);
   missions[task.type](f,task.config);
