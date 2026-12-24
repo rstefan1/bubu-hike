@@ -61,9 +61,9 @@ export const BUCEGI_MISSIONS = {
       config: {
         id: 'bucegi-straturi',
         title: 'Îmbrăcat în straturi',
-        tip: 'Atinge hainele în ordine: de la piele în afară.',
-        text: 'Sus, pe platou, e mult mai frig decât în Bușteni și bate vântul. Drumeții se îmbracă în straturi, unul peste altul. Atinge hainele de pe bancă în ordinea în care le pune Bubu: de la piele în afară. Pe drum, Bubu vrea să adune ce-i trebuie pentru un om de zăpadă: când vezi lângă potecă un bulgăre, o pietricică sau o crenguță căzută, apropie-te de ele!',
-        fact: 'Între straturi rămâne aer cald, care te ține de cald mai bine decât o singură haină groasă. Când urci și te încălzești, poți da jos un strat, ca să nu transpiri.',
+        tip: 'Șase haine, strat peste strat',
+        text: 'Sus pe munte e ger. Îmbrac-o pe Bubu în ordinea bună, strat peste strat.',
+        fact: 'Între straturi rămâne aer, care te ține de cald mai bine decât o singură haină groasă. Când urci și te încălzești, dai jos un strat, ca să nu transpiri.',
       },
     },
     babele: {
@@ -81,9 +81,9 @@ export const BUCEGI_MISSIONS = {
       config: {
         id: 'bucegi-sfinxul',
         title: 'Fața din piatră',
-        tip: 'Ocolește stânca până vezi fața, apoi fă poza.',
-        text: 'Sfinxul e o stâncă înaltă cât o casă cu două etaje. De aproape pare o piatră oarecare, dar dintr-un singur loc seamănă cu un cap de om, văzut din profil. Ocolește stânca până găsești fața, apoi fă-i o poză.',
-        fact: 'Sfinxul din Bucegi are cam 8 metri înălțime și stă la 2216 metri. Forma lui, ca și a Babelor, au sculptat-o vântul, ploaia și înghețul, în mii de ani.',
+        tip: 'O stâncă, o față ascunsă',
+        text: 'Dintr-un loc, stânca seamănă cu un om. Ocolește-o, găsește fața și fă o poză!',
+        fact: 'Sfinxul din Bucegi are cam 8 metri înălțime, cât o casă cu două etaje, și stă la 2216 metri. Vântul, ploaia și înghețul l-au sculptat în mii de ani.',
       },
     },
     platou: {
@@ -101,9 +101,9 @@ export const BUCEGI_MISSIONS = {
       config: {
         id: 'bucegi-fulgul',
         title: 'Fulgul de nea',
-        tip: 'Desenează pe un braț al fulgului.',
-        text: 'La Cabana Piatra Arsă se lasă seara. Desenează un fulg de nea: tot ce desenezi pe un braț apare pe toate cele șase, ca la fulgii adevărați. Apoi Bubu face omul de zăpadă din ce a adunat pe drum.',
-        fact: 'Fulgii au șase brațe pentru că gheața crește în formă de hexagon (un poligon cu șase laturi). Un fulg cade încet: îi ia cam o oră să coboare dintr-un nor până la pământ.',
+        tip: 'Un fulg și un om de zăpadă',
+        text: 'Fiecare fulg are șase brațe la fel. Desenează unul! Apoi facem omul de zăpadă.',
+        fact: 'Fulgii au șase brațe pentru că gheața crește în formă de hexagon, adică o formă cu șase laturi. Un fulg cade încet: îi ia cam o oră să coboare din nor până la pământ.',
         storeKey: 'hike/trail-05/platou/snowman',
       },
     },

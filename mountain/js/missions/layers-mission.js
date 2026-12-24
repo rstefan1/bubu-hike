@@ -9,12 +9,10 @@
  *   3. the windproof jacket on top: it stops the wind and the snow;
  *   4. then, in any order, the hat, the gloves and the goggles.
  *
- * A cotton T-shirt lies there too: cotton soaks up the sweat and stays wet,
- * so it is the wrong thing for winter. A garment out of order is a gentle
- * mistake, and Bubu shows what would go wrong (she would sweat under the
- * jacket, the wind would blow through the fleece), with the reason in one
- * line. Beside her a small cut through the layers fills in as she dresses,
- * each layer with what it does.
+ * A garment out of order is a gentle mistake, and Bubu shows what would go
+ * wrong (she would sweat under the jacket, the wind would blow through the
+ * fleece), with the reason in one line. Beside her a small cut through the
+ * layers fills in as she dresses, each layer with what it does.
  *
  * Configuration (besides id/title/text): fact.
  */
@@ -22,9 +20,7 @@
 import { fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
-import { el } from '../../../shared/js/ui/dom.js';
 import { hatLook } from '../gear/gear.js';
-import { drawHintPill } from '../gfx/hint-pill.js';
 import { drawBreath, drawSceneSnowfall, drawWinterLandscape } from '../gfx/winter-scenery.js';
 import { drawWinterHat } from '../hiker/bubu-hiker.js';
 import { HikeScene } from './kit/hike-scene.js';
@@ -40,7 +36,7 @@ const CUT = { x: 640, y: 170 };
  * the height: the station and the rack lower down under a taller sky,
  * Bubu bigger under the rack, the cut beside her.
  */
-const TALL = { h: 1500, dy: 120, k: 1.6, bubu: { x: 720, y: 1300, s: 300 }, cut: { x: 40, y: 1200 } };
+const TALL = { h: 1500, dy: 120, k: 1.6, bubu: { x: 720, y: 1300, s: 300 }, cut: { x: 40, y: 1170 }, cutK: 1.5 };
 /** The bench the clothes lie on. */
 const BENCH = { x: 40, y: 470, w: 560 };
 
@@ -48,7 +44,7 @@ const BENCH = { x: 40, y: 470, w: 560 };
  * @typedef {object} Garment
  * @property {string} id
  * @property {string} label
- * @property {number} step   which step it belongs to (0 base, 1 fleece, 2 jacket, 3 any accessory), −1: the wrong one
+ * @property {number} step   which step it belongs to (0 base, 1 fleece, 2 jacket, 3 any accessory)
  * @property {number} x      where it lies on the bench (its centre)
  * @property {number} y
  */
@@ -56,25 +52,28 @@ const BENCH = { x: 40, y: 470, w: 560 };
 const CLOTHES = [
   { id: 'jacket', label: 'Geacă de vânt', step: 2, x: 110, y: 330 },
   { id: 'gloves', label: 'Mănuși', step: 3, x: 250, y: 330 },
-  { id: 'base', label: 'Bluză de corp', step: 0, x: 390, y: 330 },
+  { id: 'base', label: 'Bluză subțire', step: 0, x: 390, y: 330 },
   { id: 'goggles', label: 'Ochelari', step: 3, x: 530, y: 330 },
-  { id: 'cotton', label: 'Tricou de bumbac', step: -1, x: 110, y: 455 },
-  { id: 'fleece', label: 'Polar', step: 1, x: 270, y: 455 },
-  { id: 'hat', label: 'Căciulă', step: 3, x: 430, y: 455 },
+  { id: 'fleece', label: 'Polar', step: 1, x: 245, y: 455 },
+  { id: 'hat', label: 'Căciulă', step: 3, x: 515, y: 455 },
 ];
-/** The steps, short, for the list on the panel. */
-const STEPS = ['Bluza de corp', 'Polarul', 'Geaca de vânt', 'Căciula, mănușile, ochelarii'];
 /** What Bubu asks for at each step. */
 const ASK = [
-  'Primul strat stă pe piele. Ce pun mai întâi?',
-  'Acum stratul care ține de cald, peste bluză.',
-  'Și deasupra, stratul care oprește vântul și zăpada.',
-  'Mai am nevoie de trei lucruri: pentru cap, pentru mâini și pentru ochi.',
+  'Pe piele vine ceva subțire. Ce pun?',
+  'Pielea stă uscată! Acum ceva gros și cald.',
+  'Ce cald e! Acum ceva care oprește vântul.',
+  'Nu mai trece vântul! Mai lipsesc trei: pentru cap, mâini și ochi.',
+];
+/** Why a garment does not come yet, at each step. */
+const NOT_YET = [
+  'Așa aș transpira. Pe piele vine ceva subțire.',
+  'Mi-ar fi frig! Întâi ceva gros și cald.',
+  'Vântul trece prin polar! Întâi haina de vânt.',
 ];
 /** The colours of the layers on Bubu: base, fleece, jacket. */
 const LAYER_COLOURS = [['#5aa9e6', '#3f86c0'], ['#f08a2c', '#c96a18'], ['#d8392b', '#a8261d']];
 /** What each layer does, for the cut through the layers. */
-const LAYER_WORDS = ['ține pielea uscată', 'ține de cald', 'oprește vântul'];
+const LAYER_WORDS = ['piele uscată', 'căldură', 'fără vânt'];
 
 export class LayersMission extends HikeScene {
   /**
@@ -88,10 +87,8 @@ export class LayersMission extends HikeScene {
     this.stepIndex = 0;
     /** @type {{id: string, t: number} | null} a garment flying from the bench to her */
     this.flying = null;
-    /** @type {{kind: 'sweat' | 'wind' | 'wet', t: number} | null} what goes wrong, shown on her for a moment */
+    /** @type {{kind: 'sweat' | 'wind', t: number} | null} what goes wrong, shown on her for a moment */
     this.trouble = null;
-    /** @type {HTMLLIElement[]} */
-    this.stepItems = [];
   }
 
   /**
@@ -121,9 +118,7 @@ export class LayersMission extends HikeScene {
   }
 
   begin() {
-    this.stepItems = STEPS.map((s, i) => /** @type {HTMLLIElement} */ (el('li', {}, [`${i + 1}. ${s}`])));
-    this.say(ASK[0], [el('ol', { class: 'hike-order hike-steps' }, this.stepItems)]);
-    this.markSteps();
+    this.say(ASK[0]);
     this.counter();
   }
 
@@ -132,12 +127,24 @@ export class LayersMission extends HikeScene {
     this.ctx.hud.setCounter('🧣', this.worn.size, 6);
   }
 
-  /** @private */
-  markSteps() {
-    this.stepItems.forEach((li, i) => {
-      li.classList.toggle('is-filled', i < this.stepIndex);
-      li.classList.toggle('is-current', i === this.stepIndex);
-    });
+  /** Where a garment lies in the scene. @private @param {Garment} g */
+  place(g) {
+    return { x: g.x * this.gk, y: g.y * this.gk + this.dy };
+  }
+
+  /** @override */
+  guide() {
+    if (this.flying) return null;
+    return { id: `step${this.stepIndex}`, x: 320 * this.gk, y: 262 * this.gk + this.dy, text: 'Atinge o haină' };
+  }
+
+  /** @override */
+  solution() {
+    const g = CLOTHES.find(c => c.step === this.stepIndex && !this.worn.has(c.id));
+    if (!g || this.flying) return null;
+    const { x, y } = this.place(g);
+    const r = 62 * this.gk;
+    return { id: `step${this.stepIndex}`, x, y: y - r, text: 'Asta urmează', ring: { x, y, rx: r, ry: 52 * this.gk } };
   }
 
   /** @param {{x: number, y: number}} p */
@@ -154,19 +161,8 @@ export class LayersMission extends HikeScene {
     }
     this.mistakes += 1;
     this.oops();
-    if (g.step === -1) {
-      this.trouble = { kind: 'wet', t: 0 };
-      this.sayAgain('Bumbacul se udă de transpirație și nu se mai usucă: pe munte, iarna, ți se face frig. Tricoul rămâne acasă!');
-    } else if (g.step > this.stepIndex && this.stepIndex === 0) {
-      this.trouble = { kind: 'sweat', t: 0 };
-      this.sayAgain(`Dacă pun ${g.label.toLowerCase()} direct pe piele, transpir și rămân udă. Mai întâi stratul subțire, care ține pielea uscată.`);
-    } else if (g.step > this.stepIndex && this.stepIndex === 1) {
-      this.trouble = { kind: 'sweat', t: 0 };
-      this.sayAgain('Geaca direct peste bluza subțire nu ține de cald. Între ele trebuie stratul cald: polarul.');
-    } else if (g.step === 3) {
-      this.trouble = { kind: 'wind', t: 0 };
-      this.sayAgain('Fără geacă, vântul trece prin polar ca prin sită. Mai întâi geaca, apoi căciula, mănușile și ochelarii.');
-    }
+    this.trouble = { kind: this.stepIndex === 0 ? 'sweat' : 'wind', t: 0 };
+    this.sayAgain(NOT_YET[this.stepIndex]);
   }
 
   /** @param {number} dt */
@@ -183,22 +179,21 @@ export class LayersMission extends HikeScene {
     const g = /** @type {Garment} */ (CLOTHES.find(c => c.id === f.id));
     if (g.step < 3) {
       this.stepIndex += 1;
-      this.markSteps();
-      this.sayAgain(['Bluza subțire ține pielea uscată. ', 'Polarul ține căldura lângă corp. ', 'Geaca nu lasă vântul să treacă. '][g.step] + ASK[this.stepIndex]);
+      this.sayAgain(ASK[this.stepIndex]);
       return;
     }
     const left = CLOTHES.filter(c => c.step === 3 && !this.worn.has(c.id)).length;
     if (left) {
-      this.sayAgain(left === 2 ? 'Bun! Mai am nevoie de două lucruri.' : 'Încă unul!');
+      this.sayAgain(left === 2 ? 'Bun! Încă două.' : 'Încă unul!');
       return;
     }
     this.stepIndex = 4;
-    this.markSteps();
-    this.sayAgain('Gata! Sunt îmbrăcată în straturi, ca drumeții adevărați. Mergem la telecabină!');
+    this.sayAgain('Gata, mi-e cald! Mergem la telecabină!');
     this.finishScene({
       doneText: 'Bubu e îmbrăcată pentru platou!',
       stars: starsForMistakes(this.mistakes, 2, 0),
-      result: this.mistakes === 0 ? 'Toate straturile, în ordinea bună!' : 'Ai îmbrăcat-o pe Bubu ca pe un drumeț adevărat!',
+      // (the trail's gathering begins after this stop)
+      result: 'Pe drum, adună bulgări pentru un om de zăpadă!',
       delay: 2.4,
     });
   }
@@ -228,14 +223,16 @@ export class LayersMission extends HikeScene {
     for (const g of CLOTHES) {
       if (this.worn.has(g.id) || this.flying?.id === g.id) continue;
       this.drawGarment(c, g.id, g.x, g.y, 1);
-      // (one size for all the labels: the size that fits the longest)
-      this.fitFont(c, 'Tricou de bumbac', 124, 14 / gk);
+      // (a name of two words stands on two lines)
+      const lines = g.label.split(/ (?:(?=de )|(?=subțire))/);
+      const h = this.px(20) / gk;
+      this.font(c, 17 / gk, 800);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      const w = c.measureText(g.label).width + this.px(12);
-      fillRoundRect(c, g.x - w / 2, g.y + 44, w, this.px(22) / gk, this.px(8) / gk, 'rgba(255,250,235,0.95)');
+      const w = Math.max(...lines.map(l => c.measureText(l).width)) + this.px(12) / gk;
+      fillRoundRect(c, g.x - w / 2, g.y + 42, w, h * lines.length + this.px(4) / gk, this.px(8) / gk, 'rgba(255,250,235,0.95)');
       c.fillStyle = '#2b3a2a';
-      c.fillText(g.label, g.x, g.y + 44 + this.px(11) / gk);
+      lines.forEach((l, i) => c.fillText(l, g.x, g.y + 42 + this.px(2) / gk + h * (i + 0.55)));
     }
     c.restore();
     this.drawBubuDressed(c);
@@ -252,11 +249,6 @@ export class LayersMission extends HikeScene {
       this.drawGarment(c, g.id, gx + (b.x - gx) * e, gy + (b.y - 40 - gy) * e - Math.sin(e * Math.PI) * 80, gk * (1 - e * 0.4));
     }
     drawSceneSnowfall(c, L, R, box.top, bottom, t, 30);
-    // the first time, a hint on the base layer
-    if (this.worn.size === 0 && this.mistakes === 0 && !this.flying) {
-      const g = /** @type {Garment} */ (CLOTHES.find(x => x.id === 'base'));
-      this.pill(c, g.x * gk, (g.y - 64) * gk + dy, 'Începe cu stratul de pe piele');
-    }
   }
 
   /**
@@ -268,14 +260,6 @@ export class LayersMission extends HikeScene {
     this.font(c, size, 800);
     const w = c.measureText(text).width;
     if (w > maxW) this.font(c, Math.max(size * 0.64, (size * maxW) / w), 800);
-  }
-
-  /**
-   * A hint label (a yellow oval) over a point of the scene.
-   * @private
-   */
-  pill(/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ text) {
-    drawHintPill(c, this.ctx.stage, x, y + Math.sin(this.time * 4) * 5, text, { size: 1 / this.view.k });
   }
 
   /** The lower station of the cable car behind, a cabin waiting. @private @param {CanvasRenderingContext2D} c */
@@ -322,12 +306,13 @@ export class LayersMission extends HikeScene {
     c.lineTo(232, 122);
     c.closePath();
     c.fill();
-    this.font(c, 15, 800);
+    this.fitFont(c, 'TELECABINA', 146, 15);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    fillRoundRect(c, 330, 228, 160, this.px(24), 6, '#2f5a99');
+    const signW = c.measureText('TELECABINA').width + 16;
+    fillRoundRect(c, 410 - signW / 2, 218, signW, 34, 6, '#2f5a99');
     c.fillStyle = '#ffffff';
-    c.fillText('TELECABINA', 410, 228 + this.px(12));
+    c.fillText('TELECABINA', 410, 236);
   }
 
   /** The wooden rack by the station, two shelves for the clothes. @private @param {CanvasRenderingContext2D} c */
@@ -391,13 +376,7 @@ export class LayersMission extends HikeScene {
     };
     if (id === 'base') top('#5aa9e6', '#3f86c0', true, false);
     else if (id === 'fleece') top('#f08a2c', '#c96a18', true, true);
-    else if (id === 'cotton') {
-      top('#fbfbf7', '#d9d9d2', false, false);
-      c.fillStyle = '#5aa0d8';
-      c.beginPath();
-      c.arc(0, 4, 9, 0, Math.PI * 2);
-      c.fill();
-    } else if (id === 'jacket') {
+    else if (id === 'jacket') {
       top('#d8392b', '#a8261d', true, false);
       // the hood and the zip
       c.fillStyle = '#a8261d';
@@ -451,7 +430,7 @@ export class LayersMission extends HikeScene {
     const { x, y, s } = this.bubu;
     const t = this.time;
     const tr = this.trouble;
-    const shiver = tr?.kind === 'wind' || tr?.kind === 'wet' ? Math.sin(t * 40) * 3 : 0;
+    const shiver = tr?.kind === 'wind' ? Math.sin(t * 40) * 3 : 0;
     // her shadow on the snow
     c.fillStyle = 'rgba(120,140,170,0.3)';
     c.beginPath();
@@ -519,12 +498,12 @@ export class LayersMission extends HikeScene {
     }
     if (this.worn.has('hat')) drawWinterHat(c, s);
     c.restore();
-    // what goes wrong: drops of sweat, wind lines, a wet patch
+    // what goes wrong: drops of sweat, wind lines
     if (tr) {
       const a = Math.min(1, tr.t * 3) * Math.min(1, (2.2 - tr.t) * 2);
       c.save();
       c.globalAlpha *= a;
-      if (tr.kind === 'sweat' || tr.kind === 'wet') {
+      if (tr.kind === 'sweat') {
         c.fillStyle = '#64b5f6';
         for (let i = 0; i < 4; i++) {
           const dx = x + (i - 1.5) * s * 0.28;
@@ -536,7 +515,7 @@ export class LayersMission extends HikeScene {
           c.fill();
         }
       }
-      if (tr.kind === 'wind' || tr.kind === 'wet') {
+      if (tr.kind === 'wind') {
         c.strokeStyle = 'rgba(120,150,190,0.9)';
         c.lineWidth = 4;
         c.lineCap = 'round';
@@ -556,15 +535,21 @@ export class LayersMission extends HikeScene {
 
   /** The cut through the layers, filling in as she dresses. @private @param {CanvasRenderingContext2D} c */
   drawCut(c) {
-    const { x, y } = this.tall ? TALL.cut : CUT;
+    const k0 = this.tall ? TALL.cutK : 1;
+    c.save();
+    if (this.tall) {
+      c.translate(TALL.cut.x, TALL.cut.y);
+      c.scale(k0, k0);
+    }
+    const { x, y } = this.tall ? { x: 0, y: 0 } : CUT;
     const bw = 34;
     const h = 120;
     fillRoundRect(c, x - 10, y - 30, 350, h + 44, 14, 'rgba(255,250,235,0.94)');
     c.textAlign = 'left';
     c.textBaseline = 'middle';
     c.fillStyle = '#2b3a2a';
-    this.fitFont(c, 'Straturile, de la piele în afară', 320, 14);
-    c.fillText('Straturile, de la piele în afară', x + 4, y - 14);
+    this.fitFont(c, 'Straturile lui Bubu', 320, 17 / k0);
+    c.fillText('Straturile lui Bubu', x + 4, y - 14);
     // the skin, then a band per layer
     c.fillStyle = '#f2c3a8';
     c.fillRect(x, y, 16, h);
@@ -581,8 +566,9 @@ export class LayersMission extends HikeScene {
       }
       if (on) c.fillRect(bx, y, bw, h);
       c.fillStyle = on ? '#2b3a2a' : '#9a9384';
-      this.fitFont(c, `${k + 1}. ${LAYER_WORDS[k]}`, 190, 13);
+      this.fitFont(c, `1. ${LAYER_WORDS[0]}`, 196, 17 / k0);
       c.fillText(`${k + 1}. ${on ? LAYER_WORDS[k] : '…'}`, x + 140, y + 20 + k * 38);
     }
+    c.restore();
   }
 }

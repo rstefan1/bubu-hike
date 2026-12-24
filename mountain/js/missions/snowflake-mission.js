@@ -23,7 +23,6 @@
 import { fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { el } from '../../../shared/js/ui/dom.js';
-import { drawHintPill } from '../gfx/hint-pill.js';
 import { drawBreath, drawSceneSnowfall, drawWinterLandscape } from '../gfx/winter-scenery.js';
 import { drawWinterHat } from '../hiker/bubu-hiker.js';
 import { drawSnowyHutAt } from '../world/trail-features.js';
@@ -53,6 +52,8 @@ export class SnowflakeMission extends HikeScene {
     this.strokes = [];
     /** How much has been drawn. */
     this.drawn = 0;
+    /** The button that says the flake is done, once there is enough of it. @type {HTMLElement | null} */
+    this.ready = null;
     /** @type {'flake' | 'snowman' | 'tea'} */
     this.part = 'flake';
     /** Is a stroke being drawn? */
@@ -101,8 +102,20 @@ export class SnowflakeMission extends HikeScene {
   }
 
   begin() {
-    this.say('Am ajuns la cabană! Fiecare fulg de nea are șase brațe la fel. Desenează cu degetul pe fulg: ce desenezi pe un braț apare pe toate șase.');
+    this.say('Trage linii pe fulg. Apar pe toate cele șase brațe!');
     this.ctx.hud.setCounter('❄', 0, 1);
+  }
+
+  /** @override */
+  guide() {
+    if (this.part === 'flake') {
+      if (this.ready) return { id: 'ready', nodes: [this.ready] };
+      const { x, y } = this.flake;
+      return { id: 'flake', x, y: y + this.dy - FLAKE.r - 14, text: 'Desenează aici', ring: { x, y: y + this.dy, rx: FLAKE.r + 14 }, always: this.drawn < 40 };
+    }
+    if (this.part !== 'snowman') return null;
+    const y = SNOWMAN.y + this.dy;
+    return { id: 'snowman', x: SNOWMAN.x, y: y - SNOWMAN.h - 10, text: 'Atinge aici', ring: { x: SNOWMAN.x, y, rx: 90, ry: 22 }, always: true };
   }
 
   /** A point in the first arm's frame (the arm pointing up), folded into one half of it. @private @param {{x: number, y: number}} p */
@@ -146,7 +159,8 @@ export class SnowflakeMission extends HikeScene {
     this.drawn += d;
     if (before < ENOUGH && this.drawn >= ENOUGH) {
       this.sound('sparkle');
-      this.say('Ce fulg frumos! Mai poți desena, sau spune că e gata.', [el('div', { class: 'hike-choices' }, [choiceButton('Fulgul e gata!', { onPick: () => this.flakeDone() })])]);
+      this.ready = choiceButton('Fulgul e gata!', { onPick: () => this.flakeDone() });
+      this.say('Ce fulg frumos! Mai desenezi, sau e gata?', [el('div', { class: 'hike-choices' }, [this.ready])]);
     }
   }
 
@@ -163,8 +177,8 @@ export class SnowflakeMission extends HikeScene {
     this.ctx.hud.setCounter('❄', 1, 1);
     const n = this.parts.length;
     this.say(n
-      ? `Acum omul de zăpadă! Pe drum, Bubu a adunat ${n === 1 ? 'un lucru' : `${n} lucruri`} pentru el. Atinge locul de lângă cabană, ca să le pui unul câte unul.`
-      : 'Acum un om de zăpadă! Pe drum n-am adunat nimic pentru el, dar doi bulgări tot facem. Atinge locul de lângă cabană.');
+      ? `Acum omul de zăpadă! Avem ${n === 1 ? 'un lucru' : `${n} lucruri`} de pe drum.`
+      : 'Acum un om de zăpadă, din doi bulgări!');
   }
 
   /** @private */
@@ -174,8 +188,8 @@ export class SnowflakeMission extends HikeScene {
     this.sound('collect');
     const complete = this.total >= 9;
     this.say(complete
-      ? 'Ce om de zăpadă! Are tot: ochi, nas, mâini și nasturi, toate din natură. Acum, un ceai fierbinte la cabană!'
-      : 'Uite omul nostru de zăpadă! Altă dată mai adunăm lucruri pe drum. Acum, un ceai fierbinte la cabană!');
+      ? 'Ce om de zăpadă! Are tot! Acum, un ceai cald.'
+      : 'Uite omul nostru de zăpadă! Acum, un ceai cald.');
     this.finishScene({
       doneText: 'Bubu a ajuns la Cabana Piatra Arsă!',
       stars: 3,
@@ -208,15 +222,8 @@ export class SnowflakeMission extends HikeScene {
     c.translate(0, dy);
     // the hut behind, warm light in its windows
     drawSnowyHutAt(c, 630, 470, 0.62);
-    // the snowman's place: a ring in the snow until it is built
+    // the snowman's place: (see guide)
     if (this.part === 'snowman' || this.built > 0) {
-      if (this.built === 0) {
-        c.strokeStyle = `rgba(255,207,63,${0.5 + 0.3 * Math.sin(t * 4)})`;
-        c.lineWidth = 5;
-        c.beginPath();
-        c.ellipse(SNOWMAN.x, SNOWMAN.y, 90, 22, 0, 0, Math.PI * 2);
-        c.stroke();
-      }
       drawSnowman(c, SNOWMAN.x, SNOWMAN.y, SNOWMAN.h, this.parts.length ? this.parts : ['ball', 'ball'], this.built);
     }
     // Bubu, and her cup of tea at the end
@@ -228,12 +235,6 @@ export class SnowflakeMission extends HikeScene {
     drawBreath(c, 600, 600, 30, t);
     if (this.teaT >= 0) this.drawTea(c, 640, 600, t);
     this.drawFlake(c, t);
-    if (this.part === 'flake' && this.drawn < 40) {
-      drawHintPill(c, this.ctx.stage, this.flake.x, this.flake.y - FLAKE.r - 30 + Math.sin(t * 4) * 4, 'Desenează pe fulg', { size: 1 / this.view.k });
-    }
-    if (this.part === 'snowman' && this.built < 2) {
-      drawHintPill(c, this.ctx.stage, SNOWMAN.x, SNOWMAN.y - SNOWMAN.h - 30 + Math.sin(t * 4) * 4, 'Atinge aici', { size: 1 / this.view.k });
-    }
     c.restore();
     drawSceneSnowfall(c, L, R, box.top, bottom, t, 22);
   }

@@ -71,6 +71,43 @@ async function mistake(wrong) {
 }
 
 export const solvers = {
+  async busteni() {
+    // (the rack is drawn bigger on a phone held upright)
+    const cloth = (x, y) => () => tap(x * m().gk, y * m().gk + m().dy);
+    await mistake(cloth(110, 330));
+    const order = [cloth(390, 330), cloth(245, 455), cloth(110, 330), cloth(515, 455), cloth(250, 330), cloth(530, 330)];
+    for (const [i, put] of order.entries()) {
+      await until(() => !m().flying && m().worn.size === i, 'the last garment');
+      await put();
+      if (i === 3) await snap('-dressed');
+    }
+  },
+  async sfinxul() {
+    await mistake(async () => { await until(() => m().photoT > 3, 'the last photo'); await press('Fotografiază'); });
+    await until(() => m().photoT > 3, 'the last photo');
+    for (let i = 0; i < 9; i++) {
+      await press('La dreapta');
+      if (i === 3) { await wait(100); await snap('-side'); }
+    }
+    await until(() => m().seen, 'the face');
+    await wait(80);
+    await snap('-face');
+    await press('Fotografiază');
+    await wait(80);
+    await snap('-photo');
+  },
+  async 'piatra-arsa'() {
+    const { x, y } = m().flake, dy = m().dy;
+    await drag([x + 10, y + dy - 190], [x + 60, y + dy - 150], [x + 10, y + dy - 110]);
+    await drag([x + 10, y + dy - 150], [x + 70, y + dy - 100], [x + 10, y + dy - 60]);
+    await drag([x + 10, y + dy - 90], [x + 40, y + dy - 90]);
+    await snap('-flake');
+    await press('gata');
+    await snap('-snowman');
+    while (m().part === 'snowman') await tap(905, 500 + dy);
+    await wait(100);
+    await snap('-tea');
+  },
   async sasca() {
     const thing = id => { const th = m().things.find(x => x.def.id === id); return tap(th.x, th.y - 40); };
     const settled = () => until(() => m().heavyT === null && m().things.every(x => x.at === 'table' || x.at === 'in'), 'the scale');
