@@ -7,7 +7,7 @@ export const tasks = [
   ['trail-marks', 'Echipa de marcaje', 'Am revopsit semnele șterse, iar o familie rătăcită a găsit drumul! Soarele și ploaia decolorează vopseaua, așa că echipele de marcaj refac semnele. Pe munte urmărim și forma, și culoarea: aici, un punct albastru pe alb.'],
   ['echo', 'Ecoul', 'Am strigat din balcon, iar pereții mi-au răspuns! Sunetul merge cam 340 de metri pe secundă. Când ecoul vine după 2 secunde, sunetul a mers o secundă până la perete și una înapoi. Peretele e deci la vreo 340 de metri.'],
   ['kite', 'Zmeul lui Lică', 'Zmeul a trecut peste arcuri de stâncă și pe sub ele! Când alerg, aerul îl împinge mai tare și urcă. Când mă opresc, coboară. Așa, coada lui a strâns șase panglici.'],
-  ['recycling', 'Poteca fără deșeuri', 'La Portal am sortat ambalajele cu Lică. Am pus cartonul în coșul albastru, iar plasticul și metalul în cel galben.'],
+  ['recycling', 'Coș de trei puncte', 'La Portal am strâns ambalajele și le-am aruncat ca la baschet: hârtia și cartonul în coșul albastru, plasticul și metalul în cel galben, sticla în cel verde. Pe munte, luăm ambalajele acasă, în rucsac!'],
   ['peek', 'De-a v-ați ascunselea', 'Lică se pricepe la ascuns. Doar că uită să stingă luminița! În pădure îmi place să caut detalii mici.'],
   ['camp', 'Cortul de sărbătoare', 'În poiana Glăvoi am întins un cort în culorile apusului. Dacă ai dormi la cort, ce ți-ar plăcea să auzi dimineața?'],
   ['yellow', 'Spre Focul Viu', 'La Glăvoi am verificat indicatorul. Pentru ultima parte a jocului am schimbat punctul albastru cu cel galben.'],

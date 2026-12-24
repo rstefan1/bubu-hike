@@ -116,9 +116,28 @@ export default async function(only){
       keys();
     },
     recycling(){
-      use();side(-1);
+      use();
+      const {basket}=h.active;
+      tick(12);
+      const shoot=i=>{
+        for(let k=0;k<700;k++){
+          const far=basket.need(i)-basket.turn;
+          keys(...(far>.03?['KeyD']:far<-.03?['KeyA']:[]));
+          if(basket.under()===i)break;
+          tick();
+        }
+        keys();
+        assert(basket.under()===i,'Cannot aim at the bin '+i);
+        press();
+        wait(()=>!busy()||!basket.flying,80,'The thing never lands');
+      };
+      shoot(0);
       assert(step()===1,'Wrong bin accepted');
-      side(1);use();side(-1);use();side(1);
+      for(let n=1;n<=6;n++){
+        shoot(basket.rubbish[n-1].bin);
+        assert(!busy()||step()===n+1,'The bin '+n+' does not count');
+        tick(8);
+      }
     },
     peek(){for(const d of [1,-1,-1])side(d);return !only&&!h.resumed;},
     camp(){
