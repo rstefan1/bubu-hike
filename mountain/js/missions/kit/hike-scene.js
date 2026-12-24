@@ -167,7 +167,10 @@ export class HikeScene extends SceneMission {
       c.restore();
     }
     if (g.text && g.x !== undefined && g.y !== undefined) {
-      drawHintPill(c, this.ctx.stage, g.x, g.y + Math.sin(this.time * 4) * 4, g.text, { size: 1 / this.view.k });
+      // (never under the panel)
+      const free = this.freeArea();
+      const v = this.view;
+      drawHintPill(c, this.ctx.stage, g.x, g.y + Math.sin(this.time * 4) * 4, g.text, { size: 1 / v.k, left: (free.left - v.x) / v.k, right: (free.right - v.x) / v.k });
     }
   }
 

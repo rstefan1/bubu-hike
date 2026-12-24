@@ -26,7 +26,8 @@ const PILL_GAP = 12;
  * @param {number} x
  * @param {number} y      the point the label stands over
  * @param {string} text   what to do there
- * @param {{size?: number}} [o]  size: how much bigger than a usual label (to undo a scene's own scale)
+ * @param {{size?: number, left?: number, right?: number}} [o]  size: how much bigger than a usual label
+ *   (to undo a scene's own scale); left, right: the edges it must stay between, if not the screen's
  */
 export function drawHintPill(c, stage, x, y, text, o = {}) {
   c.font = '800 21px "Baloo 2", system-ui, sans-serif';
@@ -34,8 +35,8 @@ export function drawHintPill(c, stage, x, y, text, o = {}) {
   const h = PILL_H;
   // the edges of the canvas in the units drawn now (through the camera's zoom, if any)
   const m = c.getTransform();
-  const left = Math.max(stage.viewLeft, (0 - m.e) / m.a);
-  const right = Math.min(stage.viewRight, (c.canvas.width - m.e) / m.a);
+  const left = o.left ?? Math.max(stage.viewLeft, (0 - m.e) / m.a);
+  const right = o.right ?? Math.min(stage.viewRight, (c.canvas.width - m.e) / m.a);
   const k = Math.min(stage.zoomedUi * (o.size ?? 1), (right - left - 20) / w);
   // kept on screen once enlarged (it is enlarged around the point)
   const shown = clamp(x - (w * k) / 2, left + 10, right - 10 - w * k);
