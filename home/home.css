@@ -240,23 +240,22 @@ a.hike-card:focus-visible { outline: 5px solid var(--gold); outline-offset: 3px;
   line-height: 1;
   box-shadow: 0 3px 6px rgba(0, 0, 0, .3);
 }
-/* the name of the mountains, on a green trail sign pointing the way: the
-   white edge is the sign, the green face lies inside it */
+/* the name of the mountains, on a wooden plank nailed at both ends, like the
+   signs along the trails */
 .hike-mountains {
   position: absolute;
-  left: 0;
-  bottom: 12px;
+  left: 10px;
+  bottom: 10px;
   margin: 0;
-  padding: 3px 5px 3px 0;
-  background: #fff;
-  clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 50%, calc(100% - 17px) 100%, 0 100%);
-}
-.hike-mountains span {
-  display: block;
-  padding: 4px 26px 4px 14px;
-  background: var(--sign-green);
-  clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%);
-  color: #fff;
+  padding: 4px 20px 5px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle, #4a2b12 0 2px, transparent 2.6px) 6px 50% / 8px 8px no-repeat,
+    radial-gradient(circle, #4a2b12 0 2px, transparent 2.6px) calc(100% - 6px) 50% / 8px 8px no-repeat,
+    linear-gradient(180deg, transparent 0 62%, rgba(0, 0, 0, .1) 62% 66%, transparent 66%),
+    linear-gradient(180deg, #a5672f, #8a5023);
+  box-shadow: inset 0 0 0 2px #5f3716, 0 3px 6px rgba(0, 0, 0, .35);
+  color: #fffaf0;
   font-size: 15px;
   font-weight: 800;
   line-height: 1.2;

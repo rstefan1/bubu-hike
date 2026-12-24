@@ -1,6 +1,6 @@
 /**
  * @file The home page: the list of hikes, each on a card with a photo of
- * Bubu on that trail, a green trail sign with the name of the mountains and
+ * Bubu on that trail, a wooden sign with the name of the mountains and
  * the places the trail goes to (their markings and altitudes), with how far
  * the player got (read from what the hike saved in this browser) and the
  * hike's stamp once it is done. Above them, the big landscape of the season of the year
@@ -112,8 +112,8 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><pat
 
 /**
  * A hike's card: on top a photo of Bubu on that trail, with the hike's
- * number, its stamp (once it is started) and a green trail sign pointing the
- * way, with the name of the mountains; under it the name of the hike, one
+ * number, its stamp (once it is started) and a wooden sign
+ * with the name of the mountains; under it the name of the hike, one
  * line for every place the trail goes to, with its marking and altitude,
  * then the month, the stops, the stars won and the button. The whole card is
  * the link. A hike that is still being built shows "În curând" and opens
@@ -132,7 +132,7 @@ function hikeCard(hike) {
       el('img', { src: hike.photo, alt: '', width: '800', height: '450', loading: hike.number > 3 ? 'lazy' : 'eager', decoding: 'async' }),
       el('span', { class: 'hike-number' }, [el('span', { class: 'sr-only' }, ['Drumeția ']), String(hike.number)]),
       stamp && el('span', { class: 'hike-stamp' }, [stamp]),
-      el('p', { class: 'hike-mountains' }, [el('span', {}, [hike.mountains])]),
+      el('p', { class: 'hike-mountains' }, [hike.mountains]),
     ]),
     el('div', { class: 'hike-body' }, [
       el('h2', { class: 'hike-title' }, [hike.title]),
