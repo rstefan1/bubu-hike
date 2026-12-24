@@ -350,7 +350,8 @@ export function startTrail({
     const wasViewing=!!active.view;
     active.use();
     if(wasViewing&&active&&!active.view)resize();
-    if(active?.view){
+    // Keys held on the trail must not steer what a new view shows.
+    if(active?.view&&!wasViewing){
       reset();
       jump=vy=0;
     }
@@ -492,8 +493,10 @@ export function startTrail({
       say(text,seconds=3.4){notice=text;noticeUntil=time+seconds;}});
     shade.position.set(x,y+.062,-s);
     shade.rotation.x=-Math.PI/2+Math.atan((height(s+.4,x)-height(s-.4,x))/.8);
-    terrain(s,!!steps[step].rich);
-    sun.target.position.set(x,y,-s-5);
+    // A view may travel along the trail while she stays where she is.
+    const eye=active?.view?.at??{s,x};
+    terrain(eye.s,!!steps[step].rich);
+    sun.target.position.set(eye.x,eye.s===s?y:height(eye.s,eye.x),-eye.s-5);
     sun.position.copy(sun.target.position).add(new T.Vector3(-15,22,-9));
     // Pull back to keep verge objects below the instruction panel.
     const dist=(camera.aspect<.86?6.7:6.25)+lift*.62+back;
@@ -515,11 +518,11 @@ export function startTrail({
       camera.lookAt(c,h+2.75,-2-stops.at(-1));
     }
     active?.view?.aim(camera,!!context);
-    relight?.(s,time,camera);
+    relight?.(eye.s,time,camera);
 
     if(dome)dome.position.copy(camera.position);
-    updatePlaces(s,time,active?.sign);
-    for(const updateScenery of scenery)updateScenery(s,time);
+    updatePlaces(eye.s,time,active?.sign);
+    for(const updateScenery of scenery)updateScenery(eye.s,time);
     renderer.render(scene,camera);
     if(active?.title&&active.focus){
       const sign=active.focus;

@@ -57,21 +57,27 @@ export default async function(only){
       keys();
       wait(()=>!busy(),200,'The stag does not call');
     },
-    jay(){
-      const watch=()=>{
-        assert(h.active.view,'No view of the jay');
-        for(let i=0;i<400&&h.active.view;i++)h.update(.04);
-        assert(!h.active.view,'The jay never flies away');
-      };
+    'jay-flight'(){
+      const {fly,fields,planted,snacks}=h.active,steer=(x,alt)=>keys(...[
+        x-fly.x>.25?'KeyD':fly.x-x>.25?'KeyA':'',alt-fly.alt>.25?'KeyW':fly.alt-alt>.25?'KeyS':''].filter(Boolean));
       use();
-      assert(step()===0,'Skipped the jay');
-      watch();
-      assert(step()===1&&h.active.targets.length===6,'No heaps');
-      use(h.active.targets.find(o=>!o.hidden));
-      assert(step()===1&&h.active.targets.at(-1).action==='Mai privește o dată','No second look');
-      use(h.active.targets.at(-1));
-      watch();
-      for(let i=1;i<5;i++)use(h.active.targets.find(o=>o.hidden));
+      assert(h.active.view,'The jay does not fly');
+      press();
+      tick(40);
+      assert(planted.size===0&&h.active.message.includes('Pe lângă'),'An acorn grew outside a clearing');
+      for(let i=0;i<4000&&planted.size<5;i++){
+        // The next thing ahead: an acorn, or a clearing if she has one.
+        const land=fly.s+3.7*Math.sqrt(2*fly.alt/8.5);
+        const field=fields.find(o=>!planted.has(o.i)&&o.s>land-.6),snack=snacks.find(o=>o.left&&o.s>fly.s);
+        const goal=field&&fly.load&&(!snack||field.s-land<snack.s-fly.s+1)?{x:field.x,up:3}:snack??{x:center(fly.s),up:3};
+        steer(goal.x,goal.up);
+        if(field&&fly.load&&Math.hypot(field.s-land,field.x-fly.x)<1.2){keys();press();tick(12);}
+        else tick();
+      }
+      keys();
+      assert(step()===5&&!h.active.view,'The clearings are not planted');
+      walk({s:342,x:center(342)},()=>!busy()||h.s>341.5);
+      wait(()=>!busy(),100,'The oaks do not grow');
     },
     'tree-height'(){
       use();

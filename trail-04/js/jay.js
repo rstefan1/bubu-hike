@@ -1,6 +1,8 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
-import {group,ball,cylinder,mesh,batch} from '../../mountain/three/shared/art.js?v=20261219-6';
-import {center,height,clamp,ease} from './path.js';
+import {group,ball,cylinder,mesh,light,batch,detail} from '../../mountain/three/shared/art.js?v=20261219-6';
+import {crown} from '../../mountain/three/autumn.js';
+import {puffs,hoop,chase,clamp} from '../../mountain/three/play.js';
+import {center,height,beu} from './path.js';
 
 // A Eurasian jay: pinkish brown, black tail, a barred blue patch on the wing.
 function jay(parent){
@@ -58,137 +60,187 @@ function sapling(p){
   }
 }
 
-const spots=[[299,-2.3],[299,2.3],[305,-2.3],[305,2.3],[311,-2.3],[311,2.3]];
-const hides=[3,0,4,1],visit=2.3,colors=[0xe08a2c,0xc9622a,0xf0b23c,0xa8502a,0xd9b84a];
+// A young oak: it grows from nothing to a little over Bubu's height.
+function oak(p,foliage){
+  const tree=group(p);
+  cylinder(tree,0x7a644a,0,1.05,0,.06,.13,2.1,8);
+  if(detail)for(let k=0;k<3;k++)mesh(tree,foliage,new T.PlaneGeometry(3.3,3.3),0,2.25,0).rotation.y=k*Math.PI/3;
+  else for(let k=0;k<5;k++)ball(tree,k%2?0xb9a23c:0x8f9a3a,.55*Math.cos(k*1.26),2+k*.22,.55*Math.sin(k*1.26),.8,.66,.8);
+  return tree;
+}
 
-export function jayCache(f){
-  const post=f.at(290,0,'Privește gaița',1.5,1.7);
-  for(let i=0;i<5;i++)ball(post.model,0xb7b1a3,(i-2)*.5,.03,-.1+.12*Math.sin(i*2),.25,.08,.2);
-  const open=new Set(Array.isArray(f.state.open)?f.state.open:[]);
-  const heaps=spots.map(([s,d],i)=>{
-    const o=f.at(s,d,'Caută sub frunze',1.15,1.45);
-    o.index=i;
-    o.leaves=Array.from({length:26},(_,k)=>{
-      const a=k*2.4,r=.115*Math.sqrt(k),leaf=ball(o.model,colors[(k+i)%5],r*Math.cos(a),.42-r*.55,r*Math.sin(a),.2,.028,.125);
-      leaf.rotation.set(.5*Math.sin(a),a,.5*Math.cos(a));
-      return {leaf,a,r,y:.42-r*.55};
-    });
-    o.hidden=hides.includes(i);
-    if(o.hidden){
-      o.nut=group(o.model,0,.17,0);
-      acornShape(o.nut,1.7);
-      o.nut.rotation.z=.5;
+// Clearings without oaks and acorns on the way to them, as [along, across].
+const clearings=[[295,-3.3],[306,3.2],[317,-3.2],[328,3.4],[339,-3.3]];
+const treats=[[287.5,.4,3.2],[298,-.8,3.9],[309,.9,2.6],[320,-.6,3.8],[331,.8,2.9]];
+const P=281,first=283.5,last=343,wide=1.95,speed=3.7,fall=8.5;
+
+export function jayFlight(f){
+  const foliage=detail?crown((lit,u,v)=>[42+lit*16+u*8,48+v*16,24+lit*34]):null;
+  const dust=puffs(f.root,0xd99a3c,18,.09),spray=puffs(f.root,0xd8fbf6,14,.09),gold=0xffd24b;
+  const post=f.at(P,1.5,'Zboară cu gaița',2.15,1.7),end=f.at(342,0,'',1.5,1.5);
+  cylinder(post.model,0x7a5a3c,0,.55,0,.34,.42,1.1,12);
+  cylinder(post.model,0xcfa672,0,1.11,0,.33,.33,.03,12);
+  const drop=f.hold('Lasă ghinda'),flyer=group(f.root),bird=jay(flyer);
+  flyer.scale.setScalar(1.35);
+  const planted=new Set(Array.isArray(f.state.done)?f.state.done:[]);
+  const fields=clearings.map(([s,d],i)=>{
+    const x=center(s)+d,root=group(f.root,x,height(s,x),-s);
+    ball(root,0x8fae3e,0,-.05,0,wide,.2,wide);
+    for(let k=0;k<11;k++){
+      const a=k*2.4,r=.5*Math.sqrt(k)*.95,o=ball(root,k%3?0xa9c653:0x6f9434,r*Math.cos(a),.2,r*Math.sin(a),.05,.17,.05);
+      o.rotation.z=.4*Math.sin(k*3);
     }
-    o.apart=open.has(i)?1:0;
-    return o;
+    const ring=hoop(root,wide,gold,.055),young=group(root,0,.1,0),tree=oak(root,foliage);
+    ring.position.y=.2;
+    sapling(young);
+    tree.position.y=.05;
+    return {i,s,x,root,ring,young,tree,grown:0};
   });
-  // The acorn found last is the one the jay forgets: an oak grows from it.
-  const oak=group(f.root);
-  sapling(oak);
-  oak.scale.setScalar(.001);
-  let grown=0,born=null;
-  const bird=jay(f.root);
-  bird.root.scale.setScalar(1.55);
-  const perch=new T.Vector3(center(303)-6.2,height(303,center(303)-6.2)+5.4,-303);
-  const above=o=>new T.Vector3(o.x,o.model.position.y+.86,-o.s+.6);
-  let show=null,misses=0,shake=null;
-  const spread=o=>o.leaves.forEach(({leaf,a,r,y})=>{
-    const t=o.apart,k=r+t*(.42+.3*Math.sin(a*3));
-    leaf.position.set(k*Math.cos(a),y*(1-t)+.04,k*Math.sin(a));
+  const snacks=treats.map(([s,d,up])=>{
+    const x=center(s)+d,o=group(f.root,x,height(s,x)+up,-s);
+    mesh(o,light(gold),new T.TorusGeometry(.62,.035,6,28));
+    acornShape(group(o),2.4);
+    return {s,x,up,o,left:true};
   });
-  heaps.forEach(spread);
-  const left=()=>heaps.filter(o=>!open.has(o.index)&&(misses<2||o.hidden));
-
+  const nuts=Array.from({length:3},()=>{const o=group(f.root);acornShape(o,1.8);o.visible=false;return {o,vy:0};});
+  const aim=hoop(f.root,.42,0xffffff,.05);
+  const show=()=>fields.forEach(o=>{
+    const on=planted.has(o.i);
+    o.young.visible=on&&!o.grown;
+    o.ring.visible=!on&&f.state.step<5;
+    o.tree.visible=o.grown>0;
+    o.tree.scale.setScalar(Math.max(.01,o.grown));
+  });
+  const fly={s:P,x:0,alt:3,vx:0,vy:0,load:1,eyeX:0,at:{s:P,x:0}};
+  f.fly=fly;f.fields=fields;f.planted=planted;f.snacks=snacks;
+  const target=()=>fly.s+speed*Math.sqrt(2*Math.max(.5,fly.alt)/fall);
+  const under=(s,x)=>fields.find(o=>!planted.has(o.i)&&Math.hypot(o.s-s,o.x-x)<wide);
+  function start(){
+    Object.assign(fly,{s:first,x:center(first),alt:3,vx:0,vy:0,eyeX:center(first),load:Math.max(1,fly.load)});
+    snacks.forEach(o=>{o.left=o.o.visible=true;});
+  }
   f.refresh=()=>{
     const n=f.state.step;
-    bird.root.visible=!!show||!n;
-    if(!n)f.set(f.view?'Uită-te bine: unde ascunde gaița ghindele?':'O gaiță adună ghinde pentru iarnă. Apropie-te și privește unde le ascunde.',[post],291.5);
-    else f.set(f.view?'Mai privește o dată unde se oprește gaița.':misses?'Caută ghindele sau întoarce-te la pietre, ca s-o mai privești o dată.':'Sub care patru grămezi a ascuns ghindele?',
-      [...left(),...(misses?[post]:[])],312.5,(n-1)+'/4');
-    post.action=f.view?'':n?'Mai privește o dată':'Privește gaița';
-    post.arrow.visible=!f.view&&(!n||!!misses);
-    for(const o of heaps)o.arrow.visible=!f.view&&n>0&&left().includes(o);
+    show();
+    post.model.visible=true;
+    aim.visible=!!f.view;
+    if(n>=5){
+      snacks.forEach(({o})=>{o.visible=false;});
+      f.set('Imaginează-ți că trec ani! Mergi mai departe și privește cum cresc stejarii gaiței.',[end],343,'5/6');
+      return;
+    }
+    if(f.view)f.set('Prinde ghinde din aer. Când inelul alb ajunge într-o poiană, lasă ghinda!',[drop],P+1,'');
+    else f.set('O gaiță pregătește provizii pentru iarnă. Ajut-o să ascundă ghinde în cele 5 poieni!',[post],P+1,n+'/5');
   };
-  function watch(){
-    show=0;
-    const s=290.5,x=center(s);
-    f.view={
-      wide:true,exitLabel:'Nu mai privi',
-      aim(camera){
-        const far=camera.aspect<.8?3.4:0,at=s-far;
-        camera.position.set((center(at)+x)/2,height(290)+4.7+far*.5,-at);
-        camera.lookAt(center(303.5),height(303.5)+.1,-303.5);
-      }
-    };
-    f.tone(1180,.12);
-    f.refresh();
-  }
+  f.interact=()=>{
+    if(!f.view){
+      start();
+      f.view={
+        wide:true,showPlayer:true,exitLabel:'Lasă gaița să se odihnească',at:fly.at,
+        adjust(dx,dt,dy){
+          fly.vx=chase(fly.vx,dx*5.4,6,dt);
+          fly.vy=chase(fly.vy,dy*3.1,6,dt);
+          fly.x=clamp(fly.x+fly.vx*dt,center(fly.s)-5,center(fly.s)+5);
+          fly.alt=clamp(fly.alt+fly.vy*dt,1.5,5.2);
+        },
+        aim(camera){
+          const y=height(fly.s,center(fly.s))+fly.alt,far=camera.aspect<.86?4.3:3.4;
+          camera.position.set(fly.eyeX,y+.95,-fly.s+far);
+          camera.lookAt(fly.eyeX+(center(fly.s+7)-center(fly.s))*.5,y-1.15,-fly.s-6);
+        }
+      };
+      f.tone(700,.12,980);
+      return f.refresh();
+    }
+    if(!fly.load)return f.miss('Gușa gaiței e goală. Prinde întâi o ghindă din aer!');
+    const nut=nuts.find(o=>!o.o.visible);
+    if(!nut)return;
+    fly.load--;
+    nut.vy=0;
+    nut.o.visible=true;
+    nut.o.position.copy(flyer.position);
+    f.tone(520,.35,240);
+  };
   f.tick=(x,s,dt)=>{
-    // Leaving the picture early from the menu ends the show as well.
-    if(show!==null&&!f.view){show=null;f.refresh();}
-    if(show===null){
-      bird.root.position.copy(perch);
-      bird.root.rotation.y=1.2;
-      bird.acorn.visible=true;
-      bird.animate(f.time,false,false);
-    }else{
-      show+=dt;
-      const i=Math.floor(show/visit),t=show/visit-i;
-      const goal=i<4?above(heaps[hides[i]]):perch,start=i?above(heaps[hides[i-1]]):perch;
-      const u=ease(0,.46,t);
-      bird.root.position.lerpVectors(start,goal,u);
-      bird.root.position.y+=1.7*Math.sin(u*Math.PI);
-      if(u<1&&u>0)bird.root.rotation.y=Math.atan2(goal.x-start.x,goal.z-start.z);
-      else bird.root.rotation.y=Math.PI;
-      const landed=t>.46;
-      bird.acorn.visible=i<4&&t<.72;
-      bird.animate(f.time,!landed,landed&&t<.86);
-      shake=landed&&i<4?heaps[hides[i]]:null;
-      heaps.forEach(o=>{o.model.rotation.z=o===shake&&t<.86?.05*Math.sin(f.time*24):0;});
-      if(i>4||i===4&&t>.5){
-        show=null;
-        f.view=null;
-        if(!f.state.step)return f.next(5,720);
-        misses=0;
-        return f.refresh();
+    dust.tick(dt);spray.tick(dt);
+    const flying=!!f.view;
+    if(f.state.step>=5){
+      // Years pass while Bubu walks by.
+      for(const o of fields)if(o.grown<1&&(o.grown||o.s-s<7)){
+        if(!o.grown){f.tone(390+o.i*70,.5,620+o.i*90);dust.burst(o.x,height(o.s,o.x)+.3,-o.s,1);}
+        o.grown=Math.min(1,o.grown+dt*.75);
+        show();
       }
+      if(s>341&&fields.every(o=>o.grown===1))return f.next(6);
     }
-    for(const o of heaps)if(open.has(o.index)&&o.apart<1){
-      o.apart=Math.min(1,o.apart+dt*2.6);
-      spread(o);
+    if(!flying){
+      flyer.position.set(post.x,height(P,post.x)+1.5,-P);
+      flyer.rotation.set(0,.5,0);
+      bird.acorn.visible=true;
+      bird.animate(f.time,false,f.time%5>4);
+      aim.visible=false;
+      return;
+    }
+    fly.s+=speed*dt;
+    fly.eyeX=chase(fly.eyeX,fly.x,5,dt);
+    fly.at.s=fly.s;fly.at.x=center(fly.s);
+    const ground=height(fly.s,center(fly.s));
+    flyer.position.set(fly.x,ground+fly.alt,-fly.s);
+    flyer.rotation.set(-.06*fly.vy,Math.PI-.06*fly.vx,.09*fly.vx,'YXZ');
+    bird.acorn.visible=fly.load>0;
+    bird.animate(f.time,true);
+    for(const o of snacks){
+      o.o.rotation.y=.5*Math.sin(f.time*2+o.s);
+      if(!o.left||Math.hypot(o.s-fly.s,o.x-fly.x)>1.15||Math.abs(height(o.s,o.x)+o.up-ground-fly.alt)>1.15)continue;
+      o.left=o.o.visible=false;
+      fly.load++;
+      f.tone(880,.1);
+    }
+    const spot=target(),ax=clamp(fly.x,center(spot)-5.4,center(spot)+5.4),hit=under(spot,ax);
+    aim.position.set(ax,height(spot,ax)+.3,-spot);
+    aim.material.color.set(hit?gold:0xffffff);
+    aim.scale.setScalar(hit?1.5+.15*Math.sin(f.time*12):1);
+    for(const nut of nuts){
+      if(!nut.o.visible)continue;
+      const p=nut.o.position;
+      nut.vy-=fall*dt;
+      p.y+=nut.vy*dt;p.z-=speed*dt;
+      nut.o.rotation.x+=dt*6;
+      const at=-p.z,floor=height(at,p.x);
+      if(p.y>floor+.1)continue;
+      nut.o.visible=false;
+      const field=under(at,p.x);
+      if(field){
+        planted.add(field.i);
+        f.state.done=[...planted];
+        dust.burst(p.x,floor+.2,p.z,1.1);
+        if(planted.size===5){f.view=null;f.next(6,820);f.say('Toate cele 5 poieni au ghinde! Gaița va găsi iarna multe, dar pe unele le va uita.',5);return;}
+        f.next(6,740);
+        f.say(['Direct în poiană!','Bravo! Încă una ascunsă.','Ce ochi bun!','Aproape gata!'][planted.size-1]);
+        continue;
+      }
+      const river=Math.abs(p.x-center(at)-beu.off(at))<2;
+      (river?spray:dust).burst(p.x,floor+.2,p.z,.8,8);
+      f.miss('Pe lângă! Dă drumul ghindei când inelul de pe jos se face auriu.');
+    }
+    f.counter=planted.size+'/5 · ghinde: '+fly.load;
+    f.guide='';
+    if(fly.s>last){
+      start();
+      const n=5-planted.size;
+      f.say(n===1?'A mai rămas o poiană goală. Încă un zbor!':'Au mai rămas '+n+' poieni goale. Încă un zbor!',3);
     }
   };
-  f.interact=o=>{
-    if(f.view)return;
-    if(o===post)return watch();
-    open.add(o.index);
-    if(!o.hidden){
-      misses++;
-      f.state.open=[...open];
-      f.changed(0);
-      return f.miss('Aici sunt doar frunze. Unde s-a oprit gaița?');
-    }
-    f.state.open=[...open];
-    f.last=o;
-    f.next(5);
-    f.say(['','','Ghinda! Gaița o va găsi și iarna, sub zăpadă.','Încă una! Își aduce aminte aproape toate locurile.','Mai e una singură!'][f.state.step]||'',3);
-  };
+  show();
   f.settle=()=>{
-    bird.root.visible=false;
-    heaps.forEach(o=>{
-      o.apart=o.hidden?1:o.apart;
-      spread(o);
-      o.model.rotation.z=0;
-    });
-    const o=f.last||heaps[hides[3]];
-    if(!f.last)grown=1;
-    oak.position.copy(o.model.position);
-    o.nut.visible=false;
+    fields.forEach(o=>{planted.add(o.i);o.grown=1;});
+    f.state.step=5;
+    show();
+    drop.model.visible=aim.visible=false;
+    snacks.forEach(({o})=>{o.visible=false;});
+    nuts.forEach(({o})=>{o.visible=false;});
+    flyer.position.set(post.x,height(P,post.x)+1.5,-P);
+    flyer.rotation.set(0,.5,0);
   };
-  f.animateScenery=time=>{
-    born??=time;
-    grown=Math.max(grown,clamp((time-born-.4)/2.6,0,1));
-    oak.scale.setScalar(Math.max(.001,1.5*ease(0,1,grown)));
-    oak.rotation.z=.04*Math.sin(time*1.3);
-  };
+  f.animateScenery=time=>bird.animate(time,false,time%5>4);
 }

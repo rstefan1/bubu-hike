@@ -37,11 +37,11 @@ export const NERA_MISSIONS = {
       },
     },
     {
-      segment: 3, from: 0.05, to: 0.95, type: 'jay',
+      segment: 3, from: 0.05, to: 0.95, type: 'jay-flight',
       config: {
         id: 'nera-gaita',
-        title: 'Ghindele gaiței',
-        text: 'Gaița e o pasăre cu pene albastre pe aripi. Toamna ascunde ghinde pentru iarnă. Uită-te bine unde le pune, apoi arată tu unde sunt.',
+        title: 'Zbor de gaiță',
+        text: 'Gaița e o pasăre cu pene albastre pe aripi. Toamna ascunde ghinde pentru iarnă. Zboară cu ea peste potecă, prinde ghinde din aer și lasă-le să cadă în poieni!',
         fact: 'O gaiță poate ascunde câteva mii de ghinde într-o toamnă. Pe cele mai multe le găsește iarna, dar pe unele le uită. Din ele cresc stejari: așa „plantează” gaițele păduri.',
       },
     },
