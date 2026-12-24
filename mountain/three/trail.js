@@ -372,6 +372,10 @@ export function startTrail({
     if(Math.abs(x-center(s))>=reach(s))return false;
     return sinks.every(o=>Math.hypot(x-o.x,s-o.s)>o.r+.32);
   }
+  function turn(heading,dt){
+    const angle=heading-bubu.root.rotation.y;
+    bubu.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-14*dt));
+  }
   function update(dt){
     if(!active||!overlay.hidden)return;
     const prevS=s,prevX=x;
@@ -390,10 +394,10 @@ export function startTrail({
         const inward=x+Math.sign(center(target)-x)*Math.abs(ds);
         if(onTrail(inward,target)){x=inward;s=target;}
       }else if(onTrail(x+dx,s))x+=dx;
-      // She may have to keep facing something as she steps back.
-      const angle=(active.face??Math.atan2(dir.x,-dir.y))-bubu.root.rotation.y;
-      bubu.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-14*dt));
+      if(active.face===undefined)turn(Math.atan2(dir.x,-dir.y),dt);
     }
+    // She may have to keep facing something, even as she steps back.
+    if(active.face!==undefined)turn(active.face,dt*.4);
     const moved=s!==prevS||x!==prevX;
     if(moving&&!moved)save();
     moving=moved;
@@ -401,7 +405,12 @@ export function startTrail({
     vy-=15*dt;
     jump=Math.max(0,jump+vy*dt);
     if(!jump)vy=0;
-    if(!look){yaw*=Math.exp(-dt*3);pitch*=Math.exp(-dt*3);}
+    // Her gaze goes back to the trail, or to what the mission is about.
+    if(!look){
+      const ease=1-Math.exp(-dt*3),[side,up]=active.gaze??[0,0];
+      yaw+=(side-yaw)*ease;
+      pitch+=(up-pitch)*ease;
+    }
     active.update(x,s,dt,jump,moving,bubu.root.rotation.y);
     if(!active)return;
     // A vehicle takes her along.
