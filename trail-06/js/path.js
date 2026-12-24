@@ -59,7 +59,7 @@ export const reach=s=>{
   return 3.12-1.75*on*(1-wide);
 };
 // Where the bears are, far from the trail.
-export const bears={s:198,d:-19};
+export const bears={s:199,d:-13.5};
 
 const waves=(x,s)=>.5*Math.sin(x*.31+s*.13)+.34*Math.sin(x*.17-s*.29+1.3)+.2*Math.sin(x*.63+s*.41);
 export function terrainHeight(s,x){
