@@ -10,17 +10,11 @@
 export const RETEZAT_MISSIONS = {
   travel: [
     {
-      segment: 0, type: 'vegetation',
+      segment: 0, type: 'mountain-garden',
       config: {
-        id: 'retezat-etajele',
-        title: 'Etajele de vegetație',
-        fact: 'Cu cât urci, cu atât e mai frig. De aceea fagii lasă locul molizilor, apoi jnepenilor, niște pini mici și târâtori. Sus de tot cresc doar iarbă și flori.',
-        boards: [
-          { s: 25, band: 0, ask: 'Panoul 1: ce crește jos, în vale, până la 1300 m?', hint: 'Jos e mai cald. Caută copacul cu frunze late.' },
-          { s: 41, band: 1, ask: 'Panoul 2: ce crește aici, între 1300 și 1800 m?', hint: 'Privește pădurea din jur: copaci înalți, cu ace.' },
-          { s: 57, band: 2, ask: 'Panoul 3: ce crește între 1800 și 2200 m?', hint: 'Unde bate vântul, copacii cresc mici și târâți pe pământ.' },
-          { s: 73, band: 3, ask: 'Panoul 4: ce crește sus, la peste 2200 m?', hint: 'Acolo e prea frig pentru copaci: doar iarbă și flori mici.' },
-        ],
+        id: 'retezat-gradina',
+        title: 'Grădina muntelui',
+        fact: 'Cu cât urci, cu atât e mai frig: cam 6 grade mai puțin la fiecare 1000 de metri. De aceea fagii lasă locul molizilor, apoi jnepenilor. Sus de tot cresc doar iarbă și flori mici.',
       },
     },
     {

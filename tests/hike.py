@@ -12,7 +12,7 @@ def expose(page):
         response = route.fetch()
         route.fulfill(response=response, body=response.text().rstrip()[:-1] + """
           window.hikeTest = {
-            update(dt){time+=dt;update(dt);}, view, scene, camera,
+            update(dt){time+=dt;update(dt);}, view, scene, camera, renderer,
             get s(){return s}, get x(){return x}, get time(){return time}, get jump(){return jump},
             get heading(){return bubu.root.rotation.y}, get active(){return active}, get index(){return index}
           };

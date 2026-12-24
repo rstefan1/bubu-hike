@@ -1,71 +1,58 @@
-async ()=>{
-  const {center,tasks}=await import('./js/path.js');
-  const h=window.hikeTest;
-  const send=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}));
-  function assert(ok,detail){
-    if(!ok)throw Error('Mission '+h.index+' at '+h.s.toFixed(2)+': '+detail);
-  }
-  function hold(codes,frames){
-    for(const code of codes)send('keydown',code);
-    for(let i=0;i<frames;i++)h.update(.04);
-    for(const code of codes)send('keyup',code);
-  }
-  function press(){
-    send('keydown','KeyE');
-    send('keyup','KeyE');
-    if(h.active)h.update(.04);
-  }
-  function walk(target,done){
-    for(let i=0;i<900;i++){
-      if(done())return;
-      const ds=target.s-h.s;
-      const aim=Math.abs(ds)>2?center(h.s+Math.sign(ds)*.4):target.x;
-      const dx=aim-h.x,keys=[];
-      if(Math.abs(ds)>.11)keys.push(ds>0?'KeyW':'KeyS');
-      if(Math.abs(dx)>.12)keys.push(dx>0?'KeyD':'KeyA');
-      assert(keys.length,'No way to '+target.action);
-      hold(keys,1);
-    }
-    throw Error('Cannot reach '+target.action+' at '+target.s);
-  }
-  function use(target=h.active.targets[0]){
-    const before=h.index;
-    walk(target,()=>h.index!==before||h.active.focus===target);
-    press();
-  }
-  async function until(fn){
-    for(let i=0;i<200;i++){
-      if(fn())return;
-      await new Promise(resolve=>setTimeout(resolve,50));
-    }
-    assert(false,'Stop timeout '+fn);
-  }
-  const step=()=>h.active.state.step;
+// Plays every mission of the Retezat hike with real key presses.
+import {driver} from './drive.js';
+
+export default async function(only){
+  const {center,tasks,reach=()=>3.12}=await import('../trail-03/js/path.js');
+  const {bujor}=await import('../trail-03/js/bujor.js');
+  const {h,assert,keys,tick,hold,press,wait,walk,use,step,busy,play}=driver({center,reach});
+  // The dog moves when the scene is shown, so show it without drawing.
+  const show=()=>{const {render}=h.renderer;h.renderer.render=()=>{};h.view();h.renderer.render=render;};
+  const live=(done,frames,detail)=>{
+    for(let i=0;i<frames;i++){if(done())return;tick();if(i%3===0)show();}
+    assert(done(),detail);
+  };
   const solve={
-    vegetation(){
-      for(let i=step();i<4;i++){
-        const beds=h.active.targets,right=beds.find(o=>o.correct);
-        use(beds.find(o=>!o.correct));
-        assert(step()===i,'Accepted a plant from another belt');
-        assert(right.action===['Fag','Molid','Jneapăn','Pajiște alpină'][i],'Wrong plant '+right.action);
-        use(right);
-        if(!i&&!h.resumed)return true;
+    'mountain-garden'(){
+      while(busy()&&step()<4)use();
+      let wrong=h.resumed?0:2;
+      if(only)wrong=2;
+      while(busy()){
+        const n=step(),{garden}=h.active;
+        walk(h.active.targets[0]);
+        live(()=>h.active.focus,200,'Bujor does not bring the cart');
+        press();
+        assert(garden.carried,'No plant in hand');
+        const k=garden.now.k;
+        // Too high, then too low.
+        for(const other of wrong?[k+1,k-1].filter(q=>q>=0&&q<4):[]){
+          wrong--;
+          walk(garden.place(other));
+          press();
+          assert(garden.phase,'Bujor does not dig');
+          live(()=>!garden.phase,200,'The plant does not come back');
+          assert(step()===n,'A plant grows in the wrong belt');
+        }
+        walk(garden.place(k));
+        assert(garden.belt(h.x,h.s)===k,'Not in belt '+k);
+        press();
+        live(()=>step()!==n,200,'The plant does not grow');
       }
+      assert(!bujor.errand,'Bujor stays at the garden');
     },
     search(){
       for(let i=0;i<3;i++){
         use();
-        assert(h.dog.errand,'Bujor was not sent');
+        assert(bujor.errand,'Bujor was not sent');
         const stones=h.active.targets;
         use(stones[1]);
         assert(step()===2*i+1,'Accepted an empty stone');
         // Let him run there: he must sit at the right stone.
-        for(let k=0;k<54;k++){h.update(.12);h.view();}
-        const near=stones.map(o=>Math.hypot(o.x-h.dog.x,o.s-h.dog.s));
+        for(let k=0;k<54;k++){h.update(.12);show();}
+        const near=stones.map(o=>Math.hypot(o.x-bujor.x,o.s-bujor.s));
         assert(near[0]===Math.min(...near)&&near[0]<2.6,'Bujor points elsewhere '+near);
         use(stones[0]);
       }
-      assert(!h.dog.errand,'Bujor was not called back');
+      assert(!bujor.errand,'Bujor was not called back');
     },
     edelweiss(){
       for(const side of [0,1,-1]){
@@ -74,13 +61,13 @@ async ()=>{
         const {view}=h.active;
         assert(view,'No magnifier');
         view.adjust(-1,9);
-        if(side<0){view.adjust(1,9);}
+        if(side<0)view.adjust(1,9);
         press();
         assert(step()===n,'Accepted another flower');
         view.adjust(-1,9);
         view.adjust(1,(1.334+side*1.16)/1.7);
         press();
-        assert(h.index===6||!h.active.view||h.active.state.step!==n,'Photo refused');
+        assert(!busy()||step()===n+1,'Photo refused');
       }
     },
     stars(){
@@ -99,10 +86,13 @@ async ()=>{
         press();
         assert(h.active.message.includes('steaua 1'),'Joined a star too early');
         // The first star is touched on the screen, the others joined with E.
+        // The constellations hang 40 units in front of the lying camera.
         h.view();
-        const [x,y]=h.starOnScreen(((list[0][0]-.5)*wide),((.5-list[0][1])*tall));
-        document.querySelector('#world').dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y}));
-        h.update(.04);
+        const p=h.camera.position.clone().set((list[0][0]-.5)*wide,(.5-list[0][1])*tall,-40)
+          .applyMatrix4(h.camera.matrixWorld).project(h.camera);
+        document.querySelector('#world').dispatchEvent(new PointerEvent('pointerdown',
+          {clientX:(p.x+1)/2*innerWidth,clientY:(1-p.y)/2*innerHeight}));
+        tick();
         assert(h.active.message.includes('steaua 2'),'Touch did not join a star');
         for(const point of list.slice(1)){move(point);press();}
         assert(step()===n&&h.active.focus.action==='Mai departe','Constellation incomplete');
@@ -117,7 +107,7 @@ async ()=>{
         for(let i=0;i<60&&!h.active.focus;i++)hold(i%3?['KeyW',key]:['KeyW'],1);
         assert(h.active.focus,'Lamp did not find the animal');
         press();
-        assert(h.index===10||step()===n+1,'Greeting ignored');
+        assert(!busy()||step()===n+1,'Greeting ignored');
       }
     },
     scree(){
@@ -127,33 +117,11 @@ async ()=>{
         assert(step()===i,'Accepted a loose stone');
         use(row.find(o=>o.correct));
       }
-      assert(!h.dog.heel,'Bujor still walks behind');
+      assert(!bujor.heel,'Bujor still walks behind');
     }
   };
-  for(const [i,task] of tasks.entries()){
-    if(i<h.index)continue;
-    assert(i===h.index,'Previous mission did not finish');
-    if(task.type==='station'){
-      press();
-      assert(!document.querySelector('iframe'),'Opened away from sign');
-      const sign=h.active.targets[0];
-      walk(sign,()=>h.active.focus===sign);
-      press();
-      const frame=document.querySelector('iframe').contentWindow;
-      const button=id=>frame.document.querySelector(id);
-      await until(()=>button('#briefing')?.classList.contains('is-visible'));
-      assert(frame.stopMission.id===task.config.id,'Wrong mission');
-      assert(button('#tip').textContent===task.config.tip,'Missing tip');
-      button('#btnBriefingOk').click();
-      await new Promise(resolve=>setTimeout(resolve,150));
-      // Exercise the real director and result UI without solving each 2D puzzle.
-      frame.stopMission.complete(3,'Bravo!');
-      await until(()=>button('#missionResult').classList.contains('is-visible'));
-      button('#btnResultNext').click();
-      await until(()=>!document.querySelector('iframe'));
-    }else if(solve[task.type]())return h.index;
-    h.view();
-    assert(h.index===i+1,'Did not finish '+task.type);
-  }
-  return h.index;
+  // Leaves the hike among the stars and comes back.
+  const {stars}=solve;
+  solve.stars=()=>{if(!h.resumed)return true;stars();};
+  return play(tasks,solve,{only});
 }

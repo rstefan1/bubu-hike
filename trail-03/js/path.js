@@ -13,8 +13,12 @@ export const tasks=stations.flatMap(({id},station)=>[
   ...plan.travel.filter(task=>task.segment===station)
 ]);
 export const alpine=true;
-// Room for the park entrance, the vegetation boards and the lake shores.
-export const open=(s,x)=>s<22||(Math.abs(x-center(s))<7.2&&s<82)||(s>66&&x<center(s));
+// The little mountain that Bubu plants beside the trail.
+export const garden={s:58,d:7.6,r:5.4,h:3};
+const nearGarden=(s,x)=>Math.hypot(s-garden.s,x-center(garden.s)-garden.d);
+export const swept=(s,x)=>nearGarden(s,x)<garden.r+.2;
+// Room for the park entrance, the little mountain and the lake shores.
+export const open=(s,x)=>s<22||nearGarden(s,x)<garden.r+3.2||(s>36&&s<garden.s&&Math.abs(x-center(garden.s)-garden.d)<7.5)||(Math.abs(x-center(s))<7.2&&s<82)||(s>66&&x<center(s));
 export const center=s=>3.3*Math.sin(.069*s-.9)+1.7*Math.sin(.127*s+.6);
 const road=s=>(altitude(s)-1630)*.041;
 
@@ -27,6 +31,12 @@ export function height(s,x=center(s)){
   // The valley closes in as a cirque, then falls away on both sides of the crest.
   const crest=clamp((s-392)/26,0,1);
   let y=road(s)+Math.min(11,edge**1.5*.16)*(.55+.42*Math.cos(x*.27+s*.17)-crest*1.62);
+  const near=nearGarden(s,x);
+  if(near<garden.r+3){
+    y+=(road(s)-y)*clamp((garden.r+3-near)/2.4,0,1);
+    // A cone with a rounded top.
+    y+=garden.h*Math.max(0,1-Math.sqrt((near/garden.r)**2+.012)+.006);
+  }
   for(const lake of lakes)y=lakeBed(y,lake,x,s,d);
   // The tents need level ground.
   if(d>4&&s>296&&s<318){
@@ -37,3 +47,6 @@ export function height(s,x=center(s)){
   if(s>467)y-=(s-467)**1.4*.34;
   return y;
 }
+
+// The mountain has a skin of its own, so the ground stays just below it.
+export const terrainHeight=(s,x=center(s))=>height(s,x)-.45*clamp((garden.r+.35-nearGarden(s,x))/.7,0,1);
