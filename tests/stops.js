@@ -71,6 +71,45 @@ async function mistake(wrong) {
 }
 
 export const solvers = {
+  async dochia() {
+    const loose = () => m().pieces.filter(p => !p.placed);
+    /** Drags a piece by its middle until it lies over another one's place (or its own). */
+    const put = (piece, over) => {
+      const a = m().at(piece), b = m().slot(over);
+      return drag([a.x + 80, a.y + 75], [b.x + 80, b.y + 75]);
+    };
+    await mistake(() => { const [p, q] = loose(); return put(p, q); });
+    while (loose().length) await put(loose()[0], loose()[0]);
+    await until(() => m().part === 'legend', 'the legend');
+    for (let page = 0; page < 3; page++) {
+      await wait(60);
+      if (page === 1) await snap('-legend');
+      await press(page < 2 ? 'Mai departe' : 'noaptea');
+    }
+    await press('roșie');
+    await wait(200);
+    await snap('-night');
+  },
+  async panaghia() {
+    const crate = i => () => { const { x, y } = m().crate(i); return tap(x, y); };
+    await mistake(crate(0));
+    for (const i of [1, 3, 4]) { await crate(i)(); await wait(40); }
+    await wait(80);
+    await snap('-mix');
+    for (let i = 1; i <= 3; i++) {
+      await until(() => m().part === 'press' && m().time - m().pressAt > 1.1, 'the button');
+      await press('milioane');
+      assert(m().presses === i, 'Time did not go by');
+    }
+    await wait(100);
+    await snap('-layers');
+    await until(() => m().part === 'cut', 'the tower');
+    await snap('-tower');
+    const { x, y } = m().tower();
+    await tap(x, y + 150);
+    await wait(100);
+    await snap('-cut');
+  },
   async busteni() {
     // (the rack is drawn bigger on a phone held upright)
     const cloth = (x, y) => () => tap(x * m().gk, y * m().gk + m().dy);

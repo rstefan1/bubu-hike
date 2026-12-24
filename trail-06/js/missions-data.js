@@ -80,9 +80,9 @@ export const CEAHLAU_MISSIONS = {
       config: {
         id: 'ceahlau-dochia',
         title: 'Legenda Babei Dochia',
-        tip: 'Pune fiecare bucată de poză la locul ei.',
-        text: 'Ai ajuns la Cabana Dochia, sub vârful muntelui. Cabana are numele unor stânci de lângă ea, despre care oamenii spun o poveste veche. Pune la loc poza stâncilor și află legenda.',
-        fact: 'Stâncile Ceahlăului sunt de conglomerat: pietricele lipite între ele. Vântul, ploaia și gerul le-au tocit în mii de ani și le-au dat forme în care oamenii au văzut babe, oi, turnuri și chipuri.',
+        tip: 'Șase bucăți, o poveste veche',
+        text: 'Pune la loc poza stâncilor. Apoi Bubu îți spune povestea Babei Dochia.',
+        fact: 'Primele nouă zile din martie se numesc Zilele Babei, după Baba Dochia. Stâncile Ceahlăului sunt din pietricele lipite între ele. Vântul, ploaia și gerul le-au dat forme în care oamenii au văzut babe, oi și turnuri.',
       },
     },
     panaghia: {
@@ -90,9 +90,9 @@ export const CEAHLAU_MISSIONS = {
       config: {
         id: 'ceahlau-panaghia',
         title: 'Rețeta stâncii',
-        tip: 'Alege din ce se face stânca, apoi lasă timpul să treacă.',
-        text: 'Stânca Panaghia e plină de pietricele lipite între ele, ca stafidele într-un cozonac. Cum s-a făcut o asemenea stâncă? Fă-o chiar tu, cum a făcut-o marea de demult.',
-        fact: 'Conglomeratul Ceahlăului s-a format pe fundul unei mări, acum aproape 100 de milioane de ani. Mai târziu, munții s-au ridicat, iar ploaia, vântul și gerul au sculptat din el turnurile de pe vârf.',
+        tip: 'O stâncă din trei lucruri',
+        text: 'Stânca Panaghia e făcută din pietricele lipite, ca stafidele în cozonac. Fă și tu una!',
+        fact: 'Piatra aceasta se numește conglomerat. S-a format pe fundul unei mări, acum aproape 100 de milioane de ani. Apoi munții s-au ridicat, iar ploaia, vântul și gerul au sculptat turnurile de pe vârf.',
       },
     },
     toaca: {

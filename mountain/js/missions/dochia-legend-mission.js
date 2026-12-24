@@ -24,7 +24,6 @@
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
-import { drawHintPill } from '../gfx/hint-pill.js';
 import { drawConglomerateTower } from '../world/biomes/spring.js';
 import { choiceButton, choiceRow } from './kit/choices.js';
 import { HikeScene } from './kit/hike-scene.js';
@@ -41,16 +40,16 @@ const WIDE = {
   homes: [[40, 40], [810, 60], [40, 230], [810, 250], [300, 410], [560, 430]],
 };
 const TALL = {
-  w: 700, h: 1040, pic: { x: 110, y: 40 },
+  w: 700, h: 1040, pic: { x: 110, y: 75 },
   homes: [[30, 420], [270, 450], [510, 420], [30, 640], [270, 670], [510, 640]],
 };
 /** How near its place a piece must be let go to snap in. */
 const SNAP = 60;
 /** The legend, page by page. */
 const LEGEND = [
-  'Se spune că Baba Dochia a urcat cu oile pe munte la început de martie, îmbrăcată cu nouă cojoace, unul peste altul.',
-  'Pe drum s-a încălzit și și-a lepădat cojoacele, unul câte unul. Dar vremea s-a schimbat dintr-odată: a venit gerul.',
-  'Baba Dochia și oile ei au înghețat și s-au prefăcut în stânci. De aceea, primele zile din martie se numesc „zilele Babei”.',
+  'Baba Dochia a urcat pe munte cu oile. Purta nouă cojoace, haine groase din blană.',
+  'I s-a făcut cald și le-a dat jos, pe rând. Dar a venit gerul!',
+  'Ea și oile au înghețat și s-au făcut stânci. Așa spune povestea!',
 ];
 
 /**
@@ -79,6 +78,10 @@ export class DochiaLegendMission extends HikeScene {
     this.held = null;
     /** The picture, painted once. @type {HTMLCanvasElement | null} */
     this.picture = null;
+    /** The piece last let go in a wrong place. @type {Piece | null} */
+    this.astray = null;
+    /** The button that goes on with the legend. @type {HTMLElement | null} */
+    this.next = null;
     this.page = 0;
     /** Seconds since the red light went on, or -1. */
     this.redT = -1;
@@ -102,7 +105,7 @@ export class DochiaLegendMission extends HikeScene {
       this.pieces.push({ col: i % COLS, row: Math.floor(i / COLS), x: 0, y: 0, placed: false, moved: false, home: order[i] });
     }
     this.ctx.hud.setCounter('🪨', 0, this.pieces.length);
-    this.say('Lângă cabană sunt niște stânci cu o poveste. Pune la loc bucățile pozei: trage fiecare bucată în locul ei din ramă.');
+    this.say('Trage fiecare bucată la locul ei din ramă.');
   }
 
   /** Where a piece stands now (its home if it waits, else where it was left). @private @param {Piece} p */
@@ -119,6 +122,35 @@ export class DochiaLegendMission extends HikeScene {
   slot(p) {
     const pic = this.lay.pic;
     return { x: pic.x + (p.col * PIC.w) / COLS, y: pic.y + (p.row * PIC.h) / ROWS };
+  }
+
+  /** The piece the help is about: the one gone astray, else the first one still loose. @private */
+  helped() {
+    return this.held?.piece ?? this.astray ?? this.pieces.find(p => !p.placed);
+  }
+
+  /** @override */
+  guide() {
+    if (this.part !== 'jigsaw') return this.redT < 0 ? { id: `next${this.page}${this.part}`, nodes: [this.next], always: true } : null;
+    const p = this.pieces.find(q => !q.placed);
+    if (!p || this.held) return null;
+    const a = this.at(p);
+    return { id: this.pieceStep(), x: a.x + PIC.w / COLS / 2, y: a.y - 8, text: 'Trage bucata în ramă' };
+  }
+
+  /** @override The piece's place in the frame. */
+  solution() {
+    const p = this.part === 'jigsaw' ? this.helped() : null;
+    if (!p) return null;
+    const s = this.slot(p);
+    const w = PIC.w / COLS;
+    const h = PIC.h / ROWS;
+    return { id: this.pieceStep(), x: s.x + w / 2, y: s.y + 6, text: 'Locul ei e aici', ring: { x: s.x + w / 2, y: s.y + h / 2, rx: w * 0.46, ry: h * 0.44 } };
+  }
+
+  /** One step for every piece put in its place. @private */
+  pieceStep() {
+    return `piece${this.pieces.filter(q => q.placed).length}`;
   }
 
   /** @param {{x: number, y: number}} p */
@@ -161,6 +193,7 @@ export class DochiaLegendMission extends HikeScene {
     const own = this.slot(piece);
     if (Math.hypot(piece.x - own.x, piece.y - own.y) < SNAP) {
       piece.placed = true;
+      this.astray = null;
       this.sound('collect');
       const n = this.pieces.filter(q => q.placed).length;
       this.ctx.hud.setCounter('🪨', n, this.pieces.length);
@@ -173,7 +206,8 @@ export class DochiaLegendMission extends HikeScene {
       this.mistakes += 1;
       this.oops();
       piece.moved = false;
-      this.sayAgain('Bucata asta nu se potrivește acolo. Uită-te la margini: cerul, stâncile și iarba trebuie să se continue.');
+      this.astray = piece;
+      this.sayAgain('Nu se potrivește aici. Uită-te la margini!');
     }
   }
 
@@ -198,7 +232,7 @@ export class DochiaLegendMission extends HikeScene {
         }
       },
     });
-    next.classList.add('is-picked');
+    this.next = next;
     this.say(LEGEND[this.page], [choiceRow([next])]);
   }
 
@@ -206,8 +240,8 @@ export class DochiaLegendMission extends HikeScene {
   night() {
     this.part = 'night';
     const red = choiceButton('Lumină roșie', { icon: '🔦', onPick: () => this.redLight() });
-    red.classList.add('is-picked');
-    this.say('Noaptea, la cabană. În dormitor ceilalți drumeți dorm deja. Bubu își aprinde frontala pe lumină roșie: nu orbește pe nimeni și nu-i trezește.', [choiceRow([red])]);
+    this.next = red;
+    this.say('Ceilalți drumeți dorm deja. Lumina roșie a lanternei nu-i trezește.', [choiceRow([red])]);
   }
 
   /** @private */
@@ -215,7 +249,7 @@ export class DochiaLegendMission extends HikeScene {
     if (this.redT >= 0) return;
     this.redT = 0;
     this.sound('click');
-    this.sayAgain('Noapte bună! Ceasul sună devreme, pe întuneric: mâine vedem răsăritul de pe Vârful Toaca.');
+    this.say('Noapte bună! Mâine vedem răsăritul de pe munte.');
     this.finishScene({
       doneText: 'Bubu doarme la Cabana Dochia!',
       stars: starsForMistakes(this.mistakes, 2, 0),
@@ -280,13 +314,11 @@ export class DochiaLegendMission extends HikeScene {
         const a = this.at(p);
         if (!p.placed) fillRoundRect(c, a.x + 6, a.y + 8, pw, ph, 6, 'rgba(0,0,0,0.25)');
         if (this.picture) c.drawImage(this.picture, (p.col * this.picture.width) / COLS, (p.row * this.picture.height) / ROWS, this.picture.width / COLS, this.picture.height / ROWS, a.x, a.y, pw, ph);
-        c.strokeStyle = p.placed ? 'rgba(107,69,38,0.25)' : '#fff8e6';
-        c.lineWidth = p.placed ? 1 : 4;
+        // (after two mistakes, the piece the help is about has a golden edge)
+        const lit = this.helping && p === this.helped();
+        c.strokeStyle = p.placed ? 'rgba(107,69,38,0.25)' : lit ? '#ffcf3f' : '#fff8e6';
+        c.lineWidth = p.placed ? 1 : lit ? 9 : 4;
         c.strokeRect(a.x, a.y, pw, ph);
-      }
-      if (!this.pieces.some(p => p.moved)) {
-        const a = this.at(this.pieces[0]);
-        drawHintPill(c, this.ctx.stage, a.x + pw / 2, a.y - 10 + Math.sin(t * 4) * 4, 'Trage bucata în ramă', { size: 1 / this.view.k });
       }
     } else {
       // the legend: Dochia's nine coats, shed one by one, under the picture
