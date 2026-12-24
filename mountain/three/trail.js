@@ -488,7 +488,7 @@ export function startTrail({
     const y=active?.carry?.y??height(s,x)+raised;
     bubu.root.visible=shade.visible=!active?.view||!!active.view.showPlayer;
     const type=tasks[index]?.type;
-    const visible=!active?.view&&type!=='peek'&&(type!=='gift'||state.step>0);
+    const visible=!active?.view&&(type!=='gift'||state.step>0);
     // Stay within the portrait frame when the camera turns to the left verge.
     const offset=clamp(1.29+pan*.43,.48,1.29);
     // A mission may give the companion a place of its own.

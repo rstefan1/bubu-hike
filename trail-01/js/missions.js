@@ -11,40 +11,8 @@ import {kite} from './kite.js';
 import {marks} from './karst.js';
 import {cream,gold,wood,pink,giftBox} from './objects.js';
 import {recycling} from './recycling.js';
+import {hide} from './hide.js';
 import {tasks} from './missions-data.js';
-
-function peek(f){
-  const rows=[319,345,368].map((s,i)=>[-2.85,2.85].map((d,j)=>{
-    const o=f.at(s,d,'Cucu!',1.95,1.44);
-    cylinder(o.model,cream,0,.54,0,.19,.3,1.1);
-    ball(o.model,0xd9472a,0,1,0,.82,.52,.78);
-    for(let k=-1;k<=1;k++)ball(o.model,cream,k*.38,1.25,.64-.17*Math.abs(k),.111);
-    o.hiddenHere=j===[1,0,0][i];
-    o.glints=group(o.model);
-    for(let k=0;k<6;k++){
-      const a=k*Math.PI/3;
-      ball(o.glints,light(0xfffc5c),Math.cos(a),.76*Math.sin(a),0,.085);
-    }
-    o.glints.visible=o.hiddenHere;
-    return o;
-  }));
-  f.settle=()=>rows.flat().forEach(o=>o.glints.removeFromParent());
-  f.refresh=()=>{
-    const n=f.state.step;
-    rows.forEach((row,i)=>row.forEach(o=>o.glints.visible=i===n&&o.hiddenHere));
-    f.set('Lică se ascunde după o ciupercă. Unde vezi scântei?',rows[n],rows[n][0].s,n+'/3');
-  };
-  f.tick=()=>{
-    for(const o of rows[f.state.step]){
-      o.glints.position.y=1+.14*Math.sin(f.time*3);
-      o.glints.rotation.z=f.time;
-    }
-  };
-  f.interact=o=>{
-    if(!o.hiddenHere)return f.say('Psst… uite luminițele de lângă cealaltă ciupercă!');
-    f.next(3);
-  };
-}
 
 function camp(f){
   f.root.name='glavoi-camp';
@@ -125,7 +93,7 @@ function party(f){
 }
 
 const missions={gift,sparkles,'bee-dance':beeDance,'leaf-boat':leafBoat,'trail-marks':trailMarks,echo:f=>{f.flock=places.flock;echo(f);},kite,
-  recycling,peek,camp,yellow:f=>marks(f,true),party};
+  recycling,hide,camp,yellow:f=>marks(f,true),party};
 
 // Reuse the live models on completion. On reload only build permanent props.
 export function keepScenery(scene,task,live){

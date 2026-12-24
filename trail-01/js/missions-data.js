@@ -8,7 +8,7 @@ export const tasks = [
   ['echo', 'Ecoul', 'Am strigat din balcon, iar pereții mi-au răspuns! Sunetul merge cam 340 de metri pe secundă. Când ecoul vine după 2 secunde, sunetul a mers o secundă până la perete și una înapoi. Peretele e deci la vreo 340 de metri.'],
   ['kite', 'Zmeul lui Lică', 'Zmeul a trecut peste arcuri de stâncă și pe sub ele! Când alerg, aerul îl împinge mai tare și urcă. Când mă opresc, coboară. Așa, coada lui a strâns șase panglici.'],
   ['recycling', 'Coș de trei puncte', 'La Portal am strâns ambalajele și le-am aruncat ca la baschet: hârtia și cartonul în coșul albastru, plasticul și metalul în cel galben, sticla în cel verde. Pe munte, luăm ambalajele acasă, în rucsac!'],
-  ['peek', 'De-a v-ați ascunselea', 'Lică se pricepe la ascuns. Doar că uită să stingă luminița! În pădure îmi place să caut detalii mici.'],
+  ['hide', 'Acum se ascunde Bubu', 'M-am strecurat din ciupercă în ciupercă și Lică nu m-a mai găsit! Ciuperca roșie cu puncte albe se numește muscariță. E otrăvitoare, așa că doar o privim. Sub una se ascundea și un arici.'],
   ['camp', 'Cortul de sărbătoare', 'În poiana Glăvoi am întins un cort în culorile apusului. Dacă ai dormi la cort, ce ți-ar plăcea să auzi dimineața?'],
   ['yellow', 'Spre Focul Viu', 'La Glăvoi am verificat indicatorul. Pentru ultima parte a jocului am schimbat punctul albastru cu cel galben.'],
   ['party', 'Surpriza din gheață', 'Am adunat o constelație întreagă cu Lică! Următoarea mea dorință e o plimbare în natură. Pe cine invităm?'],

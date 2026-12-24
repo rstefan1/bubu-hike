@@ -139,7 +139,40 @@ export default async function(only){
         tick(8);
       }
     },
-    peek(){for(const d of [1,-1,-1])side(d);return !only&&!h.resumed;},
+    hide(){
+      const {hide}=h.active,{at,caps,home,radius}=hide;
+      // Straight into the light first: she is found and goes back.
+      for(let i=0;i<900&&!hide.caught;i++){
+        keys(...(Math.abs(at.s-h.s)>.2&&h.s<at.s?['KeyW']:[]),...(at.x-h.x>.2?['KeyD']:h.x-at.x>.2?['KeyA']:[]));
+        tick();
+        assert(!step(),'She got through the light');
+      }
+      keys();
+      tick(40);
+      for(let n=0;n<caps.length;n++){
+        const goal=home(n),before=hide.caught;
+        for(let i=0;i<4000&&busy()&&step()===n;i++){
+          // Keep away from the light and head for the toadstool.
+          const list=[];
+          const ds=goal.s-h.s,dx=goal.x-h.x;
+          let best=null;
+          for(const code of [[],['KeyW'],['KeyW','KeyA'],['KeyW','KeyD'],['KeyA'],['KeyD'],['KeyS']]){
+            const v=code.includes('KeyW')?1:code.includes('KeyS')?-1:0,u=code.includes('KeyD')?1:code.includes('KeyA')?-1:0,l=Math.hypot(u,v)||1;
+            const s=h.s+v/l*1.4,x=h.x+u/l*1.4;
+            if(Math.abs(x-center(s))>3)continue;
+            const near=Math.hypot(s-at.s,x-at.x),covered=[n,n-1].some(k=>k>=0&&Math.hypot(home(k).s-s,home(k).x-x)<1.2)||!n&&s<316.5;
+            const cost=Math.hypot(goal.s-s,goal.x-x)+(covered?0:near<radius+1.7?9*(radius+1.7-near):0);
+            if(!best||cost<best[0])best=[cost,code];
+          }
+          list.push(...best[1]);
+          keys(...(ds||dx?list:[]));
+          tick();
+        }
+        keys();
+        assert(!busy()||step()===n+1,'Toadstool '+n+' is out of reach, found '+(hide.caught-before)+' times');
+      }
+      return !only&&!h.resumed;
+    },
     camp(){
       use();use(h.active.targets[1]);use();
       assert(named('sacul'),'Wrong final camp task');
