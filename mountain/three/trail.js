@@ -405,7 +405,7 @@ export function startTrail({
       // Slide along the verge when holding forward on a bend.
       if(onTrail(x+dx,target)){s=target;x+=dx;}
       else if(onTrail(x,target))s=target;
-      else if(ds&&Math.abs(dx)<Math.abs(ds)*.5){
+      else if(ds&&(Math.abs(dx)<Math.abs(ds)*.5||dx*(x-center(target))>0)){
         const inward=x+Math.sign(center(target)-x)*Math.abs(ds);
         if(onTrail(inward,target)){x=inward;s=target;}
       }else if(onTrail(x+dx,s))x+=dx;
