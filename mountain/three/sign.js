@@ -61,6 +61,7 @@ export function signpost(p,name,dot,color=0xd22922){
   }
   box(p,iron,0,1.59,.05,.71,.71,.075,.035);
   box(p,0xfffcf4,0,1.59,.1,.66,.66,.04);
-  if(dot)cylinder(p,color,0,1.59,.135,.21,.21,.03,24).rotation.x=Math.PI/2;
+  if(dot==='cross')for(const [w,h] of [[.18,.54],[.54,.18]])box(p,color,0,1.59,.135,w,h,.03);
+  else if(dot)cylinder(p,color,0,1.59,.135,.21,.21,.03,24).rotation.x=Math.PI/2;
   else box(p,color,0,1.59,.135,.19,.63,.03);
 }

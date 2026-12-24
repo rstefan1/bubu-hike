@@ -10,7 +10,7 @@ export function surface(name,color=0xffffff) {
 }
 
 // Irregular needle sprays on intersecting vertical planes. The trunk is solid.
-function spruce() {
+export function spruce() {
   const map=paint(512,1024,c=>{
     function twig(x,y,length,angle,depth,shade) {
       const dx=Math.cos(angle)*length, dy=Math.sin(angle)*length;
@@ -57,7 +57,7 @@ export function instances(parent,geometry,material,list,cast=true) {
   parent.add(obj);
 }
 
-function meadow() {
+export function meadow() {
   const map=paint(256,128,c=>{
     for(let j=0;j<190;j++){
       const x=rnd()*256,y=6+rnd()*92+Math.abs(x-128)*.42,dx=(rnd()-.55)*59;

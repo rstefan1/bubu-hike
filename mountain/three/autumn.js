@@ -10,7 +10,9 @@ const crowns=[0xffffff,0xff9f74,0xffeaa0,0xe8875a,0xffc890,0xdfe08c];
 const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 
 // Boughs under thousands of small leaves, the light coming from the top left.
-function crown(){
+// tone gives the colour of a leaf from its light and two random numbers.
+const rusty=(lit,u,v)=>[27+lit*15+u*8,66+v*18,26+lit*37];
+export function crown(tone=rusty){
   const map=paint(1024,1024,c=>{
     const tufts=[];
     function bough(x,y,length,angle,width){
@@ -39,7 +41,8 @@ function crown(){
       // A rounded, ragged outline instead of the edge of the picture.
       if(Math.hypot((px-512)/480,(py-455)/435)>.8+.17*Math.sin(px*.05)*Math.cos(py*.043)+rnd()*.06)continue;
       const lit=.5-.32*Math.sin(a)-.12*Math.cos(a)+rnd()*.34;
-      c.fillStyle='hsl('+(27+lit*15+rnd()*8)+','+(66+rnd()*18)+'%,'+(26+lit*37)+'%)';
+      const [h,sat,l]=tone(lit,rnd(),rnd());
+      c.fillStyle='hsl('+h+','+sat+'%,'+l+'%)';
       c.beginPath();
       c.ellipse(px,py,5+rnd()*6,3+rnd()*3.4,rnd()*3,0,Math.PI*2);
       c.fill();

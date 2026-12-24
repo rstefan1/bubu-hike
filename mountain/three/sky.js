@@ -21,7 +21,8 @@ const glow={dome:0xe89a86,air:0xdda294,fog:.012,sun:0xff9a5e,power:1.8,dir:[6,11
 const sunrise={dome:0xffd9ac,air:0xf6cfa4,fog:.010,sun:0xffc070,power:2.6,dir:[7,13,-22],
   above:0xffecd8,below:0xeab78c,fill:1.45,cpu:0xffe6c2,stars:0,lamp:0,rise:1,haze:.4};
 // The headlamp shines where Bubu faces, or stays on the animal she has found.
-export const headlamp={direction:new T.Vector3(0,0,-1),target:null};
+// ahead: how far in front of her it starts, so that it clears a hat.
+export const headlamp={direction:new T.Vector3(0,0,-1),target:null,ahead:.25};
 
 export const looks={day,golden,sunset,night,late,dawn,glow,sunrise};
 const colors=['dome','air','sun','above','below','cpu'];
@@ -105,7 +106,7 @@ export const daylight=(hours,[east,north]=[-26,-190])=>({scene,sun,skyLight,dome
     disc.rotation.y=Math.atan2(-east,-north);
 
     const angle=walker.rotation.y;
-    torch.position.copy(walker.position).add(new T.Vector3(.25*Math.sin(angle),1.35,.25*Math.cos(angle)));
+    torch.position.copy(walker.position).add(new T.Vector3(headlamp.ahead*Math.sin(angle),1.35,headlamp.ahead*Math.cos(angle)));
     const {direction,target}=headlamp;
     if(target)direction.copy(target).sub(torch.position).normalize();
     else direction.set(Math.sin(angle),-.045,Math.cos(angle)).normalize();

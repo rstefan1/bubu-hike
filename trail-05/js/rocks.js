@@ -1,44 +1,7 @@
-import * as T from '../../mountain/three/vendor/three.module.min.js';
-import {mesh} from '../../mountain/three/shared/art.js?v=20261219-6';
+import {stoneSkin} from '../../mountain/three/stone.js';
 import {ease,mix} from './path.js';
 
-// Rocks carved by the wind, each one a single closed skin: at(a,v) gives the
-// point at the angle a round the rock and at the height v, from 0 to 1. The
-// stone is a material with frost (see winter.js), or nothing in the CPU mode.
-const white=new T.Color(0xf4f8ff),grey=new T.Color(0xe6e2dc),warm=new T.Color(0xbdb3a8);
-export function stoneSkin(p,at,{stone,nu=52,nv=44,frost=()=>0}){
-  const points=[],uv=[],colors=[],ice=[],faces=[],tint=new T.Color();
-  for(let i=0;i<=nv;i++)for(let j=0;j<=nu;j++){
-    const xyz=at(j%nu/nu*Math.PI*2,i/nv);
-    points.push(...xyz);
-    uv.push(j/nu*3,xyz[1]*.24);
-    if(!i||!j)continue;
-    const b=i*(nu+1)+j,a=b-1,d=b-nu-1,c=d-1;
-    faces.push(c,b,d,c,a,b);
-  }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
-  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  geo.setIndex(faces);
-  geo.computeVertexNormals();
-  const n=geo.attributes.normal;
-  // One normal along the seam where the skin closes.
-  for(let i=0;i<=nv;i++){
-    const a=i*(nu+1),b=a+nu,v=new T.Vector3(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();
-    n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z);
-  }
-  for(let i=0;i<points.length/3;i++){
-    const x=points[3*i],y=points[3*i+1],z=points[3*i+2];
-    tint.copy(grey).lerp(warm,.5+.5*Math.sin(y*5.2+.6*Math.sin(x*2+z)));
-    const snow=Math.min(1,ease(.48,.8,n.getY(i))+frost(x,y,z,n.getX(i),n.getY(i),n.getZ(i)));
-    ice.push(snow);
-    if(!stone)tint.multiplyScalar(.36).lerp(white,snow);
-    tint.toArray(colors,colors.length);
-  }
-  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  geo.setAttribute('frost',new T.Float32BufferAttribute(ice,1));
-  return mesh(p,stone||new T.MeshLambertMaterial({vertexColors:true}),geo);
-}
+// Rocks carved by the wind.
 const layers=(y,seed)=>.05*Math.sin(y*7+seed)+.03*Math.sin(y*17+seed*2);
 const rough=(a,y,seed)=>.09*Math.sin(a*3+seed)*Math.cos(y*1.7+seed)+.05*Math.sin(a*7-y*2.3+seed)+.025*Math.sin(a*13+y*5);
 

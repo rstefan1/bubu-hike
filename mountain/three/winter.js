@@ -118,8 +118,8 @@ function spruce(){
   });
   return new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.45});
 }
-// Dwarf pine twigs or dry stalks reaching out of the snow.
-function sprig(green){
+// Dwarf pine twigs, under snow or bare, or dry stalks.
+export function sprig(green,snow=true){
   const map=paint(256,128,c=>{
     for(let i=0;i<(green?70:26);i++){
       const x=128+(rnd()-.5)*150,lean=(x-128)*.55+(rnd()-.5)*30,h=(green?52:80)+rnd()*42;
@@ -137,7 +137,7 @@ function sprig(green){
         c.stroke();
       }
     }
-    if(green)for(let i=0;i<9;i++){
+    if(green&&snow)for(let i=0;i<9;i++){
       c.fillStyle=i%2?'#ffffff':'#dbe7f7';
       c.beginPath();
       c.ellipse(70+i*14,52+rnd()*42,15+rnd()*9,7+rnd()*4,(rnd()-.5)*.6,0,Math.PI*2);

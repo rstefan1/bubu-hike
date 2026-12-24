@@ -33,10 +33,12 @@ export function cabin(p,name,stone=0xafafa9,timber=0x9d5429,logs=0x874125){
 }
 
 const red=0xde292c,steel=0x485665;
+// A red band, or a dot, or a cross when dot is 'cross'.
 export function marker(p,dot,color=red){
   cylinder(p,steel,0,1,0,.065,.09,2.4);
   box(p,0xfffcf4,0,1.71,.1,.76,.76,.08);
-  if(dot)cylinder(p,color,0,1.71,.15,.235,.235,.03).rotation.x=Math.PI/2;
+  if(dot==='cross')for(const [w,h] of [[.2,.6],[.6,.2]])box(p,color,0,1.71,.16,w,h,.04);
+  else if(dot)cylinder(p,color,0,1.71,.15,.235,.235,.03).rotation.x=Math.PI/2;
   else box(p,color,0,1.71,.16,.22,.71,.04);
 }
 
