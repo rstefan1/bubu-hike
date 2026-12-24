@@ -390,7 +390,8 @@ export function startTrail({
         const inward=x+Math.sign(center(target)-x)*Math.abs(ds);
         if(onTrail(inward,target)){x=inward;s=target;}
       }else if(onTrail(x+dx,s))x+=dx;
-      const angle=Math.atan2(dir.x,-dir.y)-bubu.root.rotation.y;
+      // She may have to keep facing something as she steps back.
+      const angle=(active.face??Math.atan2(dir.x,-dir.y))-bubu.root.rotation.y;
       bubu.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-14*dt));
     }
     const moved=s!==prevS||x!==prevX;
