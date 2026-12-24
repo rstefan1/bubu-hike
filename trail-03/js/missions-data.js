@@ -18,11 +18,11 @@ export const RETEZAT_MISSIONS = {
       },
     },
     {
-      segment: 1, type: 'search',
+      segment: 1, type: 'bujor-nose',
       config: {
-        id: 'retezat-bujor-pe-urme',
-        title: 'Bujor pe urme',
-        fact: 'Câinii simt mirosurile mult mai bine decât oamenii. Echipele Salvamont au câini dresați care găsesc oameni rătăciți, chiar și sub zăpadă.',
+        id: 'retezat-nasul-lui-bujor',
+        title: 'Nasul lui Bujor',
+        fact: 'Câinii simt mirosurile mult mai bine decât oamenii și deosebesc un om de altul după miros. Echipele Salvamont au câini dresați care găsesc oameni rătăciți, chiar și sub zăpadă.',
       },
     },
     {

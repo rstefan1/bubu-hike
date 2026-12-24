@@ -1,13 +1,13 @@
 import {field} from '../../mountain/three/field.js';
 import * as path from './path.js';
 import {mountainGarden} from './mountain-garden.js';
-import {search} from './search.js';
+import {bujorNose} from './bujor-nose.js';
 import {edelweiss} from './edelweiss.js';
 import {stars} from './stars.js';
 import {nightEyes} from './eyes.js';
 import {scree} from './scree.js';
 
-const missions={'mountain-garden':mountainGarden,search,edelweiss,stars,'night-eyes':nightEyes,scree};
+const missions={'mountain-garden':mountainGarden,'bujor-nose':bujorNose,edelweiss,stars,'night-eyes':nightEyes,scree};
 export function challenge(scene,task,state,tone,save,complete){
   const f=field(path,scene,state,tone,save,complete);
   f.tall=[];

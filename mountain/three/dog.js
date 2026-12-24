@@ -5,7 +5,8 @@ import {shepherd} from './shepherd.js';
 // A dog that walks beside Bubu. Missions talk to it through the object dog:
 // {errand:null,heel:false,happy:0,dig:false,x:0,s:0}. errand sends it to a
 // place, nose to the ground unless it has run, heel keeps it behind Bubu, dig
-// makes it dig there and happy makes it wag its tail for that many seconds.
+// makes it dig there and happy makes it wag its tail for that many seconds. A
+// mission that leads it from a view of its own sets shown.
 export function createDog(scene,{center,height,stops},dog,build){
   const {root,move}=shepherd(scene,detail===0,detail===2,build),size=build?.size??1;
   root.scale.setScalar(size);
@@ -56,7 +57,7 @@ export function createDog(scene,{center,height,stops},dog,build){
     walk+=((dog.dig?.75:clamp(pace/3.4,0,1))-walk)*ease(9);
     sit+=((!dog.dig&&still>(dog.errand?.4:1.6)?1:0)-sit)*ease(running?14:4.5);
     nose+=((dog.dig||dog.errand&&running&&!dog.errand.run?1:0)-nose)*ease(6);
-    root.visible=!viewing;
+    root.visible=!viewing||!!dog.shown;
     root.position.set(dog.x,height(dog.s,dog.x),-dog.s);
     root.rotation.y=angle;
     const ahead=.7*size;

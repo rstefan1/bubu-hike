@@ -39,20 +39,32 @@ export default async function(only){
       }
       assert(!bujor.errand,'Bujor stays at the garden');
     },
-    search(){
-      for(let i=0;i<3;i++){
+    'bujor-nose'(){
+      // Leads the dog along a ribbon, point by point.
+      const lead=(way,done)=>{
+        for(const p of way.points.filter((_,i)=>i%4===0||i===way.points.length-1)){
+          for(let i=0;i<60&&!done()&&Math.hypot(p.x-bujor.x,-p.z-bujor.s)>.45;i++){
+            const ds=-p.z-bujor.s,dx=p.x-bujor.x,list=[];
+            if(Math.abs(ds)>.2)list.push(ds>0?'KeyW':'KeyS');
+            if(Math.abs(dx)>.2)list.push(dx>0?'KeyD':'KeyA');
+            keys(...list);
+            tick();show();
+          }
+        }
+        keys();
+      };
+      while(busy()){
+        const n=step(),{nose}=h.active;
         use();
-        assert(bujor.errand,'Bujor was not sent');
-        const stones=h.active.targets;
-        use(stones[1]);
-        assert(step()===2*i+1,'Accepted an empty stone');
-        // Let him run there: he must sit at the right stone.
-        for(let k=0;k<54;k++){h.update(.12);show();}
-        const near=stones.map(o=>Math.hypot(o.x-bujor.x,o.s-bujor.s));
-        assert(near[0]===Math.min(...near)&&near[0]<2.6,'Bujor points elsewhere '+near);
-        use(stones[0]);
+        assert(h.active.view&&bujor.shown,'Nobody leads Bujor');
+        const wrong=nose.ways[1];
+        lead(wrong,()=>wrong.gone);
+        assert(wrong.gone&&step()===n,'A false trail is not noticed');
+        lead(nose.ways[0],()=>nose.phase!=='lead');
+        assert(nose.phase==='dig','The red ribbon leads nowhere');
+        live(()=>step()!==n||!busy(),200,'Nothing found');
       }
-      assert(!bujor.errand,'Bujor was not called back');
+      assert(!bujor.errand&&!bujor.shown,'Bujor was not called back');
     },
     edelweiss(){
       for(const side of [0,1,-1]){
