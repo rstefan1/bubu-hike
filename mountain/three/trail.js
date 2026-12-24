@@ -328,7 +328,7 @@ export function startTrail({
     const updateScenery=keepScenery(scene,tasks[index],active);
     if(updateScenery)scenery.push(updateScenery);
     active=null;
-    notice='★ '+(tasks[index].type==='blue'?'Pe traseu urmărim și forma, și culoarea marcajului.':tasks[index].config.title);
+    notice='★ '+tasks[index].config.title;
     if(preview>=0){
       tone(880,.52);
       dialog(notice,tasks[index].config.fact,[replay,returnToHike]);

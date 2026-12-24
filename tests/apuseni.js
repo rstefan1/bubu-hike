@@ -58,7 +58,24 @@ export default async function(only){
       assert(boat.ants.filter(o=>o.aboard).length>=3,'Too few ants aboard, '+bumps+' bumps');
       wait(()=>!busy(),150,'The boat does not sink');
     },
-    blue(){for(const d of [-1,1,1,-1])side(d);},
+    'trail-marks'(){
+      const {crew}=h.active;
+      for(let n=0;n<4;n++){
+        const sign=h.active.targets[0];
+        walk(sign,()=>h.active.focus===sign);
+        press();
+        assert(h.active.view,'The mark is not shown');
+        const first=crew.left().length;
+        for(let i=0;i<900&&busy()&&step()===n;i++){
+          const {x,y}=crew.hand,near=c=>Math.hypot(c.x-x,c.y-y),next=crew.coat&&crew.left().sort((a,b)=>near(a)-near(b))[0];
+          keys(...(next?[...(next.x-x>.05?['KeyD']:x-next.x>.05?['KeyA']:[]),...(next.y-y>.05?['KeyW']:y-next.y>.05?['KeyS']:[])]:[]));
+          tick();
+          if(i===5)assert(crew.left().length<first,'The brush does not paint');
+        }
+        keys();
+        assert(!busy()||step()===n+1,'The mark '+n+' is not painted');
+      }
+    },
     birds(){use();press();for(const code of ['KeyA','KeyD']){keys(code);tick(60);keys();press();}},
     kite(){for(let i=0;i<4;i++)go(h.active.targets[0]);},
     recycling(){

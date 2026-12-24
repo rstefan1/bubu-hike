@@ -40,7 +40,7 @@ export function height(s,x=center(s)) {
 // Room for the wide missions, where no tree may stand.
 export const open=(s,x)=>{
   const d=x-center(s);
-  return s>49&&s<78&&Math.abs(d)<16||s>88&&s<132&&d<0&&d>-15;
+  return s>49&&s<78&&Math.abs(d)<16||s>88&&s<132&&d<0&&d>-15||s>126&&s<143&&Math.abs(d)<7;
 };
 function ground(s,x,d) {
   const side=Math.max(0,Math.abs(d)-2);
