@@ -28,6 +28,10 @@ header button,#score{font-size:21px;padding:7px;border-radius:50%}
 #next{font-size:clamp(14px,1.8vmin,17px);color:var(--gold)}
 #tip{margin-top:5px;font-size:clamp(19px,2.85vmin,26px);font-weight:750;line-height:1.2;color:white;text-wrap:balance}
 #pause{margin-right:auto}
+#speech{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:100%;
+  box-sizing:border-box;padding:8px 16px;border-radius:16px;background:#fff6dcf5;color:#3b2a18;border:1px solid #c99a5a;
+  box-shadow:0 4px 14px #091a2126;font-size:clamp(16px,2.3vmin,21px);font-weight:700;line-height:1.25;text-wrap:balance}
+#speech[hidden]{display:none}
 @media(max-width:750px){
  #full,#sound{display:none}
  #route{width:calc(100vw - 180px);padding:8px}

@@ -360,6 +360,13 @@ export function startTrail({
 
   const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
   let lastHud='';
+  // What a companion says goes under the panel. It must never hide where to
+  // go next, or what to do there.
+  const speech=document.createElement('div');
+  speech.id='speech';
+  speech.hidden=true;
+  speech.setAttribute('aria-live','polite');
+  $('#route').append(speech);
   function onTrail(x,s){
     if(Math.abs(x-center(s))>=reach(s))return false;
     return sinks.every(o=>Math.hypot(x-o.x,s-o.s)>o.r+.32);
@@ -414,9 +421,10 @@ export function startTrail({
     const desired=close?(active.targets.length>1?3.4:1.75):0;
     lift+=(desired-lift)*(1-Math.exp(-dt*5));
     const title=active.title||tasks[index].config.title;
-    const info=active.message;
-    const heading=time<noticeUntil&&!active.focus?notice:[title,active.counter,active.guide].filter(Boolean).join(' · ');
-    const hud=[heading,info,nearby,Math.round(altitude(s)),!!active.view].join('/');
+    const info=active.instruction??active.message;
+    const said=active.message!==info?active.message:time<noticeUntil?notice:'';
+    const heading=[title,active.counter,active.guide].filter(Boolean).join(' · ');
+    const hud=[heading,info,said,nearby,Math.round(altitude(s)),!!active.view].join('/');
     if(hud!==lastHud){
       lastHud=hud;
       action.classList.toggle('sign',!!active.title);
@@ -426,6 +434,8 @@ export function startTrail({
       $('#alt').textContent=Math.round(altitude(s))+' m';
       $('#next').textContent=heading;
       $('#tip').textContent=info;
+      speech.textContent=said;
+      speech.hidden=!said;
       $('#track i').style.width=s/stops[stops.length-1]*100+'%';
       $('#score b').textContent=index;
       $('#finder').hidden=!active.view||!!active.view.closeup||!!active.view.wide;
