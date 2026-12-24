@@ -46,7 +46,7 @@ function tissue(root,tip,leaf=false){
   return new T.MeshLambertMaterial({map,side:T.DoubleSide});
 }
 
-export function leaves(parent,rosette=false){
+function leaves(parent,rosette=false){
   const leaf=blade(.101,rosette?.6:.46,true);
   const green=tissue('#215521','#77b635',true);
   for(let k=0;k<(rosette?8:4);k++){

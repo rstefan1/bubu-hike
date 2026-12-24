@@ -4,6 +4,7 @@ export {tasks} from './missions-data.js';
 
 export const stops = [8, 92, 206, 294, 390, 458];
 export const center = s => 3.7*Math.sin(s*.073-1) + 2.5*Math.sin(s*.128-2);
+const ease=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 export const {stations,clamp,segment,biome,altitude}=profile(route,trail,stops);
 const deck=(altitude(84)-1280)*.087;
 // The rims stay outside the walking corridor. Both terrain meshes and the
@@ -11,9 +12,23 @@ const deck=(altitude(84)-1280)*.087;
 export const sinks=[[153,-1],[169,1],[187,-1]].map(([s,side])=>({
   s,side,x:center(s)+side*4.05,r:1.88
 }));
+// The brook of the Ponor meadow: out of the ground at the izbuc, back into it
+// at the ponor.
+export const brook={from:93.5,to:127,half:1.3,
+  x:s=>center(s)-5+.3*Math.sin(s*.4),
+  y:s=>(1130-1280)*.087-.62-.018*(s-93)};
+// No grass or stones where the water flows.
+export const swept=(s,x)=>s>brook.from-1.5&&s<brook.to+2.5&&Math.abs(x-brook.x(s))<brook.half+.35;
 export function height(s,x=center(s)) {
   const d=x-center(s);
   let y=ground(s,x,d);
+  if(s>brook.from-4&&s<brook.to+5){
+    const along=ease(brook.from-2,brook.from,s)*(1-ease(brook.to,brook.to+1,s)),off=Math.abs(x-brook.x(s));
+    y+=(Math.min(y,brook.y(s)-.4)-y)*along*(1-ease(brook.half-.25,brook.half+1,off));
+    // The ponor, a funnel among the rocks.
+    const r=Math.hypot(s-brook.to,x-brook.x(brook.to));
+    y+=(Math.min(y,brook.y(brook.to)-2.6)-y)*(1-ease(.5,2,r));
+  }
   if(s>150&&s<190){
     for(const hole of sinks){
       const r2=((s-hole.s)**2+(x-hole.x)**2)/hole.r**2;
@@ -23,7 +38,10 @@ export function height(s,x=center(s)) {
   return y;
 }
 // Room for the wide missions, where no tree may stand.
-export const open=(s,x)=>s>49&&s<78&&Math.abs(x-center(s))<16;
+export const open=(s,x)=>{
+  const d=x-center(s);
+  return s>49&&s<78&&Math.abs(d)<16||s>88&&s<132&&d<0&&d>-15;
+};
 function ground(s,x,d) {
   const side=Math.max(0,Math.abs(d)-2);
   // A level timber deck crosses the stream at 84 m.

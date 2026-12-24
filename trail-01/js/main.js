@@ -5,7 +5,7 @@ import {APUSENI_CHAPTERS} from './chapters-data.js';
 import {firefly} from './firefly.js';
 import {challenge,keepScenery} from './missions.js';
 
-const stopTasks=['gift','dandelions','birds','recycling','camp','party'];
+const stopTasks=['gift','leaf-boat','birds','recycling','camp','party'];
 startTrail({
   path,places,stopSigns,challenge,keepScenery,chapters:APUSENI_CHAPTERS,
   key:'hike/trail-01/lica',region:'MUNȚII APUSENI',

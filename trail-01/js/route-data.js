@@ -33,7 +33,7 @@ export const APUSENI_ROUTE = {
     // through a strip of spruce forest, down to the meadow where the brook sinks
     { duration: 19, biomes: [[0, 'plateau'], [0.35, 'spruce'], [0.6, 'plateau']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // Poiana Ponor → the balconies: up through the forest, among limestone rocks
-    { duration: 27, biomes: [[0, 'plateau'], [0.1, 'spruce'], [0.55, 'karst']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
+    { duration: 27, biomes: [[0, 'plateau'], [0.36, 'spruce'], [0.55, 'karst']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // the balconies → the portal: down the steps, between white cliffs
     { duration: 20, biomes: [[0, 'karst']], snowfall: [[0, 0]], cover: [[0, 0]], train: 'hiker' },
     // the portal → Poiana Glăvoi: back up through the deep spruce forest
@@ -74,8 +74,8 @@ export const APUSENI_TRAIL = {
     maxScale: 1.1,
     points: [
       [[0.2, 1290], [0.4, 1240], [0.6, 1255], [0.8, 1180]],
-      // (a climb and a descent in the forest)
-      [[0.12, 1135], [0.28, 1200], [0.48, 1150], [0.75, 1195]],
+      // (the flat Ponor meadow, then the climb through the forest)
+      [[0.33, 1126], [0.5, 1165], [0.6, 1160], [0.75, 1195]],
       [[0.5, 1060]],
       // (the steep climb of the switchbacks, out of the forest)
       [[0.3, 1060], [0.6, 1030], [0.92, 1105]],

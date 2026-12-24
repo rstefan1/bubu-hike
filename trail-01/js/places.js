@@ -2,7 +2,9 @@ import {label,cabin} from '../../mountain/three/landmarks.js';
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,box,cylinder,ball,random,batch,light} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {surface} from '../../mountain/three/nature.js';
-import {center,height,stops,stations} from './path.js';
+import {ripples,river} from '../../mountain/three/water.js';
+import {lump} from '../../mountain/three/winter.js';
+import {center,height,stops,stations,brook} from './path.js';
 
 let bark=0x663913,stone=0xafafa9,timber=0x9d5429,logs=0x874125;
 const dark=0x352521;
@@ -67,6 +69,18 @@ export function places(scene,economy){
   box(bridge,0x409ba8,0,-.08,0,26,.1,3.8);
   for(let j=-6;j<=6;j++)box(bridge,timber,0,-.015,j*.38,3.6,.1,.36);
   for(const a of [-1,1])rail(group(bridge,a*1.68,0,2.25),4);
+  // The brook of the Ponor meadow, from the izbuc to the ponor.
+  const flow=economy?null:ripples(),waters=[];
+  const stream=economy?new T.MeshLambertMaterial({color:0x46a3ae}):new T.MeshPhongMaterial({color:0x5fb3b8,map:flow,shininess:70,specular:0x4c5f60});
+  river({from:brook.from,to:brook.to-.7,off:s=>brook.x(s)-center(s),y:brook.y,half:brook.half*.62},stream,waters,scene,center);
+  for(const [at,n] of [[brook.from,9],[brook.to,13]]){
+    const p=group(scene,brook.x(at),brook.y(at),-at),ponor=at===brook.to;
+    for(let i=0;i<n;i++){
+      const a=ponor?-1.9+i*3.8/(n-1):-1.5+i*3/(n-1),r=ponor?2.15:1.55,y=(ponor?.1:.35)+.2*Math.sin(i*5);
+      ball(p,0xaaa79b,r*Math.sin(a),y,(ponor?-1:1)*(ponor?-1:1)*-r*Math.cos(a)*(ponor?1:-1),.55+.2*Math.sin(i*3),.6+.25*Math.cos(i*7),.55,lump(i+at,2,.18));
+    }
+    ball(p,light(0x0c1518),0,ponor?-2.1:.05,ponor?0:.55,ponor?.95:.8,ponor?.2:.42,ponor?.95:.3);
+  }
   const portal=place(scene,301,-6.8);
   portal.rotation.y=.72;
   cave(portal);
@@ -85,7 +99,9 @@ export function places(scene,economy){
     cable.lookAt(x,y+1,-s);
   }
   scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  return s=>{
+  return (s,time=0)=>{
+    if(flow)flow.offset.y=-time*.22;
+    for(const [at,water] of waters)water.visible=Math.abs(at-s)<75;
     for(const [d,post] of signs)post.visible=d>=s-.65;
   };
 }

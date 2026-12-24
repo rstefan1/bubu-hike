@@ -212,6 +212,7 @@ export function simpleLandscape(scene,{center,height:road,terrainHeight:height=r
   const crown=new T.ConeGeometry(1,1,7);
   const stone=new T.IcosahedronGeometry(1,0);
   const materials=new Map();
+  const fine=start=>!alpine&&(start>=144&&start<192||start>=84&&start<132);
   for(let start=-12;start<stops.at(-1)+22;start+=12){
     const chunk=new T.Group();
     scene.add(chunk);
@@ -223,14 +224,21 @@ export function simpleLandscape(scene,{center,height:road,terrainHeight:height=r
       return o;
     }
     for(const side of [-1,0,1]){
-      const karst=!alpine&&start>=144&&start<192;
+      const karst=fine(start);
       const geo=new T.PlaneGeometry(1,1,side?(karst?26:9):3,karst?30:12);
       const p=geo.attributes.position;
       for(let i=0;i<p.count;i++){
         const s=start+(p.getY(i)+.5)*12;
         const u=side*p.getX(i)+.5;
-        const x=center(s)+(side?side*(1.75+26*(karst?u*u:u)):p.getX(i)*3.5);
-        p.setXYZ(i,x,height(s,x),-s);
+        const w=karst?u*u:u,x=center(s)+(side?side*(1.75+26*w):p.getX(i)*3.5);
+        let y=height(s,x);
+        // Where a finer piece meets a plain one, it follows the plain edge.
+        const edge=p.getY(i)<-.499?-12:p.getY(i)>.499?12:0;
+        if(side&&karst&&edge&&!fine(start+edge)){
+          const k=Math.min(8,Math.floor(w*9)),at=j=>height(s,center(s)+side*(1.75+26*j/9));
+          y=at(k)+(at(k+1)-at(k))*(w*9-k);
+        }
+        p.setXYZ(i,x,y,-s);
       }
       geo.computeVertexNormals();
       add(geo,side?0x84b344:0xd9ac71);

@@ -1,7 +1,7 @@
 // Plays every mission of the Apuseni hike with real key presses.
 import {driver} from './drive.js';
 
-const paired={gift:'apuseni-harta',dandelions:'apuseni-picatura',birds:'apuseni-portal',
+const paired={gift:'apuseni-harta','leaf-boat':'apuseni-picatura',birds:'apuseni-portal',
   recycling:'apuseni-pestera',camp:'apuseni-tulnic',party:'apuseni-raza'};
 export default async function(only){
   const {center,tasks,sinks}=await import('../trail-01/js/path.js');
@@ -38,7 +38,26 @@ export default async function(only){
         assert(!busy()||step()===2*n+2,'The flower is not found');
       }
     },
-    dandelions(){for(let i=0;i<3;i++){use();for(let k=0;k<55&&busy();k++)tick();}},
+    'leaf-boat'(){
+      use();
+      const {boat}=h.active,{v}=boat;
+      let bumps=0,was=0;
+      for(let i=0;i<1500&&busy()&&step()<4;i++){
+        // Look a little ahead: ants to reach, stones to pass.
+        const next=[...boat.stones.map(([s,b])=>({s,b,stone:true})),...boat.ants.filter(o=>!o.aboard&&!o.missed)]
+          .filter(o=>o.s>v.s-.1&&o.s<v.s+2.6).sort((a,b)=>a.s-b.s)[0];
+        const aim=!next?.stone?next?.b??.1:next.b>0?next.b-.75:next.b+.8;
+        const s=v.s+.4,x=center(s)-2.4;
+        keys(...(s-h.s>.2?['KeyW']:[]),...(x-h.x>.25?['KeyD']:h.x-x>.25?['KeyA']:[]));
+        if(v.b+v.vb*.3>aim+.12)press();else tick();
+        if(v.stuck&&!was)bumps++;
+        was=v.stuck;
+      }
+      keys();
+      assert(step()===4,'The boat does not reach the ponor');
+      assert(boat.ants.filter(o=>o.aboard).length>=3,'Too few ants aboard, '+bumps+' bumps');
+      wait(()=>!busy(),150,'The boat does not sink');
+    },
     blue(){for(const d of [-1,1,1,-1])side(d);},
     birds(){use();press();for(const code of ['KeyA','KeyD']){keys(code);tick(60);keys();press();}},
     kite(){for(let i=0;i<4;i++)go(h.active.targets[0]);},

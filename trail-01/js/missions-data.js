@@ -3,7 +3,7 @@ export const tasks = [
   ['gift', 'Cutia care clipește', 'Din cutie a zburat Lică, un licurici cu o invitație la o petrecere secretă. Locul întâlnirii? Ghețarul Focul Viu!'],
   ['sparkles', 'Salturi de lumină', 'Lică a lăsat scântei în aer. Am sărit după ele și aproape că mi-am luat zborul!'],
   ['bee-dance', 'Dansul albinei', 'Am citit dansul unei albine! Pe fagure, în sus înseamnă spre soare, iar un dans mai lung înseamnă o floare mai îndepărtată. Așa își spun albinele unde găsesc nectar.'],
-  ['dandelions', 'Dorințe în vânt', 'Am pus câte o dorință la fiecare păpădie. Puful poartă semințele prin aer ca o parașută. Oare unde vor ateriza?'],
+  ['leaf-boat', 'Barca de frunză', 'Barca mea a plutit până la ponor, gaura prin care pârâul intră în pământ. Apa curge mai departe prin peșteri și iese din nou la lumină printr-un izbuc.'],
   ['blue', 'Semnul din pădure', 'Am urmărit un punct albastru pe fond alb. Pe munte verificăm împreună cu un adult și forma, și culoarea marcajului de pe traseul ales.'],
   ['birds', 'Balconul cu pene', 'Cu binoclul am văzut chiar și ciocurile păsărilor. Ce ai vrea să vezi de la un balcon de munte?'],
   ['kite', 'Zmeul lui Lică', 'Am desenat un șarpe colorat pe cer. Coada zmeului a trecut pe deasupra stâncilor de la Cetățile Ponorului.'],
