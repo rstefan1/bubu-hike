@@ -87,7 +87,7 @@ def test_hike(browser):
                            arg=after['s'], timeout=4000)
     # Direct practice links must never replace a child's saved hike.
     snapshot = progress(page)
-    for name in ['sparkles', 'trail-marks', 'recycling', 'birds']:
+    for name in ['sparkles', 'trail-marks', 'recycling', 'echo']:
         page.goto(url + '?preview=' + name)
         page.wait_for_selector('#overlay', state='hidden')
         assert page.is_hidden('#score')
@@ -96,8 +96,12 @@ def test_hike(browser):
     page.wait_for_selector('#start', timeout=6000)
     page.keyboard.up('KeyW')
     page.tap('#start')
-    page.wait_for_selector('#finder')
+    # Shout towards the nearest wall and stop the clock when the echo is back.
+    page.wait_for_function("document.querySelector('#start').textContent.includes('Strigă!')")
+    page.wait_for_timeout(500)
     page.tap('#start')
+    page.wait_for_function("document.querySelector('#next').textContent.includes('1,0 s')", polling=30)
+    page.evaluate("document.querySelector('#start').click()")
     page.wait_for_function("document.querySelector('#next').textContent.includes('1/3')")
     assert progress(page) == snapshot
     assert not errors, errors

@@ -3,8 +3,6 @@ import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {gold,wood,pink,mint,cream,ring} from './objects.js';
 import {center,height,clamp} from './path.js';
 
-import {songbird} from './songbirds.js';
-
 const blue=0x1253cc,yellow=0xffbb03;
 function marker(p,color,stripe){
   cylinder(p,wood,0,.83,0,.088,.13,1.92);
@@ -50,55 +48,6 @@ export function marks(f,last){
     rows[f.state.step].find(other=>other!==o).model.visible=false;
     o.check.visible=true;
     f.next(rows.length);
-  };
-}
-
-export function birds(f){
-  const scope=f.at(206,-2.6,'Privește',2.26);
-  for(const d of [-1,1]){
-    cylinder(scope.model,0x21455c,d*.23,1.56,0,.21,.23,.7).rotation.x=Math.PI/2;
-    ring(scope.model,d*.23,1.56,.36,.17);
-  }
-  cylinder(scope.model,wood,0,.7,0,.08,.14,1.5);
-  const x=center(213)-4.6,y=height(206)+3.6;
-  const flock=[-1.72,0,1.72].map((dx,i)=>{
-    const p=group(f.root,x+dx,y,-213);
-    cylinder(p,wood,0,-3,0,.1,.25,5.4);
-    box(p,wood,0,-.35,0,1.4,.15,.32);
-    const bird=group(p,0,-.275,0);
-    return {x:p.position.x,bird,animate:songbird(bird,i)};
-  });
-  f.tick=()=>{
-    for(const {bird,animate} of flock)if(bird.visible)animate(f.time);
-  };
-  f.settle=()=>flock.forEach(({bird})=>bird.visible=true);
-  f.animateScenery=time=>flock.forEach(({animate})=>animate(time));
-  let offset=0;
-  f.refresh=()=>{
-    flock.forEach(({bird},i)=>bird.visible=!((f.state.seen||0)&(1<<i)));
-    scope.action=f.view?'Am găsit-o!':'Privește';
-    f.set(f.view?'Mișcă binoclul cu ← → sau joystickul. Adu pasărea în cerc.':
-      'Găsește trei păsări cu binoclul din stânga.',[scope],206,f.state.step+'/3');
-  };
-  f.interact=()=>{
-    if(!f.view){
-      f.view={
-        adjust(dx,dt){offset=clamp(offset+dx*dt*3,-1.8,1.8);},
-        aim(camera){
-          camera.position.set(scope.x,y+.28,-206);
-          camera.lookAt(x+offset,y+.18,-213);
-          camera.fov=Math.max(26,21/camera.aspect);
-          camera.updateProjectionMatrix();
-        }
-      };
-      f.refresh();
-      return;
-    }
-    const i=flock.findIndex(p=>p.bird.visible&&Math.abs(p.x-x-offset)<.75);
-    if(i<0)return f.say(flock.some(p=>p.bird.visible&&p.x<x+offset)?'Mai la stânga ←':'Mai la dreapta →');
-    flock[i].bird.visible=false;
-    f.state.seen=(f.state.seen||0)|(1<<i);
-    f.next(3);
   };
 }
 

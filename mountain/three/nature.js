@@ -212,7 +212,7 @@ export function simpleLandscape(scene,{center,height:road,terrainHeight:height=r
   const crown=new T.ConeGeometry(1,1,7);
   const stone=new T.IcosahedronGeometry(1,0);
   const materials=new Map();
-  const fine=start=>!alpine&&(start>=144&&start<192||start>=84&&start<132);
+  const fine=start=>!alpine&&(start>=144&&start<252||start>=84&&start<132);
   for(let start=-12;start<stops.at(-1)+22;start+=12){
     const chunk=new T.Group();
     scene.add(chunk);

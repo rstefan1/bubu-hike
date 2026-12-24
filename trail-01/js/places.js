@@ -5,6 +5,7 @@ import {surface} from '../../mountain/three/nature.js';
 import {ripples,river} from '../../mountain/three/water.js';
 import {lump} from '../../mountain/three/winter.js';
 import {center,height,stops,stations,brook} from './path.js';
+import {chasm} from './chasm.js';
 
 let bark=0x663913,stone=0xafafa9,timber=0x9d5429,logs=0x874125;
 const dark=0x352521;
@@ -91,15 +92,25 @@ export function places(scene,economy){
     cylinder(tent,[0xf69a21,0x357d91,0xdf5522][j],0,1,0,.04,2,2,8);
     cylinder(tent,dark,0,.64,.65,.05,1.48,1.32,8);
   }
-  for(let s=226;s<284;s+=2){
+  // A wooden rail at the balcony, a cable along the rest of the edge.
+  for(let s=201;s<211;s+=1.25){
+    const x=center(s)-3.5,y=height(s,x),v=new T.Vector3(center(s+1.25)-3.5-x,height(s+1.25)-height(s),-1.25);
+    box(scene,bark,x,y+.5,-s,.15,1.35,.15);
+    for(const up of [.5,1.08])box(scene,timber,x+v.x/2,y+up+v.y/2,-s-.625,.12,.13,v.length()+.05).lookAt(x,y+up,-s);
+  }
+  for(let s=190;s<284;s+=2){
+    if(s>199&&s<211)continue;
     const x=center(s)-3.65,y=height(s,x);
     cylinder(scene,0x555351,x,y+.5,-s,.05,.06,1.22);
     const v=new T.Vector3(center(s+2)-3.65-x,height(s+2)-y,-2);
     const cable=box(scene,0x90959c,x+v.x/2,y+1+v.y/2,-s-1,.05,.05,v.length());
     cable.lookAt(x,y+1,-s);
   }
+  const gap=chasm(scene,economy);
+  places.flock=gap;
   scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   return (s,time=0)=>{
+    gap.update(s,time);
     if(flow)flow.offset.y=-time*.22;
     for(const [at,water] of waters)water.visible=Math.abs(at-s)<75;
     for(const [d,post] of signs)post.visible=d>=s-.65;

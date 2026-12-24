@@ -17,11 +17,19 @@ export const sinks=[[153,-1],[169,1],[187,-1]].map(([s,side])=>({
 export const brook={from:93.5,to:127,half:1.3,
   x:s=>center(s)-5+.3*Math.sin(s*.4),
   y:s=>(1130-1280)*.087-.62-.018*(s-93)};
-// No grass or stones where the water flows.
-export const swept=(s,x)=>s>brook.from-1.5&&s<brook.to+2.5&&Math.abs(x-brook.x(s))<brook.half+.35;
+// The sinkhole under the balconies opens on the left, wider farther away.
+export const rim=4.1;
+function drop(s,d){
+  const off=-d-rim;
+  if(off<=0||s<160||s>254)return 0;
+  const half=12+.95*off;
+  return (1-ease(half-4,half+3,Math.abs(s-207)))*(ease(0,3.2,off)*24+off*.3);
+}
+// No grass or stones where the water flows, or on the cliff.
+export const swept=(s,x)=>drop(s,x-center(s))>.4||s>brook.from-1.5&&s<brook.to+2.5&&Math.abs(x-brook.x(s))<brook.half+.35;
 export function height(s,x=center(s)) {
   const d=x-center(s);
-  let y=ground(s,x,d);
+  let y=ground(s,x,d)-drop(s,d);
   if(s>brook.from-4&&s<brook.to+5){
     const along=ease(brook.from-2,brook.from,s)*(1-ease(brook.to,brook.to+1,s)),off=Math.abs(x-brook.x(s));
     y+=(Math.min(y,brook.y(s)-.4)-y)*along*(1-ease(brook.half-.25,brook.half+1,off));
@@ -40,7 +48,7 @@ export function height(s,x=center(s)) {
 // Room for the wide missions, where no tree may stand.
 export const open=(s,x)=>{
   const d=x-center(s);
-  return s>49&&s<78&&Math.abs(d)<16||s>88&&s<132&&d<0&&d>-15||s>126&&s<143&&Math.abs(d)<7;
+  return s>49&&s<78&&Math.abs(d)<16||s>88&&s<132&&d<0&&d>-15||s>126&&s<143&&Math.abs(d)<7||drop(s,d)>0;
 };
 function ground(s,x,d) {
   const side=Math.max(0,Math.abs(d)-2);

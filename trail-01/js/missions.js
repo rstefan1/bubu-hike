@@ -5,7 +5,9 @@ import {gift,sparkles} from './meadows.js';
 import {leafBoat} from './leaf-boat.js';
 import {beeDance} from './bee-dance.js';
 import {trailMarks} from './trail-marks.js';
-import {birds,kite,marks} from './karst.js';
+import {echo} from './echo.js';
+import {places} from './places.js';
+import {kite,marks} from './karst.js';
 import {cream,gold,wood,pink,giftBox} from './objects.js';
 import {recycling} from './recycling.js';
 import {tasks} from './missions-data.js';
@@ -121,7 +123,7 @@ function party(f){
   };
 }
 
-const missions={gift,sparkles,'bee-dance':beeDance,'leaf-boat':leafBoat,'trail-marks':trailMarks,birds,kite,
+const missions={gift,sparkles,'bee-dance':beeDance,'leaf-boat':leafBoat,'trail-marks':trailMarks,echo:f=>{f.flock=places.flock;echo(f);},kite,
   recycling,peek,camp,yellow:f=>marks(f,true),party};
 
 // Reuse the live models on completion. On reload only build permanent props.

@@ -1,7 +1,7 @@
 // Plays every mission of the Apuseni hike with real key presses.
 import {driver} from './drive.js';
 
-const paired={gift:'apuseni-harta','leaf-boat':'apuseni-picatura',birds:'apuseni-portal',
+const paired={gift:'apuseni-harta','leaf-boat':'apuseni-picatura',echo:'apuseni-portal',
   recycling:'apuseni-pestera',camp:'apuseni-tulnic',party:'apuseni-raza'};
 export default async function(only){
   const {center,tasks,sinks}=await import('../trail-01/js/path.js');
@@ -76,7 +76,31 @@ export default async function(only){
         assert(!busy()||step()===n+1,'The mark '+n+' is not painted');
       }
     },
-    birds(){use();press();for(const code of ['KeyA','KeyD']){keys(code);tick(60);keys();press();}},
+    echo(){
+      use();
+      const {echo}=h.active;
+      tick(8);
+      const face=i=>{
+        for(let k=0;k<120&&Math.abs(echo.turn-echo.walls[i].turn)>.05;k++){keys(echo.turn<echo.walls[i].turn?'KeyD':'KeyA');tick();}
+        keys();
+        assert(echo.aimed()===i,'Cannot face the wall '+i);
+      };
+      face(2);
+      press();tick(8);press();
+      assert(step()===0,'Any time is accepted');
+      for(const i of [2,0,1]){
+        const n=step();
+        face(i);
+        press();
+        tick(Math.round(echo.walls[i].seconds/.04));
+        press();
+        assert(step()===n+1,'The echo is not measured');
+      }
+      face(0);press();
+      assert(!echo.flying&&h.active.view,'Any wall is the farthest');
+      face(1);press();
+      wait(()=>!busy(),110,'The farthest wall is not accepted');
+    },
     kite(){for(let i=0;i<4;i++)go(h.active.targets[0]);},
     recycling(){
       use();side(-1);

@@ -5,7 +5,7 @@ export const tasks = [
   ['bee-dance', 'Dansul albinei', 'Am citit dansul unei albine! Pe fagure, în sus înseamnă spre soare, iar un dans mai lung înseamnă o floare mai îndepărtată. Așa își spun albinele unde găsesc nectar.'],
   ['leaf-boat', 'Barca de frunză', 'Barca mea a plutit până la ponor, gaura prin care pârâul intră în pământ. Apa curge mai departe prin peșteri și iese din nou la lumină printr-un izbuc.'],
   ['trail-marks', 'Echipa de marcaje', 'Am revopsit semnele șterse, iar o familie rătăcită a găsit drumul! Soarele și ploaia decolorează vopseaua, așa că echipele de marcaj refac semnele. Pe munte urmărim și forma, și culoarea: aici, un punct albastru pe alb.'],
-  ['birds', 'Balconul cu pene', 'Cu binoclul am văzut chiar și ciocurile păsărilor. Ce ai vrea să vezi de la un balcon de munte?'],
+  ['echo', 'Ecoul', 'Am strigat din balcon, iar pereții mi-au răspuns! Sunetul merge cam 340 de metri pe secundă. Când ecoul vine după 2 secunde, sunetul a mers o secundă până la perete și una înapoi. Peretele e deci la vreo 340 de metri.'],
   ['kite', 'Zmeul lui Lică', 'Am desenat un șarpe colorat pe cer. Coada zmeului a trecut pe deasupra stâncilor de la Cetățile Ponorului.'],
   ['recycling', 'Poteca fără deșeuri', 'La Portal am sortat ambalajele cu Lică. Am pus cartonul în coșul albastru, iar plasticul și metalul în cel galben.'],
   ['peek', 'De-a v-ați ascunselea', 'Lică se pricepe la ascuns. Doar că uită să stingă luminița! În pădure îmi place să caut detalii mici.'],
