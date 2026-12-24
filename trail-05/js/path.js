@@ -49,6 +49,12 @@ export function reach(s){
   return wide+2.4*hold(s,dial.s,4,5);
 }
 
+// Keeps the camera out of the lower station while Bubu loads the cabin.
+export function confine(camera){
+  const s=-camera.z;
+  if(s>10&&s<21)camera.x=Math.max(camera.x,center(s)-3.3);
+}
+
 const waves=(x,s)=>.5*Math.sin(x*.31+s*.13)+.34*Math.sin(x*.17-s*.29+1.3)+.2*Math.sin(x*.63+s*.41);
 export function height(s,x=center(s)){
   const d=x-center(s),side=Math.abs(d),edge=Math.max(0,side-Math.max(3.3,reach(s)));

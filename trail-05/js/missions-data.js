@@ -13,8 +13,8 @@ export const BUCEGI_MISSIONS = {
       segment: 0, from: 0, to: 0.95, type: 'cable-car',
       config: {
         id: 'bucegi-telecabina',
-        title: 'Termometrul care coboară',
-        text: 'Telecabina urcă din Bușteni până la Babele, cu peste o mie de metri mai sus. La fiecare oprire, citește termometrul. Apoi ghicește cât de frig va fi sus, la Babele.',
+        title: 'Telecabina în echilibru',
+        text: 'Cabana de sus așteaptă mâncare și lemne. Cară lăzile în telecabină, ca să cântărească la fel în stânga și în dreapta. Apoi urcă și ține cabina dreaptă când bate vântul!',
         fact: 'Când urci pe munte, aerul se răcește cu aproximativ 6 grade la fiecare 1000 de metri. De aceea pe vârfuri e zăpadă și când jos, în oraș, s-a topit.',
       },
     },
