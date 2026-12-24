@@ -71,14 +71,30 @@ export class PeaksMission extends HikeScene {
     this.buttons = this.cards.map(i => choiceButton(`${PEAKS[i].name} · ${PEAKS[i].alt} m`, { onPick: b => this.pick(i, b) }));
     // on wide screens the four cards go in one row, leaving the peaks more room
     const wide = window.innerWidth > window.innerHeight * 1.2;
-    this.say('Alege un vârf de jos, apoi atinge muntele care are acea înălțime.', [choiceRow(this.buttons, wide ? 4 : 2)]);
+    this.say('Alege un nume. Numărul spune cât de înalt e vârful.', [choiceRow(this.buttons, wide ? 4 : 2)]);
     this.ctx.hud.setCounter('⛰️', 0, CARDS.length);
+  }
+
+  /** @override First a name, then its mountain. */
+  guide() {
+    if (this.picked < 0) return { id: 'name', nodes: this.buttons.filter(b => !b.disabled) };
+    const free = PEAKS.map((_, i) => i).filter(i => !this.named.has(i));
+    const t = topOf(free[0]);
+    return { id: `peak${this.picked}`, x: t.x, y: t.y - 60, text: 'Atinge un munte' };
+  }
+
+  /** @override The mountain of the name picked. */
+  solution() {
+    if (this.picked < 0) return this.guide();
+    const t = topOf(this.picked);
+    return { id: `peak${this.picked}`, x: t.x, y: t.y - 60, text: 'Acest munte', ring: { x: t.x, y: t.y - 20, rx: 56, ry: 48 } };
   }
 
   /** @private @param {number} i @param {HTMLButtonElement} b */
   pick(i, b) {
     if (this.locked || this.named.has(i)) return;
     this.picked = i;
+    this.sayAgain(`Unde e ${PEAKS[i].name}? Atinge un munte cu semnul întrebării.`);
     for (const x of this.buttons) x.classList.toggle('is-picked', x === b);
     this.sound('tock');
   }
@@ -92,7 +108,7 @@ export class PeaksMission extends HikeScene {
     });
     if (i < 0 || this.named.has(i)) return;
     if (this.picked < 0) {
-      this.sayAgain('Mai întâi alege un nume de jos.');
+      this.sayAgain('Mai întâi alege un nume.');
       return;
     }
     const b = this.buttons[this.cards.indexOf(this.picked)];
@@ -102,7 +118,7 @@ export class PeaksMission extends HikeScene {
       this.oops();
       shakeWrong(b);
       const pa = PEAKS[this.picked].alt;
-      this.sayAgain(pa > PEAKS[i].alt ? `${PEAKS[this.picked].name} e mai înalt decât acest munte.` : `${PEAKS[this.picked].name} e mai scund decât acest munte.`);
+      this.sayAgain(pa > PEAKS[i].alt ? `${PEAKS[this.picked].name} e mai înalt. Caută un munte mai mare.` : `${PEAKS[this.picked].name} e mai scund. Caută un munte mai mic.`);
       return;
     }
     this.named.add(i);
@@ -113,7 +129,7 @@ export class PeaksMission extends HikeScene {
     this.sound('collect');
     this.ctx.hud.setCounter('⛰️', this.named.size - 1, CARDS.length);
     if (this.named.size < PEAKS.length) {
-      this.sayAgain('Corect! Alege următorul vârf.');
+      this.sayAgain('Corect! Alege alt nume.');
       return;
     }
     this.rankT = 0;

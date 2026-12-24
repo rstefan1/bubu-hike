@@ -64,8 +64,25 @@ export class BootsMission extends HikeScene {
   }
 
   begin() {
-    this.say('Leagă bocancul încrucișat! Fiecare capăt al șiretului trece pe partea cealaltă, cu un rând mai sus. Atinge găurile care strălucesc.');
+    this.say('Trece șiretul prin găurile care strălucesc.');
     this.ctx.hud.setCounter('🥾', 0, this.rows - 1);
+  }
+
+  /** @override The next empty eyelet, or the ends to tie at the top. */
+  guide() {
+    const row = this.nextRow;
+    if (row === null) {
+      const top = this.rowMiddle(this.rows - 1);
+      return { id: 'bow', x: top.x, y: top.y - 40, text: 'Atinge și fă funda', ring: { x: top.x, y: top.y, rx: 80, ry: 60 }, always: true };
+    }
+    const e = this.eyelet(this.laced(0, row) ? 1 : 0, row);
+    return { id: `row${row}`, x: e.x, y: e.y - 34, text: 'Atinge gaura' };
+  }
+
+  /** @override */
+  solution() {
+    const g = this.guide();
+    return { ...g, ring: g.ring ?? { x: g.x, y: g.y + 34, rx: 36 } };
   }
 
   /** Has the lace gone through an eyelet? @param {number} side @param {number} row */
@@ -122,14 +139,14 @@ export class BootsMission extends HikeScene {
           this.path.push({ side, row });
           this.sound('brush');
           this.ctx.hud.setCounter('🥾', this.rowsDone, this.rows - 1);
-          if (this.nextRow === null) this.sayAgain('Am ajuns sus! Atinge capetele șiretului ca să faci fundă.');
+          if (this.nextRow === null) this.sayAgain('Am ajuns sus! Acum fă o fundă.');
           else if (this.laced(1 - side, row)) this.sayAgain('Bravo, un X! Acum rândul de mai sus.');
-          else this.sayAgain('Acum celălalt capăt, în gaura de alături.');
+          else this.sayAgain('Acum și gaura de alături.');
         } else {
           this.mistakes += 1;
           this.wrong = { side, row, t: 0 };
           this.oops();
-          this.sayAgain('Câte un rând, de jos în sus, fără să sari peste.');
+          this.sayAgain('Ai sărit un rând. Mergem pe rând, de jos în sus.');
         }
         return;
       }

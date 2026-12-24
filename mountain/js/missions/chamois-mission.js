@@ -51,8 +51,8 @@ export class ChamoisMission extends HikeScene {
 
   begin() {
     const shoot = choiceButton('Fotografiază', { icon: '📸', onPick: () => this.shoot() });
-    shoot.classList.add('is-picked');
-    this.say('Atinge stâncile ca să muți lupa peste o capră neagră, apoi apasă „Fotografiază”.', [el('div', { class: 'hike-choices' }, [shoot])]);
+    this.shootButton = shoot;
+    this.say('Mută lupa pe stânci și caută o capră neagră.', [el('div', { class: 'hike-choices' }, [shoot])]);
     this.ctx.hud.setCounter('📷', 0, CHAMOIS.length);
   }
 
@@ -76,6 +76,22 @@ export class ChamoisMission extends HikeScene {
     this.dragging = false;
   }
 
+  /** @override First the lens over a chamois, then the photo. */
+  guide() {
+    const id = `chamois${this.taken.size}`;
+    if (this.inLens() >= 0) return { id, nodes: [this.shootButton], always: true };
+    return { id, x: this.lens.x, y: this.lens.y - this.lensR - 10, text: 'Trage lupa pe stânci' };
+  }
+
+  /** @override The nearest chamois left. */
+  solution() {
+    const id = `chamois${this.taken.size}`;
+    if (this.inLens() >= 0) return this.guide();
+    const far = (/** @type {typeof CHAMOIS[number]} */ ch) => Math.hypot(ch.x - this.lens.x, ch.y - this.lens.y);
+    const ch = CHAMOIS.filter((_, i) => !this.taken.has(i)).sort((a, b) => far(a) - far(b))[0];
+    return ch ? { id, x: ch.x, y: ch.y - 60, text: 'Mută lupa aici', ring: { x: ch.x, y: ch.y - ch.size / 2, rx: 44 } } : null;
+  }
+
   /** The lens radius in design units. */
   get lensR() {
     return Math.max(LENS, this.px(LENS_MIN_PX));
@@ -83,7 +99,9 @@ export class ChamoisMission extends HikeScene {
 
   /** @private @param {{x: number, y: number}} p */
   moveLens(p) {
+    const before = this.inLens();
     this.lens = { x: Math.max(0, Math.min(W, p.x)), y: Math.max(0, Math.min(H, p.y)) };
+    if (before < 0 && this.inLens() >= 0) this.sayAgain('Uite una! Fă-i o poză.');
   }
 
   /** The chamois in the lens now (not yet photographed), or −1. */
@@ -100,7 +118,7 @@ export class ChamoisMission extends HikeScene {
     if (i < 0) {
       this.mistakes += 1;
       this.oops();
-      this.sayAgain('În poză sunt doar pietre. Mută lupa peste o capră neagră.');
+      this.sayAgain('În poză sunt doar pietre. Caută o capră neagră!');
       return;
     }
     this.taken.add(i);

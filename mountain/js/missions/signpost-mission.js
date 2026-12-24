@@ -31,15 +31,15 @@ const ARMS = [
   { left: false, name: 'Cab. Groapa Seacă', mark: 'dot', time: '3 h 30 min', minutes: 210 },
 ];
 const PLATE_W = 330;
-const PLATE_H = 78;
-const TOP = 70;
-const STEP = 92;
+const PLATE_H = 74;
+const TOP = 56;
+const STEP = 83;
 /** The questions: what Bubu asks, the right arrow, a hint after a wrong one. */
 const QUESTIONS = [
-  { ask: 'Dacă am vrea înapoi pe vârful Parângu Mare, ce săgeată am urma?', right: 0, hint: 'Citește numele scrise pe săgeți.' },
-  { ask: 'Care drum e cel mai scurt?', right: 3, hint: 'Uită-te la timpul scris pe fiecare săgeată.' },
+  { ask: 'Unde e vârful Parângu Mare? „Vf.” înseamnă vârf.', right: 0, hint: 'Caută numele Parângu Mare.' },
+  { ask: 'Care drum e cel mai scurt?', right: 3, hint: 'Caută timpul cel mai mic, fără ore.' },
   { ask: 'Și care drum e cel mai lung?', right: 2, hint: 'Caută săgeata cu cele mai multe ore.' },
-  { ask: 'Bubu merge la Lacul Mândra. Care săgeată ne duce acolo?', right: 1, hint: 'Caută numele lacului pe săgeți.' },
+  { ask: 'Acum mergem la Lacul Mândra. Ce săgeată urmăm?', right: 1, hint: 'Caută numele lacului.' },
 ];
 
 export class SignpostMission extends HikeScene {
@@ -60,6 +60,18 @@ export class SignpostMission extends HikeScene {
   begin() {
     this.say(QUESTIONS[0].ask);
     this.ctx.hud.setCounter('🪧', 0, QUESTIONS.length);
+  }
+
+  /** @override */
+  guide() {
+    return this.q < QUESTIONS.length ? { id: `q${this.q}`, x: POST, y: TOP - 26, text: 'Atinge o săgeată' } : null;
+  }
+
+  /** @override */
+  solution() {
+    if (this.q >= QUESTIONS.length) return null;
+    const b = this.plate(QUESTIONS[this.q].right);
+    return { id: `q${this.q}`, ring: { x: b.x + b.w / 2, y: b.y + b.h / 2, rx: b.w / 2 + 12, ry: b.h / 2 + 12 } };
   }
 
   /** A plate's box. @param {number} i */

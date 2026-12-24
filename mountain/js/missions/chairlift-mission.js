@@ -28,7 +28,6 @@
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { el } from '../../../shared/js/ui/dom.js';
-import { drawHintPill } from '../gfx/hint-pill.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
 import { HikeScene, inBox } from './kit/hike-scene.js';
 
@@ -62,10 +61,10 @@ const CHAIR_FROM = 1900;
 const CHAIR_SPEED = 300;
 /** What each step asks for, said by Bubu. */
 const ASK = [
-  'Mai întâi mergem pe linia galbenă. Atinge linia!',
-  'Rucsacul în spate m-ar împinge de pe scaun. Mută-l în față!',
-  'Vine scaunul! Atinge-l ca să mă așez.',
-  'Acum coboară bara de siguranță!',
+  'Aștept scaunul pe linia galbenă.',
+  'Cu rucsacul în spate aș aluneca de pe scaun. Mută-l în față!',
+  'Mă așez pe scaun.',
+  'Bara coborâtă mă ține să nu cad.',
 ];
 /** The steps, short, for the list on the panel. */
 const STEPS = ['Linia galbenă', 'Rucsacul în față', 'Pe scaun', 'Bara jos'];
@@ -123,7 +122,7 @@ export class ChairliftMission extends HikeScene {
     this.sound('collect');
     this.ctx.hud.setCounter('🚡', this.stepIndex, ASK.length);
     this.markSteps();
-    if (this.stepIndex === 2) this.sayAgain('Vine scaunul. Așteaptă-l pe linia galbenă!');
+    if (this.stepIndex === 2) this.sayAgain('Vine scaunul! Îl așteptăm.');
     else if (this.stepIndex < ASK.length) this.sayAgain(ASK[this.stepIndex]);
     else {
       this.sayAgain('Gata! Urcăm spre creasta Parângului.');
@@ -206,7 +205,7 @@ export class ChairliftMission extends HikeScene {
       if (this.chairX === this.chairStop && !this.chairHere) {
         this.chairHere = true;
         this.sound('tock');
-        this.sayAgain('Scaunul a venit și mă așteaptă. Atinge-l ca să mă așez!');
+        this.sayAgain('Scaunul a venit și mă așteaptă.');
       }
     }
     if (this.stepIndex >= ASK.length) this.rise = Math.min(1, this.rise + dt / 3);
@@ -290,8 +289,32 @@ export class ChairliftMission extends HikeScene {
     this.drawHint(c, pb);
   }
 
+  /** @override The label over the thing the step is done with: it stays until the step is done. */
+  guide() {
+    const s = this.stepIndex;
+    const id = `step${s}`;
+    if (this.dragging || (s === 2 && !this.chairHere)) return { id };
+    const pb = this.packBox;
+    const seatY = PLATFORM_Y - 70;
+    const at = [[LINE.x, LINE.y - 8], [pb.x + pb.w / 2, pb.y - 34], [this.chairX - 85, seatY - 132], [this.chairX + 2, seatY - 200]][s];
+    return at ? { id, x: at[0], y: at[1], text: NOTE[s], always: true } : null;
+  }
+
+  /** @override */
+  solution() {
+    const pb = this.packBox;
+    const ring = [
+      { x: LINE.x, y: LINE.y + 12, rx: 120, ry: 26 },
+      { x: pb.x + pb.w / 2, y: pb.y + pb.h / 2, rx: pb.w * 0.8, ry: pb.h * 0.7 },
+      { x: this.chairX, y: PLATFORM_Y - 110, rx: 115, ry: 95 },
+      { x: this.chairX + 50, y: PLATFORM_Y - 225, rx: 90, ry: 60 },
+    ][this.stepIndex];
+    const how = this.guide();
+    return how?.text ? { ...how, ring } : how;
+  }
+
   /**
-   * What to touch now: the thing glows, and a yellow oval label stands over it.
+   * What to touch now glows.
    * @private
    * @param {CanvasRenderingContext2D} c
    * @param {{x: number, y: number, w: number, h: number}} pb
@@ -299,12 +322,10 @@ export class ChairliftMission extends HikeScene {
   drawHint(c, pb) {
     const s = this.stepIndex;
     if (s >= ASK.length || this.dragging || this.locked) return;
+    // (the label itself is the base scene's: see guide)
     const pulse = 0.6 + 0.4 * Math.sin(this.time * 6);
     const seatY = PLATFORM_Y - 70;
-    /** @type {[number, number] | null} */
-    let tip = null;
-    if (s === 0) tip = [LINE.x, LINE.y - 8];
-    else if (s === 1) {
+    if (s === 1) {
       // the backpack, and where it goes (a dashed place in front of her)
       c.strokeStyle = `rgba(255,207,63,${pulse})`;
       c.lineWidth = 5;
@@ -312,19 +333,13 @@ export class ChairliftMission extends HikeScene {
       c.strokeRect(this.bx + B * 0.3, pb.y, pb.w, pb.h);
       c.setLineDash([]);
       arrow(c, pb.x + pb.w + 6, pb.y + pb.h / 2, this.bx + B * 0.3 - 6, pulse);
-      tip = [pb.x + pb.w / 2, pb.y - 34];
     } else if (s === 2 && this.chairHere) {
       c.strokeStyle = `rgba(255,207,63,${pulse})`;
       c.lineWidth = 6;
       c.beginPath();
       c.roundRect(this.chairX - 104, seatY - 128, 200, 152, 16);
       c.stroke();
-      tip = [this.chairX - 85, seatY - 132];
-    } else if (s === 3) tip = [this.chairX + 2, seatY - 200];
-    if (!tip) return;
-    const v = this.view;
-    const bob = Math.sin(this.time * 4) * 6;
-    drawHintPill(c, this.ctx.stage, tip[0], tip[1] + bob, NOTE[s], { size: 1 / v.k });
+    }
   }
 }
 

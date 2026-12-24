@@ -71,6 +71,85 @@ async function mistake(wrong) {
 }
 
 export const solvers = {
+  async telescaun() {
+    const line = () => tap(520, 480);
+    const pack = () => tap(m().packBox.x + 20, m().packBox.y + 30);
+    await mistake(pack);
+    await line();
+    await until(() => Math.abs(m().toX - m().bx) < 2, 'Bubu on the line');
+    await snap('-pack');
+    await pack();
+    await until(() => m().chairHere, 'the chair');
+    await wait(20);
+    await snap('-chair');
+    await tap(520, 390);
+    await snap('-bar');
+    await drag([570, 250], [570, 380]);
+    await wait(150);
+    await snap('-up');
+  },
+  async 'parangul-mic'() {
+    const hole = (side, row) => tap(m().eyelet(side, row).x, m().eyelet(side, row).y);
+    await mistake(() => hole(0, 3));
+    for (let row = 1; row < 5; row++) for (const side of [0, 1]) await hole(side, row);
+    await wait(20);
+    await snap('-bow');
+    await tap(m().rowMiddle(4).x, m().rowMiddle(4).y);
+    await wait(40);
+    await snap('-tied');
+  },
+  async carja() {
+    await tap(420, 480);
+    await mistake(() => press('Fotografiază'));
+    for (const [x, y] of [[170, 293], [560, 229], [830, 352]]) {
+      await drag([x + 60, y + 90], [x, y]);
+      assert(m().shownGuide().nodes, 'The photo button does not light up');
+      if (x === 560) await snap('-found');
+      await press('Fotografiază');
+    }
+  },
+  async 'parangu-mare'() {
+    const peak = (x, metres) => tap(x, 560 - (metres - 2460) * 4.6 + 20);
+    await press('Moldoveanu');
+    await mistake(() => peak(580, 2509));
+    await peak(740, 2544);
+    await press('Negoiu');
+    await snap('-negoiu');
+    await peak(250, 2535);
+    await press('Viștea');
+    await peak(900, 2527);
+    await press('Peleaga');
+    await peak(580, 2509);
+    await wait(120);
+    await snap('-rank');
+  },
+  async 'saua-gruiu'() {
+    const arm = i => { const b = m().plate(i); return tap(b.x + b.w / 2, b.y + b.h / 2); };
+    await mistake(() => arm(4));
+    for (const i of [0, 3, 2, 1]) await arm(i);
+    await wait(60);
+    await snap('-go');
+  },
+  async 'zanoaga-stanei'() {
+    const food = i => { const { x, y } = m().items[i]; return drag([x, y], [840, 400]); };
+    await mistake(async () => { await food(3); await wait(80); });
+    for (const i of [0, 2, 5]) await food(i);
+    await snap('-bag');
+    await tap(m().items[7].x, m().items[7].y);
+  },
+  async 'groapa-seaca'() {
+    const stamp = i => { const s = m().slots[i]; return tap(120 + (s % 3) * 175, s < 3 ? 210 : 440); };
+    await mistake(() => stamp(3));
+    for (const i of [1, 4, 5]) await stamp(i);
+    await wait(30);
+    await snap('-second');
+    for (const i of [2, 0]) await stamp(i);
+    await wait(40);
+    await snap('-last');
+    await stamp(3);
+    await wait(130);
+    await snap('-pressed');
+  },
   async 'cabana-padis'() {
     const cell = i => { const { x, y } = m().centre(i); return m().ctx.stage.toStage ? [x, y] : null; };
     const canvas = document.querySelector('#game'), box = canvas.getBoundingClientRect(), { stage } = m().ctx;

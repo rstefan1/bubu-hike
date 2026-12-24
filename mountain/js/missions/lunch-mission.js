@@ -60,8 +60,22 @@ export class LunchMission extends HikeScene {
   }
 
   begin() {
-    this.say('Trage în traistă mâncarea bună pentru munte. Ce nu e bun, lasă pe piatră.');
+    this.say('Ce luăm la drum? Mâncarea bună dă putere și nu se strică.');
     this.ctx.hud.setCounter('🎒', 0, 4);
+  }
+
+  /** @override */
+  guide() {
+    // (under the bag on a phone, where a label over it would cover the food)
+    return { id: `food${this.packed}`, x: BAG.x, y: this.px(1) > 2 ? BAG.y + 170 + this.px(60) : BAG.y - 60, text: 'Trage mâncarea aici' };
+  }
+
+  /** @override A good thing still on the stone. */
+  solution() {
+    const i = FOODS.findIndex((f, k) => f.good && !this.items[k].packed);
+    if (i < 0) return null;
+    const h = home(this.slots[i]);
+    return { id: `food${this.packed}`, x: h.x, y: h.y - 66, text: 'Pune asta în traistă', ring: { x: h.x, y: h.y, rx: 74, ry: 70 } };
   }
 
   /** @param {{x: number, y: number}} p */

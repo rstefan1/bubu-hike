@@ -13,7 +13,7 @@
  *   3. "You sleep in a house: put away the one without one."  → the chairlift goes.
  *
  * Putting away a stamp that fits the clue is a gentle mistake; it stays,
- * and the stamps to put away are ringed in yellow.
+ * and after two in a row a stamp to put away is ringed in yellow.
  *
  * Configuration (besides id/title/text): fact.
  */
@@ -45,15 +45,15 @@ const STAMPS = [
   { name: 'Parângu Mare', kind: 'Vârf', alt: 2519, draw: 'flag', out: 0 },
 ];
 const CLUES = [
-  'Indiciul 1: ștampila cabanei nu e a unui vârf de munte. Pune deoparte toate ștampilele pe care scrie „Vârf”: sunt trei.',
-  'Indiciul 2: cabana e mai jos de 2000 de metri. Uită-te la numerele de pe ștampile și pune deoparte ștampila care e mai sus de 2000 m.',
-  'Indiciul 3: la cabană dormi peste noapte, într-o casă de munte. Pune deoparte ștampila care nu are o casă desenată pe ea.',
+  'Cabana nu e un vârf. Pune deoparte cele trei ștampile pe care scrie „Vârf”.',
+  'Cabana e mai jos de 2000 m. Pune deoparte ștampila cu un număr mai mare de 2000.',
+  'La cabană dormi într-o casă. Pune deoparte ștampila fără casă.',
 ];
 /** A stamp's place on the counter. @param {number} i */
 const slot = i => ({ x: 120 + (i % 3) * 175, y: i < 3 ? 210 : 440 });
-/** The carnet's page, and where the stamp goes on it. */
-const CARNET = { x: 640, y: 150, w: 330, h: 400 };
-const MARK = { x: 805, y: 380 };
+/** The carnet's page, and where the stamp goes on it: beside the tray, or under it on a phone held upright. */
+const BESIDE = { h: H, carnet: { x: 640, y: 150, w: 330, h: 400 }, mark: { x: 805, y: 380 } };
+const UNDER = { h: 1010, carnet: { x: 110, y: 640, w: 400, h: 350 }, mark: { x: 310, y: 838 } };
 
 export class StampMission extends HikeScene {
   /**
@@ -65,19 +65,46 @@ export class StampMission extends HikeScene {
     /** Where each stamp lies on the counter: a new place every time. */
     this.slots = shuffled(STAMPS.map((_, i) => i));
     this.clue = 0;
+    this.carnet = BESIDE.carnet;
+    this.mark = BESIDE.mark;
     /** @type {number[]} when each stamp was put away (seconds), or −1 */
     this.away = STAMPS.map(() => -1);
     /** @type {{i: number, t: number} | null} */
     this.wrong = null;
     /** The pressing of the last stamp, 0..1, and how long since it started. */
     this.press = -1;
-    /** The clue after which a mistake was made (its stamps are then ringed), or −1. */
-    this.hint = -1;
+  }
+
+  /** @override Chooses where the carnet lies, then fits the scene. */
+  layout() {
+    const { left, right, top, bottom } = this.freeArea();
+    const tall = (bottom - top) / (right - left) > 1.05;
+    const place = tall ? UNDER : BESIDE;
+    this.W = tall ? 620 : W;
+    this.H = place.h;
+    this.carnet = place.carnet;
+    this.mark = place.mark;
+    super.layout();
   }
 
   begin() {
     this.say(CLUES[0]);
     this.ctx.hud.setCounter('🔖', 0, CLUES.length);
+  }
+
+  /** @override */
+  guide() {
+    if (this.press >= 0) return null;
+    if (this.clue < CLUES.length) return { id: `clue${this.clue}`, x: 310, y: 132, text: 'Atinge ștampilele de pus deoparte' };
+    const s = slot(this.slots[STAMPS.findIndex(st => st.out < 0)]);
+    return { id: 'press', x: s.x, y: s.y - 74, text: 'Pune ștampila în carnet', ring: { x: s.x, y: s.y + 10, rx: 80 }, always: true };
+  }
+
+  /** @override A stamp to put away. */
+  solution() {
+    if (this.press >= 0 || this.clue >= CLUES.length) return this.guide();
+    const s = slot(this.slots[STAMPS.findIndex((st, k) => st.out === this.clue && this.away[k] < 0)]);
+    return { id: `clue${this.clue}`, ring: { x: s.x, y: s.y + 10, rx: 80 } };
   }
 
   /** @param {{x: number, y: number}} p */
@@ -87,7 +114,7 @@ export class StampMission extends HikeScene {
     if (this.clue >= CLUES.length) {
       // the last stamp, or the carnet: press it in
       const s = slot(this.slots[STAMPS.findIndex(st => st.out < 0)]);
-      if (Math.hypot(p.x - s.x, p.y - s.y) < r || (p.x > CARNET.x && p.x < CARNET.x + CARNET.w && p.y > CARNET.y && p.y < CARNET.y + CARNET.h)) {
+      if (Math.hypot(p.x - s.x, p.y - s.y) < r || (p.x > this.carnet.x && p.x < this.carnet.x + this.carnet.w && p.y > this.carnet.y && p.y < this.carnet.y + this.carnet.h)) {
         this.press = 0;
         this.sound('whoosh');
       }
@@ -98,9 +125,8 @@ export class StampMission extends HikeScene {
     if (STAMPS[i].out !== this.clue) {
       this.mistakes += 1;
       this.wrong = { i, t: 0 };
-      this.hint = this.clue;
       this.oops();
-      this.sayAgain(`Ștampila „${STAMPS[i].name}” se potrivește cu indiciul: las-o pe tejghea. Ți-am arătat cu galben ce pui deoparte. ${CLUES[this.clue]}`);
+      this.sayAgain(`„${STAMPS[i].name}” rămâne. ${CLUES[this.clue].split('. ')[1]}`);
       return;
     }
     this.away[i] = this.time;
@@ -109,7 +135,7 @@ export class StampMission extends HikeScene {
     this.clue += 1;
     this.ctx.hud.setCounter('🔖', this.clue, CLUES.length);
     if (this.clue < CLUES.length) this.sayAgain(CLUES[this.clue]);
-    else this.sayAgain('A rămas ștampila cabanei Groapa Seacă! Atinge-o ca s-o apeși în carnet.');
+    else this.sayAgain('A rămas ștampila cabanei Groapa Seacă!');
   }
 
   /** @param {number} dt */
@@ -172,43 +198,43 @@ export class StampMission extends HikeScene {
     if (box.left < -120) drawLantern(c, Math.max(box.left + 90, -200), 330, t, true);
     if (box.right > W + 120) drawGeraniums(c, Math.min(box.right - 110, W + 200), 520, t);
     // the ink pad, by the carnet
-    drawInkPad(c, CARNET.x + CARNET.w - 90, CARNET.y + CARNET.h + 34);
+    drawInkPad(c, this.carnet.x + this.carnet.w - 90, this.carnet.y + this.carnet.h + 34);
     // the carnet: a leather cover under the page
-    fillRoundRect(c, CARNET.x - 8 + 8, CARNET.y - 8 + 12, CARNET.w + 16, CARNET.h + 16, 16, 'rgba(30,15,5,0.35)');
-    fillRoundRect(c, CARNET.x - 8, CARNET.y - 8, CARNET.w + 16, CARNET.h + 16, 16, '#7a3b22');
+    fillRoundRect(c, this.carnet.x - 8 + 8, this.carnet.y - 8 + 12, this.carnet.w + 16, this.carnet.h + 16, 16, 'rgba(30,15,5,0.35)');
+    fillRoundRect(c, this.carnet.x - 8, this.carnet.y - 8, this.carnet.w + 16, this.carnet.h + 16, 16, '#7a3b22');
     // the carnet, open on the counter
-    fillRoundRect(c, CARNET.x, CARNET.y, CARNET.w, CARNET.h, 12, '#fbf6e6');
+    fillRoundRect(c, this.carnet.x, this.carnet.y, this.carnet.w, this.carnet.h, 12, '#fbf6e6');
     // the stamps of the other huts, faded, in the corners of the page
     c.save();
     c.globalAlpha = 0.28;
-    drawFace(c, 'peak', CARNET.x + 62, CARNET.y + CARNET.h - 60, 34, '#3a7a3a', true);
-    drawFace(c, 'lake', CARNET.x + CARNET.w - 60, CARNET.y + CARNET.h - 52, 30, '#8a3a7a', true);
+    drawFace(c, 'peak', this.carnet.x + 62, this.carnet.y + this.carnet.h - 60, 34, '#3a7a3a', true);
+    drawFace(c, 'lake', this.carnet.x + this.carnet.w - 60, this.carnet.y + this.carnet.h - 52, 30, '#8a3a7a', true);
     c.restore();
     c.strokeStyle = '#c9b98f';
     c.lineWidth = 3;
-    c.strokeRect(CARNET.x + 14, CARNET.y + 14, CARNET.w - 28, CARNET.h - 28);
+    c.strokeRect(this.carnet.x + 14, this.carnet.y + 14, this.carnet.w - 28, this.carnet.h - 28);
     c.fillStyle = '#2f5a2e';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `800 ${Math.max(26, this.px(13))}px "Baloo 2", system-ui, sans-serif`;
-    c.fillText('Carnet de drumeț', CARNET.x + CARNET.w / 2, CARNET.y + 50);
+    c.fillText('Carnet de drumeț', this.carnet.x + this.carnet.w / 2, this.carnet.y + 50, this.carnet.w - 40);
     c.font = `600 ${Math.max(22, this.px(11))}px "Baloo 2", system-ui, sans-serif`;
     c.fillStyle = '#6a5a4a';
-    c.fillText('Munții Parâng', CARNET.x + CARNET.w / 2, CARNET.y + 88);
+    c.fillText('Munții Parâng', this.carnet.x + this.carnet.w / 2, this.carnet.y + 88);
     // the empty circle where the stamp goes, then the imprint
     if (this.press >= 0.8) {
       c.save();
       c.globalAlpha = 0.85;
-      drawFace(c, 'hut', MARK.x, MARK.y, 88, '#2b5fa8', true);
+      drawFace(c, 'hut', this.mark.x, this.mark.y, 88, '#2b5fa8', true);
       c.restore();
       c.fillStyle = '#2b5fa8';
       c.font = `800 ${Math.max(20, this.px(10))}px "Baloo 2", system-ui, sans-serif`;
-      c.fillText('Cabana Groapa Seacă · 1600 m', MARK.x, MARK.y + 120, CARNET.w - 40);
+      c.fillText('Cabana Groapa Seacă · 1600 m', this.mark.x, this.mark.y + 120, this.carnet.w - 40);
     } else {
       c.strokeStyle = '#c9b98f';
       c.setLineDash([10, 8]);
       c.beginPath();
-      c.arc(MARK.x, MARK.y, 90, 0, Math.PI * 2);
+      c.arc(this.mark.x, this.mark.y, 90, 0, Math.PI * 2);
       c.stroke();
       c.setLineDash([]);
     }
@@ -233,20 +259,12 @@ export class StampMission extends HikeScene {
       if (st.out === -1 && this.press >= 0) {
         // the last stamp travels to the carnet and presses down
         const u = Math.min(1, this.press / 0.6);
-        x = s.x + (MARK.x - s.x) * u;
-        y = s.y + (MARK.y - 70 - s.y) * u - Math.sin(u * Math.PI) * 80 + (this.press > 0.6 ? Math.min(30, (this.press - 0.6) * 150) : 0);
+        x = s.x + (this.mark.x - s.x) * u;
+        y = s.y + (this.mark.y - 70 - s.y) * u - Math.sin(u * Math.PI) * 80 + (this.press > 0.6 ? Math.min(30, (this.press - 0.6) * 150) : 0);
         if (this.press > 1.1) return;
       }
       const shake = this.wrong && this.wrong.i === i && this.wrong.t < 0.45 ? Math.sin(this.wrong.t * 40) * 6 : 0;
       drawStamp(c, st, x + shake, y, this);
-      const hinted = this.hint === this.clue && st.out === this.clue;
-      if (hinted || (this.clue >= CLUES.length && st.out === -1 && this.press < 0)) {
-        c.strokeStyle = `rgba(255,207,63,${0.55 + 0.45 * Math.sin(this.time * 6)})`;
-        c.lineWidth = 6;
-        c.beginPath();
-        c.arc(x, y + 10, 80, 0, Math.PI * 2);
-        c.stroke();
-      }
     });
   }
 }
