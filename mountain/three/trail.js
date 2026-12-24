@@ -459,7 +459,8 @@ export function startTrail({
   let last=performance.now(),lastDraw=0;
   function frame(now){
     if(document.hidden||stopFrame||returned){returned=false;last=now;requestAnimationFrame(frame);return;}
-    const delta=(now-last)/1000,dt=Math.min(.14,delta);
+    // The first frame may carry a time from before the page was ready.
+    const delta=Math.max(0,(now-last)/1000),dt=Math.min(.14,delta);
     last=now;
     const next=!overlay.hidden?step:monitor.sample(delta,step);
     if(next!==step){step=next;resize();}
