@@ -7,9 +7,10 @@ import {softwareRenderer} from './software.js';
 
 export function startTrail({
   path,places,stopSigns,challenge,keepScenery,chapters,key,region,
-  finishTitle,invitation,stationFor,companion,follower,atmosphere
+  finishTitle,invitation,stationFor,companion,follower,atmosphere,
+  land={detailed:landscape,simple:simpleLandscape}
 }){
-  const {tasks,center,height,altitude,clamp,stops,sinks=[]}=path;
+  const {tasks,center,height,altitude,clamp,stops,sinks=[],reach=()=>3.12}=path;
   const $=q=>document.querySelector(q);
   const canvas=$('#world'), overlay=$('#overlay'), walk=$('#walk'), pad=$('#pad');
   const chapterStarts=chapters.map(({from})=>stops[path.stations.findIndex(o=>o.id===from)]);
@@ -95,7 +96,7 @@ export function startTrail({
   const updatePlaces=places(scene,economy);
   const scenery=preview<0 ? tasks.slice(0,index).map(task=>keepScenery(scene,task)).filter(Boolean) : [];
   const dome=economy?null:horizon(scene);
-  const terrain=economy?simpleLandscape(scene,path):landscape(scene,path,small);
+  const terrain=economy?land.simple(scene,path):land.detailed(scene,path,small);
   const bubu=createBubu(scene);
   bubu.root.rotation.y=Math.PI;
   bubu.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});
@@ -337,7 +338,7 @@ export function startTrail({
   const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
   let lastHud='';
   function onTrail(x,s){
-    if(Math.abs(x-center(s))>=3.12)return false;
+    if(Math.abs(x-center(s))>=reach(s))return false;
     return sinks.every(o=>Math.hypot(x-o.x,s-o.s)>o.r+.32);
   }
   function update(dt){
@@ -415,7 +416,8 @@ export function startTrail({
     fly?.(visible,x+offset,y+2.42,-s+.28,time);
     bubu.root.position.set(x,y+jump,-s);
     bubu.animate(time,moving?1:0,jump>0);
-    follow?.({s,x,heading:bubu.root.rotation.y,moving,time,portrait:camera.aspect<.82,viewing:!!active?.view});
+    follow?.({s,x,heading:bubu.root.rotation.y,moving,time,portrait:camera.aspect<.82,viewing:!!active?.view,
+      say(text,seconds=3.4){notice=text;noticeUntil=time+seconds;}});
     shade.position.set(x,y+.062,-s);
     shade.rotation.x=-Math.PI/2+Math.atan((height(s+.4,x)-height(s-.4,x))/.8);
     terrain(s,step);
@@ -432,6 +434,7 @@ export function startTrail({
       const floor=height(s-dist*t*Math.cos(yaw),x-dist*t*Math.sin(yaw));
       camera.position.y=Math.max(camera.position.y,y+(floor-y)/t+1.05);
     }
+    path.confine?.(camera.position);
     const framingHeight=camera.aspect>=.86?lift*.23:0;
     camera.lookAt(x+pan,y+1.57+framingHeight+jump*.35,-s);
     if(active?.celebrating){
