@@ -1,7 +1,7 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,ball,box,cylinder,mesh,light,paint,detail} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {greatBeech} from '../../mountain/three/autumn.js';
-import {board,touch} from './choose.js';
+import {board,touch} from '../../mountain/three/choose.js';
 import {center,height,terrainHeight,clamp} from './path.js';
 
 // The foresters' trick: a stick as long as your arm, held upright, covers

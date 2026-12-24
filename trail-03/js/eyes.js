@@ -1,4 +1,4 @@
-import {animal} from './animals.js';
+import {animal} from '../../mountain/three/animals.js';
 import {group,ball} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {headlamp} from './sky.js';
 import {center,height} from './path.js';

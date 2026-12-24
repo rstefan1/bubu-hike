@@ -1,5 +1,5 @@
-import {group,box,cylinder} from '../../mountain/three/shared/art.js?v=20261219-6';
-import {label} from '../../mountain/three/landmarks.js';
+import {group,box,cylinder} from './shared/art.js?v=20261219-6';
+import {label} from './landmarks.js';
 
 // Phones and tablets have a joystick instead of arrow keys.
 export const touch=matchMedia('(any-pointer:coarse)').matches;

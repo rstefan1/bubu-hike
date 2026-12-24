@@ -1,5 +1,5 @@
-import * as T from '../../mountain/three/vendor/three.module.min.js';
-import {group,ball,cylinder,line,mesh,mat,light,cloth,batch,detail} from '../../mountain/three/shared/art.js?v=20261219-6';
+import * as T from './vendor/three.module.min.js';
+import {group,ball,cylinder,line,mesh,mat,light,cloth,batch,detail} from './shared/art.js?v=20261219-6';
 
 const fur=color=>mat(color,cloth);
 const black=0x17120f;

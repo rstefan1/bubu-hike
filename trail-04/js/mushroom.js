@@ -1,7 +1,7 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,ball,cylinder,mesh,line,light} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {label} from '../../mountain/three/landmarks.js';
-import {facing,touch} from './choose.js';
+import {facing,touch} from '../../mountain/three/choose.js';
 import {clamp} from './path.js';
 
 // The parts of a mushroom, from the top down. Only the stem is the same.

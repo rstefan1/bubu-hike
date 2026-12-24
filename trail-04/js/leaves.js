@@ -1,7 +1,7 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,mesh,paint} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {drawLeaf} from '../../mountain/js/missions/leaf-key-mission.js';
-import {board} from './choose.js';
+import {board} from '../../mountain/three/choose.js';
 import {height} from './path.js';
 
 // The key of the botanists: two questions, each about something seen on the
