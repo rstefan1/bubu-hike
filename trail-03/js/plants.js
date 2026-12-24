@@ -95,7 +95,7 @@ export function alpineMeadow(p){
   batch(p);
 }
 
-// The three white flowers of the ledges, all built to be seen up close.
+// The edelweiss, built to be seen up close.
 const wool=mat(0xf1f1e6),down=mat(0xd9ddd0),sage=0x8fa283;
 export function edelweiss(p){
   cylinder(p,sage,0,.3,0,.022,.03,.62);
@@ -118,39 +118,6 @@ export function edelweiss(p){
     const a=i*Math.PI/3,r=i===6?0:.092;
     ball(head,0xe9d58a,r*Math.cos(a),.07,r*Math.sin(a),.052,.04,.052);
     for(let k=0;k<5;k++)ball(head,0xf0b72f,r*Math.cos(a)+.026*Math.cos(k*1.26),.106,r*Math.sin(a)+.026*Math.sin(k*1.26),.0135);
-  }
-  batch(p);
-}
-export function daisy(p){
-  cylinder(p,0x4f8636,0,.33,0,.018,.024,.68);
-  for(let i=0;i<4;i++)ball(p,0x4f8636,.11*Math.cos(i*2.4),.08+i*.06,.11*Math.sin(i*2.4),.13,.02,.045).rotation.y=-i*2.4;
-  const head=group(p,0,.68,.02);
-  head.rotation.x=1.02;
-  for(let i=0;i<20;i++){
-    const ray=group(head);
-    ray.rotation.y=i*Math.PI/10;
-    ball(ray,0xffffff,.25,0,0,.155,.015,.036);
-  }
-  ball(head,0xffc21e,0,.025,0,.125,.065,.125);
-  for(let i=0;i<26;i++){
-    const r=.105*Math.sqrt(i/26);
-    ball(head,0xee9d14,r*Math.cos(i*2.4),.083-r*.25,r*Math.sin(i*2.4),.012);
-  }
-  batch(p);
-}
-export function yarrow(p){
-  const green=0x5f8a4a;
-  cylinder(p,green,0,.26,0,.021,.028,.54);
-  for(let i=0;i<6;i++){
-    const a=i*2.4,feather=group(p,0,.08+i*.06,0);
-    feather.rotation.y=-a;
-    for(let k=1;k<6;k++)for(const d of [-1,1])ball(feather,green,k*.042,0,d*.022,.024,.006,.026).rotation.y=d*.6;
-  }
-  for(let i=0;i<19;i++){
-    const a=i*2.4,r=.31*Math.sqrt(i/19),x=r*Math.cos(a),z=r*Math.sin(a)*.8,y=.7-r*.18;
-    line(p,green,[[0,.48,0],[x*.6,.58,z*.6],[x,y,z]],.009,5);
-    for(let k=0;k<5;k++)ball(p,0xffffff,x+.034*Math.cos(k*1.26),y+.02,z+.034*Math.sin(k*1.26)+.012,.027,.021,.027);
-    ball(p,0xe8dba4,x,y+.036,z+.012,.017);
   }
   batch(p);
 }
