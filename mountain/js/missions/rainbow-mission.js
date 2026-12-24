@@ -48,7 +48,7 @@ const AWAY = 170;
 
 /** The three moments: the sun (in the scene), whether a rainbow can show, what Bubu says. */
 const MOMENTS = [
-  { label: 'Dimineața', sun: { x: 70, y: 150 }, low: true, ask: 'Dimineața. Soarele e jos, în stânga. Mută-l pe Bubu până vede curcubeul în stropii cascadei, apoi fă poza!' },
+  { label: 'Dimineața', sun: { x: 70, y: 150 }, low: true, ask: 'Dimineața. Soarele e jos, în stânga. Mut-o pe Bubu până vede curcubeul în stropii cascadei, apoi fă poza!' },
   { label: 'După-amiaza', sun: { x: 930, y: 160 }, low: true, ask: 'După-amiaza. Soarele a trecut în dreapta. Unde trebuie să stea Bubu acum?' },
   { label: 'La amiază', sun: { x: 520, y: -140 }, low: false, ask: 'La amiază, soarele e sus de tot. Caută curcubeul. Dacă nu apare de nicăieri, spune!' },
 ];
@@ -166,7 +166,7 @@ export class RainbowMission extends HikeScene {
       this.mistakes += 1;
       this.oops();
       shakeWrong(b);
-      this.sayAgain('Soarele e jos acum: curcubeul poate apărea. Mută-l pe Bubu de partea soarelui, ca soarele să fie în spatele ei.');
+      this.sayAgain('Soarele e jos acum: curcubeul poate apărea. Mut-o pe Bubu de partea soarelui, ca soarele să fie în spatele ei.');
       return;
     }
     this.sound('success');
@@ -288,7 +288,7 @@ export class RainbowMission extends HikeScene {
     c.textBaseline = 'middle';
     c.fillText(m.label, (box.left + box.right) / 2, Math.max(box.top, 0) + this.px(28));
     if (!this.moved && this.moment === 0) {
-      drawHintPill(c, this.ctx.stage, this.x, GROUND.y - BUBU - 30 + Math.sin(t * 4) * 4, 'Trage-l pe Bubu', { size: 1 / this.view.k });
+      drawHintPill(c, this.ctx.stage, this.x, GROUND.y - BUBU - 30 + Math.sin(t * 4) * 4, 'Trage-o pe Bubu', { size: 1 / this.view.k });
     }
     if (this.flash > 0) {
       c.fillStyle = `rgba(255,255,255,${this.flash * 0.8})`;
