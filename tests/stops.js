@@ -71,6 +71,43 @@ async function mistake(wrong) {
 }
 
 export const solvers = {
+  async toaca() {
+    for (let i = 0; i < 3; i++) {
+      await until(() => m().wait <= 0, 'the sun');
+      const from = m().sunAt(), track = m().track();
+      await drag([from.x, from.y], [track.x, track.top]);
+      await until(() => m().next === i + 1, 'the shadow at its place');
+      await snap('-place');
+    }
+    await until(() => m().part === 'page', 'the spring page');
+    await wait(200);
+    await snap('-page');
+  },
+  async duruitoarea() {
+    const o = () => m().shift;
+    const walk = async x => {
+      await tap(x + o().x, 590 + o().y);
+      await until(() => Math.abs(m().x - m().to) < 2, 'Bubu at her place');
+    };
+    await mistake(() => press('Fă poza'));
+    for (const x of [230, 800]) {
+      await walk(x);
+      await until(() => m().told, 'the rainbow');
+      await snap('-bow');
+      await press('Fă poza');
+      await wait(700);
+    }
+  },
+  async durau() {
+    const dx = () => m().dx;
+    await mistake(() => tap(258 + dx(), 226));
+    await tap(822 + dx(), 226);
+    await wait(120);
+    await snap('-steep');
+    await tap(425 + dx(), 226);
+    await wait(120);
+    await snap('-flat');
+  },
   async platou() {
     // (each slope stands somewhere else on a phone held upright)
     const slope = (i, x, y) => () => { const o = m().move(i); return tap(x + o.x, y + o.y); };

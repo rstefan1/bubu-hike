@@ -60,9 +60,9 @@ export const CEAHLAU_MISSIONS = {
       config: {
         id: 'ceahlau-macheta',
         title: 'Macheta muntelui',
-        tip: 'Liniile dese arată unde e abrupt.',
-        text: 'La centrul de vizitare al parcului, pe o masă, e macheta Ceahlăului. Liniile de pe ea se numesc curbe de nivel: fiecare unește locurile aflate la aceeași înălțime. Citește-le, ca să știi cum urcă poteca. Pe drum, caută semnele primăverii: când vezi lângă potecă o floare, un fluture sau un mugur care strălucește, apropie-te!',
-        fact: 'Pe hărțile de munte, între două curbe de nivel sunt de obicei 50 sau 100 de metri de urcat. Drumeții se uită la ele înainte de plecare, ca să știe unde e greu și cât le ia drumul.',
+        tip: 'Află unde urcușul e greu și unde e ușor.',
+        text: 'Macheta arată muntele în mic. Atinge-o și află unde urcușul e greu.',
+        fact: 'Hărțile de munte au aceleași linii. Se numesc curbe de nivel: fiecare unește locurile de la aceeași înălțime. Linii dese înseamnă urcuș greu, linii rare înseamnă drum ușor.',
       },
     },
     duruitoarea: {
@@ -70,9 +70,9 @@ export const CEAHLAU_MISSIONS = {
       config: {
         id: 'ceahlau-curcubeu',
         title: 'Curcubeul din cascadă',
-        tip: 'Stai cu soarele în spate, apoi fă poza.',
-        text: 'Cascada Duruitoarea aruncă în aer un nor de stropi mărunți. În ei se poate vedea un curcubeu, dar numai dacă stai cu soarele în spate și te uiți spre stropi. Mut-o pe Bubu pe malul bălții și prinde curcubeul în poză.',
-        fact: 'Duruitoarea cade cam 25 de metri, în două trepte, și își are numele de la duruitul apei. Primăvara, când se topește zăpada de pe munte, e cea mai puternică.',
+        tip: 'Găsește curcubeul și fă-i o poză.',
+        text: 'În stropii cascadei se ascunde un curcubeu. Mut-o pe Bubu până îl vezi!',
+        fact: 'Curcubeul apare când soarele e în spatele tău și în fața ta sunt stropi de apă. Cascada Duruitoarea cade cam 25 de metri, în două trepte, și își are numele de la duruitul apei.',
       },
     },
     dochia: {
@@ -100,9 +100,9 @@ export const CEAHLAU_MISSIONS = {
       config: {
         id: 'ceahlau-umbra',
         title: 'Umbra muntelui',
-        tip: 'Trage soarele în sus și urmărește umbra.',
-        text: 'Ai ajuns pe Vârful Toaca, la 1904 metri, chiar la răsărit. Când soarele răsare în spatele Ceahlăului, muntele aruncă peste văi o umbră uriașă, ca o piramidă. Urmărește cum se scurtează umbra când urcă soarele.',
-        fact: 'Umbra Ceahlăului se vede doar dimineața, câteva minute după răsărit, când soarele e jos: de aceea drumeții dorm la cabană și urcă pe vârf pe întuneric. Pe măsură ce soarele urcă, umbra se scurtează și dispare.',
+        tip: 'Ridică soarele și urmărește umbra.',
+        text: 'E răsăritul! Ceahlăul aruncă o umbră uriașă peste văi. Ridică soarele și urmărește umbra.',
+        fact: 'Când soarele e jos, umbrele sunt lungi. De aceea umbra Ceahlăului se vede ca o piramidă uriașă doar câteva minute după răsărit. Drumeții dorm la cabană și urcă pe întuneric ca s-o prindă.',
         storeKey: 'hike/trail-06/toaca/spring',
       },
     },
