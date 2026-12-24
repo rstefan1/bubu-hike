@@ -91,9 +91,9 @@ export const BUCEGI_MISSIONS = {
       config: {
         id: 'bucegi-avalansa',
         title: 'Unde nu mergem: avalanșa',
-        tip: 'Măsoară fiecare pantă, apoi alege drumul sigur.',
-        text: 'O avalanșă e zăpadă multă care pornește la vale pe o pantă. Zăpada alunecă cel mai ușor pe pantele înclinate între 30 și 45 de grade. Măsoară cele patru pante cu clinometrul (un aparat care arată cât de înclinată e o pantă), apoi alege pe unde urcă Bubu în siguranță.',
-        fact: 'Iarna, salvamontiștii și meteorologii scriu în fiecare zi buletinul de avalanșe: arată, pe trepte de la 1 la 5, cât de mare e pericolul în fiecare masiv. Drumeții îl citesc înainte de a pleca pe munte.',
+        tip: 'Găsește panta sigură.',
+        text: 'Unele pante înzăpezite sunt periculoase. Atinge-le și află pe unde urcă Bubu în siguranță.',
+        fact: 'O avalanșă e zăpadă multă care pornește la vale. Pornește cel mai des pe pante abrupte, de 30–45 de grade: un perete drept are 90. Iarna, drumeții citesc buletinul de avalanșe înainte de plecare.',
       },
     },
     'piatra-arsa': {
