@@ -6,6 +6,7 @@ import {ripples,river} from '../../mountain/three/water.js';
 import {lump} from '../../mountain/three/winter.js';
 import {center,height,stops,stations,brook} from './path.js';
 import {chasm} from './chasm.js';
+import {arches} from './kite.js';
 
 let bark=0x663913,stone=0xafafa9,timber=0x9d5429,logs=0x874125;
 const dark=0x352521;
@@ -106,6 +107,7 @@ export function places(scene,economy){
     const cable=box(scene,0x90959c,x+v.x/2,y+1+v.y/2,-s-1,.05,.05,v.length());
     cable.lookAt(x,y+1,-s);
   }
+  arches(scene,economy);
   const gap=chasm(scene,economy);
   places.flock=gap;
   scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});

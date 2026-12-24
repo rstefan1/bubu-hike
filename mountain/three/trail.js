@@ -119,7 +119,7 @@ export function startTrail({
   const keys=new Set(), stick=new T.Vector2();
   let yaw=0,pitch=0,look=null,pointer=null,jump=0,vy=0,active=null,time=0;
   let moving=false,noticeUntil=0,notice='',lift=0;
-  let pan=0,raised=0,back=0,up=0;
+  let pan=0,raised=0,back=0,up=0,tilt=0;
   const directions=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
   function reset(){
     stick.set(0,0);
@@ -457,6 +457,8 @@ export function startTrail({
     // The camera may stand farther back or higher for a wide place.
     back+=((active.back??0)-back)*(1-Math.exp(-dt*3));
     up+=((active.up??0)-up)*(1-Math.exp(-dt*3));
+    // Or look higher, at something in the air.
+    tilt+=((active.tilt??0)-tilt)*(1-Math.exp(-dt*3));
     const title=active.title||tasks[index].config.title;
     const info=active.instruction??active.message;
     const said=active.message!==info?active.message:time<noticeUntil?notice:'';
@@ -489,7 +491,9 @@ export function startTrail({
     const visible=!active?.view&&type!=='peek'&&(type!=='gift'||state.step>0);
     // Stay within the portrait frame when the camera turns to the left verge.
     const offset=clamp(1.29+pan*.43,.48,1.29);
-    fly?.(visible,x+offset,y+2.42,-s+.28,time);
+    // A mission may give the companion a place of its own.
+    const [cx,cy,cz]=active?.mate??[x+offset,y+2.42,-s+.28];
+    fly?.(visible,cx,cy,cz,time);
     bubu.root.position.set(x,y+jump-(active?.sink||0),-s);
     bubu.animate(time,moving?1:0,jump>0);
     follow?.({s,x,heading:bubu.root.rotation.y,moving,time,portrait:camera.aspect<.82,viewing:!!active?.view,
@@ -514,7 +518,7 @@ export function startTrail({
     }
     path.confine?.(camera.position);
     const framingHeight=camera.aspect>=.86?lift*.23:0;
-    camera.lookAt(x+pan,y+1.57+framingHeight+jump*.35,-s);
+    camera.lookAt(x+pan,y+1.57+framingHeight+tilt+jump*.35,-s);
     if(active?.celebrating){
       const c=center(stops.at(-1))-3.35,h=height(stops.at(-1));
       camera.position.set(c,h+2.7,10-stops.at(-1));

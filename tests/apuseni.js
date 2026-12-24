@@ -101,7 +101,20 @@ export default async function(only){
       face(1);press();
       wait(()=>!busy(),110,'The farthest wall is not accepted');
     },
-    kite(){for(let i=0;i<4;i++)go(h.active.targets[0]);},
+    kite(){
+      const {k,gates,ahead}=h.active.kite;
+      // The second ribbon hangs low, so running on without a stop must fail.
+      for(let i=0,bumps=0;i<2500&&busy();i++){
+        const g=gates[step()],near=h.s>g.s-ahead-3.2;
+        if(k.hit>.6)bumps++;
+        if(step()===2)assert(bumps,'The kite flies through rock');
+        const wait=!g.over&&near&&k.h>1.7&&k.s<g.s-1.5&&(step()!==1||bumps);
+        const s=h.s+1.2,x=center(s);
+        keys(...(wait?[]:['KeyW',...(x-h.x>.3?['KeyD']:h.x-x>.3?['KeyA']:[])]));
+        tick();
+      }
+      keys();
+    },
     recycling(){
       use();side(-1);
       assert(step()===1,'Wrong bin accepted');
