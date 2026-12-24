@@ -8,7 +8,7 @@ trail, stops, landscapes, missions and curiosities.
 The game runs entirely in the browser (laptop, tablet and phone, held
 upright or sideways) and is published with GitHub Pages. It uses plain
 HTML, CSS and JavaScript modules with no build step. Trails 01 to
-05 use a local copy of Three.js. It is a sibling of [bubu-train](../bubu-train) ("Bubu în tren") and reuses its
+06 use a local copy of Three.js. It is a sibling of [bubu-train](../bubu-train) ("Bubu în tren") and reuses its
 engine.
 
 ## Structure
@@ -166,6 +166,27 @@ Come close to gather them. At the last stop the snowman is built from what
 was found. The 3D hike saves under `hike/trail-05/platou`, leaving earlier 2D
 saves untouched. Run `python3 tests/trail05.py` with the same setup as the
 Apuseni test.
+
+## Ceahlău in 3D
+
+Open `trail-06/` with the same movement, camera and graphics controls. The
+spring forest, the last snow and the conglomerate rock come from
+`mountain/three/spring.js` and `stone.js`. The trail climbs past the
+Duruitoarea waterfall to Cabana Dochia, crosses the night and reaches Vârful
+Toaca on wooden stairs at sunrise. At each of the five stops, walk up to the
+named sign and press **E** or tap the name to open its original 2D mission.
+
+Five activities take place on the path. Name the birds by their songs, cross
+two swollen brooks from stone to stone, step back from a bear and her cub,
+find the planet that does not twinkle and learn who goes first on the narrow
+stairs. Try them one by one with `?preview=birdsong`,
+`?preview=brook-stones`, `?preview=bear`, `?preview=steady-star` or
+`?preview=right-of-way`.
+
+Twelve signs of spring grow beside the path (`trail-06/js/signs.js`). Come
+close to note them; they fill a page at the last stop. The 3D hike saves
+under `hike/trail-06/toaca`, leaving earlier 2D saves untouched. Run
+`python3 tests/trail06.py` with the same setup as the Apuseni test.
 
 ## Code shared with bubu-train
 

@@ -163,11 +163,11 @@ export const HIKES = [
       { mark: { shape: 'cross', color: 'red' }, place: 'Cascada Duruitoarea' },
       { mark: { shape: 'band', color: 'red' }, place: 'Vârful Toaca', altitude: 1904 },
     ],
-    companion: 'Singură',
+    companion: 'Singură · 3D',
     month: 'Mai',
     stops: 5,
     chapters: 2,
-    saveKey: 'hike/trail-06',
+    saveKey: 'hike/trail-06/toaca',
     picture: 'spring',
   },
 ];

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bubu în drumeție – Primăvara pe Ceahlău</title>
+  <meta name="description" content="Joc de primăvară: Bubu, o buburuză de pluș, urcă pe Ceahlău din Durău, pe lângă Cascada Duruitoarea, doarme la Cabana Dochia și vede răsăritul de pe Vârful Toaca. Merge pe calculator, tabletă și telefon.">
+  <meta name="theme-color" content="#1f5a3a">
+  <link rel="icon" href="../shared/assets/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../shared/assets/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="preload" href="../shared/assets/bubu.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="../shared/css/tokens.css">
+  <link rel="stylesheet" href="../shared/css/game.css">
+  <link rel="stylesheet" href="../mountain/css/hike.css">
+  <link rel="stylesheet" href="../mountain/css/missions.css">
+  <link rel="stylesheet" href="../mountain/three/hud.css">
+  <link rel="stylesheet" href="../mountain/three/stop.css">
+</head>
+<body>
+  <!-- The world is drawn on this canvas (mountain/js/world/trail-view.js). -->
+  <canvas id="game" aria-label="Misiunea de la popas"></canvas>
+
+  <!-- ===== Heads-up display ===== -->
+  <header class="hud" aria-label="Informații despre drumeție">
+    <button id="pause" aria-label="Meniu">☰</button>
+    <div id="route">
+      <small id="stopName"></small><b id="next"></b>
+      <span id="missionCounter" aria-live="polite" hidden></span>
+      <div id="tip"></div>
+    </div>
+    <div id="score" aria-label="Stele la popas">★ <b id="hudStars">0</b></div>
+    <button id="sound" aria-label="Sunet">♫</button>
+    <button id="full" aria-label="Ecran complet">⛶</button>
+  </header>
+  <dialog id="stopMenu" aria-labelledby="menuTitle">
+    <h2 id="menuTitle">Misiunea de la popas</h2>
+    <button id="resume">Continuă</button>
+    <button id="btnHelp" hidden>Ce am de făcut?</button>
+    <button id="toggleSound"></button>
+    <button id="toggleFull"></button>
+    <button id="btnExit">Înapoi la plăcuță</button>
+  </dialog>
+
+  <!-- ===== Missions: announcement, progress, result, panels ===== -->
+  <div class="mission-card" id="missionCard" role="status" hidden>
+    <p class="mission-kicker" id="missionKicker">Misiune</p>
+    <h2 class="mission-title" id="missionTitle"></h2>
+    <p class="mission-text" id="missionText"></p>
+  </div>
+  <div class="briefing" id="briefing" role="dialog" aria-modal="true" aria-labelledby="briefingTitle" hidden>
+    <div class="briefing__card">
+      <img class="briefing__bubu" src="../shared/assets/bubu.webp" alt="" width="96" height="96">
+      <p class="mission-kicker" id="briefingKicker">Misiune</p>
+      <h2 class="mission-title" id="briefingTitle"></h2>
+      <p class="briefing__text" id="briefingText"></p>
+      <button class="big-btn" id="btnBriefingOk" type="button">Am înțeles! ▶</button>
+      <p class="briefing__note">Jocul așteaptă până apeși butonul.</p>
+    </div>
+  </div>
+  <div class="briefing mission-result" id="missionResult" role="dialog" aria-modal="true" aria-labelledby="missionResultText" hidden>
+    <div class="briefing__card">
+      <p class="mission-result__title" id="missionResultTitle" hidden></p>
+      <div class="mission-result__stars" id="missionResultStars" aria-hidden="true"></div>
+      <p class="mission-result__text" id="missionResultText"></p>
+      <p class="fact mission-result__fact" id="missionResultFact" hidden><b>Știai că?</b> <span id="missionResultFactText"></span></p>
+      <button class="big-btn" id="btnResultNext" type="button">Mai departe ▶</button>
+    </div>
+  </div>
+  <section class="mission-panel" id="missionPanel" aria-label="Misiune" hidden></section>
+
+  <script type="module" src="js/stop.js"></script>
+</body>
+</html>
