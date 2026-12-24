@@ -67,11 +67,10 @@ export const PARANG_MISSIONS = {
       segment: 6, from: 0.05, to: 0.4, type: 'arrival-clock',
       config: {
         id: 'parang-ceasul',
-        title: 'La ce oră ajungem?',
-        text: 'Acum e ora 15:10. Până la cabană mai ai de mers o oră și 20 de minute. Adaugă câte 10 minute la ceas, apoi verifică ora sosirii la panoul din stânga.',
+        title: 'Ceasul uriaș',
+        text: 'La ce oră ajungem la cabană? Pe pajiște e un ceas uriaș. Bubu împinge limba mare mergând în jurul lui: un tur întreg înseamnă o oră.',
         now: [15, 10],
         walk: 80,
-        place: 'Cabana Groapa Seacă',
         fact: 'Pe indicatoarele de munte scrie cât durează drumul, nu câți kilometri are. Drumeții se uită la ceas înainte să plece, ca să ajungă la cabană cu mult înainte să se întunece.',
       },
     },

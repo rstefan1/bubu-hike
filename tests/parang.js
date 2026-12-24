@@ -122,7 +122,21 @@ export default async function(only){
         assert(!h.active?.view,'Camera still active');
       }
     },
-    'arrival-clock'(){for(let j=0;j<8;j++)use();use(h.active.targets[1]);},
+    'arrival-clock'(){
+      const {clock}=h.active,s0=414.6,x0=center(414.6),r=clock.hand-.7;
+      const at=a=>({s:s0+r*Math.cos(a),x:x0+r*Math.sin(a)});
+      for(let i=0;i<4000&&busy();i++){
+        const n=step(),left=clock.goals[n]-clock.t,a=clock.t%60/60*Math.PI*2,b=Math.atan2(h.x-x0,h.s-s0);
+        const off=Math.atan2(Math.sin(b-a),Math.cos(b-a)),far=Math.hypot(h.x-x0,h.s-s0);
+        if(Math.abs(left)<1.6){keys();tick();continue;}
+        // Behind the hand she pushes it, walking along the circle.
+        let aim=at(b+.28);
+        if(off>0&&off<2.9||far<r-1.2||far>r+.9)aim=Math.abs(off)>.4||off<0?at(far>r+.9||far<r-1.2?a-.5:b+.3):at(b+.4);
+        keys(...toward(aim.s,aim.x,.1));
+        tick();
+      }
+      keys();
+    },
     footbridge(){for(let j=0;j<8;j++)use();}
   };
   // Leaves the hike once, in the middle, to resume it from the save.

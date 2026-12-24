@@ -11,10 +11,12 @@ export const tasks=stations.flatMap(({id},station)=>[
 ]);
 export const alpine=true;
 // Keep trees off the chairlift and hut clearings, and grass off the lumber.
-export const open=(s,x)=>s<24||s>445||s>216&&s<276&&Math.abs(x-center(s))<13;
+// The giant clock lies on a level meadow.
+export const dial={s:414.6,r:4.35};
+export const open=(s,x)=>s<24||s>445||s>216&&s<276&&Math.abs(x-center(s))<13||Math.hypot(s-dial.s,x-center(dial.s))<11;
 // Three clumps of flowers for each picture that Bubu takes.
 export const flowerbeds=[[93,2.3],[97.5,-2.4],[102,2.5],[108,-2.4],[112.5,2.3],[117,-2.3],[122.5,2.4],[127,-2.3],[131.5,2.4],[137.5,-2.4],[142,2.4],[146.5,-2.3]].map(([s,d])=>({s,d}));
-export const swept=(s,x)=>Math.abs(s-429)<2.4&&Math.abs(x-center(429)+2.55)<.85||flowerbeds.some(o=>Math.hypot(s-o.s,x-center(o.s)-o.d)<.95);
+export const swept=(s,x)=>Math.abs(s-429)<2.4&&Math.abs(x-center(429)+2.55)<.85||Math.hypot(s-dial.s,x-center(dial.s))<dial.r+.4||flowerbeds.some(o=>Math.hypot(s-o.s,x-center(o.s)-o.d)<.95);
 export const center=s=>3.6*Math.sin(.072*s-.6)+1.55*Math.sin(.132*s);
 export const lakes=[333,390].map(s=>({s,x:center(s)-15,y:road(s)-1.4}));
 
@@ -30,12 +32,15 @@ function road(s){
   }
   return (h-1685)*.041;
 }
+const smooth=t=>t*t*(3-2*t);
 export function height(s,x=center(s)){
   const d=x-center(s),edge=Math.max(0,Math.abs(d)-3);
   const ridge=clamp((altitude(s)-1920)/140,0,1)*clamp((288-s)/16,0,1);
   let y=road(s)+Math.min(11,edge**1.5*.16)*(.52+.46*Math.cos(x*.29+s*.19)-ridge*1.35);
   for(const lake of lakes)y=lakeBed(y,lake,x,s,d);
   if(s<23&&d<-3)y+=(road(13)-.6-y)*clamp(-d-3,0,1)*clamp((23-s)/3,0,1);
+  const round=Math.hypot(s-dial.s,x-center(dial.s));
+  if(round<8.4)y+=(road(dial.s)-y)*smooth(clamp((8.4-round)/3,0,1));
   // The lumber lies across a small level shelf on the sloping approach.
   if(s>424&&s<434){
     const along=clamp((5-Math.abs(s-429))/2,0,1);
