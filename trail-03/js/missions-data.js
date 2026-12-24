@@ -26,11 +26,11 @@ export const RETEZAT_MISSIONS = {
       },
     },
     {
-      segment: 2, type: 'edelweiss',
+      segment: 2, type: 'glacier',
       config: {
-        id: 'retezat-floarea-de-colt',
-        title: 'Floarea de colț',
-        fact: 'Floarea de colț crește pe stânci, sus la munte. Puful alb o apără de frig și de soarele puternic. E ocrotită de lege: o fotografiem, dar nu o culegem niciodată.',
+        id: 'retezat-ghetar',
+        title: 'Fii ghețar!',
+        fact: 'Acum 20 de mii de ani, ghețarii coborau încet pe văile Retezatului și săpau stânca. Când s-au topit, gropile s-au umplut cu apă: lacurile glaciare. Pe stânci crește floarea de colț, ocrotită de lege: o privim, dar nu o culegem.',
       },
     },
     {

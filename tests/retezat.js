@@ -66,21 +66,47 @@ export default async function(only){
       }
       assert(!bujor.errand&&!bujor.shown,'Bujor was not called back');
     },
-    edelweiss(){
-      for(const side of [0,1,-1]){
-        const n=step();
+    glacier(){
+      while(step()<3){
         use();
-        const {view}=h.active;
-        assert(view,'No magnifier');
-        view.adjust(-1,9);
-        if(side<0)view.adjust(1,9);
-        press();
-        assert(step()===n,'Accepted another flower');
-        view.adjust(-1,9);
-        view.adjust(1,(1.334+side*1.16)/1.7);
-        press();
-        assert(!busy()||step()===n+1,'Photo refused');
+        const {glacier}=h.active;
+        assert(h.active.view,'No glacier');
+        let miss=only&&!step();
+        while(glacier.mode==='ride'){
+          const n=step(),q=glacier.basins[Math.min(2,n)];
+          if(glacier.phase==='dig')press();
+          else if(glacier.phase==='slide'){
+            // Once it goes past the soft rock on purpose.
+            const to=miss?q.x+3.6:q.x,dx=to-glacier.x,near=q.t-glacier.head<8;
+            keys(...(near&&Math.abs(dx)>.15?[dx>0?'KeyD':'KeyA']:[]));
+          }else if(glacier.phase==='retreat')miss=false;
+          tick();
+          assert(step()-n<2,'Dug two basins at once');
+        }
+        keys();
       }
+      if(step()===3){
+        use();
+        const {glacier}=h.active;
+        tick(20);
+        assert(!glacier.warm,'The ice melts by itself');
+        keys('KeyW');
+        wait(()=>step()===4,400,'The ice does not melt');
+        keys();
+      }
+      use();
+      const {glacier}=h.active;
+      for(const place of [0,-1.3,1.3]){
+        for(let i=0;i<300&&glacier.phase==='drift';i++){
+          const dx=place-glacier.sx;
+          keys(...(Math.abs(dx)>.12?[dx>0?'KeyD':'KeyA']:[]));
+          tick();
+        }
+        keys();
+        if(place<1)wait(()=>glacier.phase==='drift',200,'The wind does not lift the seed');
+        assert(step()===4,'The seed grows on bare rock');
+      }
+      wait(()=>!busy(),200,'No flower');
     },
     stars(){
       const shapes=[[15,15,[[.6,0],[.5,.38],[.44,.68],[.36,1],[0,.18],[1,.58]]],

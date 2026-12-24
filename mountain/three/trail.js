@@ -525,7 +525,8 @@ export function startTrail({
       camera.lookAt(c,h+2.75,-2-stops.at(-1));
     }
     active?.view?.aim(camera,!!context);
-    relight?.(eye.s,time,camera);
+    // It may also show another hour than the one on the trail.
+    relight?.(eye.light??eye.s,time,camera);
 
     if(dome)dome.position.copy(camera.position);
     updatePlaces(eye.s,time,active?.sign);

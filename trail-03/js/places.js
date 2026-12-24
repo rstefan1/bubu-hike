@@ -111,7 +111,7 @@ export function places(scene,economy){
   entrance(gate);
   table(place(9,-6.4));
   // Trail marks lead the way between the activities.
-  for(const s of [33,44,65,96,114,132,150,170,187,204,219,238,253,271,289,322,341,359,377,391,404,419,434,452]){
+  for(const s of [33,44,65,96,114,132,150,170,187,204,222,238,253,271,289,322,341,359,377,391,404,419,434,452]){
     const p=place(s,s%2?3.75:-3.75,60);
     marker(p,false,s<382?blue:red);
     p.scale.setScalar(.86);
