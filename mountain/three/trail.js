@@ -72,7 +72,8 @@ export function startTrail({
     renderer.shadowMap.type=T.PCFShadowMap;
     renderer.shadowMap.enabled=!low;
   }
-  const levels=range({gpu:!!context,economy,small,high:mode==='high'});
+  // A laptop with a touch screen is still a laptop.
+  const levels=range({gpu:!!context,economy,small:matchMedia('(pointer:coarse)').matches,high:mode==='high'});
   const monitor=new FrameMonitor(levels);
   // Loading and compiling the scene slows down the first seconds on any device.
   monitor.reset(4);
