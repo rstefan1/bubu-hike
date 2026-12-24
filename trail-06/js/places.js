@@ -217,8 +217,8 @@ export function places(scene,economy){
   }
 
   // Marks on posts, the red cross to the hut and the red band from there on.
-  for(const s of [20,34,48,62,76,100,114,136,157,172,188,204,226,240,254,268,282,349]){
-    const p=place(s,(s/2|0)%2?3.75:-3.75,60);
+  for(const [i,s] of [20,36.5,52,68,86,102,116,136,157,172,188,204,226,240,254,268,282,349].entries()){
+    const p=place(s,i%2?3.75:-3.75,60);
     marker(p,s<208&&'cross',red);
     p.scale.setScalar(.86);
   }
