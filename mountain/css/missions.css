@@ -10,6 +10,30 @@
 .hike-says-panel { width: min(760px, 100%); }
 .hike-says-panel .bubu-says { width: 100%; justify-content: flex-start; }
 
+/* a sheet of paper on a wooden board, like the signs of the trail */
+.hike-scene-panel {
+  border: 0;
+  border-radius: 22px;
+  color: #3b2a18;
+  background:
+    linear-gradient(#fffaf0, #f8edd3) padding-box,
+    repeating-linear-gradient(4deg, #0000 0 5px, #46190622 5px 6px, #0000 6px 13px, #ffd89c26 13px 14px) border-box,
+    linear-gradient(#b9713d, #8a4b25 45%, #7a3f1d) border-box;
+  border: 11px solid transparent;
+  box-shadow: 0 10px 22px rgba(40, 20, 5, .38), inset 0 0 0 1px #e8d6ae;
+}
+.hike-scene-panel .bubu-says { border: 0; background: none; color: inherit; }
+.hike-scene-panel .hike-choice { border-color: #dcc79b; background: #fffdf7; color: #3b2a18; box-shadow: 0 4px 0 #cdb27f; }
+.hike-scene-panel .hike-choice:active { box-shadow: 0 1px 0 #cdb27f; }
+.hike-scene-panel .hike-choice.is-right { border-color: var(--green); background: #e9f7ee; }
+.hike-scene-panel .hike-choice.is-picked { border-color: var(--gold); background: #fff3c4; }
+/* the thing to touch next, shown by the mission's help */
+.hike-choice.is-next { border-color: #f0a800; animation: next-glow 1.1s ease-in-out infinite alternate; }
+@keyframes next-glow {
+  from { outline: 2px solid #ffcf3f66; outline-offset: 1px; }
+  to { outline: 5px solid #ffcf3f; outline-offset: 2px; }
+}
+
 .hike-choices {
   display: flex;
   flex-wrap: wrap;
@@ -86,17 +110,17 @@
     width: clamp(300px, 31vw, 440px);
     max-height: 100%;
     overflow-y: auto;
-    gap: 10px;
-    padding: 16px 16px 18px;
+    gap: 12px;
+    padding: 12px 12px 16px;
   }
   .hike-scene-panel .bubu-says {
     align-items: flex-start;
     border-radius: 24px;
     padding: 8px 14px 8px 8px;
-    font-size: clamp(17px, 2.7vmin, 23px);
-    line-height: 1.3;
+    font-size: clamp(19px, 3vmin, 26px);
+    line-height: 1.28;
   }
-  .hike-scene-panel .hike-choice { min-height: 54px; font-size: clamp(16px, 2.5vmin, 21px); }
+  .hike-scene-panel .hike-choice { min-height: 58px; font-size: clamp(17px, 2.7vmin, 23px); }
   /* the column is narrow: answers in two columns at most (the phone's keys in five) */
   .hike-scene-panel .hike-choices--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hike-scene-panel .hike-choices--keys { grid-template-columns: repeat(5, minmax(0, 1fr)); }

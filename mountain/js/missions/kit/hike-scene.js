@@ -21,13 +21,36 @@
  * Subclasses draw the background over the whole screen (`drawBack`) and
  * the scene in design units (`drawScene`), and get touches in design units
  * (`tap`, `drag`, `release`).
+ *
+ * No child is left guessing (see {@link HikeScene#guide} and
+ * {@link HikeScene#solution}): a yellow label stands over the first thing to
+ * touch, comes back when nothing was touched for a while, and after two
+ * mistakes in a row the right thing itself lights up.
  */
 
 import { SceneMission } from '../../../../shared/js/missions/scene-mission.js';
 import { el, setText } from '../../../../shared/js/ui/dom.js';
+import { drawHintPill } from '../../gfx/hint-pill.js';
 
 /** Room kept free around the scene (CSS pixels). */
 const MARGIN = 10;
+/** Seconds without a touch after which the label comes back. */
+const IDLE = 8;
+/** Mistakes in a row after which the right thing lights up. */
+const HELP_AFTER = 2;
+
+/**
+ * What to touch next: a place in the scene (design units) with the label
+ * over it, or buttons of the panel.
+ * @typedef {object} Guide
+ * @property {string} [id]      which step it belongs to (the text, if omitted)
+ * @property {number} [x]
+ * @property {number} [y]       where the label's bottom stands
+ * @property {string} [text]
+ * @property {{x: number, y: number, rx: number, ry?: number}} [ring]  what lights up in the scene
+ * @property {Array<HTMLElement | null | undefined>} [nodes]  what lights up on the panel
+ * @property {boolean} [always] the label stays until the step is done
+ */
 
 /**
  * @typedef {{x: number, y: number, k: number}} SceneView
@@ -55,6 +78,97 @@ export class HikeScene extends SceneMission {
     /** @type {HTMLElement | null} what Bubu says on the panel */
     this.saysText = null;
     this.mistakes = 0;
+    /** Seconds since the last touch. */
+    this.idle = 0;
+    /** The child has touched something since the scene opened. */
+    this.touched = false;
+    /** Mistakes in a row at the current step. */
+    this.missed = 0;
+    /** The step the mistakes were made at. */
+    this.guideStep = '';
+    /** @type {Set<HTMLElement>} the panel's buttons lit now */
+    this.litNodes = new Set();
+    /** A touch on the panel counts as a touch too. @private */
+    this.onPanelTouch = () => { this.idle = 0; this.touched = true; };
+    ctx.panel.addEventListener('pointerdown', this.onPanelTouch);
+  }
+
+  /**
+   * How the current step is done: where to touch or what to drag. It may
+   * name the kind of thing, but does not give away the answer of a puzzle.
+   * @protected
+   * @returns {Guide | null}
+   */
+  guide() {
+    return null;
+  }
+
+  /**
+   * The right answer of the current step, lit after two mistakes in a row.
+   * @protected
+   * @returns {Guide | null}
+   */
+  solution() {
+    return null;
+  }
+
+  /** True once the child needs to be shown the right answer. */
+  get helping() {
+    return this.missed >= HELP_AFTER;
+  }
+
+  /** @override A mistake also brings the help nearer. */
+  oops() {
+    super.oops();
+    this.followStep();
+    this.missed += 1;
+  }
+
+  /** @private A new step starts with no mistakes. */
+  followStep() {
+    const g = this.guide() ?? this.solution();
+    const step = g?.id ?? g?.text ?? '';
+    if (step === this.guideStep) return;
+    this.guideStep = step;
+    this.missed = 0;
+    this.idle = 0;
+  }
+
+  /** @private What is shown now, if anything. @returns {Guide | null} */
+  shownGuide() {
+    if (this.locked || this.phase !== 'running') return null;
+    const how = this.guide();
+    const right = this.solution();
+    this.followStep();
+    if (this.helping && right) return right;
+    return how && (how.always || !this.touched || this.idle > IDLE || this.helping) ? how : null;
+  }
+
+  /** @private @param {CanvasRenderingContext2D} c */
+  drawGuide(c) {
+    const g = this.shownGuide();
+    const nodes = new Set((g?.nodes ?? []).filter(n => !!n));
+    for (const n of this.litNodes) if (!nodes.has(n)) n.classList.remove('is-next');
+    for (const n of nodes) /** @type {HTMLElement} */ (n).classList.add('is-next');
+    this.litNodes = /** @type {Set<HTMLElement>} */ (nodes);
+    if (!g) return;
+    if (g.ring) {
+      const { x, y, rx, ry = rx } = g.ring;
+      const grow = this.px(4) * Math.sin(this.time * 4);
+      c.save();
+      c.beginPath();
+      c.ellipse(x, y, rx + grow, ry + grow, 0, 0, Math.PI * 2);
+      c.strokeStyle = 'rgba(70,45,0,0.45)';
+      c.lineWidth = this.px(8);
+      c.stroke();
+      c.strokeStyle = '#ffcf3f';
+      c.lineWidth = this.px(5);
+      c.stroke();
+      c.restore();
+    }
+    if (g.text && g.x !== undefined && g.y !== undefined) {
+      drawHintPill(c, this.ctx.stage, g.x, g.y + Math.sin(this.time * 4) * 4, g.text, { size: 1 / this.view.k });
+    }
   }
 
   /** Shows the pausing briefing; the scene is drawn behind it. */
@@ -195,6 +309,7 @@ export class HikeScene extends SceneMission {
   update(dt) {
     this.updateFade(dt);
     this.time += dt;
+    if (!this.locked) this.idle += dt;
     this.step(dt);
   }
 
@@ -215,6 +330,7 @@ export class HikeScene extends SceneMission {
     c.translate(v.x, v.y);
     c.scale(v.k, v.k);
     this.drawScene(c);
+    this.drawGuide(c);
     c.restore();
   }
 
@@ -244,6 +360,8 @@ export class HikeScene extends SceneMission {
   /** @param {import('../../../../shared/js/core/input.js').PointerInfo} p */
   pointerDown(p) {
     if (this.locked || this.phase !== 'running' || this.fade < 0.5) return;
+    this.idle = 0;
+    this.touched = true;
     this.tap(this.toLocal(p));
   }
 
@@ -277,6 +395,11 @@ export class HikeScene extends SceneMission {
    * @param {{x: number, y: number}} p  design units
    */
   release(p) {}
+
+  dispose() {
+    this.ctx.panel.removeEventListener('pointerdown', this.onPanelTouch);
+    super.dispose();
+  }
 }
 
 /**
