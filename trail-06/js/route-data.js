@@ -68,6 +68,8 @@ export const CEAHLAU_TRAIL = {
   ],
   profile: {
     altitudes: [800, 1250, 1750, 1800, 1904],
+    // Between two stops the 3D trail climbs evenly.
+    points: [[], [], [], []],
     after: 'mirror',
     maxScale: 1,
   },
