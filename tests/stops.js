@@ -495,11 +495,13 @@ export const solvers = {
     await snap('-end');
   },
   async toaca() {
-    for (let i = 0; i < 3; i++) {
+    // (the sun goes on to the next place if it is still held after its wait)
+    while (m().next < 3) {
+      const before = m().next;
       await until(() => m().wait <= 0, 'the sun');
       const from = m().sunAt(), track = m().track();
       await drag([from.x, from.y], [track.x, track.top]);
-      await until(() => m().next === i + 1, 'the shadow at its place');
+      await until(() => m().next > before, 'the shadow at its place');
       await snap('-place');
     }
     await until(() => m().part === 'page', 'the spring page');
