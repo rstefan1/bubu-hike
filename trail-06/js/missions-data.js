@@ -8,11 +8,11 @@
 export const CEAHLAU_MISSIONS = {
   travel: [
     {
-      segment: 0, from: 0.03, to: 0.92, type: 'birdsong',
+      segment: 0, from: 0.03, to: 0.92, type: 'piano',
       config: {
-        id: 'ceahlau-pasari',
-        title: 'Cine cântă în pădure?',
-        text: 'Primăvara, pădurea e plină de cântece: unele păsări s-au întors din țările calde, altele au stat aici toată iarna. Fiecare cântă altfel. Ascultă pasărea ascunsă printre frunze și spune cine este.',
+        id: 'ceahlau-pian',
+        title: 'Pianul din pădure',
+        text: 'În pădure sunt pietre care cântă: cele mari sună gros, cele mici sună subțire. Ascultă cântecul fiecărei păsări, apoi sari pe pietre în aceeași ordine. Păsările vin cu tine și, la capăt, dați un concert!',
         fact: 'Păsările cântă cel mai mult dimineața devreme, primăvara: așa își anunță locul și își cheamă perechea. Unele, ca privighetoarea, cântă și noaptea.',
       },
     },
