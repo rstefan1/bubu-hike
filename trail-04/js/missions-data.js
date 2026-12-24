@@ -22,9 +22,9 @@ export const NERA_MISSIONS = {
       segment: 1, from: 0.05, to: 0.95, type: 'tortoise',
       config: {
         id: 'nera-testoasa',
-        title: 'Țestoasa de pe potecă',
-        text: 'Pe stâncile însorite ale cheilor trăiește broasca țestoasă de uscat. Mergi pe urma ei, apoi stai nemișcată până trece spre stânci.',
-        fact: 'Broasca țestoasă de uscat trăiește în sudul României, în locuri calde și pietroase, cum sunt Cheile Nerei. E ocrotită de lege: nu o luăm acasă, nu o ridicăm și nu o mutăm.',
+        title: 'Țestoasa cu baterie solară',
+        text: 'Țestoasa se încălzește doar la soare: el e „bateria” ei. Vântul a rupt crengi care țin umbră pe potecă. Aleargă înaintea ei și împinge-le la o parte!',
+        fact: 'Corpul țestoasei nu face singur căldură, ca al tău. Ea se încălzește la soare și abia apoi merge și mănâncă. Iarna doarme îngropată în pământ. E ocrotită de lege: nu o ridicăm și nu o luăm acasă.',
       },
     },
     {

@@ -4,7 +4,7 @@ import {spots,album} from '../trail-04/js/tomita.js';
 import {driver} from './drive.js';
 
 export default async function(only){
-  const {h,assert,hold,press,walk,use,step,play,keys,tick,toward,busy}=driver({center,reach});
+  const {h,assert,hold,press,walk,use,step,play,keys,tick,toward,busy,wait}=driver({center,reach});
   const solve={
     'leaf-rain'(){
       let missed=step()>0;
@@ -23,19 +23,21 @@ export default async function(only){
       }
     },
     tortoise(){
-      for(let i=0;i<3;i++){
-        const tracks=h.active.targets;
-        use(tracks.find(o=>!o.correct));
-        assert(step()===i,'Accepted the tracks of another animal');
-        use(tracks.find(o=>o.correct));
-      }
-      const pet=h.active.targets[0];
-      walk({s:pet.s-4.5,x:center(pet.s-4.5)},()=>h.s>pet.s-5);
-      const x=pet.x;
-      for(let i=0;i<20;i++)hold(['KeyS'],1),hold(['KeyW'],1);
-      assert(pet.x===x,'The tortoise walked while Bubu moved');
-      for(let i=0;i<300&&h.index===3;i++)h.update(.04);
-      assert(pet.x>x+3,'The tortoise did not reach the rocks');
+      const {pet,boughs}=h.active;
+      // She waits in the shade until the first bough is gone.
+      walk({s:boughs[0].s-4,x:center(boughs[0].s-4)});
+      tick(200);
+      assert(step()===0&&pet.s<boughs[0].s+1,'The tortoise walked through the shade');
+      for(const o of boughs)
+        for(let i=0;i<400&&!o.off;i++){
+          // Stand beside it, then push it across.
+          const side=o.x>center(o.s)?-1:1,beside=(h.x-o.x)*side>.2;
+          keys(...(beside||Math.abs(h.s-o.s)<.3?toward(o.s,o.x):toward(o.s,o.x+side*1.9)));
+          tick();
+        }
+      assert(boughs.every(o=>o.off),'A bough does not move');
+      keys();
+      wait(()=>!busy(),1200,'The tortoise did not arrive');
     },
     mushroom(){
       use();

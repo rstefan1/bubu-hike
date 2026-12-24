@@ -376,10 +376,14 @@ export function startTrail({
   $('#route').append(speech);
   // A mission may open more ground, put things in the way or raise the floor.
   const floorAt=(x,s)=>active?.floor?.(x,s)??0;
-  function onTrail(x,s){
-    if(Math.abs(x-center(s))>=(active?.reach?.(s)??reach(s)))return false;
-    if(floorAt(x,s)-raised>jump+.3)return false;
-    return [...sinks,...(active?.solid??[])].every(o=>Math.hypot(x-o.x,s-o.s)>o.r+.32);
+  function onTrail(nx,ns){
+    if(Math.abs(nx-center(ns))>=(active?.reach?.(ns)??reach(ns)))return false;
+    if(floorAt(nx,ns)-raised>jump+.3)return false;
+    // Something that moved onto her lets her step away.
+    return [...sinks,...(active?.solid??[])].every(o=>{
+      const far=Math.hypot(nx-o.x,ns-o.s);
+      return far>o.r+.32||far>Math.hypot(x-o.x,s-o.s);
+    });
   }
   function turn(heading,dt){
     const angle=heading-bubu.root.rotation.y;

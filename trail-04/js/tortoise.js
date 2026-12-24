@@ -1,5 +1,7 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
-import {group,ball,mat,paint,batch} from '../../mountain/three/shared/art.js?v=20261219-6';
+import {group,ball,mesh,mat,paint,line,light,detail} from '../../mountain/three/shared/art.js?v=20261219-6';
+import {crown} from '../../mountain/three/autumn.js';
+import {puffs,patch,meter,chase,clamp} from '../../mountain/three/play.js';
 import {center,height} from './path.js';
 
 // Hermann's tortoise: a high yellow shell with black blotches.
@@ -59,94 +61,150 @@ function tortoise(parent){
   }};
 }
 
-// Prints in the dust: flat, dark, one strip along the trail.
-function prints(p,kind){
-  const dust=0xcbb28c,mark=0x5a4129;
-  ball(p,dust,0,-.005,0,.72,.045,1.75);
-  for(let i=0;i<7;i++){
-    const z=1.45-i*.48,side=i%2?1:-1;
-    if(kind==='tortoise'){
-      for(const d of [-1,1]){
-        ball(p,mark,d*.38,.035,z+d*.1,.12,.02,.085);
-        for(let k=-1;k<2;k++)ball(p,mark,d*.38+k*.06,.035,z+d*.1-.12,.022,.018,.035);
-      }
-      ball(p,0x9b7d58,0,.036,z,.17,.012,.2);
-    }else if(kind==='fox'){
-      ball(p,mark,side*.12,.035,z,.085,.02,.075);
-      for(let k=0;k<4;k++)ball(p,mark,side*.12+(k-1.5)*.062,.035,z-.13+.03*Math.abs(k-1.5),.028,.018,.043);
-    }else if(kind==='bird'){
-      for(const a of [-.6,0,.6,Math.PI]){
-        const o=ball(p,mark,side*.16-Math.sin(a)*.09,.035,z-Math.cos(a)*.09,.018,.018,.1);
-        o.rotation.y=a;
-      }
-    }else for(const d of [-1,1])ball(p,mark,side*.16+d*.055,.035,z,.045,.02,.11).rotation.y=d*.12;
+// A bough the wind broke off, with all its leaves: it shades the trail.
+function bough(parent,foliage,r,turn){
+  const root=group(parent);
+  root.rotation.y=turn;
+  for(let i=0;i<5;i++){
+    const a=i*1.26,h=r*(.8+.16*(i%3));
+    line(root,0x5d4a38,[[-.5*r*Math.cos(a),.02,-.5*r*Math.sin(a)],[0,.3*r,0],[.75*r*Math.cos(a),h,.75*r*Math.sin(a)]],.045,6);
   }
-  batch(p);
+  if(detail)for(let i=0;i<5;i++){
+    const o=mesh(root,foliage,new T.PlaneGeometry(2.5*r,1.85*r),0,.78*r,0);
+    o.rotation.set((i%2?1:-1)*.16,i*Math.PI/5,.12*Math.sin(i*3));
+  }
+  else for(let i=0;i<9;i++){
+    const a=i*2.4,q=r*.21*Math.sqrt(i);
+    ball(root,[0xe08a2c,0xc9622a,0xf0b23c][i%3],q*Math.cos(a),r*(.95-.05*i),q*Math.sin(a),r*.42,r*.32,r*.42);
+  }
+  return root;
 }
 
-const rows=[[125,1,'fox'],[133,0,'bird'],[141,0,'boar']];
-const wrong={
-  fox:'Pernuțe cu gheare, puse una în fața alteia: pe aici a trecut o vulpe.',
-  bird:'Trei degete în față și unul în spate: e urma unei păsări.',
-  boar:'Două copite alăturate: pe aici a trecut un mistreț.'
-};
+// The boughs, as [along the trail, across, size], in the order she meets them.
+const groups=[[[134,.35,1.05]],[[142,-.55,1.05],[144.6,.6,1.1]],[[152,-.2,1.35],[153.4,1.35,.95]],[[160.5,.9,1.05],[162,-.8,1.2],[163.8,.4,1.05]]];
+const begin=[127,137.5,147.5,156.5],finish=169,cover=1.5;
+
 export function tortoisePath(f){
-  const pairs=rows.map(([s,right,other])=>[-2.1,2.1].map((d,j)=>{
-    const o=f.at(s,d,'Cercetează urma',1.15,1.5);
-    o.correct=j===right;
-    o.other=other;
-    prints(o.model,o.correct?'tortoise':other);
-    return o;
-  }));
-  const S=152,from=-1.5,to=3.05,stop=f.at(S,from,'',1.35,0);
-  const pet=tortoise(stop.model);
-  pet.root.rotation.y=Math.PI/2;
+  const foliage=detail?crown():null,dust=puffs(f.root,0xd9762c,20,.1),spray=puffs(f.root,0xd8fbf6,16,.1);
+  const stop=f.at(begin[f.state.step]??finish,0,'',2.3,0),pet=tortoise(stop.model);
+  pet.root.rotation.y=Math.PI;
   pet.root.scale.setScalar(1.3);
-  let calm=0,gone=0,out=0,step=0;
+  const power=meter(stop.model,0xffc23a,1.5);
+  power.root.position.y=1.65;
+  const sun=group(power.root,-1.08,0,.03);
+  mesh(sun,light(0xffc23a),new T.CircleGeometry(.17,16));
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,ray=mesh(sun,light(0xffc23a),new T.PlaneGeometry(.045,.12),.26*Math.sin(a),.26*Math.cos(a),0);
+    ray.rotation.z=-a;
+  }
+  const boughs=groups.flatMap((list,n)=>list.map(([s,d,r],i)=>{
+    const x=center(s)+d,root=bough(f.root,foliage,r,n*2+i),shade=patch(f.root,0x241d2c,r*1.45,r*1.45,.55);
+    return {n,s,x,r,root,shade,fall:0,off:false,speed:0};
+  }));
+  const pose=o=>{
+    const y=height(o.s,o.x);
+    o.root.position.set(o.x,(o.off&&o.x<center(o.s)?height(o.s,center(o.s)-3.3):y)-o.fall,-o.s);
+    o.shade.position.set(o.x,y+.06,-o.s);
+    o.shade.visible=!o.off;
+  };
+  // Off the trail: over the edge to the river, or to the foot of the cliff.
+  const aside=o=>{
+    o.off=true;
+    const left=o.x<center(o.s);
+    o.x=center(o.s)+(left?-4.9:3.95);
+    if(left){o.fall=9;o.root.visible=false;}
+  };
+  for(const o of boughs){
+    if(o.n<f.state.step)aside(o);
+    pose(o);
+  }
+  const shell={x:stop.x,s:stop.s,r:.5};
+  f.solid=[shell];
+  let at=stop.s,charge=.7,walk=0,out=.7,shy=0,told=0;
+  f.boughs=boughs;f.pet=stop;
   const place=()=>{
-    const x=center(S)+from+(to-from)*gone;
-    stop.x=x;
-    stop.model.position.set(x,Math.min(height(S,x-.3),height(S,x+.3))+.02,-S);
+    stop.s=shell.s=at;stop.x=shell.x=center(at);
+    stop.model.position.set(stop.x,height(at,stop.x)+.02,-at);
+    pet.root.rotation.y=Math.PI-Math.atan(center(at+.5)-center(at-.5));
   };
+  const text=['Țestoasa merge doar la soare: el e bateria ei! Aleargă înainte și împinge creanga care ține umbră pe potecă.',
+    'Încă două crengi! Împinge-le de pe potecă, ca să treacă soarele.','Creanga asta e mai mare. Împinge-o până la margine!',
+    'Ultimele crengi! Fă-i țestoasei drum însorit până la stânci.'];
   f.refresh=()=>{
-    const n=f.state.step;
-    pairs.forEach((row,i)=>row.forEach(o=>{o.model.visible=i===n||i<n&&o.correct;}));
-    stop.model.visible=n>=2;
-    if(n<3)f.set(['Cineva a trecut pe potecă. Caută urma țestoasei: lăbuțe scurte pe margini și dâra carapacei la mijloc.',
-      'Mergi pe urma ei. Care e urma țestoasei?','Încă o urmă și ajungem la ea!'][n],pairs[n],pairs[n][0].s+.6,n+'/4');
-    else f.set('',[stop],S-3.4,'3/4');
+    f.set(text[f.state.step],[stop],171.5,f.state.step+'/4');
+    stop.arrow.visible=false;
   };
-  f.interact=o=>{
-    if(!o.correct)return f.miss(wrong[o.other]);
-    f.next(4);
-  };
+  f.interact=()=>{};
   f.tick=(x,s,dt)=>{
-    const near=f.state.step===3&&S-s<7.5;
-    if(near){
-      if(f.moving){
-        if(calm>.8)f.say('S-a speriat și și-a tras capul în carapace. Stai pe loc.',2.4);
-        calm=0;
-      }else calm+=dt;
-      f.guide='';
-      f.instruction=calm<1.3?'Țestoasa e ocrotită: nu o atingem. Stai nemișcată, ca să prindă curaj.':
-        'Bravo! A scos capul și merge spre stânci. Mai așteaptă puțin.';
-      f.counter=Math.round(gone*100)+'%';
-    }else if(f.state.step===3)f.instruction='Uite țestoasa, chiar pe potecă! Apropie-te încet.';
-    out+=((calm>.9?1:near?0:.75)-out)*(1-Math.exp(-5*dt));
-    const walking=calm>1.6;
-    step+=((walking?1:0)-step)*(1-Math.exp(-6*dt));
-    if(walking)gone=Math.min(1,gone+dt*.15);
+    f.back=2.6;f.up=1.5;
+    dust.tick(dt);spray.tick(dt);
+    let pushing=false;
+    for(const o of boughs){
+      if(o.off){
+        // The last push carries it over the edge.
+        const end=center(o.s)+(o.x<center(o.s)?-4.7:3.95);
+        if(o.x!==end&&o.root.visible){o.x+=clamp(end-o.x,-5*dt,5*dt);pose(o);}
+        if(o.root.visible&&o.fall>0&&o.fall<9){
+          o.speed+=12*dt;o.fall+=o.speed*dt;
+          o.root.rotation.z+=dt;
+          if(o.fall>=5){
+            o.fall=9;o.root.visible=false;
+            spray.burst(o.x-1.5,height(o.s,center(o.s)-3.3)-4,-o.s,1.7);
+            f.tone(150,.4,90);
+          }
+          pose(o);
+        }
+        continue;
+      }
+      const ds=o.s-s,dx=o.x-x,far=Math.hypot(ds,dx);
+      if(f.moving&&far<o.r+.42&&f.jump<.5){
+        // It slides across the trail, away from her.
+        const way=Math.abs(dx)>.08?Math.sign(dx):Math.sign(o.x-center(o.s))||1;
+        o.x+=way*dt*(3.3-o.r*.7);
+        o.root.rotation.y+=way*dt*1.4;
+        pushing=true;
+        if(Math.random()<dt*4)dust.burst(o.x,height(o.s,o.x)+.5,-o.s,.5,4);
+        const d=o.x-center(o.s);
+        if(Math.abs(d)>2.45){
+          o.off=true;
+          f.tone(520,.16);
+          dust.burst(o.x,height(o.s,o.x)+.6,-o.s,1);
+          if(d<0){o.fall=.01;o.speed=0;}
+        }
+        pose(o);
+      }
+    }
+    f.pace=chase(f.pace??1,pushing?.5:1,9,dt);
+    const shaded=boughs.find(o=>!o.off&&Math.hypot(o.s-at,o.x-center(at))<o.r*1.45+.1);
+    charge=clamp(charge+(shaded?-.7:.6)*dt,0,1);
+    // She is protected: too close, and she hides in her shell.
+    shy=Math.hypot(at-s,stop.x-x)<1.15?1.1:Math.max(0,shy-dt);
+    if(shy===1.1&&f.time>told){f.say('Prea aproape! Țestoasa s-a ascuns în carapace. Fă-i loc.',2.6);told=f.time+3;}
+    const awake=charge>.12&&!shy&&s>108;
+    walk=chase(walk,awake?1:0,5,dt);
+    out=chase(out,awake?1:shy?0:.35,5,dt);
+    at=Math.min(finish,at+walk*dt*1.75*(charge>.5?1:.55+.9*charge));
+    if(shaded&&charge<.13&&f.time>told){f.say('E la umbră și i s-a terminat bateria. Împinge creanga de lângă ea!',3);told=f.time+4;}
+    power.set(charge,charge<.3?0xe2542e:charge<.6?0xf0982c:0xffc23a);
     place();
-    pet.animate(f.time,out,step);
-    if(gone===1&&f.state.step===3)f.next(4);
+    pet.animate(f.time,out,walk);
+    const next=boughs.find(o=>!o.off&&o.s>at-1.5);
+    f.goal=next?{x:next.x,s:next.s}:stop;
+    if(next&&Math.hypot(next.x-x,next.s-s)<2)f.goal={x,s};
+    const n=f.state.step;
+    if(n<3&&at>begin[n+1]){f.next(4,700);f.say('Merge mai departe! Uite cum i se umple bateria la soare.',3);}
+    else if(at===finish)f.next(4);
   };
   place();
   pet.animate(0,.7,0);
   f.settle=()=>{
-    gone=1;
+    at=finish;
     place();
-    stop.model.visible=true;
-    pairs.forEach(row=>row.forEach(o=>{o.model.visible=o.correct;}));
+    stop.x=center(at)+3.1;
+    stop.model.position.set(stop.x,height(at,stop.x)+.02,-at);
+    pet.root.rotation.y=-Math.PI/2;
+    power.root.visible=false;
+    for(const o of boughs)if(!o.off){aside(o);pose(o);}
   };
   f.animateScenery=time=>pet.animate(time,1,0);
 }

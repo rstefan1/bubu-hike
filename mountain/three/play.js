@@ -64,9 +64,11 @@ export function hoop(parent,r,color,thick=.05){
   o.rotation.x=-Math.PI/2;
   return o;
 }
-// A soft round patch: a shadow, a sunny spot, a hole.
+// A soft round patch: a shadow, a sunny spot, a hole. The simple renderer has
+// no transparency, so there the colour itself is paler.
 export function patch(parent,color,w,d=w,opacity=.5){
-  const material=detail?new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}):light(color);
+  const material=detail?new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}):
+    light(new T.Color(color).lerp(new T.Color(0xb59a78),1-opacity));
   const o=mesh(parent,material,new T.CircleGeometry(1,detail?36:18));
   o.rotation.x=-Math.PI/2;
   o.scale.set(w,d,1);
