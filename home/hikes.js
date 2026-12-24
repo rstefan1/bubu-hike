@@ -125,11 +125,11 @@ export const HIKES = [
       { mark: { shape: 'band', color: 'red' }, place: 'La Tunele' },
       { mark: { shape: 'band', color: 'blue' }, place: 'Cascada Beușnița' },
     ],
-    companion: 'Cu Tomiță',
+    companion: 'Cu Tomiță · 3D',
     month: 'Octombrie',
     stops: 6,
     chapters: 2,
-    saveKey: 'hike/trail-04',
+    saveKey: 'hike/trail-04/nera',
     picture: 'gorge',
   },
   {

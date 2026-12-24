@@ -41,7 +41,7 @@ can be played: until then its sign shows "În curând"). The hikes:
 | 1 | Apuseni | Cabana Padiș → Cetățile Ponorului → Ghețarul Focul Viu | on her own, controlled by the player in 3D |
 | 2 | Parâng | Telescaunul Parâng → Vârful Parângu Mare → Lacul Mândra → Cabana Groapa Seacă | on her own, controlled by the player in 3D |
 | 3 | Retezat | Poiana Pelegii → Lacul Bucura (a night at the tent) → Vârful Peleaga | with Bujor, a Carpathian sheepdog, controlled by the player in 3D |
-| 4 | Cheile Nerei (autumn) | Sasca Montană → La Tunele → Valea Beiului → Cascada Beușnița | alone, with Tomiță the squirrel in the treetops |
+| 4 | Cheile Nerei (autumn) | Sasca Montană → La Tunele → Valea Beiului → Cascada Beușnița | on her own, with Tomiță the squirrel in the trees, controlled by the player in 3D |
 | 5 | Bucegi (winter) | Bușteni (cable car) → Babele → Sfinxul → Platoul Bucegilor → Cabana Piatra Arsă | alone, in a winter hat, gathering a snowman on the way |
 | 6 | Ceahlău (spring) | Durău → Cascada Duruitoarea → Cabana Dochia (a night at the hut) → Stânca Panaghia → Vârful Toaca | alone, with a hat, noting the signs of spring on the way |
 
@@ -119,6 +119,28 @@ the night at Lacul Bucura to the sunrise on Peleaga (`trail-03/js/sky.js`).
 The 3D hike saves under `hike/trail-03/bucura`, leaving earlier 2D saves
 untouched. Run `python3 tests/trail03.py` with the same setup as the
 Apuseni test.
+
+## Cheile Nerei in 3D
+
+Open `trail-04/` with the same movement, camera and graphics controls.
+The October forest comes from `mountain/three/autumn.js`. Bubu crosses the
+hanging bridge over the Nera, walks through two tunnels with her headlamp
+on and follows the Beu to the Beușnița waterfall. At each of the six stops,
+walk up to the named sign and press **E** or tap the name to open its
+original 2D mission.
+
+Five activities take place on the path. Name the tree of every fallen leaf
+with yes or no questions, follow the tracks of a tortoise and stand still
+until it crosses, compare a mushroom with the one in the guide, remember
+where a jay hides its acorns and measure a beech with a stick. Try them one
+by one with `?preview=leaf-key`, `?preview=tortoise`, `?preview=mushroom`,
+`?preview=jay` or `?preview=tree-height`.
+
+Tomiță the squirrel waits beside the path in ten places
+(`trail-04/js/tomita.js`). Come close to find him. The last stop tells how
+many times he was found. The 3D hike saves under `hike/trail-04/nera`,
+leaving earlier 2D saves untouched. Run `python3 tests/trail04.py` with the
+same setup as the Apuseni test.
 
 ## Code shared with bubu-train
 
