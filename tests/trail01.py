@@ -21,6 +21,9 @@ def test_hike(browser):
           return name === 'webgl2' ? null : context.call(this, name, ...opts);
         };""")
     page.goto(url)
+    # The simple scenery is explained once per visit.
+    page.wait_for_selector('article h1:text("Peisaj simplificat")')
+    page.tap('article button')
     page.wait_for_selector('#overlay', state='hidden')
     assert page.locator('#pad').is_visible()
     page.wait_for_timeout(300)

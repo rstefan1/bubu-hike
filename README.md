@@ -73,7 +73,8 @@ The menu under **Grafică** lets the player override automatic detail.
 The renderer adjusts resolution using measured frame times, on a laptop
 never below 640,000 pixels with detailed scenery (380,000 in economy mode).
 `python3 tests/quality.py` checks these rules. Without WebGL 2 the same
-controls and mission models run on a small software depth buffer. Use `?quality=cpu` to test it.
+controls and mission models run on a small software depth buffer, and a
+message explains why. Use `?quality=cpu` to test it.
 See [asset credits](mountain/three/README.md).
 
 With the local server running, Python Playwright and its Chromium browser

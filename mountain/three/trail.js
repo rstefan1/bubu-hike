@@ -219,11 +219,22 @@ export function startTrail({
     else url.searchParams.delete('quality');
     location.replace(url);
   }
+  const noGpu='Browserul nu lasă jocul să folosească placa video (WebGL 2), așa că peisajul e desenat mai simplu. Poți juca și așa. '+
+    'Pentru peisajul detaliat, închide de tot browserul și deschide-l din nou. Dacă nu ajută, roagă un adult să pornească accelerarea hardware din setările browserului.';
+  // Say once per visit why the scenery is simple, unless it was asked for.
+  function explainGraphics(){
+    if(context||mode==='cpu')return;
+    try{
+      if(sessionStorage.getItem('hike/no-gpu'))return;
+      sessionStorage.setItem('hike/no-gpu','1');
+    }catch{return;}
+    dialog('Peisaj simplificat',noGpu,[['Continuă',()=>{}]]);
+  }
   function menu(){
     if(index===tasks.length)return finish();
     dialog(chapters[Math.max(0,chapterStarts.filter(start=>s>=start).length-1)].title,'Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Apropie-te de obiectele marcate. Apasă E sau butonul auriu. Stelele deschid jurnalul.',[
       ['Continuă',()=>{}],
-      ['Grafică',()=>dialog('Grafică',context?'Alege cât de detaliată să fie poteca. Progresul rămâne salvat.':'Bubu folosește grafica simplă pentru a rula fără WebGL 2.',[
+      ['Grafică',()=>dialog('Grafică',context?'Acum vezi grafica '+(low?'economică':'detaliată')+'. Alege cât de detaliată să fie poteca. Progresul rămâne salvat.':noGpu,[
         ['Înapoi',menu],['Automată',()=>quality(null)],['Economică',()=>quality('low')],
         ...(context?[['Detaliată',()=>quality('high')]]:[])
       ])],
@@ -340,7 +351,10 @@ export function startTrail({
   $('#hint').hidden=preview>=0||s>1;
   overlay.hidden=true;
   if(index===tasks.length)finish();
-  else loadMission();
+  else{
+    loadMission();
+    explainGraphics();
+  }
 
   const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
   let lastHud='';
