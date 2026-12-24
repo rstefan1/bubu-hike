@@ -9,13 +9,12 @@
 export const PARANG_MISSIONS = {
   travel: [
     {
-      segment: 0, from: 0.05, to: 0.94, type: 'fog',
+      segment: 0, from: 0.05, to: 0.94, type: 'cairns',
       config: {
         id: 'parang-ceata',
-        title: 'Ceața',
-        text: 'Un nor s-a lăsat pe creastă și ceața ascunde poteca. Ca să nu ne rătăcim, mergem din semn în semn. La fiecare oprire, atinge lucrul pe care e pictat marcajul: un pătrat alb cu o bandă roșie. Poate fi pe un stâlp sau pe o piatră.',
-        poles: 4,
-        fact: 'Pe creste, unde nu sunt copaci, marcajul e pictat pe stâlpi și pe pietre. Pe ceață mergi doar până vezi următorul semn. Dacă nu-l vezi, te întorci la ultimul.',
+        title: 'Momâi în ceață',
+        text: 'Un nor s-a lăsat pe creastă și ascunde poteca, iar vântul a dărâmat momâile: grămezile de pietre care arată drumul. Clădește-le la loc, piatră peste piatră.',
+        fact: 'Momâia e o grămadă de pietre care arată poteca acolo unde nu sunt copaci pentru marcaje. Pe ceață mergi doar până vezi următorul semn. Dacă nu-l vezi, te întorci la ultimul.',
       },
     },
     {

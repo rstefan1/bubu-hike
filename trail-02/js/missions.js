@@ -1,9 +1,10 @@
 import {marmots} from './marmots.js';
 import * as T from '../../mountain/three/vendor/three.module.min.js';
+import {cairns} from './cairns.js';
 import {spring} from './spring.js';
 import {group,ball,box,cylinder,light,paint,mesh} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {field} from '../../mountain/three/field.js';
-import {label,marker} from '../../mountain/three/landmarks.js';
+import {label} from '../../mountain/three/landmarks.js';
 import * as path from './path.js';
 import {flock} from './sheep.js';
 
@@ -25,20 +26,6 @@ function choices(f,rows,question,hint){
     if(!o.correct)return f.miss(hint(f.state.step));
     f.next(rows.length);
   };
-}
-
-function fog(f){
-  const rows=[23,38,53,68].map((s,i)=>sides.map((d,j)=>{
-    const o=f.at(s,d,'Verifică',2.62,1.34);
-    o.correct=j===[0,1,1,0][i];
-    marker(o.model,!o.correct&&i%2===0,!o.correct&&i%2?blue:undefined);
-    return o;
-  }));
-  choices(f,rows,()=> 'Caută banda roșie pe fond alb.',i=>i%2?'Banda trebuie să fie roșie.':'Caută o dungă, nu un punct.');
-  const mist=f.root.parent.fog,normal=mist.density;
-  f.tick=(_,s)=>{mist.density=normal+.062*path.clamp((s-9)/8,0,1);};
-  const settle=f.settle;
-  f.settle=()=>{settle();mist.density=normal;};
 }
 
 function herbarium(f,{flowers}){
@@ -207,7 +194,7 @@ function bridge(f,{holes}){
   };
 }
 
-const missions={fog,herbarium,'windy-hat':hat,sheepfold,spring,marmots,'arrival-clock':clock,footbridge:bridge};
+const missions={cairns,herbarium,'windy-hat':hat,sheepfold,spring,marmots,'arrival-clock':clock,footbridge:bridge};
 export function challenge(scene,task,state,tone,save,complete){
   const f=field(path,scene,state,tone,save,complete);
   missions[task.type](f,task.config);
@@ -225,5 +212,8 @@ export function keepScenery(scene,task,live){
     f.dispose();
     return;
   }
-  return s=>{f.root.visible=Math.abs(s-path.stops[task.segment])<95;};
+  return (s,time)=>{
+    f.root.visible=Math.abs(s-path.stops[task.segment])<95;
+    if(f.root.visible)f.animateScenery?.(time);
+  };
 }
