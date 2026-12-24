@@ -28,12 +28,12 @@ export const NERA_MISSIONS = {
       },
     },
     {
-      segment: 2, from: 0.05, to: 0.95, type: 'mushroom',
+      segment: 2, from: 0.05, to: 0.95, type: 'stag',
       config: {
-        id: 'nera-ciuperca',
-        title: 'Ciuperca din carte',
-        text: 'Lângă potecă a crescut o ciupercă. Seamănă cu ciuperca bună din cartea lui Bubu, dar oare e la fel? Găsește cele 4 diferențe.',
-        fact: 'Unele ciuperci otrăvitoare seamănă foarte mult cu cele bune. Chiar și oamenii care știu multe despre ciuperci se pot înșela. De aceea, pe munte nu culegem ciuperci: le privim și le fotografiem.',
+        id: 'nera-cerbul',
+        title: 'Unu, doi, trei, cerbul!',
+        text: 'Un cerb paște la marginea pădurii. Apropie-te de el din copac în copac, doar cât paște. Când ridică capul, rămâi nemișcată, ca o statuie!',
+        fact: 'Toamna, cerbii masculi scot un răget puternic, numit boncănit. Așa își cheamă cerboaicele și îi avertizează pe ceilalți masculi. Coarnele le cad la sfârșitul iernii și le cresc altele, mai mari.',
       },
     },
     {

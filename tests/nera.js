@@ -4,7 +4,7 @@ import {spots,album} from '../trail-04/js/tomita.js';
 import {driver} from './drive.js';
 
 export default async function(only){
-  const {h,assert,hold,press,walk,use,step,play,keys,tick,toward,busy,wait}=driver({center,reach});
+  const {h,assert,hold,press,walk,use,step,play,keys,tick,toward,busy,wait,jump}=driver({center,reach});
   const solve={
     'leaf-rain'(){
       let missed=step()>0;
@@ -39,21 +39,23 @@ export default async function(only){
       keys();
       wait(()=>!busy(),1200,'The tortoise did not arrive');
     },
-    mushroom(){
-      use();
-      const {view}=h.active;
-      assert(view,'No mushrooms');
-      const pick=n=>{view.adjust(0,9,1);view.adjust(0,n/3.4,-1);h.update(.04);press();};
-      pick(3);
-      assert(step()===0&&h.active.message.includes('Piciorul e la fel'),'Accepted the stem');
-      pick(0);pick(0);
-      assert(step()===1,'Counted the cap twice');
-      pick(4);
-      assert(step()===1&&h.active.message.includes('ascund'),'Saw the cup through the leaves');
-      view.adjust(1,1.5,0);
-      pick(4);pick(1);
-      assert(step()===3,'Differences refused');
-      pick(2);
+    stag(){
+      const {deer}=h.active,at=()=>h.active.targets[0];
+      walk({s:220,x:center(220)});
+      // Walking while it looks sends her back.
+      wait(()=>deer.mode==='look',300,'The stag never looks up');
+      hold(['KeyW'],14);
+      assert(h.active.message.includes('Te-a zărit'),'The stag did not notice her');
+      wait(()=>!h.active.carry,60,'She did not step back');
+      assert(step()===0&&h.s<220.1,'She kept her place');
+      for(let i=0;i<4000&&busy()&&deer.mode!=='end';i++){
+        const {s,x}=at();
+        keys(...(deer.mode==='graze'?toward(s,x):[]));
+        if(h.s>230&&h.s<248&&deer.mode==='graze'&&!(i%9))jump();
+        tick();
+      }
+      keys();
+      wait(()=>!busy(),200,'The stag does not call');
     },
     jay(){
       const watch=()=>{
