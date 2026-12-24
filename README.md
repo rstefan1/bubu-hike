@@ -69,9 +69,11 @@ starts a few steps before that activity and leaves the saved hike untouched.
 
 The menu under **Grafică** lets the player override automatic detail.
 `?quality=low` loads fewer textures, simpler meshes and no shadow maps.
-`?quality=high` selects detailed scenery. The renderer adjusts resolution
-using measured frame times. Without WebGL 2 the same controls and mission
-models run on a small software depth buffer. Use `?quality=cpu` to test it.
+`?quality=high` selects detailed scenery and always keeps its shadows.
+The renderer adjusts resolution using measured frame times, on a laptop
+never below 640,000 pixels with detailed scenery (380,000 in economy mode).
+`python3 tests/quality.py` checks these rules. Without WebGL 2 the same
+controls and mission models run on a small software depth buffer. Use `?quality=cpu` to test it.
 See [asset credits](mountain/three/README.md).
 
 With the local server running, Python Playwright and its Chromium browser

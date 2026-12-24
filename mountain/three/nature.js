@@ -173,10 +173,10 @@ export function landscape(scene,{center,height:road,terrainHeight:height=road,bi
     instances(chunk,plane,grass,blades,false);
     instances(chunk,bloom,petals,flowers,false);
   }
-  return (s,step)=>{
+  return (s,rich)=>{
     for(const [start,chunk] of chunks){
-      chunk.visible=start<s+(step>2?74:49)&&start>s-36;
-      const close=start<s+(step>2?32:15);
+      chunk.visible=start<s+(rich?74:49)&&start>s-36;
+      const close=start<s+(rich?32:15);
       for(const obj of chunk.children){
         if(obj.material===grass||obj.material===petals)obj.visible=close;
       }

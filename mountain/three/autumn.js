@@ -144,10 +144,10 @@ export function autumnLandscape(scene,{center,height,terrainHeight=height,stops,
     instances(chunk,block,stone,rocks);
     instances(chunk,fallen,litter,carpet,false);
   }
-  return (s,step)=>{
+  return (s,rich)=>{
     for(const [start,chunk] of chunks){
-      chunk.visible=start<s+(step>2?74:49)&&start>s-36;
-      const close=start<s+(step>2?32:15);
+      chunk.visible=start<s+(rich?74:49)&&start>s-36;
+      const close=start<s+(rich?32:15);
       for(const obj of chunk.children)if(obj.material===litter)obj.visible=close;
     }
   };

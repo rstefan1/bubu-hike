@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {beginScene,shadow} from './shared/art.js?v=20261219-6';
 import {createBubu} from './shared/bubu.js';
-import {FrameMonitor,startingProfile,profiles,steps} from './shared/quality.js';
+import {FrameMonitor,steps,weak,range,pixelRatio} from './shared/quality.js';
 import {horizon,landscape,simpleLandscape} from './nature.js';
 import {softwareRenderer} from './software.js';
 
@@ -64,17 +64,22 @@ export function startTrail({
   if(!mode){
     try{mode=localStorage.getItem(key+'/quality');}catch{}
   }
-  const low=mode==='low'||(mode!=='high'&&!startingProfile(navigator));
+  const low=mode==='low'||(mode!=='high'&&weak(navigator));
   const context=mode==='cpu'?null:canvas.getContext('webgl2',{antialias:!small&&!low,alpha:false});
   const economy=low||!context;
   const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(canvas);
-  if(context)renderer.shadowMap.type=T.PCFShadowMap;
-  const monitor=new FrameMonitor(economy?2:4);
-  let step=economy?2:small?3:4;
+  if(context){
+    renderer.shadowMap.type=T.PCFShadowMap;
+    renderer.shadowMap.enabled=!low;
+  }
+  const levels=range({gpu:!!context,economy,small,high:mode==='high'});
+  const monitor=new FrameMonitor(levels);
+  // Loading and compiling the scene slows down the first seconds on any device.
+  monitor.reset(4);
+  let step=levels.start;
   function resize(){
-    const w=innerWidth,h=innerHeight,{profile,scale}=steps[step], limits=profiles[profile];
-    if(context)renderer.shadowMap.enabled=step>2;
-    renderer.setPixelRatio(Math.min(devicePixelRatio,limits.ratio,Math.sqrt(limits.pixels/w/h))*scale);
+    const w=innerWidth,h=innerHeight;
+    renderer.setPixelRatio(pixelRatio(steps[step],w,h,devicePixelRatio));
     renderer.setSize(w,h,false);
     camera.aspect=w/h;
     camera.fov=clamp(52/Math.sqrt(camera.aspect),49,73);
@@ -86,7 +91,8 @@ export function startTrail({
   scene.background=new T.Color(0xade0ff);
   scene.fog=new T.FogExp2(0xc3dbec,.021);
   const sun=new T.DirectionalLight(0xffedc4,2.38);
-  sun.castShadow=true;
+  // Switch the light, not the shadow map: that would leave the last shadows on the ground.
+  sun.castShadow=!!steps[step].rich;
   sun.shadow.mapSize.setScalar(small?1024:2048);
   Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:.1,far:68});
   sun.shadow.normalBias=.033;
@@ -268,6 +274,7 @@ export function startTrail({
     if(!['stop-done','stop-back'].includes(event.data))return;
     stopFrame.remove();
     stopFrame=null;
+    monitor.reset(4);
     window.focus();
     if(event.data==='stop-done'){
       // A standalone stop earns its own star. A stop paired with a field
@@ -420,7 +427,7 @@ export function startTrail({
       say(text,seconds=3.4){notice=text;noticeUntil=time+seconds;}});
     shade.position.set(x,y+.062,-s);
     shade.rotation.x=-Math.PI/2+Math.atan((height(s+.4,x)-height(s-.4,x))/.8);
-    terrain(s,step);
+    terrain(s,!!steps[step].rich);
     sun.target.position.set(x,y,-s-5);
     sun.position.copy(sun.target.position).add(new T.Vector3(-15,22,-9));
     // Pull back to keep verge objects below the instruction panel.
@@ -463,7 +470,7 @@ export function startTrail({
     const delta=Math.max(0,(now-last)/1000),dt=Math.min(.14,delta);
     last=now;
     const next=!overlay.hidden?step:monitor.sample(delta,step);
-    if(next!==step){step=next;resize();}
+    if(next!==step){step=next;sun.castShadow=!!steps[step].rich;resize();}
     if(overlay.hidden){
       time+=dt;
       update(dt);
