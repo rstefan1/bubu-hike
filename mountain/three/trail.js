@@ -23,7 +23,9 @@ export function startTrail({
     const data=JSON.parse(localStorage.getItem(key));
     if(preview<0&&data && Number.isInteger(data.index) && data.index>=0 && data.index<=tasks.length){
       index=data.index;
-      if(data.field)state=data.field;
+      // A mission changed since it was saved starts over. Its stop stays done.
+      const {field:kept}=data;
+      if(kept)state=kept.type===tasks[index]?.type?kept:{step:0,...(kept.stopDone?{stopDone:true}:{})};
       s=clamp(Number(data.s)||0,0,stops[stops.length-1]);
       x=clamp(Number(data.x)||0,center(s)-3,center(s)+3);
       muted=!!data.muted;
@@ -37,7 +39,7 @@ export function startTrail({
   function save(){
     if(preview>=0)return;
     const stars=tasks.slice(0,index).map(m=>[m.config.id,1]);
-    try{localStorage.setItem(key,JSON.stringify({index,s,x,muted,field:state,state:{stars},finished:index===tasks.length}));}catch{}
+    try{localStorage.setItem(key,JSON.stringify({index,s,x,muted,field:{...state,type:tasks[index]?.type},state:{stars},finished:index===tasks.length}));}catch{}
   }
   function dialog(title,text,actions){
     reset();
@@ -117,7 +119,7 @@ export function startTrail({
   const keys=new Set(), stick=new T.Vector2();
   let yaw=0,pitch=0,look=null,pointer=null,jump=0,vy=0,active=null,time=0;
   let moving=false,noticeUntil=0,notice='',lift=0;
-  let pan=0;
+  let pan=0,raised=0,back=0,up=0;
   const directions=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
   function reset(){
     stick.set(0,0);
@@ -126,7 +128,9 @@ export function startTrail({
     keys.clear();
   }
   function leap(){
-    if(overlay.hidden&&!active?.view&&!jump){vy=5.8;tone(392,.12);}
+    if(!overlay.hidden)return;
+    if(active?.view)return active.view.leap?.();
+    if(!jump&&!active?.grounded){vy=5.8;tone(392,.12);}
   }
   window.addEventListener('keydown',e=>{
     if(stopFrame)return;
@@ -177,12 +181,14 @@ export function startTrail({
     if(!audio)audio=new AudioContext();
     audio.resume();
   }
-  function tone(freq,duration=.17){
+  // One note. It may slide to another pitch.
+  function tone(freq,duration=.17,to=0){
     enableSound();
     if(!audio||muted)return;
     const t=audio.currentTime, osc=audio.createOscillator(),gain=audio.createGain();
     osc.type='triangle';
-    osc.frequency.value=freq;
+    osc.frequency.setValueAtTime(freq,t);
+    if(to)osc.frequency.exponentialRampToValueAtTime(to,t+duration);
     gain.gain.setValueAtTime(0,t);
     gain.gain.linearRampToValueAtTime(.14,t+.025);
     gain.gain.exponentialRampToValueAtTime(.001,t+duration);
@@ -368,9 +374,12 @@ export function startTrail({
   speech.hidden=true;
   speech.setAttribute('aria-live','polite');
   $('#route').append(speech);
+  // A mission may open more ground, put things in the way or raise the floor.
+  const floorAt=(x,s)=>active?.floor?.(x,s)??0;
   function onTrail(x,s){
-    if(Math.abs(x-center(s))>=reach(s))return false;
-    return sinks.every(o=>Math.hypot(x-o.x,s-o.s)>o.r+.32);
+    if(Math.abs(x-center(s))>=(active?.reach?.(s)??reach(s)))return false;
+    if(floorAt(x,s)-raised>jump+.3)return false;
+    return [...sinks,...(active?.solid??[])].every(o=>Math.hypot(x-o.x,s-o.s)>o.r+.32);
   }
   function turn(heading,dt){
     const angle=heading-bubu.root.rotation.y;
@@ -381,6 +390,7 @@ export function startTrail({
     const prevS=s,prevX=x;
     const dir=new T.Vector2(pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+stick.x,
       pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown')-stick.y).clampLength(0,1);
+    active.input=dir.clone();
     if(active.view)active.view.adjust?.(dir.x,dt,dir.y);
     else if(!active.celebrating&&dir.length()>.12){
       dir.rotateAround(new T.Vector2(),yaw);
@@ -402,6 +412,10 @@ export function startTrail({
     if(moving&&!moved)save();
     moving=moved;
     if(moved)$('#hint').hidden=true;
+    // Stepping off something high, she falls from there.
+    const floor=floorAt(x,s);
+    jump=Math.max(0,jump+raised-floor);
+    raised=floor;
     vy-=15*dt;
     jump=Math.max(0,jump+vy*dt);
     if(!jump)vy=0;
@@ -417,6 +431,7 @@ export function startTrail({
     if(active.carry){
       ({s,x}=active.carry);
       bubu.root.rotation.y=active.carry.turn??bubu.root.rotation.y;
+      if(active.carry.once)active.carry=null;
     }
     const nearby=active.focus?.action||'';
     const close=active.targets.some(o=>Math.abs(o.s-s)<6);
@@ -431,11 +446,14 @@ export function startTrail({
     pan+=(framing-pan)*(1-Math.exp(-dt*6));
     const desired=close?(active.targets.length>1?3.4:1.75):0;
     lift+=(desired-lift)*(1-Math.exp(-dt*5));
+    // The camera may stand farther back or higher for a wide place.
+    back+=((active.back??0)-back)*(1-Math.exp(-dt*3));
+    up+=((active.up??0)-up)*(1-Math.exp(-dt*3));
     const title=active.title||tasks[index].config.title;
     const info=active.instruction??active.message;
     const said=active.message!==info?active.message:time<noticeUntil?notice:'';
     const heading=[title,active.counter,active.guide].filter(Boolean).join(' · ');
-    const hud=[heading,info,said,nearby,Math.round(altitude(s)),!!active.view].join('/');
+    const hud=[heading,info,said,nearby,Math.round(altitude(s)),!!active.view,!!active.view?.leap].join('/');
     if(hud!==lastHud){
       lastHud=hud;
       action.classList.toggle('sign',!!active.title);
@@ -452,12 +470,12 @@ export function startTrail({
       $('#finder').hidden=!active.view||!!active.view.closeup||!!active.view.wide;
       pad.hidden=!!active.view?.closeup;
       action.classList.toggle('closeup',!!active.view?.closeup);
-      $('#jump').hidden=!!active.view;
+      $('#jump').hidden=!!active.view&&!active.view.leap;
     }
   }
 
   function view(){
-    const y=active?.carry?.y??height(s,x);
+    const y=active?.carry?.y??height(s,x)+raised;
     bubu.root.visible=shade.visible=!active?.view||!!active.view.showPlayer;
     const type=tasks[index]?.type;
     const visible=!active?.view&&type!=='peek'&&(type!=='gift'||state.step>0);
@@ -474,9 +492,9 @@ export function startTrail({
     sun.target.position.set(x,y,-s-5);
     sun.position.copy(sun.target.position).add(new T.Vector3(-15,22,-9));
     // Pull back to keep verge objects below the instruction panel.
-    const dist=(camera.aspect<.86?6.7:6.25)+lift*.62;
+    const dist=(camera.aspect<.86?6.7:6.25)+lift*.62+back;
     const rise=(height(s+4)-height(s))*.55;
-    camera.position.set(x-dist*Math.sin(yaw),y+2.94+lift+pitch*3-rise+jump*.35,-s+dist*Math.cos(yaw));
+    camera.position.set(x-dist*Math.sin(yaw),y+2.94+lift+up+pitch*3-rise+jump*.35,-s+dist*Math.cos(yaw));
     // Check the whole sight line on a steep descent, including crests
     // between the camera and Bubu.
     for(let i=1;i<=8;i++){

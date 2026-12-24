@@ -13,6 +13,8 @@ export function field({center,height}, scene, state, tone, save, complete) {
   let targets=[],message='',until=0,clock=0,focus=null;
   const f={
     root,state,tone,limit:0,instruction:'',counter:'',tick:null,view:null,ready:null,heading:Math.PI,
+    // Where she is, and where the guide leads when it is not the nearest target.
+    x:center(0),s:0,goal:null,
     get time(){return clock;},
     get focus(){return focus;},
     get targets(){return targets;},
@@ -39,6 +41,15 @@ export function field({center,height}, scene, state, tone, save, complete) {
       message=text;
       until=clock+seconds;
     },
+    // Moves her at once, for a slip or a splash.
+    put(s,x,turn){f.carry={s,x,turn,once:true};},
+    // An action that follows her, so the button stays at hand.
+    hold(action){
+      const o=f.at(0,0,action,0,9);
+      o.follow=true;
+      o.arrow.scale.setScalar(0);
+      return o;
+    },
     miss(text){
       tone(185);
       f.say(text);
@@ -59,10 +70,12 @@ export function field({center,height}, scene, state, tone, save, complete) {
       f.heading=heading;
       f.jump=jump;
       f.moving=moving;
+      f.x=x;f.s=s;
       clock+=dt;
       let nearest=null,dist=Infinity;
       focus=null;
       for(const o of targets){
+        if(o.follow){o.x=x;o.s=s;o.model.position.set(x,height(s,x),-s);}
         const distance=Math.hypot(o.x-x,o.s-s);
         if(distance<dist){
           dist=distance;
@@ -72,10 +85,11 @@ export function field({center,height}, scene, state, tone, save, complete) {
         o.arrow.rotation.y=clock*2;
       }
       if(nearest&&dist<=nearest.radius+arm&&(!f.ready||f.ready(nearest,x,s)))focus=nearest;
-      for(const o of targets)o.arrow.scale.setScalar(o===focus?1.38:1);
-      const direction=!nearest||focus?'':nearest.s<s-1?'↓':
-        nearest.s-s<1?(nearest.x<x?'←':'→'):nearest.x<x-1?'↖':nearest.x>x+1?'↗':'↑';
-      f.guide=direction?direction+' '+Math.ceil(dist)+' m':'';
+      for(const o of targets)o.arrow.scale.setScalar(o.follow?0:o===focus?1.38:1);
+      const lead=f.goal??(focus?null:nearest),far=lead?Math.hypot(lead.x-x,lead.s-s):0;
+      const direction=!lead||far<.6?'':lead.s<s-1?'↓':
+        lead.s-s<1?(lead.x<x?'←':'→'):lead.x<x-1?'↖':lead.x>x+1?'↗':'↑';
+      f.guide=direction?direction+' '+Math.ceil(far)+' m':'';
       f.tick?.(x,s,dt);
     },
     use(){
