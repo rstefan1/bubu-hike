@@ -3,7 +3,8 @@ import {sculpt} from './fur.js';
 import {group,ball,line,mesh,mat,cloth,batch,detail} from './shared/art.js?v=20261219-6';
 
 // Hikers in winter clothes. Body, head, arms and legs are each one smooth
-// skin, painted by the nearest garment. A figure stands on y=0, faces +z and
+// skin, painted by the nearest garment. Instead of the knitted hat they may
+// wear a cap (with a peak) or a helmet, and carry a backpack, by colour. A figure stands on y=0, faces +z and
 // is 1.7 tall before scaling.
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 export const blob=(color,[x,y,z],[w,h,l],k=.05)=>({color,k,d(px,py,pz){
@@ -58,7 +59,7 @@ export function skin(parent,volumes,lo,size,fine=1,paint=null){
   return o;
 }
 
-export function person(parent,{size=1,jacket,trim,trousers=0x2f3b52,boots=0x5a3a26,hat,skin:tone=0xf2c6a2,hair=0x6b4226,braids=false,mitts=0xf4f1ea,beard=false}){
+export function person(parent,{size=1,jacket,trim,trousers=0x2f3b52,boots=0x5a3a26,hat,skin:tone=0xf2c6a2,hair=0x6b4226,braids=false,mitts=0xf4f1ea,beard=false,cap=null,pack=null,helmet=null}){
   const root=group(parent),p=group(root);
   p.scale.setScalar(size);
   const torso=[
@@ -79,15 +80,17 @@ export function person(parent,{size=1,jacket,trim,trousers=0x2f3b52,boots=0x5a3a
   }
   if(beard)skull.push(blob(hair,[0,.022,.075],[.082,.06,.06],.02));
   skin(head,skull,[-.24,-.32,-.22],[.48,.66,.42],.62);
-  // The knitted hat.
-  const wool=mat(hat,cloth),light=mat(trim,cloth),cap=group(head,0,.185,-.012);
-  cap.rotation.x=-.13;
+  // The knitted hat, the cap or the helmet.
+  const wool=mat(helmet??cap??hat,cloth),light=mat(trim,cloth),top=group(head,0,.185,-.012);
+  top.rotation.x=-.13;
   const dome=[[.146,-.01],[.145,.04],[.13,.095],[.095,.14],[.045,.163],[.001,.167]].map(v=>new T.Vector2(...v));
-  mesh(cap,wool,new T.LatheGeometry(dome,28));
-  mesh(cap,light,new T.TorusGeometry(.143,.026,10,32)).rotation.x=Math.PI/2;
-  for(let i=0;i<14;i++){
+  mesh(top,wool,new T.LatheGeometry(dome,28));
+  if(cap!==null)mesh(top,wool,new T.CylinderGeometry(.14,.14,.014,24,1,false,-.95,1.9),0,.006,.075).rotation.x=.1;
+  else mesh(top,light,new T.TorusGeometry(.143,helmet===null?.026:.014,10,32)).rotation.x=Math.PI/2;
+  if(helmet!==null)ball(top,0xfff2b8,0,.07,.135,.03,.024,.02);
+  if(helmet===null&&cap===null)for(let i=0;i<14;i++){
     const y=1-2*(i+.5)/14,r=Math.sqrt(1-y*y),a=i*2.4;
-    ball(cap,light,.03*r*Math.cos(a),.19+.03*y,.03*r*Math.sin(a),.03);
+    ball(top,light,.03*r*Math.cos(a),.19+.03*y,.03*r*Math.sin(a),.03);
   }
   const eyes=[];
   for(const d of [-1,1]){
@@ -100,7 +103,12 @@ export function person(parent,{size=1,jacket,trim,trousers=0x2f3b52,boots=0x5a3a
     line(head,hair,[[d*.026,.166,.13],[d*.047,.173,.127],[d*.068,.164,.115]],.0045,6);
   }
   const mouth=line(head,0xa8483f,[[-.034,.057,.13],[-.017,.046,.138],[0,.042,.141],[.017,.046,.138],[.034,.057,.13]],.0055,10);
-  batch(cap);
+  batch(top);
+  if(pack!==null){
+    const sack=group(p);
+    skin(sack,[blob(pack,[0,1.1,-.235],[.17,.25,.115],.05),blob(pack,[0,1.32,-.21],[.15,.07,.1],.03),blob(trim,[0,1.0,-.33],[.11,.1,.05],.02),
+      ...[-1,1].map(d=>limb(trim,[d*.11,1.33,-.1],[d*.13,1.3,.06],.024,.024,.01)),...[-1,1].map(d=>limb(trim,[d*.13,1.3,.06],[d*.17,1.0,.1],.024,.02,.01))],[-.26,.8,-.46],[.52,.66,.68]);
+  }
   const arms=[-1,1].map(d=>{
     const arm=group(p,d*.215,1.27,0);
     skin(arm,[limb(jacket,[0,0,0],[d*.045,-.27,.0],.083,.07,.05),limb(jacket,[d*.045,-.27,0],[d*.035,-.46,.07],.07,.062,.05),
