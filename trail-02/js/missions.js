@@ -2,6 +2,7 @@ import {marmots} from './marmots.js';
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {cairns} from './cairns.js';
 import {photographer} from './photographer.js';
+import {runawayHat} from './runaway-hat.js';
 import {spring} from './spring.js';
 import {group,ball,box,cylinder,light,paint,mesh} from '../../mountain/three/shared/art.js?v=20261219-6';
 import {field} from '../../mountain/three/field.js';
@@ -9,7 +10,7 @@ import {label} from '../../mountain/three/landmarks.js';
 import * as path from './path.js';
 import {flock} from './sheep.js';
 
-const wood=0x874325,cream=0xffefbf,gold=0xffb52b,blue=0x226dcc;
+const wood=0x874325,blue=0x226dcc;
 const sides=[-2.65,2.65];
 
 // Each row spans both sides of the trail. Reveal only the current pair so
@@ -27,30 +28,6 @@ function choices(f,rows,question,hint){
     if(!o.correct)return f.miss(hint(f.state.step));
     f.next(rows.length);
   };
-}
-
-function hat(f){
-  const hats=[170,185,201].map((s,i)=>{
-    const o=f.at(s,i===1?2.5:-2.5,'Prinde',2.86,1.65);
-    const p=o.hat=group(o.model);
-    cylinder(p,gold,0,0,0,.73,.77,.09);
-    cylinder(p,cream,0,.22,0,.32,.44,.44);
-    cylinder(p,0xdf3434,0,.12,0,.42,.45,.13);
-    return o;
-  });
-  f.refresh=()=>{
-    const o=hats[f.state.step];
-    hats.forEach(h=>h.model.visible=h===o);
-    f.set('Sari lângă pălărie ca s-o prinzi!', [o],o.s,f.state.step+'/3');
-  };
-  f.interact=()=>f.say('Folosește Space sau ↥ pentru salt.');
-  f.tick=()=>{
-    const p=hats[f.state.step].hat;
-    p.position.y=2.04+.17*Math.sin(f.time*4);
-    p.rotation.z=.24*Math.cos(f.time*4);
-    if(f.focus&&f.jump>.61)f.next(3);
-  };
-  f.settle=()=>{f.root.visible=false;};
 }
 
 function sheepfold(f,{situations}){
@@ -171,7 +148,7 @@ function bridge(f,{holes}){
   };
 }
 
-const missions={cairns,photographer,'windy-hat':hat,sheepfold,spring,marmots,'arrival-clock':clock,footbridge:bridge};
+const missions={cairns,photographer,'windy-hat':runawayHat,sheepfold,spring,marmots,'arrival-clock':clock,footbridge:bridge};
 export function challenge(scene,task,state,tone,save,complete){
   const f=field(path,scene,state,tone,save,complete);
   missions[task.type](f,task.config);

@@ -31,7 +31,7 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-palaria',
         title: 'Pălăria luată de vânt',
-        text: 'Pe creasta golașă bate vântul tare. Ține-te bine de pălărie, Bubu!',
+        text: 'Pe creasta golașă, vântul a luat pălăria lui Bubu și o rostogolește! Aleargă în fața ei și sari când rafala o ridică.',
         fact: 'Pe creste vântul bate mult mai tare decât în vale, pentru că nu-l oprește nimic. De aceea pălăriile de munte au un șnur, pe care îl strângi sub bărbie.',
       },
     },

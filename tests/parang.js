@@ -48,7 +48,20 @@ export default async function(only){
       }
     },
     'windy-hat'(){
-      for(let j=0;j<3;j++){walk(h.active.targets[0],()=>h.active.focus);jump();tick(25);}
+      for(let i=0;i<4500&&busy();i++){
+        const {hat}=h.active,ahead=(h.s-hat.s)*hat.way;
+        if(hat.phase==='worn')keys(...toward(h.s+2,center(h.s+1)));
+        else if(hat.phase==='lift'){
+          keys(...toward(h.s,hat.x,.3));
+          if(Math.hypot(h.s-hat.s,h.x-hat.x)<.9&&hat.h>1.5&&!h.jump)jump();
+        }else if(hat.way>0&&ahead<2.4&&hat.phase!=='held'){
+          // Past the hat on the free side, then in front of it.
+          const side=Math.sign(center(hat.s)-hat.x)||1,beside=ahead>-3&&ahead<1.2;
+          keys(...toward(h.s+2,beside?center(h.s+1)+side*2.2:center(h.s+1)));
+        }else keys();
+        tick();
+      }
+      keys();
     },
     sheepfold(){for(const right of [1,1,1,0])use(h.active.targets[right]);},
     spring(){
