@@ -28,12 +28,12 @@ export const BUCEGI_MISSIONS = {
       },
     },
     {
-      segment: 2, from: 0.03, to: 0.45, type: 'snowshoes',
+      segment: 2, from: 0.03, to: 0.45, type: 'snowballs',
       config: {
-        id: 'bucegi-rachete',
-        title: 'Rachetele',
-        text: 'După Sfinx, zăpada e adâncă și moale, și Bubu se afundă. Ajut-o să-și pună rachetele de zăpadă: bocancul pe rachetă, apoi cele două curele. Pe urmă compară urmele.',
-        fact: 'Rachetele de zăpadă se folosesc de mii de ani. Primele erau din lemn și piele, împletite ca o plasă; azi sunt din aluminiu și plastic, cu gheare dedesubt, ca să nu alunece pe gheață.',
+        id: 'bucegi-bulgari',
+        title: 'Bulgărele uriaș',
+        text: 'Salvamontiștii au tabără pe platou și își fac un zid contra vântului. Pune-ți rachetele, rostogolește bulgări prin zăpadă proaspătă și închide găurile din zid!',
+        fact: 'Un zid de zăpadă oprește vântul, așa că în spatele lui ți-e mai puțin frig. Bulgărele crește doar când zăpada e puțin umedă. Zăpada foarte rece e ca praful și nu se lipește.',
       },
     },
     {

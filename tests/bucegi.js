@@ -59,27 +59,33 @@ export default async function(only){
         tick();
       }
     },
-    snowshoes(){
-      const time=target=>{const t=h.time;walk(target,()=>h.s>=target.s-.2);return h.time-t;};
-      const slow=time({s:h.active.targets[0].s-2,x:center(h.active.targets[0].s-2)});
-      use();
-      assert(h.active.view,'No snowshoe');
-      const pick=(dir,name)=>{for(let i=0;i<60&&!named(name);i++)h.active.view.adjust(dir,.04,0),h.update(.04);assert(named(name),'No '+name);press();};
-      pick(1,'călcâi');
-      assert(step()===1,'Strapped an empty snowshoe');
-      pick(-1,'bocancul');
-      pick(1,'călcâi');
-      assert(step()===2,'Heel strap before the front one');
-      pick(-1,'față');
-      pick(1,'călcâi');
-      assert(step()===4&&!h.active.view,'The snowshoes are not on');
-      const s=h.s,t=h.time;
-      hold(['KeyW'],25);
-      assert((h.s-s)/(h.time-t)>4&&slow>1,'Still slow on snowshoes');
-      use();
-      assert(h.active.view,'No prints');
-      press();
-      choose(o=>o.correct);
+    snowballs(){
+      const {snowball:o,holes}=h.active;
+      if(!step())use();
+      for(let n=step()-1;n<3;n=busy()?step()-1:3){
+        const hole=holes[n];
+        // Back and forth in lanes that no ball has used, then into the gap.
+        const lanes=[[214,2.9-n*1.5],[193,2.1-n*1.5]],aim=lanes.map(([s,d])=>({s,x:center(s)+d}));
+        let k=0,round=0;
+        for(let i=0;i<2500&&busy()&&step()===n+1;i++){
+          const ready=o.r>=hole.r,goal=ready?{s:hole.s,x:hole.x}:aim[k%2];
+          if(!ready&&Math.hypot(goal.s-o.s,goal.x-o.x)<1.2)k++;
+          const dx=goal.x-o.x,ds=goal.s-o.s,l=Math.hypot(dx,ds)||1,far=Math.hypot(o.x-h.x,o.s-h.s);
+          // Circle the ball until it lies between her and the goal, then push.
+          const at=Math.atan2(h.x-o.x,h.s-o.s),want=Math.atan2(-dx,-ds),turn=Math.atan2(Math.sin(want-at),Math.cos(want-at));
+          if(Math.abs(turn)<(round?.25:.6)){round=0;keys(...toward(h.s+ds/l*2,h.x+dx/l*2,.75));}
+          else{
+            const orbit=way=>{const q=at+way*.6,gap=o.r+1.05;return {x:o.x+Math.sin(q)*gap,s:o.s+Math.cos(q)*gap};};
+            const out=p=>p.s>217||Math.abs(p.x-center(p.s)-1)>4.7;
+            round||=Math.sign(turn);
+            if(out(orbit(round)))round=-round;
+            const to=orbit(round);
+            keys(...toward(to.s,to.x,.12));
+          }
+          tick();
+        }
+        assert(!busy()||step()===n+2,'Gap '+n+' is still open, ball '+[o.s,o.x-center(o.s),o.r].map(v=>v.toFixed(2)));
+      }
     },
     sundial(){
       choose(o=>o.hour===10.5);

@@ -116,7 +116,7 @@ export function places(scene,economy){
   crags.forEach((o,i)=>crag(place(o.s,o.d),o,i,rock));
 
   // Tall poles mark the trail over the plateau, where the snow hides the paint.
-  for(const s of [16,98,110,134,152,172,188,205,226,238,262,274,294,308,322,336,350]){
+  for(const s of [16,98,110,134,152,172,188,226,238,262,274,294,308,322,336,350]){
     if(s>cliff.from&&s<cliff.to)continue;
     pole(place(s,(s/2|0)%2?3.75:-3.75,64),s<180?yellow:blue);
   }
