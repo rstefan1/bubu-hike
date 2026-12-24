@@ -7,7 +7,7 @@ import {softwareRenderer} from './software.js';
 
 export function startTrail({
   path,places,stopSigns,challenge,keepScenery,chapters,key,region,
-  finishTitle,invitation,stationFor,companion,follower,atmosphere,
+  finishTitle,invitation,stationFor,companion,follower,atmosphere,outfit,
   land={detailed:landscape,simple:simpleLandscape}
 }){
   const {tasks,center,height,altitude,clamp,stops,sinks=[],reach=()=>3.12}=path;
@@ -106,6 +106,7 @@ export function startTrail({
   const terrain=economy?land.simple(scene,path):land.detailed(scene,path,small);
   const bubu=createBubu(scene);
   bubu.root.rotation.y=Math.PI;
+  outfit?.(bubu,{started:index>0||preview>=0});
   bubu.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   const fly=companion?.(scene);
   const follow=follower?.(scene);
@@ -241,7 +242,7 @@ export function startTrail({
       ])],
       [muted?'Pornește sunetul':'Oprește sunetul',()=>{sound();menu();}],
       ...(document.fullscreenEnabled?[[document.fullscreenElement?'Ieși din ecran complet':'Ecran complet',full]]:[]),
-      ...(active?.view?[[active.view.exitLabel||'Lasă binoclul',()=>{active.view=null;active.refresh();resize();}]]:[]),restart,preview>=0?returnToHike:home
+      ...(active?.view&&!active.view.locked?[[active.view.exitLabel||'Lasă binoclul',()=>{active.view=null;active.refresh();resize();}]]:[]),restart,preview>=0?returnToHike:home
     ]);
   }
   $('#pause').onclick=menu;
@@ -371,7 +372,8 @@ export function startTrail({
     if(active.view)active.view.adjust?.(dir.x,dt,dir.y);
     else if(!active.celebrating&&dir.length()>.12){
       dir.rotateAround(new T.Vector2(),yaw);
-      const ds=dir.y*dt*5.7,dx=dir.x*dt*5.7;
+      // Deep snow or slower company may hold her back.
+      const pace=dt*5.7*(active.pace??1),ds=dir.y*pace,dx=dir.x*pace;
       const target=clamp(s+ds,0,active.limit);
       // Slide along the verge when holding forward on a bend.
       if(onTrail(x+dx,target)){s=target;x+=dx;}
@@ -393,6 +395,11 @@ export function startTrail({
     if(!look){yaw*=Math.exp(-dt*3);pitch*=Math.exp(-dt*3);}
     active.update(x,s,dt,jump,moving,bubu.root.rotation.y);
     if(!active)return;
+    // A vehicle takes her along.
+    if(active.carry){
+      ({s,x}=active.carry);
+      bubu.root.rotation.y=active.carry.turn??bubu.root.rotation.y;
+    }
     const nearby=active.focus?.action||'';
     const close=active.targets.some(o=>Math.abs(o.s-s)<6);
     // On a narrow display frame both sides of the activity, even when
@@ -429,14 +436,14 @@ export function startTrail({
   }
 
   function view(){
-    const y=height(s,x);
+    const y=active?.carry?.y??height(s,x);
     bubu.root.visible=shade.visible=!active?.view||!!active.view.showPlayer;
     const type=tasks[index]?.type;
     const visible=!active?.view&&type!=='peek'&&(type!=='gift'||state.step>0);
     // Stay within the portrait frame when the camera turns to the left verge.
     const offset=clamp(1.29+pan*.43,.48,1.29);
     fly?.(visible,x+offset,y+2.42,-s+.28,time);
-    bubu.root.position.set(x,y+jump,-s);
+    bubu.root.position.set(x,y+jump-(active?.sink||0),-s);
     bubu.animate(time,moving?1:0,jump>0);
     follow?.({s,x,heading:bubu.root.rotation.y,moving,time,portrait:camera.aspect<.82,viewing:!!active?.view,
       say(text,seconds=3.4){notice=text;noticeUntil=time+seconds;}});
