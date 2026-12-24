@@ -71,6 +71,45 @@ async function mistake(wrong) {
 }
 
 export const solvers = {
+  async sasca() {
+    const thing = id => { const th = m().things.find(x => x.def.id === id); return tap(th.x, th.y - 40); };
+    const settled = () => until(() => m().heavyT === null && m().things.every(x => x.at === 'table' || x.at === 'in'), 'the scale');
+    await mistake(async () => { await settled(); await thing('pan'); await wait(140); await settled(); });
+    for (const id of ['headlamp', 'jacket', 'fleece', 'water']) { await thing(id); await wait(90); if (id === 'fleece') await snap('-three'); }
+  },
+  async tunele() {
+    await mistake(async () => { await until(() => m().stirred[0] > 2.1, 'the bats asleep'); await tap(350, 144); await wait(60); await tap(130, 460); await wait(200); });
+    for (const [k, x] of [270, 430, 590, 750].entries()) {
+      await drag([x - 40, 500], [x, 466]);
+      if (k === 1) await snap('-way');
+      await until(() => m().next > k, 'the next step');
+    }
+    await wait(200);
+    await snap('-out');
+  },
+  async 'podul-beiului'() {
+    for (const [x, y] of [[290, 430], [480, 480], [670, 420], [850, 490]]) {
+      await tap(x, y);
+      await wait(80);
+      if (x === 480) await snap('-up');
+      await tap(x, y);
+    }
+    await mistake(() => press('Murdară'));
+    await press('Foarte curată');
+  },
+  async beusnita() {
+    await tap(100, 200);
+    for (const [k, [x, y]] of [[470, 380], [600, 450], [740, 520]].entries()) {
+      await tap(x, y);
+      if (k === 1) { await wait(100); await snap('-grow'); }
+      await until(() => m().built > k, 'the new step');
+    }
+    await wait(30);
+    await snap('-stamp');
+    await tap(170, 430);
+    await wait(200);
+    await snap('-pressed');
+  },
   async 'poiana-pelegii'() {
     const say = ok => press(ok ? 'Voie' : 'Interzis');
     await mistake(() => say(!m().rules[0].ok));

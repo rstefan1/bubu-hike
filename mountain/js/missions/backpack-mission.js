@@ -52,14 +52,14 @@ const SWEEP = 2.2;
  * @type {Array<{id: string, need: boolean, kg: number, name: string, says: string}>}
  */
 const THINGS = [
-  { id: 'headlamp', need: true, kg: 0.1, name: 'Lanterna frontală', says: 'În tunele e întuneric. Frontala luminează și îți lasă mâinile libere.' },
-  { id: 'jacket', need: true, kg: 0.4, name: 'Geaca de ploaie', says: 'Toamna plouă des. Geaca te ține uscat.' },
-  { id: 'fleece', need: true, kg: 0.4, name: 'Bluza caldă', says: 'Dimineața, la umbra cheilor, e frig.' },
-  { id: 'water', need: true, kg: 1.0, name: 'Sticla cu apă', says: 'Pe drum bei des, câte puțin.' },
-  { id: 'pan', need: false, kg: 2.0, name: 'Tigaia de fontă', says: 'Pe potecă nu gătim, mâncăm un sandviș. Tigaia cântărește cât două sticle cu apă!' },
-  { id: 'book', need: false, kg: 1.5, name: 'Enciclopedia', says: 'O carte groasă e foarte grea. Pe drum citim indicatoarele.' },
-  { id: 'skates', need: false, kg: 1.2, name: 'Patinele cu rotile', says: 'Pe pietrele potecii mergem în bocanci, nu pe rotile.' },
-  { id: 'pumpkin', need: false, kg: 3.0, name: 'Dovleacul', says: 'Dovleacul e frumos, dar greu. Îl lăsăm acasă, pentru plăcintă.' },
+  { id: 'headlamp', need: true, kg: 0.1, name: 'Lanterna', says: 'Lanterna ne ajută în tunele.' },
+  { id: 'jacket', need: true, kg: 0.4, name: 'Geaca', says: 'Geaca ne ține uscați la ploaie.' },
+  { id: 'fleece', need: true, kg: 0.4, name: 'Bluza', says: 'Bluza ține de cald dimineața.' },
+  { id: 'water', need: true, kg: 1.0, name: 'Apa', says: 'Pe drum bem des, câte puțin.' },
+  { id: 'pan', need: false, kg: 2.0, name: 'Tigaia', says: 'Tigaia cântărește cât două sticle cu apă.' },
+  { id: 'book', need: false, kg: 1.5, name: 'Cartea', says: 'O carte groasă se citește acasă.' },
+  { id: 'skates', need: false, kg: 1.2, name: 'Rolele', says: 'Pe potecă mergem în bocanci, nu pe rotile.' },
+  { id: 'pumpkin', need: false, kg: 3.0, name: 'Dovleacul', says: 'Dovleacul rămâne acasă, pentru plăcintă.' },
 ];
 const NEEDED = THINGS.filter(t => t.need).length;
 
@@ -109,7 +109,7 @@ export class BackpackMission extends HikeScene {
         t: 0,
       };
     });
-    this.say('Azi îți trebuie: lumină pentru tunele, ceva de ploaie, ceva cald și apă. Atinge ce pui în rucsac. Acul cântarului trebuie să rămână în verde!');
+    this.say('Azi ne trebuie lumină, ceva de ploaie, ceva cald și apă.');
     this.counter();
   }
 
@@ -121,6 +121,20 @@ export class BackpackMission extends HikeScene {
   /** The weight in the backpack now (kg). */
   get load() {
     return this.things.filter(t => t.at === 'in' || t.at === 'flying').reduce((s, t) => s + t.def.kg, 0);
+  }
+
+  /** @override */
+  guide() {
+    const id = `pack${this.things.filter(t => t.def.need && t.at === 'in').length}`;
+    return this.heavyT !== null ? { id } : { id, x: (TABLE.left + TABLE.right) / 2, y: TABLE.top - 96, text: 'Atinge ce pui în rucsac' };
+  }
+
+  /** @override A thing needed, still on the table. */
+  solution() {
+    const how = this.guide();
+    const th = this.things.find(t => t.def.need && t.at === 'table');
+    if (!th || this.heavyT !== null) return how;
+    return { id: how.id, x: th.x, y: th.y - 104, text: 'Asta ne trebuie', ring: { x: th.x, y: th.y - 40, rx: 62 } };
   }
 
   /** @param {{x: number, y: number}} p */
@@ -169,7 +183,7 @@ export class BackpackMission extends HikeScene {
       this.mistakes += 1;
       this.heavyT = 0;
       this.oops();
-      this.sayAgain(`Prea greu, acul a trecut în roșu! ${t.def.says}`);
+      this.sayAgain(`Prea greu! ${t.def.says}`);
       return;
     }
     this.sound('collect');

@@ -30,10 +30,10 @@ const WATER_TOP = 300;
 
 /** The stones in the shallow water, and who lives under each. */
 const STONES = [
-  { x: 290, y: 430, w: 130, who: 'mayfly', name: 'Larva de efemeră', says: 'O larvă de efemeră: are trei codițe. Din ea iese o insectă care zboară doar o zi sau două.' },
-  { x: 480, y: 480, w: 150, who: 'caddis', name: 'Larva de trihopter', says: 'O larvă de trihopter: își face o căsuță din fire de nisip și o cară cu ea.' },
-  { x: 670, y: 420, w: 125, who: 'stonefly', name: 'Larva de plecopter', says: 'O larvă de plecopter: are două codițe și se ține bine de piatră în curent.' },
-  { x: 850, y: 490, w: 140, who: 'shrimp', name: 'Gamarusul', says: 'Un gamarus, un crăbuț mic de apă dulce, mai mic decât o unghie.' },
+  { x: 290, y: 430, w: 130, who: 'mayfly', name: 'Pui de efemeră', says: 'Un pui de insectă, cu trei codițe!' },
+  { x: 480, y: 480, w: 150, who: 'caddis', name: 'Pui de trihopter', says: 'Un pui de insectă în căsuța lui de nisip!' },
+  { x: 670, y: 420, w: 125, who: 'stonefly', name: 'Pui de plecopter', says: 'Un pui de insectă care se ține bine de piatră!' },
+  { x: 850, y: 490, w: 140, who: 'shrimp', name: 'Gamarus', says: 'O rudă mică a creveților, cât o unghie!' },
 ];
 
 export class CleanWaterMission extends HikeScene {
@@ -46,16 +46,33 @@ export class CleanWaterMission extends HikeScene {
     /** Each stone: 'down' (not yet looked under), 'up', 'back' (seen and put back), with the time of its last move. */
     this.stones = STONES.map(() => ({ state: /** @type {'down' | 'up' | 'back'} */ ('down'), t: 9 }));
     this.asked = false;
+    /** @type {HTMLButtonElement[]} clean, dirty */
+    this.answers = [];
   }
 
   begin() {
-    this.say('Atinge o piatră din apă ca s-o ridici și să vezi cine trăiește sub ea. Apoi atinge-o din nou ca s-o pui la loc, ușor.');
+    this.say('Hai să vedem cine stă sub pietre!');
     this.counter();
   }
 
   /** @private */
   counter() {
     this.ctx.hud.setCounter('🪨', this.stones.filter(s => s.state === 'back').length, STONES.length);
+  }
+
+  /** @override The stone to lift, or the one to put back; at last the question. */
+  guide() {
+    if (this.asked) return { id: 'ask', nodes: this.answers };
+    const up = this.stones.findIndex(s => s.state === 'up');
+    const i = up >= 0 ? up : this.stones.findIndex(s => s.state === 'down');
+    if (i < 0) return null;
+    const s = STONES[i];
+    return { id: `stone${i}${up >= 0}`, x: s.x, y: s.y - (up >= 0 ? 92 : 44), text: up >= 0 ? 'Pune piatra la loc' : 'Ridică piatra', always: up >= 0 };
+  }
+
+  /** @override */
+  solution() {
+    return this.asked ? { id: 'ask', nodes: [this.answers[0]] } : this.guide();
   }
 
   /** @param {{x: number, y: number}} p */
@@ -68,21 +85,21 @@ export class CleanWaterMission extends HikeScene {
     // one stone up at a time: the one up goes back first
     const up = this.stones.findIndex(s => s.state === 'up');
     if (up >= 0 && up !== i) {
-      this.sayAgain('Mai întâi pune la loc piatra ridicată: atinge-o.');
+      this.sayAgain('Mai întâi pune la loc piatra ridicată.');
       return;
     }
     st.t = 0;
     if (st.state === 'down') {
       st.state = 'up';
       this.sound('brush');
-      this.sayAgain(`${STONES[i].says} Acum pune piatra la loc.`);
+      this.sayAgain(STONES[i].says);
       return;
     }
     st.state = 'back';
     this.sound('tock');
     this.counter();
     if (this.stones.every(s => s.state === 'back')) this.ask();
-    else this.sayAgain('Bine! Animalele au rămas acasă. Ridică altă piatră.');
+    else this.sayAgain('Bine, a rămas la el acasă. Mai ridică o piatră!');
   }
 
   /** @param {number} dt */
@@ -93,9 +110,10 @@ export class CleanWaterMission extends HikeScene {
   /** @private The question, once all four are seen. */
   ask() {
     this.asked = true;
-    const clean = choiceButton('Apa e foarte curată', { onPick: b => this.answer(true, b) });
-    const dirty = choiceButton('Apa e murdară', { onPick: b => this.answer(false, b) });
-    this.say('Aceste animale mici trăiesc doar în apă cu mult oxigen, fără murdărie. Ce ne spun ele despre apa Beiului?', [choiceRow([clean, dirty])]);
+    const clean = choiceButton('Foarte curată', { onPick: b => this.answer(true, b) });
+    const dirty = choiceButton('Murdară', { onPick: b => this.answer(false, b) });
+    this.answers = [clean, dirty];
+    this.say('Aceste animale trăiesc doar în apă curată. Cum e apa aici?', [choiceRow([clean, dirty])]);
   }
 
   /** @private @param {boolean} clean @param {HTMLButtonElement} b */
@@ -105,7 +123,7 @@ export class CleanWaterMission extends HikeScene {
       this.mistakes += 1;
       this.oops();
       shakeWrong(b);
-      this.sayAgain('În apa murdară aceste larve nu pot trăi. Dacă le găsim, apa e curată. Mai încearcă!');
+      this.sayAgain('În apa murdară, ele nu pot trăi.');
       return;
     }
     b.classList.add('is-right');

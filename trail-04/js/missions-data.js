@@ -61,8 +61,8 @@ export const NERA_MISSIONS = {
       config: {
         id: 'nera-rucsacul',
         title: 'Rucsacul ușor',
-        tip: 'Pune în rucsac doar ce trebuie.',
-        text: 'Bubu își face rucsacul pentru o zi de toamnă prin Cheile Nerei. Atinge lucrurile de pe masă ca să le pui în rucsac. Ia doar ce trebuie: cântarul arată cât de greu e rucsacul. Ia aminte: de pe grinda cântarului se uită la tine o veveriță. E Tomiță!',
+        tip: 'Patru lucruri, rucsac ușor',
+        text: 'Alege ce îi trebuie azi lui Bubu. Un rucsac greu obosește!',
         fact: 'Pe munte, fiecare lucru în plus din rucsac te obosește. De aceea drumeții își fac rucsacul după o listă: apă, mâncare, haină de ploaie, ceva cald, lanternă și trusa de prim ajutor.',
       },
     },
@@ -81,8 +81,8 @@ export const NERA_MISSIONS = {
       config: {
         id: 'nera-tunelele',
         title: 'Lumina jos, liliecii dorm',
-        tip: 'Ține lumina jos, pe potecă.',
-        text: 'Poteca trece prin tuneluri săpate în stâncă, unde e întuneric. Bubu are o lanternă frontală, prinsă pe cap. Ține lumina pe jos, în fața ei, ca să vadă pe unde calcă. Pe tavan dorm lilieci: nu-i lumina!',
+        tip: 'Prin tunel, fără zgomot',
+        text: 'În tunel e întuneric, iar pe tavan dorm lilieci. Luminează doar pe jos!',
         fact: 'Tunelurile de pe malul Nerei au fost săpate de oameni, cu mâna, acum mai bine de o sută de ani. Ziua, în ele dorm lilieci. Liliecii sunt ocrotiți: când trecem pe lângă ei, vorbim încet și ținem lumina jos.',
       },
     },
@@ -91,9 +91,9 @@ export const NERA_MISSIONS = {
       config: {
         id: 'nera-apa',
         title: 'Cine trăiește în apa curată?',
-        tip: 'Ridică pietrele și vezi cine trăiește sub ele.',
-        text: 'Pârâul Beu se varsă aici în Nera. Sub pietrele din apa mică trăiesc animale foarte mici, care ne spun cât de curată e apa. Ridică pietrele una câte una ca să le vezi, apoi pune-le la loc.',
-        fact: 'Larvele de efemeră, de trihopter și de plecopter au nevoie de apă rece, cu mult oxigen și fără murdărie. Oamenii de știință le caută ca să afle cât de curat e un râu.',
+        tip: 'Patru animale mici de sub pietre',
+        text: 'Sub pietrele din pârâu trăiesc animale mici. Ridică pietrele și vezi cine sunt!',
+        fact: 'Larva e puiul unei insecte. Larvele de sub pietre au nevoie de apă rece și fără murdărie. Oamenii de știință le caută ca să afle cât de curat e un râu.',
       },
     },
     'ochiul-beiului': {
@@ -111,9 +111,9 @@ export const NERA_MISSIONS = {
       config: {
         id: 'nera-cascada',
         title: 'Treptele de travertin',
-        tip: 'Construiește treptele cascadei.',
-        text: 'Ai ajuns la Cascada Beușnița! Apa ei are în ea calcar topit, care se depune încet pe mușchiul ud și se face piatră. Ajută cascada să-și construiască treptele, apoi pune ștampila în carnetul lui Bubu.',
-        fact: 'Piatra pe care o construiește apa din calcar se numește travertin. Cascada Beușnița are cam 15 metri și și-a făcut treptele în mii de ani, câte puțin în fiecare an.',
+        tip: 'Trei trepte de piatră',
+        text: 'Apa cascadei lasă pe mușchi un strat de piatră. Construiește-i trei trepte!',
+        fact: 'Piatra făcută de apă se numește travertin. Apa aduce calcar topit și îl lasă pe mușchiul ud. Cascada Beușnița are cam 15 metri și s-a construit așa în mii de ani.',
         album: 'hike/trail-04/tomita',
       },
     },
