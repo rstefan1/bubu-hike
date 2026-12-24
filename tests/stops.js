@@ -71,6 +71,66 @@ async function mistake(wrong) {
 }
 
 export const solvers = {
+  async 'lacul-bucura'() {
+    await mistake(() => press('5'));
+    for (const k of ['1', '1', '2']) await press(k);
+    await snap('-ask');
+    await mistake(() => press('Pe munte'));
+    for (const text of ['Lacul Bucura', 'Și-a sucit glezna', 'Doi și un câine']) await press(text);
+    await snap('-wait');
+    await press('Stau cu el');
+    await wait(450);
+    await snap('-end');
+  },
+  async babele() {
+    const at = (x, y) => (m().tall ? [(x - 100) * 1.3, y * 1.3 + 280] : [x, y]);
+    const tools = [330, 530, 730];
+    for (let i = 0; i < 30 && m().part === 'carve'; i++) {
+      await tap(...at(tools[i % 3], 578));
+      if (i === 1) await snap('-rain');
+      await drag(at(520, 200), at(520, 480), at(500, 250), at(520, 480));
+    }
+    await until(() => m().part === 'ask', 'the question');
+    await mistake(() => press('Au tăiat-o'));
+    await press('Jos piatra');
+  },
+  async tabara() {
+    await mistake(() => tap(880, 300));
+    await tap(630, 440);
+    for (const [dx, dy] of [[-130, 4], [-82, 14], [82, 14], [130, 4]]) await tap(630 + dx, 445 + dy);
+    await mistake(() => press('foc de tabără'));
+    await press('arzătorul');
+    await snap('-flame');
+    for (let i = 0; i < 3; i++) await press('Mai mică');
+    await until(() => m().stage === 'food', 'dinner');
+    await mistake(() => press('La intrarea'));
+    await press('departe de cort');
+    await until(() => m().barked, 'the bear');
+    await snap('-bear');
+  },
+  async 'pod-suspendat'() {
+    const pick = async (...names) => {
+      for (const name of names) {
+        const p = m().people.find(q => q.name === name);
+        await tap(p.x, p.y - p.h / 2);
+      }
+    };
+    await pick('Ana', 'Matei');
+    await mistake(() => press('Treceți'));
+    await pick('Ana', 'Matei', 'Mama', 'Tata', 'Bunica');
+    await snap('-three');
+    await press('Treceți');
+    await wait(150);
+    await snap('-cross');
+    await until(() => m().crossT === null && m().people[0].at === 'wait', 'the mother back');
+    await pick('Mama', 'Ana', 'Matei');
+    await press('Treceți');
+    await until(() => m().crossT === null, 'the second crossing');
+    await pick('Bubu');
+    await press('Treceți');
+    await until(() => m().people.every(p => p.at === 'over'), 'all over');
+    await snap('-over');
+  },
   async 'poiana-ponor'() {
     await mistake(() => press('Izbuc'));
     await press('Ponor');

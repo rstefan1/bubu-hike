@@ -22,6 +22,7 @@ import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
 import { drawDriftingClouds, drawForest, drawMeadowLife, drawSky, drawSparkles, drawStone, fillProfile, waves } from '../gfx/scenery.js';
+import { drawAutumnSlope } from '../gfx/gorge.js';
 import { drawSquirrel } from '../gfx/squirrel.js';
 import { drawSceneSnowfall } from '../gfx/winter-scenery.js';
 import { drawAutumnBeech } from '../world/biomes/autumn.js';
@@ -210,17 +211,8 @@ export class SpringLakeMission extends HikeScene {
     drawDriftingClouds(c, L, R, top, t, { count: snow ? 5 : 3, tone: snow ? '#eef2f8' : '#ffffff' });
     // far wooded slope
     const far = waves(150, [[34, 190, 0.2], [12, 70, 1.4]]);
-    fillProfile(c, L, R, far, snow ? '#b9c7d6' : '#a08a55');
-    const woods = snow ? ['#dfe8f1', '#cbd8e5', '#f1f6fb', '#aebfcf'] : ['#c8742a', '#d9a531', '#b4532a', '#e0b23c'];
-    for (let row = 0; row < 3; row++) {
-      for (let x = L, i = row; x < R; x += 24, i++) {
-        const y = far(x) + 16 + row * 26;
-        c.fillStyle = woods[(i * 7 + row) % 4];
-        fillCircle(c, x + ((i * 13) % 10), y, 17);
-        c.fillStyle = snow ? 'rgba(255,255,255,0.7)' : 'rgba(255,240,190,0.3)';
-        fillCircle(c, x + ((i * 13) % 10) - 4, y - 6, 8);
-      }
-    }
+    drawAutumnSlope(c, L, R, far, { rows: 5, snow });
+    const woods = ['#c8742a', '#d9a531', '#b4532a', '#e0b23c'];
     // the white limestone cliffs of the gorge, on both sides
     for (const [x, w, h, k] of [[L + 60, 300, 230, 1], [R - 120, 380, 260, 2]]) {
       const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0);

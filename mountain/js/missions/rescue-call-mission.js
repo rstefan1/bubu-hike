@@ -2,21 +2,18 @@
  * @file Stop mission "Apelul la Salvamont" (Lacul Bucura): by the lake, a
  * hiker has slipped on a stone and twisted his ankle (nothing worse: he
  * sits on a rock holding it). Bujor lies down by him; Bubu calls for help,
- * with the child, in four steps:
+ * with the child, step by step:
  *
- *   1. the message, made ready before calling: the child picks, from eight
- *      cards, the five that tell the rescuers what they need (where: Lacul
- *      Bucura, the blue band marking, the altitude; all three are in the
- *      picture: the trail sign by Bubu and the marked boulder); what
- *      happened; how many we are). The others (the colour of the backpack,
- *      a marmot seen on the way, being hungry) are no help;
- *   2. the call: the child dials 112 on Bubu's phone;
+ *   1. the call: the child dials 112 on Bubu's phone;
+ *   2. the rescuer asks three questions, one at a time: where are you
+ *      (the trail sign by Bubu says it), what happened, how many are you.
+ *      Each has three answers, only one of which helps;
  *   3. the wait: what Bubu does while help comes (stays with him and wraps
  *      him in the survival blanket);
  *   4. a rescuer comes from the Salvamont refuge by the lake, with a
  *      stretcher, and the mission ends.
  *
- * Every wrong card, key or choice is a gentle mistake, told kindly.
+ * Every wrong key or answer is a gentle mistake, told kindly.
  *
  * Configuration (besides id/title/text): fact.
  */
@@ -31,26 +28,26 @@ import { drawBirds, drawCrest, drawDriftingClouds, drawHaze, drawMeadow, drawMea
 import { HikeScene } from './kit/hike-scene.js';
 import { shuffled } from './kit/shuffle.js';
 
-const W = 800;
+const W = 930;
 const H = 500;
 const GROUND = 460;
-/** The cards of the message: what they say, whether they help. */
-const CARDS = [
-  { text: 'Suntem la Lacul Bucura', good: true },
-  { text: 'Rucsacul lui e albastru', good: false },
-  { text: 'Marcaj: bandă albastră', good: true },
-  { text: 'Altitudine: 2040 m', good: true },
-  { text: 'Am văzut o marmotă', good: false },
-  { text: 'Și-a sucit glezna', good: true },
-  { text: 'Ne e foame', good: false },
-  { text: 'Suntem doi și un câine', good: true },
+/**
+ * The rescuer's questions: the answers (the first one is right), what is
+ * noted on the page, the hint and where in the scene it can be seen.
+ */
+const QUESTIONS = [
+  { ask: '„Alo, Salvamontul! Unde sunteți?”', answers: ['Lacul Bucura', 'Lângă o piatră', 'Pe munte'], note: 'Lacul Bucura', hint: 'Așa nu ne găsesc. Citește indicatorul de lângă Bubu!', look: 'sign' },
+  { ask: '„Ce s-a întâmplat?”', answers: ['Și-a sucit glezna', 'Am văzut o marmotă', 'Ne e foame'], note: 'gleznă sucită', hint: 'Salvamontul vrea să știe cine are nevoie de ajutor. Uită-te la drumeț!', look: 'hiker' },
+  { ask: '„Câți sunteți acolo?”', answers: ['Doi și un câine', 'Cinci', 'Nu știu'], note: 'doi și un câine', hint: 'Numără-i pe cei din desen: drumețul, Bubu și Bujor.', look: 'all' },
 ];
 const NUMBER = '112';
+/** The number, three answers, the wait. */
+const STEPS = 5;
 /** The choices while waiting: which is right, and why each. */
 const WAIT = [
-  { text: 'Stau cu el și îl învelesc în folie', good: true, why: '' },
-  { text: 'Îl ajut să meargă singur', good: false, why: 'Cu glezna sucită nu trebuie să calce: așteptăm salvamontiștii.' },
-  { text: 'Plec după ajutor și îl las singur', good: false, why: 'Nu-l lăsăm singur: am sunat deja, ajutorul vine la noi.' },
+  { text: 'Stau cu el și îl învelesc', good: true, why: '' },
+  { text: 'Îl ajut să meargă', good: false, why: 'Cu glezna sucită nu trebuie să calce. Îl ținem la cald.' },
+  { text: 'Plec și îl las singur', good: false, why: 'Nu-l lăsăm singur! Ajutorul vine la noi.' },
 ];
 
 export class RescueCallMission extends HikeScene {
@@ -60,49 +57,75 @@ export class RescueCallMission extends HikeScene {
    */
   constructor(ctx, config) {
     super(ctx, config, { width: W, height: H });
-    /** @type {'message' | 'dial' | 'wait' | 'rescue'} */
-    this.stage = 'message';
+    /** @type {'dial' | 'ask' | 'wait' | 'rescue'} */
+    this.stage = 'dial';
+    /** Which of the rescuer's questions. */
+    this.q = 0;
+    /** @type {HTMLButtonElement[]} the buttons on the panel; the right one first */
+    this.buttons = [];
     this.stageT = 0;
     /** @type {string[]} the message's lines, as picked */
     this.lines = [];
     this.dialled = '';
     this.blanket = 0;
     this.dog = new Bujor();
-    this.wide = window.innerWidth > window.innerHeight * 1.2;
+    /** The ring round the trail sign, from where it was last drawn. */
+    this.signAt = { x: 110, y: 270, rx: 100, ry: 56 };
   }
 
   begin() {
-    this.ctx.hud.setCounter('⛑️', 0, 4);
-    this.showMessage();
+    this.ctx.hud.setCounter('⛑️', 0, STEPS);
+    this.buttons = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map(k => choiceButton(k, { onPick: kb => this.key(k, kb) }));
+    const pad = choiceRow(this.buttons, 5);
+    pad.classList.add('hike-choices--keys');
+    this.say('Drumețul și-a sucit glezna. Sună la numărul de urgență: 112!', [pad]);
   }
 
-  /** @private */
-  showMessage() {
-    const buttons = shuffled(CARDS.map((card, i) => choiceButton(card.text, { onPick: b => this.card(i, b) })));
-    this.say('Pregătim mesajul pentru salvamontiști. Alege ce le spunem: unde suntem, ce s-a întâmplat, câți suntem.', [choiceRow(buttons, this.wide ? 4 : 2)]);
+  /** @override */
+  guide() {
+    if (this.stage === 'dial') return { id: 'dial', nodes: [this.buttons[Number(NUMBER[this.dialled.length]) - 1]] };
+    return null;
+  }
+
+  /** @override */
+  solution() {
+    if (this.stage === 'dial') return this.guide();
+    if (this.stage === 'ask') {
+      const look = QUESTIONS[this.q].look;
+      const ring = look === 'sign' ? { ...this.signAt } : look === 'hiker' ? { x: 480, y: GROUND - 20, rx: 90, ry: 50 } : undefined;
+      return { id: `q${this.q}`, nodes: [this.buttons[0]], ring };
+    }
+    return this.stage === 'wait' ? { id: 'wait', nodes: [this.buttons[0]] } : null;
+  }
+
+  /** @private The rescuer's next question. */
+  ask() {
+    const q = QUESTIONS[this.q];
+    this.buttons = q.answers.map((a, i) => choiceButton(a, { onPick: b => this.answer(i, b) }));
+    this.say(q.ask, [choiceRow(shuffled(this.buttons))]);
   }
 
   /** @private @param {number} i @param {HTMLButtonElement} b */
-  card(i, b) {
-    if (this.locked || this.stage !== 'message' || b.disabled) return;
-    const card = CARDS[i];
-    if (!card.good) {
+  answer(i, b) {
+    if (this.locked || this.stage !== 'ask') return;
+    const q = QUESTIONS[this.q];
+    if (i) {
       this.mistakes += 1;
       this.oops();
       shakeWrong(b);
-      this.sayAgain('Asta nu-i ajută pe salvamontiști să ne găsească. Alege altceva.');
+      this.sayAgain(q.hint);
       return;
     }
-    b.classList.add('is-used');
-    b.disabled = true;
-    this.lines.push(card.text);
-    this.sound('tock');
-    if (this.lines.length < CARDS.filter(c => c.good).length) return;
-    this.next('dial');
-    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map(k => choiceButton(k, { onPick: kb => this.key(k, kb) }));
-    const pad = choiceRow(keys, this.wide ? 10 : 5);
-    pad.classList.add('hike-choices--keys');
-    this.say('Mesajul e gata. Acum sună la numărul de urgență: 112.', [pad]);
+    this.lines.push(q.note);
+    this.q += 1;
+    if (this.q < QUESTIONS.length) {
+      this.next('ask');
+      this.ask();
+      return;
+    }
+    this.next('wait');
+    this.buttons = WAIT.map((w, k) => choiceButton(w.text, { onPick: wb => this.wait(k, wb) }));
+    this.say('„Venim imediat!” Ce faci până ajunge Salvamontul?', [choiceRow(shuffled(this.buttons))]);
   }
 
   /** @private @param {string} stage */
@@ -110,7 +133,7 @@ export class RescueCallMission extends HikeScene {
     this.stage = /** @type {any} */ (stage);
     this.stageT = 0;
     this.sound('collect');
-    this.ctx.hud.setCounter('⛑️', ['message', 'dial', 'wait', 'rescue'].indexOf(stage), 4);
+    this.ctx.hud.setCounter('⛑️', stage === 'ask' ? 1 + this.q : stage === 'wait' ? 4 : STEPS, STEPS);
   }
 
   /** @private @param {string} k @param {HTMLButtonElement} b */
@@ -121,15 +144,14 @@ export class RescueCallMission extends HikeScene {
       this.mistakes += 1;
       this.oops();
       shakeWrong(b);
-      this.sayAgain(`Numărul de urgență e ${NUMBER}. Acum apasă ${want}.`);
+      this.sayAgain(`Numărul de urgență e ${NUMBER}. Apasă ${want}!`);
       return;
     }
     this.dialled += k;
     this.sound('ding');
     if (this.dialled.length < NUMBER.length) return;
-    this.next('wait');
-    const opts = shuffled(WAIT.map((w, i) => choiceButton(w.text, { onPick: wb => this.wait(i, wb) })));
-    this.say('„Salvamont, vă ascultăm.” Bubu citește mesajul. Ajutorul vine! Ce facem până atunci?', [choiceRow(opts)]);
+    this.next('ask');
+    this.ask();
   }
 
   /** @private @param {number} i @param {HTMLButtonElement} b */
@@ -146,7 +168,7 @@ export class RescueCallMission extends HikeScene {
     b.classList.add('is-right');
     this.next('rescue');
     this.dog.wag();
-    this.sayAgain('Bubu îl învelește în folie și stă lângă el. Iată salvamontistul, cu targa!');
+    this.sayAgain('Bravo! Uite salvamontistul, vine cu targa!');
     this.finishScene({
       doneText: 'Salvamontistul a ajuns!',
       stars: starsForMistakes(this.mistakes, 2, 0),
@@ -205,7 +227,7 @@ export class RescueCallMission extends HikeScene {
     c.fillRect(px - 8, 291, 16, 5);
     drawMeadow(c, L, R, x => 388 + 4 * Math.sin(x / 60), { colours: ['#a6d36f', '#86bd57', '#5e9a3f'], bottom: Math.max(box.bottom, H) });
     for (const [x, w, h] of [[40, 50, 24], [700, 40, 18], [-120, 60, 30], [860, 70, 34], [300, 28, 12]]) drawStone(c, x, 400, w, h, { tone: 'granite', moss: true });
-    drawMeadowLife(c, L, R, 404, Math.max(box.bottom, H), t, { count: 40, keep: x => x < 120 || x > 680 });
+    drawMeadowLife(c, L, R, 404, Math.max(box.bottom, H), t, { count: 40, keep: x => x < 120 || x > 860 });
     // what tells the rescuers where we are: the trail sign (the lake, its altitude, the
     // trail's marking) and a boulder by the trail with the blue band painted on it
     this.drawTrailSign(c, 80, 420);
@@ -219,17 +241,23 @@ export class RescueCallMission extends HikeScene {
       c.globalAlpha = this.blanket;
       c.fillStyle = '#e8c35a';
       c.beginPath();
-      c.moveTo(410, GROUND - 160);
-      c.quadraticCurveTo(450, GROUND - 190, 500, GROUND - 160);
-      c.lineTo(515, GROUND - 60);
-      c.lineTo(395, GROUND - 60);
+      c.moveTo(424, GROUND - 146);
+      c.quadraticCurveTo(450, GROUND - 136, 476, GROUND - 146);
+      c.quadraticCurveTo(504, GROUND - 130, 512, GROUND - 44);
+      c.quadraticCurveTo(450, GROUND - 28, 390, GROUND - 44);
+      c.quadraticCurveTo(396, GROUND - 130, 424, GROUND - 146);
       c.closePath();
       c.fill();
       c.globalAlpha = 1;
     }
+    // the rescuer, coming from the refuge with the stretcher, behind Bujor
+    if (this.stage === 'rescue') {
+      const x = Math.max(554, 1100 - this.stageT * 200);
+      drawRescuer(c, x, GROUND, this.stageT);
+    }
     c.save();
     // (true to Bubu, as on the trail: Bujor at full size by Bubu at 150)
-    c.translate(600, GROUND + 6);
+    c.translate(676, GROUND + 6);
     c.scale(-144 / 150, 144 / 150);
     this.dog.draw(c, 0, 0);
     c.restore();
@@ -244,7 +272,7 @@ export class RescueCallMission extends HikeScene {
     c.font = `800 20px "Baloo 2", system-ui, sans-serif`;
     c.fillText(this.dialled, phone.x + 21, phone.y - 4);
     // the message, on a note by Bubu
-    if (this.lines.length && this.stage === 'message') {
+    if (this.lines.length && this.stage !== 'rescue') {
       const fs = Math.max(20, this.px(11));
       const h = 26 + this.lines.length * fs * 1.25;
       // a page torn from a notebook, its blue lines
@@ -262,11 +290,6 @@ export class RescueCallMission extends HikeScene {
       c.textAlign = 'left';
       c.font = `700 ${fs}px "Baloo 2", system-ui, sans-serif`;
       this.lines.forEach((l, i) => c.fillText(`• ${l}`, 26, 10 + 20 + fs * 0.6 + i * fs * 1.25, 350));
-    }
-    // the rescuer, coming from the refuge with the stretcher
-    if (this.stage === 'rescue') {
-      const x = Math.max(720, 1100 - this.stageT * 160);
-      drawRescuer(c, x, GROUND, this.stageT);
     }
   }
 
@@ -287,6 +310,7 @@ export class RescueCallMission extends HikeScene {
     c.fillStyle = '#7a5235';
     c.fillRect(x - 6, top + 10, 12, y - top - 10);
     const l = Math.max(this.visible().left + 8, x - 30);
+    this.signAt = { x: l + w / 2, y: top + h / 2, rx: w * 0.6, ry: h * 0.85 };
     fillRoundRect(c, l + 4, top + 5, w, h, 8, 'rgba(0,0,0,0.25)');
     fillRoundRect(c, l, top, w, h, 8, '#1f5a3a');
     fillRoundRect(c, l + 4, top + 4, w - 8, h - 8, 6, '#f6f3ea');

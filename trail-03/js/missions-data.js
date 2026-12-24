@@ -84,8 +84,8 @@ export const RETEZAT_MISSIONS = {
       config: {
         id: 'retezat-tabara',
         title: 'Tabăra',
-        tip: 'Pregătește tabăra, pas cu pas.',
-        text: 'Am ajuns la locul de campare de lângă Lacul Bucura. Ajut-o pe Bubu să aleagă locul cortului, să-l monteze, să gătească cina și să pregătească tabăra pentru noapte.',
+        tip: 'Pregătește tabăra pentru noapte.',
+        text: 'Se face seară. Ajut-o pe Bubu să pună cortul și să gătească o supă!',
         fact: 'În Parcul Național Retezat cortul se pune doar în locurile marcate, iar focul e interzis. Mâncarea o ții închisă, departe de cort: urșii o miros de foarte departe.',
       },
     },
@@ -104,9 +104,9 @@ export const RETEZAT_MISSIONS = {
       config: {
         id: 'retezat-salvamont',
         title: 'Apelul la Salvamont',
-        tip: 'Cheamă ajutor, pas cu pas.',
-        text: 'Lângă lac, un drumeț a alunecat pe o piatră și și-a sucit glezna. Bujor stă lângă el. Ajut-o pe Bubu să cheme Salvamontul, pas cu pas.',
-        fact: 'Pe munte, la nevoie, suni la 112. Spui unde ești, ce s-a întâmplat și câți sunteți. Numărul Salvamontului e scris și pe panourile de la începutul traseelor.',
+        tip: 'Cheamă ajutor pentru drumețul rănit.',
+        text: 'Un drumeț a alunecat și nu mai poate merge. Ajut-o pe Bubu să cheme Salvamontul!',
+        fact: 'Pe munte, la nevoie, suni la 112. Spui unde ești, ce s-a întâmplat și câți sunteți. Salvamontiștii sunt oameni antrenați să ajute pe munte, vara și iarna.',
       },
     },
     'lacul-lia': {

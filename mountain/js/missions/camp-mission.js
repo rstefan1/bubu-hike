@@ -36,24 +36,24 @@ const H = 600;
 const GROUND = 455;
 /** The places for the tent: where, why (empty: the right one). */
 const PLACES = [
-  { id: 'lake', x: 150, y: 440, why: 'Prea aproape de apă: noaptea e umezeală, iar animalele vin aici să bea.' },
-  { id: 'stream', x: 390, y: 450, why: 'E albia unui pârâu secat: dacă plouă noaptea, apa curge chiar pe aici!' },
+  { id: 'lake', x: 150, y: 440, why: 'Aici e ud, iar noaptea vin animale să bea apă. Alege alt loc!' },
+  { id: 'stream', x: 390, y: 450, why: 'Când plouă, apa curge chiar pe aici! Alege alt loc.' },
   { id: 'meadow', x: 630, y: 455, why: '' },
-  { id: 'knoll', x: 880, y: 312, why: 'Pe vârful movilei bate vântul tare, iar la furtună cad trăsnete.' },
+  { id: 'knoll', x: 880, y: 312, why: 'Sus bate vântul tare, iar la furtună cad fulgere. Alege alt loc!' },
 ];
 const TENT = { x: 630, y: GROUND, w: 210 };
 const PEGS = [[-130, 4], [-82, 14], [82, 14], [130, 4]];
 const STOVE = { x: 465, y: GROUND + 40 };
 /** On tall screens, the camera moves in on the step's part of the scene. */
 /** (at night: the boulder with the food bag, the tent and the bear, all on screen) */
-const FOCUS = { pegs: [470, 830], cook: [300, 830], night: [140, 1140] };
+const FOCUS = { pegs: [470, 830], cook: [190, 830], night: [140, 1140] };
 /** The flame: its levels, the green ones. */
 const FLAME_MAX = 6;
 const GREEN = [2, 3];
 const FOOD = [
-  { text: 'În cort, lângă noi', why: 'Mirosul mâncării ar aduce animalele chiar la cort.' },
-  { text: 'La intrarea în cort', why: 'E tot prea aproape: animalele simt mirosul de departe.' },
-  { text: 'În sacul închis, departe de cort', why: '' },
+  { text: 'În cort, lângă noi', why: 'Ursul simte mirosul și ar veni la cort. Alege altceva!' },
+  { text: 'La intrarea în cort', why: 'E tot prea aproape de noi. Alege altceva!' },
+  { text: 'În sac, departe de cort', why: '' },
 ];
 
 export class CampMission extends HikeScene {
@@ -78,11 +78,30 @@ export class CampMission extends HikeScene {
     this.dark = 0;
     this.barked = false;
     this.dog = new Bujor();
+    /** @type {HTMLButtonElement | null} the right button of the panel */
+    this.rightButton = null;
   }
 
   begin() {
     this.ctx.hud.setCounter('⛺', 0, 4);
-    this.say('Unde punem cortul? Atinge locul cel mai bun.');
+    this.say('Unde punem cortul? Caută un loc drept, fără apă și fără vânt.');
+  }
+
+  /** @override */
+  guide() {
+    if (this.stage === 'place') return { id: 'place', x: 510, y: 400, text: 'Alege locul cortului' };
+    if (this.stage === 'pegs') {
+      const [dx, dy] = PEGS[this.pegs.indexOf(false)] ?? PEGS[0];
+      return { id: 'pegs', x: TENT.x + dx, y: TENT.y + dy - 48, text: 'Bate țărușul' };
+    }
+    if (this.stage === 'cook' && this.flame > GREEN[1]) return { id: 'cook', nodes: [this.rightButton] };
+    return null;
+  }
+
+  /** @override */
+  solution() {
+    if (this.stage === 'place') return { id: 'place', x: TENT.x, y: TENT.y - 40, text: 'Aici e bine', ring: { x: TENT.x, y: TENT.y, rx: 84, ry: 34 } };
+    return this.stage === 'fire' || this.stage === 'food' ? { id: this.stage, nodes: [this.rightButton] } : null;
   }
 
   /** @private @param {typeof this.stage} stage @param {number} count */
@@ -109,7 +128,7 @@ export class CampMission extends HikeScene {
         return;
       }
       this.next('pegs', 1);
-      this.say('Loc drept, ferit și departe de apă. Perfect! Acum bate cei patru țăruși ai cortului.');
+      this.say('Loc perfect! Acum atinge cei patru țăruși, ca să-i bați în pământ.');
       return;
     }
     if (this.stage === 'pegs') {
@@ -119,11 +138,9 @@ export class CampMission extends HikeScene {
       this.sound('hammer');
       if (this.pegs.every(Boolean)) {
         this.next('fire', 2);
-        const opts = shuffled([
-          choiceButton('Facem un foc de tabără', { onPick: b => this.fire(false, b) }),
-          choiceButton('Folosim arzătorul', { onPick: b => this.fire(true, b) }),
-        ]);
-        this.say('Cortul e gata! Acum gătim cina. Cum?', [choiceRow(opts)]);
+        this.rightButton = choiceButton('Cu arzătorul', { onPick: b => this.fire(true, b) });
+        const opts = shuffled([choiceButton('Cu foc de tabără', { onPick: b => this.fire(false, b) }), this.rightButton]);
+        this.say('Cortul e gata! Cum gătim cina?', [choiceRow(opts)]);
       }
     }
   }
@@ -135,7 +152,7 @@ export class CampMission extends HikeScene {
       this.mistakes += 1;
       this.oops();
       shakeWrong(b);
-      this.sayAgain('Focul e interzis în parcul național: o scânteie poate aprinde jneapănul și iarba uscată.');
+      this.sayAgain('Aici focul e interzis: o scânteie poate aprinde iarba. Alege altceva!');
       return;
     }
     b.classList.add('is-right');
@@ -145,7 +162,8 @@ export class CampMission extends HikeScene {
       choiceButton('− Mai mică', { onPick: () => this.turn(-1) }),
       choiceButton('+ Mai mare', { onPick: () => this.turn(1) }),
     ];
-    this.say('Flacăra e prea mare: iese pe lângă oală. Potrivește-o până ajunge în verde.', [choiceRow(opts, 2)]);
+    this.rightButton = opts[0];
+    this.say('Flacăra e prea mare! Fă-o mai mică, până ajunge în verde.', [choiceRow(opts, 2)]);
   }
 
   /** @private @param {number} d */
@@ -153,8 +171,8 @@ export class CampMission extends HikeScene {
     if (this.locked || this.stage !== 'cook') return;
     this.flame = Math.max(1, Math.min(FLAME_MAX, this.flame + d));
     this.sound('tock');
-    if (this.flame < GREEN[0]) this.sayAgain('Acum e prea mică: supa nu fierbe. Mai mare puțin.');
-    else if (this.flame > GREEN[1]) this.sayAgain('Încă e prea mare. Mai mică.');
+    if (this.flame < GREEN[0]) this.sayAgain('Acum e prea mică. Fă-o puțin mai mare!');
+    else if (this.flame > GREEN[1]) this.sayAgain('E încă prea mare. Mai mică!');
     else this.sayAgain('În verde! Supa fierbe…');
   }
 
@@ -200,8 +218,9 @@ export class CampMission extends HikeScene {
       if (this.boil >= 1) {
         this.next('food', 3);
         this.sound('cup');
-        const opts = shuffled(FOOD.map((f, i) => choiceButton(f.text, { onPick: b => this.food(i, b) })));
-        this.say('Ce bună e supa! Unde ținem mâncarea rămasă peste noapte?', [choiceRow(opts)]);
+        const opts = FOOD.map((f, i) => choiceButton(f.text, { onPick: b => this.food(i, b) }));
+        this.rightButton = opts[FOOD.findIndex(f => !f.why)];
+        this.say('Ce bună e supa! Unde lăsăm mâncarea peste noapte?', [choiceRow(shuffled(opts))]);
       }
     }
     if (this.stage === 'night') {
@@ -211,7 +230,7 @@ export class CampMission extends HikeScene {
         this.barked = true;
         bark(this.ctx.audio, 0.4);
         this.dog.wag();
-        this.sayAgain('Un urs adulmecă de departe. Bujor latră o dată… și ursul pleacă liniștit.');
+        this.sayAgain('Un urs a simțit mirosul! Bujor latră, iar ursul pleacă.');
         this.finishScene({
           doneText: 'Noapte liniștită la cort!',
           stars: starsForMistakes(this.mistakes, 2, 0),
@@ -363,8 +382,8 @@ export class CampMission extends HikeScene {
       for (const q of PLACES) {
         const shake = this.wrongPlace === q.id && this.wrongT < 0.45 ? Math.sin(this.wrongT * 40) * 6 : 0;
         c.strokeStyle = this.tried.has(q.id) ? 'rgba(229,57,53,0.75)' : `rgba(255,207,63,${0.6 + 0.4 * Math.sin(this.time * 5)})`;
-        c.lineWidth = 6;
-        c.setLineDash([14, 10]);
+        c.lineWidth = 8;
+        c.setLineDash([16, 9]);
         c.beginPath();
         c.ellipse(q.x + shake, q.y, 70, 26, 0, 0, Math.PI * 2);
         c.stroke();
@@ -382,11 +401,11 @@ export class CampMission extends HikeScene {
       fillRoundRect(c, bx - 22, GROUND + 70 - 34 * this.bag - 44, 44, 48, 12, '#d1342f');
     }
     // Bubu (asleep in the tent at night) and Bujor
-    if (this.stage !== 'night' || this.dark < 0.5) drawBubu(c, 775, GROUND + 75, 110, 0);
+    if (this.stage !== 'night' || this.dark < 0.5) drawBubu(c, 690, GROUND + 75, 110, 0);
     c.save();
-    c.translate(this.stage === 'night' ? 790 : 230, GROUND + 112);
+    c.translate(838, GROUND + 112);
     // (true to Bubu, as on the trail: Bujor at full size by Bubu at 150)
-    c.scale(this.stage === 'night' ? -110 / 150 : 110 / 150, 110 / 150);
+    c.scale(-110 / 150, 110 / 150);
     this.dog.draw(c, 0, 0);
     c.restore();
     // the night falls; the bear comes sniffing from afar and leaves

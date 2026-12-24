@@ -71,8 +71,8 @@ export const BUCEGI_MISSIONS = {
       config: {
         id: 'bucegi-babele',
         title: 'Sculptorul vânt',
-        tip: 'Alege o unealtă și freacă stânca, până se face ciupercă.',
-        text: 'Babele sunt stânci în formă de ciupercă. Nu le-a sculptat nimeni cu dalta: le-au lucrat vântul, ploaia și înghețul, mii de ani. Alege câte o unealtă a naturii și freacă piatra cu ea, până se face ciupercă.',
+        tip: 'Fă din stâncă o ciupercă, ca Babele.',
+        text: 'Babele sunt stânci ca niște ciuperci. Fii tu vântul, ploaia și înghețul și sculptează una!',
         fact: 'Vântul de pe platou duce cu el nisip și cristale de gheață, care lovesc piatra mai ales aproape de pământ. Așa s-au subțiat „picioarele” Babelor și al Sfinxului, iar „pălăriile” din piatră tare au rămas.',
       },
     },

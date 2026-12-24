@@ -71,8 +71,8 @@ export const NERA_MISSIONS = {
       config: {
         id: 'nera-podul',
         title: 'Câte persoane pe pod?',
-        tip: 'Trece-i pe toți, cu cel mult trei pe pod.',
-        text: 'Peste Nera trece un pod suspendat, care se leagănă. O familie, bunica și Bubu vor să treacă. Citește tăblița de la pod, apoi alege cine trece de fiecare dată. Încearcă să treacă toți din cât mai puține drumuri.',
+        tip: 'Trece-i pe toți peste pod.',
+        text: 'Podul acesta se leagănă. Citește tăblița și trece-i pe toți pe malul celălalt!',
         fact: 'Pe un pod suspendat trec doar câțiva oameni deodată, cât scrie pe tăbliță. Mergem încet, ne ținem de cablu și nu legănăm podul. Copiii trec ținând de mână un adult.',
       },
     },

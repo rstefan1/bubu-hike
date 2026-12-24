@@ -23,7 +23,6 @@
 import { fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
-import { drawHintPill } from '../gfx/hint-pill.js';
 import { drawHiker } from '../gfx/people.js';
 import { drawBreath, drawSceneSnowfall, drawWinterLandscape } from '../gfx/winter-scenery.js';
 import { drawWinterHat } from '../hiker/bubu-hiker.js';
@@ -43,7 +42,7 @@ const SOFT = 3;
 const MIN = 0.28;
 /** The tools, their buttons at the bottom. */
 const TOOLS = [
-  { id: 'wind', label: 'Vânt cu nisip', x: 330 },
+  { id: 'wind', label: 'Vânt', x: 330 },
   { id: 'rain', label: 'Ploaie', x: 530 },
   { id: 'frost', label: 'Îngheț', x: 730 },
 ];
@@ -81,6 +80,8 @@ export class ErosionMission extends HikeScene {
     /** @type {'carve' | 'ask' | 'done'} */
     this.part = 'carve';
     this.years = 0;
+    /** @type {HTMLButtonElement | null} */
+    this.rightButton = null;
   }
 
   /**
@@ -109,8 +110,29 @@ export class ErosionMission extends HikeScene {
   }
 
   begin() {
-    this.say('Alege o unealtă de jos: vântul cu nisip, ploaia sau înghețul. Apoi freacă piatra cu degetul și vezi cum o roade.');
+    this.say('Vântul, ploaia și înghețul rod piatra. Alege unul, apoi freacă piatra!');
     this.ctx.hud.setCounter('🪨', 0, TOOLS.length);
+  }
+
+  /** A place of the drawing, in design units. @private @param {number} x @param {number} y */
+  shown(x, y) {
+    return this.tall ? { x: (x - TALL.x0) * TALL.k, y: y * TALL.k + TALL.dy } : { x, y };
+  }
+
+  /** @override The tool to pick, then the rock to rub. */
+  guide() {
+    if (this.part !== 'carve') return null;
+    const spent = !!this.unusedTool() && !!this.tool && this.done[this.tool] >= SHARE * WORK;
+    if (!this.tool || spent) {
+      const t = TOOLS.find(tl => this.done[tl.id] < 0.15) ?? TOOLS[0];
+      return { id: `tool-${t.id}`, ...this.shown(t.x, TOOL_Y - TH - 8), text: this.tool ? 'Acum asta' : 'Alege o unealtă', always: true };
+    }
+    return { id: `rub-${this.tool}`, ...this.shown(ROCK.x, ROCK.y - ROCK.h * 0.45), text: 'Freacă piatra', always: this.done[this.tool] < 0.12 };
+  }
+
+  /** @override */
+  solution() {
+    return this.part === 'ask' ? { id: 'ask', nodes: [this.rightButton] } : null;
   }
 
   /** The total work done so far. @private */
@@ -127,12 +149,12 @@ export class ErosionMission extends HikeScene {
     if (t) {
       this.tool = t.id;
       this.sound('click');
-      if (this.unusedTool() && this.done[t.id] >= SHARE * WORK) this.sayAgain('Unealta asta și-a făcut partea. Alege alta!');
-      else this.sayAgain(`${t.label}! Acum freacă piatra, de sus până jos.`);
+      if (this.unusedTool() && this.done[t.id] >= SHARE * WORK) this.sayAgain('Gata cu asta. Alege alta!');
+      else this.sayAgain(`${t.label}! Freacă piatra, de sus până jos.`);
       return;
     }
     if (!this.tool) {
-      if (this.onRock(p)) this.sayAgain('Mai întâi alege o unealtă de jos: vântul, ploaia sau înghețul.');
+      if (this.onRock(p)) this.sayAgain('Întâi alege de jos: vânt, ploaie sau îngheț.');
       return;
     }
     if (this.onRock(p)) this.last = p;
@@ -156,7 +178,7 @@ export class ErosionMission extends HikeScene {
     // a tool does at most its share while another one waits to be tried
     const room = this.unusedTool() ? SHARE * WORK - this.done[tool] : Infinity;
     if (room <= 0) {
-      this.sayAgain(this.unusedTool() ? `Unealta asta și-a făcut partea. Încearcă și ${this.unusedTool()}!` : 'Unealta asta și-a făcut partea. Alege alta!');
+      this.sayAgain(`Bravo! Acum încearcă și ${this.unusedTool()}.`);
       this.last = null;
       return;
     }
@@ -188,7 +210,7 @@ export class ErosionMission extends HikeScene {
   /** The name of a tool not used yet, or null. @private */
   unusedTool() {
     const t = TOOLS.find(tl => this.done[tl.id] < 0.15);
-    return t ? ['vântul cu nisip', 'ploaia', 'înghețul'][TOOLS.indexOf(t)] : null;
+    return t ? ['vântul', 'ploaia', 'înghețul'][TOOLS.indexOf(t)] : null;
   }
 
   /** @private @param {{x: number, y: number}} p @param {string} kind */
@@ -212,28 +234,26 @@ export class ErosionMission extends HikeScene {
     this.part = 'ask';
     this.last = null;
     this.sound('collect');
-    this.say('Piatra s-a făcut ciupercă, ca Babele! De ce s-a ros mai mult jos?', [choiceRow([
-      choiceButton('Jos piatra e mai moale', { onPick: b => this.answer(0, b) }),
-      choiceButton('Sus bate mai tare vântul', { onPick: b => this.answer(1, b) }),
-      choiceButton('Oamenii au tăiat-o', { onPick: b => this.answer(2, b) }),
+    this.rightButton = choiceButton('Jos piatra e mai moale', { onPick: b => this.answer(true, b) });
+    this.say('E ca o ciupercă! De ce s-a subțiat jos?', [choiceRow([
+      choiceButton('Au tăiat-o oamenii', { onPick: b => this.answer(false, b) }),
+      this.rightButton,
     ])]);
   }
 
-  /** @private @param {number} i @param {HTMLButtonElement} b */
-  answer(i, b) {
+  /** @private @param {boolean} right @param {HTMLButtonElement} b */
+  answer(right, b) {
     if (this.part !== 'ask' || this.locked) return;
-    if (i !== 0) {
+    if (!right) {
       this.mistakes += 1;
       this.oops();
       shakeWrong(b);
-      this.sayAgain(i === 1
-        ? 'Uită-te la piatră: sus a rămas lată. Vântul aruncă nisipul mai ales jos, iar acolo piatra e mai moale. Mai încearcă!'
-        : 'Nu, nimeni nu le-a tăiat! Babele le-au sculptat vântul, ploaia și înghețul. Mai încearcă!');
+      this.sayAgain('Nu, tu ai ros-o cu vânt, ploaie și îngheț! Citește ce scrie lângă piatră.');
       return;
     }
     b.classList.add('is-right');
     this.part = 'done';
-    this.sayAgain('Da! Jos e o piatră mai moale, care se roade mai repede. Sus e o piatră tare, care rămâne ca o pălărie.');
+    this.sayAgain('Da! Piatra moale se roade repede. Cea tare rămâne sus, ca o pălărie.');
     this.finishScene({
       doneText: 'Ai sculptat o Babă, ca vântul!',
       stars: starsForMistakes(this.mistakes, 1, 0),
@@ -298,11 +318,6 @@ export class ErosionMission extends HikeScene {
     drawBreath(c, 225, 515, 34, t);
     this.drawTools(c);
     this.drawYears(c);
-    if (this.part === 'carve') {
-      const hint = !this.tool ? null : this.work < 0.2 ? 'Freacă piatra' : null;
-      if (!this.tool) drawHintPill(c, this.ctx.stage, TOOLS[1].x, TOOL_Y - 56 + Math.sin(t * 4) * 5, 'Alege o unealtă', { size: 1 / (this.view.k * g.k) });
-      else if (hint) drawHintPill(c, this.ctx.stage, ROCK.x, ROCK.y - ROCK.h - 50 + Math.sin(t * 4) * 5, hint, { size: 1 / (this.view.k * g.k) });
-    }
     c.restore();
   }
 
