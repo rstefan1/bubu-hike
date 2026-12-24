@@ -1,7 +1,7 @@
 import {signpost} from '../../mountain/three/sign.js';
 import * as T from '../../mountain/three/vendor/three.module.min.js';
-import {group,mesh,box,cylinder,ball,line,batch,light,random} from '../../mountain/three/shared/art.js?v=20261219-6';
-import {label,cabin,summit} from '../../mountain/three/landmarks.js';
+import {group,mesh,box,cylinder,line,batch,light,random} from '../../mountain/three/shared/art.js?v=20261219-6';
+import {label,cabin,summit,lake} from '../../mountain/three/landmarks.js';
 import {center,height,stops,stations,altitude,lakes} from './path.js';
 
 const red=0xde292c,steel=0x485665;
@@ -53,11 +53,7 @@ export function places(scene,economy){
   for(const {s,x,y} of lakes){
     const p=place(s,x-center(s));
     p.position.y=y;
-    ball(p,0x218fa9,0,0,0,10,.12,16,new T.SphereGeometry(1,40,12));
-    for(let i=0;i<32;i++){
-      const a=i*.82,r=random()*.85;
-      box(p,light(0x82dfdf),Math.cos(a)*r*9,.13,Math.sin(a)*r*15,.35+random()*1.5,.015,.07);
-    }
+    lake(p);
   }
   cabin(place(466,-5),'Groapa Seacă');
   // Distant crags frame the exposed ridge even in software mode.

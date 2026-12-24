@@ -1,7 +1,7 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {signpost} from '../../mountain/three/sign.js';
 import {group,mesh,box,cylinder,ball,line,batch,light,random,paint} from '../../mountain/three/shared/art.js?v=20261219-6';
-import {label,marker,summit} from '../../mountain/three/landmarks.js';
+import {label,marker,summit,lake} from '../../mountain/three/landmarks.js';
 import {surface,instances} from '../../mountain/three/nature.js';
 import {dwarfPine} from './plants.js';
 import {center,height,stops,stations,altitude,lakes,biome,clamp} from './path.js';
@@ -129,19 +129,14 @@ export function places(scene,economy){
     cylinder(stool,0xc99762,x,.385,z,.235,.235,.02);
   }
 
-  // Water keeps a lighter shore and a few glints of the sky.
+  // The glints fade with the daylight.
+  const glints=[];
   for(const {s,x,y,w,l} of lakes){
     const p=place(s,x-center(s),104);
     p.position.y=y;
-    const disc=new T.SphereGeometry(1,48,12);
-    ball(p,0x4aa7ad,0,-.02,0,w*1.02,.12,l*1.02,disc);
-    ball(p,0x1f7f99,0,.02,0,w*.9,.12,l*.92,disc);
-    ball(p,0x17607f,-w*.12,.045,0,w*.62,.12,l*.68,disc);
-    for(let i=0;i<34;i++){
-      const a=i*.82,r=random()*.86;
-      box(p,0xa6e2e4,Math.cos(a)*r*w*.9,.2,Math.sin(a)*r*l*.92,.35+random()*1.4,.012,.06);
-    }
+    glints.push(lake(p,w,l));
   }
+  const bright=new T.Color(0x82dfdf),dim=new T.Color(0x39618a);
 
   summit(place(465.5,-2.9),altitude(stops.at(-1)));
 
@@ -213,6 +208,8 @@ export function places(scene,economy){
   pointer.name='stop-pointer';
   pointer.rotation.z=Math.PI;
   return (s,time,sign)=>{
+    const dusk=clamp((s-214)/26,0,1)*clamp((420-s)/40,0,1);
+    for(const glint of glints)glint.color.lerpColors(bright,dim,dusk);
     pointer.visible=!!sign&&sign.s-s<70;
     if(pointer.visible){
       pointer.position.set(sign.x,height(sign.s,sign.x)+3.53+.09*Math.sin(time*4),-sign.s);

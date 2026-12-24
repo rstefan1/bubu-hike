@@ -1,4 +1,5 @@
 import {profile} from '../../mountain/three/profile.js';
+import {lakeBed} from '../../mountain/three/landmarks.js';
 import {PARANG_ROUTE as route,PARANG_TRAIL as trail} from './route-data.js';
 import {PARANG_MISSIONS as plan} from './missions-data.js';
 
@@ -31,13 +32,7 @@ export function height(s,x=center(s)){
   const d=x-center(s),edge=Math.max(0,Math.abs(d)-3);
   const ridge=clamp((altitude(s)-1920)/140,0,1)*clamp((288-s)/16,0,1);
   let y=road(s)+Math.min(11,edge**1.5*.16)*(.52+.46*Math.cos(x*.29+s*.19)-ridge*1.35);
-  for(const lake of lakes){
-    const r=Math.hypot((x-lake.x)/10,(s-lake.s)/16);
-    if(r<1.3&&d<-4){
-      const blend=clamp((1.3-r)*4,0,1)*clamp((-d-4)/2,0,1);
-      y+=(lake.y+(r-1)*7-y)*blend;
-    }
-  }
+  for(const lake of lakes)y=lakeBed(y,lake,x,s,d);
   if(s<23&&d<-3)y+=(road(13)-.6-y)*clamp(-d-3,0,1)*clamp((23-s)/3,0,1);
   // The lumber lies across a small level shelf on the sloping approach.
   if(s>424&&s<434){
