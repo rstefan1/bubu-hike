@@ -5,13 +5,6 @@ export default async function(only){
   const {center,tasks,reach,landings}=await import('../trail-06/js/path.js');
   const {spots,album}=await import('../trail-06/js/signs.js');
   const {h,assert,keys,tick,hold,press,jump,wait,walk,use,step,busy,named,play}=driver({center,reach});
-  // One wrong answer, which must change nothing, then the right one.
-  function choose(right){
-    const n=step(),wrong=h.active.targets.find(o=>!right(o));
-    use(wrong);
-    assert(step()===n,'Accepted '+wrong.action);
-    use(h.active.targets.find(right));
-  }
   const solve={
     piano(){
       const {piano}=h.active;
@@ -99,13 +92,32 @@ export default async function(only){
         wait(()=>!busy()||step()===n+2,130,'Shadow '+n+' does not fit');
       }
     },
-    'right-of-way'(){
-      for(let n=0;n<3;n++){
-        const s=landings[n];
-        walk({s:s-2.4,x:center(s-2.4),action:'landing'},()=>h.s>s-2.6);
-        choose(o=>o.action.includes(n?'pe margine':'Urc'));
-        wait(()=>!busy()||step()===n+1,300,'The others do not pass');
+    'sunrise-race'(){
+      use();
+      const {race}=h.active;
+      // Without a pause she runs out of breath, and nothing is lost.
+      let tired=false;
+      for(let n=1;n<4;n++){
+        const at=landings[n-1],item=race.things[n-2];
+        for(let i=0;i<900&&step()===n;i++){
+          const on=h.s<at-.6;
+          if(n===2&&race.resting)tired=true;
+          if(!on||race.resting||race.air<.18&&n!==2){keys();for(let k=0;k<(on?20:1);k++)tick();continue;}
+          const side=item&&!item.got&&item.fallen&&h.s<item.s?item.x:center(h.s+1);
+          keys('KeyW',...(side-h.x>.25?['KeyD']:h.x-side>.25?['KeyA']:[]));
+          tick();
+        }
+        keys();
+        assert(step()===n+1,'Landing '+n+' is not reached');
       }
+      assert(race.things.filter(o=>o.got).length>0,'Nothing of his is found');
+      assert(tired,'She never runs out of breath');
+      for(let i=0;i<400&&h.s<339.4;i++){if(race.air<.2){keys();for(let k=0;k<30;k++)tick();}else hold(['KeyW'],1);}
+      wait(()=>race.luca.walk<.1,200,'He does not stop');
+      use();
+      for(let i=0;i<500&&busy();i++)hold(['KeyW'],1);
+      keys();
+      assert(!busy(),'The top is not reached');
     }
   };
   // Note the signs of spring, wherever the task lets Bubu go.

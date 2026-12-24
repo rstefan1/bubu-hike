@@ -45,12 +45,12 @@ export const CEAHLAU_MISSIONS = {
       },
     },
     {
-      segment: 3, from: 0.05, to: 0.9, type: 'right-of-way',
+      segment: 3, from: 0.05, to: 0.9, type: 'sunrise-race',
       config: {
-        id: 'ceahlau-trepte',
-        title: 'Cine trece primul?',
-        text: 'Spre Vârful Toaca urci pe trepte de lemn, pe o potecă îngustă. La răsărit sunt mulți drumeți. Pe munte există reguli: cine trece primul și cine face loc. Alege ce e corect.',
-        fact: 'Pe potecile înguste, cine coboară face loc celui care urcă, cine se oprește se trage pe margine, iar salvamontiștilor le face loc toată lumea. Salvamontul răspunde la numărul de urgență 112.',
+        id: 'ceahlau-cursa',
+        title: 'Cursa cu răsăritul',
+        text: 'Soarele răsare curând, iar până pe Vârful Toaca sunt multe trepte. Luca o ia la fugă. Tu urcă în ritmul tău, oprește-te înainte să se golească bara și respiră adânc pe paliere (locurile drepte dintre trepte).',
+        fact: 'Dacă poți vorbi în timp ce urci, mergi în ritmul potrivit. Cine pornește prea repede obosește și se oprește des. Drumeții buni pleacă încet și fac pauze scurte.',
       },
     },
   ],
