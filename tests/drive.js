@@ -35,7 +35,7 @@ export function driver({center,reach,sinks=[]}){
     return list;
   }
   function walk(target,done=()=>Math.hypot(target.s-h.s,target.x-h.x)<.25,frames=1500){
-    let side=0;
+    let side=0,last=null;
     for(let i=0;i<frames;i++){
       if(done()){keys();return;}
       const far=target.s-h.s;
@@ -43,10 +43,12 @@ export function driver({center,reach,sinks=[]}){
       if(Math.abs(far)>2){s=h.s+Math.sign(far)*1.2;x=center(s);}
       // Walk round a rock that stands between her and the target.
       const rock=sinks.find(o=>{
-        const ds=target.s-h.s,dx=(Math.abs(far)>4?center(target.s):target.x)-h.x,l=Math.hypot(ds,dx)||1;
+        // Far away she follows the bends, so only the next steps count.
+        const ds=Math.abs(far)>4?Math.sign(far)*3:far,dx=(Math.abs(far)>4?center(h.s+ds):target.x)-h.x,l=Math.hypot(ds,dx)||1;
         const t=Math.min(l,Math.max(0,((o.s-h.s)*ds+(o.x-h.x)*dx)/l));
         return t>.05&&Math.hypot(h.s+ds*t/l-o.s,h.x+dx*t/l-o.x)<1.5&&Math.hypot(o.s-h.s,o.x-h.x)<3;
       });
+      if(rock&&rock!==last){last=rock;side=0;}
       if(rock){
         const u=h.s-rock.s,v=h.x-rock.x;
         side||=Math.sign(u*(center(rock.s)-rock.x)-v*.001)||1;
