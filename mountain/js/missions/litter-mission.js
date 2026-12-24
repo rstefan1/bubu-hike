@@ -53,12 +53,29 @@ export class LitterMission extends HikeScene {
     /** @type {number} a piece picked by a touch, waiting for its bag, or −1 */
     this.picked = -1;
     this.count = 0;
+    /** The piece put last in a wrong bag, or −1. */
+    this.missedItem = -1;
     this.dog = new Bujor();
   }
 
   begin() {
-    this.say('Strânge gunoaiele de pe mal: trage fiecare în sacul potrivit.');
+    this.say('Pe fiecare sac scrie ce pui în el.');
     this.ctx.hud.setCounter('🗑️', 0, LITTER.length);
+  }
+
+  /** @override */
+  guide() {
+    const i = this.items.findIndex(it => !it.in);
+    if (i < 0) return null;
+    const h = this.homes[i];
+    return { id: `piece${this.count}`, x: h.x, y: h.y - 60, text: 'Trage în sac' };
+  }
+
+  /** @override The right bag of the piece put in a wrong one. */
+  solution() {
+    const i = this.missedItem >= 0 && !this.items[this.missedItem].in ? this.missedItem : this.items.findIndex(it => !it.in);
+    const b = BAGS.find(x => x.id === LITTER[i]?.bag);
+    return b ? { id: `piece${this.count}`, x: b.x, y: BAG_Y - 130, text: 'În sacul acesta', ring: { x: b.x, y: BAG_Y - 20, rx: 105, ry: 95 } } : null;
   }
 
   /** @param {{x: number, y: number}} p */
@@ -113,10 +130,11 @@ export class LitterMission extends HikeScene {
     const l = LITTER[i];
     if (BAGS[b].id !== l.bag) {
       this.mistakes += 1;
+      this.missedItem = i;
       it.back = 1;
       this.oops();
       const right = BAGS.find(x => x.id === l.bag);
-      this.sayAgain(`${l.name} nu merge acolo. Pune-l la ${right ? right.name : ''}.`);
+      this.sayAgain(`${l.name}? Sacul pentru ${right ? right.name : ''}!`);
       return;
     }
     it.in = true;
@@ -126,7 +144,7 @@ export class LitterMission extends HikeScene {
     this.sound('collect');
     this.ctx.hud.setCounter('🗑️', this.count, LITTER.length);
     if (this.count < LITTER.length) {
-      this.sayAgain(`Bravo! ${l.name} merge la ${BAGS[b].name}.`);
+      this.sayAgain(`Bravo! ${l.name} merge la ${BAGS[b].name}. Ce mai vezi?`);
       return;
     }
     this.dog.wag();

@@ -41,6 +41,9 @@ const RULES = [
   { pic: 'litter', text: 'Lași gunoiul lângă potecă', ok: false, why: 'Gunoiul îl duci înapoi cu tine, în rucsac.' },
 ];
 
+/** Seconds the reason stays on the panel before the next card. */
+const READ = 2.6;
+
 export class ParkRulesMission extends HikeScene {
   /**
    * @param {import('../../../shared/js/missions/mission.js').MissionContext} ctx
@@ -61,8 +64,19 @@ export class ParkRulesMission extends HikeScene {
     const allow = choiceButton('Voie', { icon: '✅', onPick: () => this.answer(true) });
     const forbid = choiceButton('Interzis', { icon: '⛔', onPick: () => this.answer(false) });
     this.buttons = { allow, forbid };
-    this.say(`Ai voie în parc? ${this.rules[0].text}.`, [el('div', { class: 'hike-choices' }, [allow, forbid])]);
+    this.say(`${this.rules[0].text}. Ai voie?`, [el('div', { class: 'hike-choices' }, [allow, forbid])]);
     this.ctx.hud.setCounter('🌲', 0, RULES.length);
+  }
+
+  /** @override */
+  guide() {
+    return { id: `rule${this.index}`, nodes: [this.buttons?.allow, this.buttons?.forbid] };
+  }
+
+  /** @override */
+  solution() {
+    const rule = this.rules[this.index];
+    return rule ? { id: `rule${this.index}`, nodes: [rule.ok ? this.buttons?.allow : this.buttons?.forbid] } : null;
   }
 
   /** @private @param {boolean} ok */
@@ -73,18 +87,24 @@ export class ParkRulesMission extends HikeScene {
       this.mistakes += 1;
       this.oops();
       if (this.buttons) shakeWrong(ok ? this.buttons.allow : this.buttons.forbid);
-      this.sayAgain(`Mai gândește-te: ${r.text.toLowerCase()}. ${r.ok ? 'E un lucru bun!' : 'Ar face rău muntelui.'}`);
+      this.sayAgain(`Mai gândește-te! ${r.why}`);
       return;
     }
     this.sound(ok ? 'collect' : 'tock');
     this.index += 1;
-    this.cardT = 0;
     this.ctx.hud.setCounter('🌲', this.index, RULES.length);
     if (this.index < RULES.length) {
-      this.sayAgain(`${r.why} Și acum: ${this.rules[this.index].text.toLowerCase()}?`);
+      // the reason first, a moment to read it, then the next card
+      this.sayAgain(r.why);
+      this.locked = true;
+      this.cardT = -READ;
+      this.later(() => {
+        this.locked = false;
+        this.sayAgain(`${this.rules[this.index].text}. Ai voie?`);
+      }, READ * 1000);
       return;
     }
-    this.sayAgain(`${r.why} Acum știm regulile parcului!`);
+    this.sayAgain(`${r.why} Acum știm regulile!`);
     this.finishScene({
       doneText: 'Bubu și Bujor știu regulile parcului!',
       stars: starsForMistakes(this.mistakes, 2, 0),
@@ -187,13 +207,13 @@ export class ParkRulesMission extends HikeScene {
       const rule = this.rules[i];
       const n = placed[String(rule.ok)]++;
       const x = colX[rule.ok ? 0 : 1];
-      const y = 210 + n * 100;
+      const y = 230 + n * 98;
       fillRoundRect(c, x - 42, y - 40, 88, 88, 14, 'rgba(0,0,0,0.15)');
       fillRoundRect(c, x - 44, y - 44, 88, 88, 14, '#ffffff');
       drawPic(c, rule.pic, x, y, 36, rule.ok);
     }
     // the card asked about, in the middle, coming in
-    if (this.index < RULES.length) {
+    if (this.index < RULES.length && this.cardT >= 0) {
       const rule = this.rules[this.index];
       const u = Math.min(1, this.cardT * 4);
       const y = 330 + (1 - u) * 40;

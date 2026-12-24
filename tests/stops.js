@@ -71,6 +71,59 @@ async function mistake(wrong) {
 }
 
 export const solvers = {
+  async 'poiana-pelegii'() {
+    const say = ok => press(ok ? 'Voie' : 'Interzis');
+    await mistake(() => say(!m().rules[0].ok));
+    while (m().index < 6) {
+      const { index, rules } = m();
+      await say(rules[index].ok);
+      if (index === 0) await snap('-why');
+      if (index === 4) { await free(); await wait(60); await snap('-last'); }
+      await until(() => !m().locked || m().index === 6, 'the next rule');
+    }
+  },
+  async 'lacul-lia'() {
+    const bags = { plastic: 230, paper: 500, glass: 770 };
+    const kinds = ['plastic', 'paper', 'glass', 'plastic', 'paper', 'glass'];
+    const put = async (i, bag) => { const { x, y } = m().items[i]; await drag([x, y], [bags[bag], 480]); };
+    await mistake(async () => { await put(0, 'glass'); await wait(120); });
+    for (let i = 0; i < 6; i++) {
+      if (i === 3) { await tap(m().items[3].x, m().items[3].y); await tap(230, 500); }
+      else await put(i, kinds[i]);
+      if (i === 3) await snap('-half');
+    }
+  },
+  async 'lacul-ana'() {
+    await mistake(() => press('direct'));
+    await press('filtrăm');
+    await wait(40);
+    await snap('-pump');
+    for (let k = 0; k < 7; k++) {
+      if (k % 2) await tap(330, m().handleY());
+      else await drag([330, m().handleY()], [330, m().handleY() + 95]);
+      await wait(30);
+      if (k === 4) await snap('-bowl');
+    }
+  },
+  async 'curmatura-bucurei'() {
+    await mistake(() => press('Urcăm'));
+    for (const [round, name] of [[0, 'Așteptăm'], [1, 'Așteptăm'], [2, 'Urcăm']]) {
+      await until(() => m().round === round && m().wait < 0, 'the next sky');
+      await wait(100);
+      if (round) await snap('-sky');
+      await press(name);
+    }
+  },
+  async peleaga() {
+    const spots = { bucura: [420, 452], retezat: [210, 250], parang: [840, 250] };
+    await mistake(() => tap(640, 440));
+    while (m().stage === 'look') await tap(...spots[m().steps[m().sight].id]);
+    await wait(40);
+    await snap('-stamp');
+    await tap(500, 300);
+    await wait(300);
+    await snap('-diploma');
+  },
   async telescaun() {
     const line = () => tap(520, 480);
     const pack = () => tap(m().packBox.x + 20, m().packBox.y + 30);

@@ -21,7 +21,7 @@ import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { drawBubu } from '../../../shared/js/train/bubu.js';
 import { drawMountainHat } from '../hiker/bubu-hiker.js';
 import { Bujor } from '../hiker/bujor.js';
-import { drawBirds, drawCrest, drawDriftingClouds, drawHaze, drawLake, drawSky, drawSoftCloud, drawSun } from '../gfx/scenery.js';
+import { drawBirds, drawDriftingClouds, drawDwarfPine, drawHaze, drawSky, drawSoftCloud, drawSparkles, drawStone, drawSun, drawTuft, fillProfile } from '../gfx/scenery.js';
 import { HikeScene } from './kit/hike-scene.js';
 import { shuffled } from './kit/shuffle.js';
 
@@ -38,9 +38,9 @@ const SIGHTS = {
 };
 /** What to find, in order: the sight, what Bubu asks, the hints for the wrong ones. */
 const STEPS = [
-  { id: 'bucura', ask: 'Jos, în căldare, e Lacul Bucura, cel mai mare lac glaciar din România. Atinge-l!', hint: 'Acesta e un lac mai mic. Lacul Bucura e cel mai mare dintre ele.' },
-  { id: 'retezat', ask: 'Aproape de noi, în stânga, e Vârful Retezat: un munte mare de piatră, cu vârful teșit, ca tăiat cu un cuțit. De aici îi vine numele. Atinge-l!', hint: 'Vârful Retezat e muntele mare de piatră din stânga, cu vârful drept, ca tăiat.' },
-  { id: 'parang', ask: 'Foarte departe, în dreapta, sub soarele care răsare, se vede o creastă albăstruie, pierdută în ceață: Munții Parâng, unde am fost în drumeția trecută. Atinge-i!', hint: 'Parângul nu e aproape: e creasta albăstruie de departe, din dreapta, de sub soare.' },
+  { id: 'bucura', ask: 'Unde e Lacul Bucura? E cel mai mare lac din vale.', hint: 'Lacul Bucura e mai mare.' },
+  { id: 'retezat', ask: 'Unde e Vârful Retezat? E drept sus, ca tăiat cu cuțitul.', hint: 'Vârful Retezat e drept sus, nu ascuțit.' },
+  { id: 'parang', ask: 'Unde sunt Munții Parâng? Foarte departe, albaștri în ceață.', hint: 'Parângul e mult mai departe, la orizont.' },
 ];
 
 export class SummitPanoramaMission extends HikeScene {
@@ -69,6 +69,20 @@ export class SummitPanoramaMission extends HikeScene {
     this.say(this.steps[0].ask);
   }
 
+  /** @override */
+  guide() {
+    if (this.stage === 'stamp' && this.pressed === 0) return { id: 'stamp', x: W / 2, y: H / 2 + 150, text: 'Atinge carnetul', always: true };
+    if (this.stage !== 'look') return null;
+    return { id: `sight${this.sight}`, x: W / 2, y: 130, text: 'Atinge locul în peisaj' };
+  }
+
+  /** @override The place itself. */
+  solution() {
+    if (this.stage !== 'look') return this.guide();
+    const s = SIGHTS[/** @type {keyof typeof SIGHTS} */ (this.steps[this.sight].id)];
+    return { id: `sight${this.sight}`, ring: { x: s.x, y: s.y, rx: s.rx, ry: s.ry } };
+  }
+
   /** @param {{x: number, y: number}} p */
   tap(p) {
     if (this.stage === 'stamp') {
@@ -90,7 +104,7 @@ export class SummitPanoramaMission extends HikeScene {
       this.wrong = hit;
       this.wrongT = 0;
       this.oops();
-      this.sayAgain(`${step.hint} Ți l-am arătat cu galben.`);
+      this.sayAgain(`Nu acolo. ${step.hint}`);
       return;
     }
     this.wrong = '';
@@ -99,12 +113,12 @@ export class SummitPanoramaMission extends HikeScene {
     this.sight += 1;
     this.ctx.hud.setCounter('🏔️', this.sight, STEPS.length + 1);
     if (this.sight < STEPS.length) {
-      this.say(this.steps[this.sight].ask);
+      this.sayAgain(`Da! ${this.steps[this.sight].ask}`);
       return;
     }
     this.stage = 'stamp';
     this.stageT = 0;
-    this.say('Ai văzut tot! Acum ștampila vârfului: atinge carnetul lui Bubu.');
+    this.say('Ai văzut tot! Acum punem ștampila vârfului.');
   }
 
   /** @private The summit stamp goes into the carnet. */
@@ -170,113 +184,38 @@ export class SummitPanoramaMission extends HikeScene {
     drawSun(c, 930, 200, 34, '#ffe08a');
     drawDriftingClouds(c, L, R, box.top, t, { count: 4, band: 90, tone: '#fff6ea' });
     drawBirds(c, L, R, Math.max(box.top + 60, 60), t, 3);
-    // the Parâng, far away: a pale blue crest on the horizon, in the haze
-    c.fillStyle = '#a9b8d6';
-    c.beginPath();
-    c.moveTo(640, 290);
-    for (const [px, py] of [[700, 250], [760, 262], [820, 222], [880, 248], [940, 230], [1000, 262], [1100, 240], [1200, 266], [R, 280]]) c.lineTo(px, py);
-    c.lineTo(R, 330);
-    c.lineTo(640, 330);
-    c.closePath();
-    c.fill();
-    drawHaze(c, L, R, 200, 330, '255,236,214');
+    // the Parâng, far away: two pale blue crests on the horizon, in the haze
+    const far = [[600, 296], [660, 272], [700, 250], [726, 258], [760, 244], [820, 216], [848, 236], [880, 226], [912, 244], [940, 228], [1000, 258], [1060, 236], [1140, 262], [1240, 244], [R, 270]];
+    drawMassif(c, far, 332, { seed: 3, base: '#a3b4d4', lit: '#c4cde2', rib: 'rgba(120,138,176,0.35)' });
+    fillProfile(c, 560, R, x => 300 + 10 * Math.sin(x / 60) + 5 * Math.sin(x / 23), '#8fa6c2', 340);
+    drawHaze(c, L, R, 210, 335, '255,236,214');
     // a sea of clouds lying in the valleys between
-    for (let k = 0; k < 7; k++) {
+    for (let k = 0; k < 9; k++) {
       const x = ((k * 230 + t * 6) % (R - L + 400)) + L - 200;
-      drawSoftCloud(c, x, 318 + (k % 2) * 8, 0.7, '#fff8ee');
+      drawSoftCloud(c, x, 316 + (k % 3) * 7, 0.6 + (k % 3) * 0.12, '#fff8ee');
     }
     // the near ridges of the Retezat: one rocky crest that rises on the left to
     // Vârful Retezat (its top flat, as if cut off), dips to a saddle, climbs to a
-    // pointed peak and falls away on the right, leaving the Parâng in sight;
-    // rock in the morning sun, snow in the gullies
-    const ridge = [[L, 250], [20, 262], [80, 236], [125, 196], [170, 150], [250, 145], [292, 210], [335, 262], [385, 252], [425, 226], [470, 190], [515, 248], [570, 292], [640, 316], [720, 330], [820, 344], [R, 352]];
-    const rock = c.createLinearGradient(0, 140, 0, 400);
-    rock.addColorStop(0, '#9aa1ab');
-    rock.addColorStop(1, '#6b737e');
-    c.fillStyle = rock;
-    c.beginPath();
-    c.moveTo(L, 420);
-    for (const [x, y] of ridge) c.lineTo(x, y);
-    c.lineTo(R, 420);
-    c.closePath();
-    c.fill();
-    // the faces lit by the sun (it rises on the right)
-    c.fillStyle = 'rgba(255,225,180,0.35)';
-    for (const pts of [[[250, 145], [292, 210], [335, 262], [300, 340], [240, 330], [225, 230]], [[470, 190], [515, 248], [570, 292], [540, 340], [500, 340], [480, 260]], [[170, 150], [250, 145], [220, 240]]]) {
-      c.beginPath();
-      pts.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y)));
-      c.closePath();
-      c.fill();
-    }
-    c.strokeStyle = 'rgba(50,55,65,0.3)';
-    c.lineWidth = 2.5;
-    for (const [x0, y0, x1, y1] of [[200, 170, 170, 300], [230, 160, 250, 300], [470, 200, 440, 320], [110, 220, 90, 320], [380, 262, 370, 330], [600, 312, 630, 360]]) {
-      c.beginPath();
-      c.moveTo(x0, y0);
-      c.lineTo(x1, y1);
-      c.stroke();
-    }
-    c.fillStyle = '#f5f8fb';
-    for (const [x, y, w] of [[205, 156, 26], [474, 196, 14], [150, 230, 12], [236, 200, 10]]) {
-      c.beginPath();
-      c.moveTo(x - w, y + w * 0.6);
-      c.lineTo(x, y);
-      c.lineTo(x + w, y + w * 0.7);
-      c.lineTo(x, y + w * 1.6);
-      c.closePath();
-      c.fill();
-    }
-    // the cirque below: green, with stones, and its lakes shining
-    const cirque = c.createLinearGradient(0, 360, 0, 620);
-    cirque.addColorStop(0, '#7fa36a');
-    cirque.addColorStop(1, '#4f7448');
-    c.fillStyle = cirque;
-    c.beginPath();
-    c.moveTo(L, 400);
-    c.quadraticCurveTo(450, 330, R, 400);
-    c.lineTo(R, Math.max(box.bottom, 620) + 10);
-    c.lineTo(L, Math.max(box.bottom, 620) + 10);
-    c.closePath();
-    c.fill();
-    for (let k = 0; k < 40; k++) {
-      const x = L + ((k * 0.618034) % 1) * (R - L);
-      const y = 400 + ((k * 0.414214) % 1) * 200;
-      c.fillStyle = k % 2 ? 'rgba(160,160,150,0.7)' : 'rgba(120,150,90,0.5)';
-      c.beginPath();
-      c.ellipse(x, y, 6 + (k % 4) * 3, 3 + (k % 3), 0, 0, Math.PI * 2);
-      c.fill();
-    }
+    // pointed peak and falls away on the right, leaving the Parâng in sight
+    const ridge = [[L - 20, 300], [L + 60 < 0 ? -60 : 0, 250], [20, 262], [80, 236], [125, 196], [168, 148], [252, 146], [292, 210], [335, 262], [385, 250], [425, 226], [470, 182], [515, 248], [570, 292], [640, 316], [720, 330], [820, 344], [R, 352]];
+    drawMassif(c, ridge, 420, { seed: 7, base: '#6f7783', lit: '#c9bfae', rib: 'rgba(45,50,62,0.4)', snow: true });
+    // the cirque below: its grassy floor stepping down, screes, streams and lakes
+    drawCirque(c, L, R, Math.max(box.bottom, 620) + 10, t);
     for (const id of ['bucura', 'lia', 'ana']) {
       const sg = SIGHTS[/** @type {'bucura' | 'lia' | 'ana'} */ (id)];
       const shake = this.wrong === id && this.wrongT < 0.45 ? Math.sin(this.wrongT * 40) * 5 : 0;
-      drawLake(c, sg.x + shake, sg.y, sg.rx * 0.9, sg.ry * 0.75, t + sg.x);
+      drawTarn(c, sg.x + shake, sg.y, sg.rx * 0.92, sg.ry * 0.78, t);
     }
-    // the summit rock in front: granite, its lichens, the iron cross
-    c.fillStyle = 'rgba(20,30,20,0.3)';
-    c.beginPath();
-    c.ellipse(840, 610, 280, 30, 0, 0, Math.PI * 2);
-    c.fill();
-    const top = c.createLinearGradient(700, 500, 900, 620);
-    top.addColorStop(0, '#8d929a');
-    top.addColorStop(1, '#4a4e56');
-    c.fillStyle = top;
-    c.beginPath();
-    c.moveTo(560, 620);
-    c.lineTo(640, 560);
-    c.lineTo(700, 520);
-    c.lineTo(800, 506);
-    c.lineTo(900, 500);
-    c.lineTo(1000, 550);
-    c.lineTo(1100, 620);
-    c.closePath();
-    c.fill();
-    c.fillStyle = 'rgba(220,200,90,0.6)';
-    for (const [x, y] of [[700, 545], [860, 520], [960, 570], [760, 590]]) fillCircle(c, x, y, 7);
-    c.fillStyle = '#3a3a3e';
-    c.fillRect(905, 380, 10, 130);
-    c.fillRect(880, 410, 60, 10);
-    c.fillStyle = 'rgba(255,255,255,0.35)';
-    c.fillRect(905, 380, 3, 130);
+    // the shadows of the clouds gliding over the cirque
+    for (let k = 0; k < 3; k++) {
+      const span = R - L + 500;
+      const x = L - 250 + ((k * span) / 3 + t * 11) % span;
+      c.fillStyle = 'rgba(20,45,40,0.1)';
+      c.beginPath();
+      c.ellipse(x, 440 + k * 34, 150, 20, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+    drawSummitRock(c, t);
     drawBubu(c, 790, 470, 100, 0);
     c.save();
     c.translate(790, 470);
@@ -299,17 +238,6 @@ export class SummitPanoramaMission extends HikeScene {
       fillRoundRect(c, s.x - w / 2, ly - fs * 0.7, w, fs * 1.4, fs * 0.7, 'rgba(255,255,255,0.92)');
       c.fillStyle = '#1f3a24';
       c.fillText(s.label, s.x, ly + fs * 0.05);
-    }
-    // after a mistake, a yellow ring round what is to be found
-    const want = this.stage === 'look' ? this.steps[this.sight] : null;
-    if (want && this.mistakes > 0 && this.wrongT < 30 && this.wrong) {
-      const s = SIGHTS[/** @type {keyof typeof SIGHTS} */ (want.id)];
-      const pulse = 0.5 + 0.5 * Math.sin(t * 5);
-      c.strokeStyle = `rgba(255,214,90,${(0.6 + 0.4 * pulse).toFixed(3)})`;
-      c.lineWidth = Math.max(6, this.px(4));
-      c.beginPath();
-      c.ellipse(s.x, s.y, s.rx + 8 * pulse, s.ry + 8 * pulse, 0, 0, Math.PI * 2);
-      c.stroke();
     }
     if (this.stage === 'stamp' || this.stage === 'diploma') this.drawCard(c);
   }
@@ -378,4 +306,299 @@ export class SummitPanoramaMission extends HikeScene {
       drawBubu(c, x + 90, y + h - 80, 90, 0);
     }
   }
+}
+
+/** A steady pseudo-random number in 0..1 for a place. @param {number} n */
+const hash = n => {
+  const v = Math.sin(n * 127.1) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+/**
+ * A rocky massif along a ridge line, the morning sun on its right: every
+ * peak throws a broken rib down to the foot, the faces to its right are
+ * lit, those to its left in shade, with smaller ribs, gullies and snow.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number[][]} ridge  its corners, from left to right
+ * @param {number} foot
+ * @param {{seed: number, base: string, lit: string, rib: string, snow?: boolean}} o
+ */
+function drawMassif(c, ridge, foot, o) {
+  // the skyline, broken into small steps of rock
+  /** @type {number[][]} */
+  const line = [];
+  for (let i = 0; i + 1 < ridge.length; i++) {
+    const [x0, y0] = ridge[i];
+    const [x1, y1] = ridge[i + 1];
+    const n = Math.max(1, Math.min(14, Math.round((x1 - x0) / 13)));
+    for (let k = 0; k < n; k++) {
+      const u = k / n;
+      line.push([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + (k ? (hash(o.seed + i * 17 + k) - 0.5) * 9 : 0)]);
+    }
+  }
+  line.push(ridge[ridge.length - 1]);
+  const [xl] = line[0];
+  const [xr] = line[line.length - 1];
+  c.save();
+  c.beginPath();
+  c.moveTo(xl, foot);
+  for (const [x, y] of line) c.lineTo(x, y);
+  c.lineTo(xr, foot);
+  c.closePath();
+  c.fillStyle = o.base;
+  c.fill();
+  c.clip();
+  const yAt = (/** @type {number} */ x) => {
+    for (let i = 0; i + 1 < line.length; i++) if (x <= line[i + 1][0]) return line[i][1] + ((x - line[i][0]) / (line[i + 1][0] - line[i][0] || 1)) * (line[i + 1][1] - line[i][1]);
+    return foot;
+  };
+  // the peaks and the saddles between them, from the corners
+  const top = ridge.filter(([, y], i) => i > 0 && i + 1 < ridge.length && y <= ridge[i - 1][1] && y < ridge[i + 1][1]);
+  top.forEach(([px, py], i) => {
+    const next = top[i + 1];
+    let vx = next ? px : xr;
+    if (next) for (let x = px; x < next[0]; x += 6) if (yAt(x) > yAt(vx)) vx = x;
+    // the rib under the peak, then the lit face to its right
+    const rib = Array.from({ length: 8 }, (_, k) => {
+      const u = k / 7;
+      return [px + u * 26 + (k ? (hash(o.seed * 3 + i * 11 + k) - 0.5) * 22 : 0), py + (foot - py) * u];
+    });
+    const lit = c.createLinearGradient(0, py, 0, foot);
+    lit.addColorStop(0, o.lit);
+    lit.addColorStop(1, o.base);
+    c.fillStyle = lit;
+    c.beginPath();
+    c.moveTo(px, py - 12);
+    for (let x = px; x <= vx; x += 6) c.lineTo(x, yAt(x) - 12);
+    c.lineTo(vx + 10, foot);
+    for (const [x, y] of rib.reverse()) c.lineTo(x, y);
+    c.closePath();
+    c.fill();
+  });
+  // the smaller ribs and gullies, falling away from the skyline
+  const height = Math.max(20, foot - Math.min(...line.map(p => p[1])));
+  for (let x = xl + 10, k = 0; x < xr; x += height * 0.09 + 6, k++) {
+    const y = yAt(x);
+    const long = (foot - y) * (0.35 + 0.5 * hash(o.seed + k * 7));
+    if (long < 10) continue;
+    const lean = (hash(o.seed + k * 5) - 0.4) * long * 0.35;
+    const w = 3 + hash(o.seed + k * 3) * height * 0.05;
+    c.fillStyle = k % 2 ? o.rib : 'rgba(255,240,215,0.2)';
+    c.beginPath();
+    c.moveTo(x, y + 6);
+    c.lineTo(x + lean * 0.5 + w, y + long * 0.45);
+    c.lineTo(x + lean, y + long);
+    c.lineTo(x + lean * 0.4 - w * 0.4, y + long * 0.5);
+    c.closePath();
+    c.fill();
+  }
+  if (o.snow) {
+    // old snow left in the high gullies, on the shaded side
+    c.fillStyle = 'rgba(244,248,252,0.92)';
+    for (const [x, y, w, h] of [[150, 182, 9, 52], [186, 156, 12, 44], [214, 152, 8, 62], [262, 172, 7, 34], [452, 208, 8, 46], [478, 200, 6, 30], [96, 238, 7, 34], [404, 250, 6, 26]]) {
+      c.beginPath();
+      c.moveTo(x - w, y);
+      c.lineTo(x + w * 0.8, y - 2);
+      c.lineTo(x + w * 0.5, y + h * 0.4);
+      c.lineTo(x - w * 0.2, y + h);
+      c.lineTo(x - w * 0.6, y + h * 0.45);
+      c.closePath();
+      c.fill();
+    }
+  }
+  c.restore();
+}
+
+/**
+ * The cirque under the summit: green steps lit from the right, tongues of
+ * scree from the ridge, boulders, dwarf pines and the streams that tie
+ * the lakes together, with a few tents by Lacul Bucura.
+ * @param {CanvasRenderingContext2D} c @param {number} L @param {number} R @param {number} bottom @param {number} t
+ */
+function drawCirque(c, L, R, bottom, t) {
+  const steps = [[372, '#7f9a72', 0], [404, '#7ba564', 2], [452, '#6b9a55', 4], [508, '#578748', 1]];
+  for (const [y, colour, phase] of steps) {
+    const at = (/** @type {number} */ x) => Number(y) + 12 * Math.sin(x / 150 + Number(phase)) + 5 * Math.sin(x / 47 + Number(phase));
+    fillProfile(c, L, R, at, /** @type {string} */ (colour), bottom);
+    // the edge of the step, catching the sun
+    c.strokeStyle = 'rgba(225,232,150,0.45)';
+    c.lineWidth = 3;
+    c.beginPath();
+    for (let x = L; x <= R; x += 16) c.lineTo(x, at(x) + 2);
+    c.stroke();
+    c.fillStyle = 'rgba(30,60,40,0.12)';
+    c.beginPath();
+    c.moveTo(L, at(L) + 8);
+    for (let x = L; x <= R; x += 16) c.lineTo(x, at(x) + 8);
+    for (let x = R; x >= L; x -= 16) c.lineTo(x, at(x) + 22 + 8 * Math.sin(x / 31));
+    c.closePath();
+    c.fill();
+  }
+  // the scree at the foot of the rocks
+  for (let k = 0, x = L + 30; x < 680; x += 74, k++) {
+    const w = 26 + ((k * 17) % 26);
+    const scree = c.createLinearGradient(0, 350, 0, 420);
+    scree.addColorStop(0, 'rgba(150,152,152,0.95)');
+    scree.addColorStop(1, 'rgba(170,172,160,0)');
+    c.fillStyle = scree;
+    c.beginPath();
+    c.moveTo(x, 344);
+    c.lineTo(x + w, 418);
+    c.lineTo(x - w, 420);
+    c.closePath();
+    c.fill();
+  }
+  // the streams between the lakes, glinting as they run
+  for (const [wd, colour, dash] of [[6, '#4f94bf', 0], [2, 'rgba(235,248,255,0.85)', 1]]) {
+    c.strokeStyle = /** @type {string} */ (colour);
+    c.lineWidth = /** @type {number} */ (wd);
+    c.lineCap = 'round';
+    c.setLineDash(dash ? [7, 15] : []);
+    c.lineDashOffset = -t * 16;
+    c.beginPath();
+    c.moveTo(600, 446);
+    c.quadraticCurveTo(565, 434, 528, 450);
+    c.moveTo(316, 462);
+    c.quadraticCurveTo(298, 486, 272, 480);
+    c.moveTo(196, 490);
+    c.quadraticCurveTo(150, 540, 60, 556);
+    c.quadraticCurveTo(-20, 570, L, 610);
+    c.stroke();
+    c.setLineDash([]);
+  }
+  for (const [x, y, s] of [[60, 446, 0.4], [128, 520, 0.6], [330, 540, 0.65], [470, 520, 0.5], [566, 486, 0.42], [40, 590, 0.8], [250, 600, 0.8], [-120, 500, 0.6], [1080, 520, 0.6], [-220, 600, 0.9]]) drawDwarfPine(c, x, y, s);
+  for (let k = 0; k < 34; k++) {
+    const u = (k * 0.414214) % 1;
+    const y = 412 + u * 190;
+    const w = 7 + u * 16 + (k % 3) * 3;
+    const x = L + ((k * 0.618034) % 1) * (R - L);
+    if (Object.values(SIGHTS).some(s => Math.abs(x - s.x) < s.rx + w && Math.abs(y - s.y) < s.ry + 8)) continue;
+    drawStone(c, x, y, w, w * 0.5, { tone: 'granite' });
+  }
+  // the tents of the camp, tiny beside the lake
+  for (const [x, y, colour] of [[352, 502, '#e2572f'], [374, 508, '#f2b83a'], [400, 505, '#2f7fc4']]) {
+    c.fillStyle = 'rgba(20,40,20,0.25)';
+    c.fillRect(Number(x) - 8, Number(y) - 1, 18, 3);
+    c.fillStyle = /** @type {string} */ (colour);
+    c.beginPath();
+    c.moveTo(Number(x) - 8, Number(y));
+    c.quadraticCurveTo(Number(x), Number(y) - 17, Number(x) + 8, Number(y));
+    c.fill();
+    c.fillStyle = 'rgba(40,20,20,0.55)';
+    c.beginPath();
+    c.moveTo(Number(x) - 2, Number(y));
+    c.lineTo(Number(x), Number(y) - 7);
+    c.lineTo(Number(x) + 2, Number(y));
+    c.fill();
+  }
+}
+
+/**
+ * A tarn seen from above: an uneven shore of pale stones, the shallows
+ * green, the deep blue, the morning light on its far side.
+ * @param {CanvasRenderingContext2D} c @param {number} x @param {number} y @param {number} rx @param {number} ry @param {number} t
+ */
+function drawTarn(c, x, y, rx, ry, t) {
+  const shape = (/** @type {number} */ k) => {
+    c.beginPath();
+    for (let i = 0; i <= 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      const r = k * (1 + 0.07 * Math.sin(a * 3 + x) + 0.05 * Math.sin(a * 5 + y));
+      c.lineTo(x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r);
+    }
+    c.closePath();
+  };
+  shape(1.1);
+  c.fillStyle = '#c4bda6';
+  c.fill();
+  shape(1);
+  const water = c.createLinearGradient(0, y - ry, 0, y + ry);
+  water.addColorStop(0, '#f3d9b0');
+  water.addColorStop(0.22, '#7fb4d2');
+  water.addColorStop(0.6, '#2c6ea6');
+  water.addColorStop(1, '#3f93a0');
+  c.fillStyle = water;
+  c.fill();
+  c.strokeStyle = 'rgba(150,200,170,0.6)';
+  c.lineWidth = 3;
+  c.stroke();
+  drawSparkles(c, x, y, rx * 0.8, ry * 0.6, t, Math.round(rx / 8));
+}
+
+/**
+ * The summit in front: a heap of granite blocks, lit from the right, with
+ * lichens and a few tufts in the wind, and the iron cross on top.
+ * @param {CanvasRenderingContext2D} c @param {number} t
+ */
+function drawSummitRock(c, t) {
+  c.fillStyle = 'rgba(20,30,20,0.3)';
+  c.beginPath();
+  c.ellipse(840, 614, 300, 26, 0, 0, Math.PI * 2);
+  c.fill();
+  /** each block: its outline, then whether it faces the sun */
+  const blocks = [
+    [[[540, 622], [600, 574], [668, 552], [700, 600], [690, 622]], '#6d737c'],
+    [[[668, 552], [712, 520], [776, 512], [790, 566], [700, 600]], '#858b94'],
+    [[[776, 512], [850, 500], [890, 506], [880, 570], [790, 566]], '#a29f9d'],
+    [[[890, 506], [936, 502], [990, 540], [968, 584], [880, 570]], '#c0b4a4'],
+    [[[990, 540], [1050, 570], [1130, 622], [980, 622], [968, 584]], '#a89f96'],
+    [[[700, 600], [790, 566], [880, 570], [968, 584], [980, 622], [690, 622]], '#777c85'],
+  ];
+  for (const [pts, colour] of blocks) {
+    c.fillStyle = /** @type {string} */ (colour);
+    c.strokeStyle = 'rgba(40,44,52,0.55)';
+    c.lineWidth = 3;
+    c.lineJoin = 'round';
+    c.beginPath();
+    for (const [x, y] of /** @type {number[][]} */ (pts)) c.lineTo(x, y);
+    c.closePath();
+    c.fill();
+    c.stroke();
+  }
+  // the edges that catch the light, the cracks, the lichens
+  c.strokeStyle = 'rgba(255,236,205,0.75)';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(606, 574);
+  c.lineTo(670, 555);
+  c.lineTo(714, 523);
+  c.lineTo(778, 515);
+  c.lineTo(850, 503);
+  c.lineTo(934, 505);
+  c.lineTo(988, 542);
+  c.lineTo(1048, 572);
+  c.stroke();
+  c.strokeStyle = 'rgba(40,44,52,0.35)';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(740, 520);
+  c.lineTo(752, 548);
+  c.lineTo(742, 580);
+  c.moveTo(930, 510);
+  c.lineTo(922, 544);
+  c.lineTo(934, 574);
+  c.moveTo(640, 566);
+  c.lineTo(652, 594);
+  c.stroke();
+  for (let k = 0; k < 16; k++) {
+    c.fillStyle = k % 3 ? 'rgba(206,190,80,0.65)' : 'rgba(225,230,215,0.6)';
+    c.beginPath();
+    c.ellipse(620 + ((k * 0.618034) % 1) * 400, 548 + ((k * 0.414214) % 1) * 60, 5 + (k % 3) * 2, 3 + (k % 2), 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  for (const [x, y, h] of [[596, 580, 16], [704, 526, 12], [986, 546, 14], [1060, 584, 18]]) drawTuft(c, x, y, h, 3 * Math.sin(t * 2.4 + x));
+  // the cross: two iron bars bolted together, on a small cairn
+  for (const [x, y, w, h] of [[888, 512, 26, 15], [932, 512, 26, 14], [910, 508, 24, 14]]) drawStone(c, x, y, w, h, { tone: 'granite' });
+  const iron = c.createLinearGradient(903, 0, 917, 0);
+  iron.addColorStop(0, '#2c2d31');
+  iron.addColorStop(0.7, '#5b5d63');
+  iron.addColorStop(1, '#e0b98a');
+  c.fillStyle = iron;
+  c.fillRect(904, 380, 12, 124);
+  c.fillStyle = '#3a3b40';
+  c.fillRect(878, 408, 64, 11);
+  c.fillStyle = '#a98f72';
+  c.fillRect(878, 408, 64, 2.5);
+  c.fillStyle = '#c9ccd2';
+  for (const [x, y] of [[907, 413], [913, 413]]) fillCircle(c, x, y, 1.6);
 }

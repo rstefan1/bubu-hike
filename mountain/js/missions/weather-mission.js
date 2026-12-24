@@ -32,21 +32,21 @@ const GROUND = 470;
 const SKIES = [
   {
     kind: 'storm', climb: false,
-    ask: 'Deasupra crestei crește un nor înalt și întunecat. Ce facem?',
-    right: 'Bine! Norul ca o nicovală aduce furtună, iar pe creastă cad trăsnete. Stăm la adăpost.',
-    wrong: 'Nu acum! La furtună, pe creastă cad trăsnete. Mai bine așteptăm.',
+    ask: 'Vine un nor înalt și negru. Ce facem?',
+    right: 'Bine! Norul negru aduce fulgere. Stăm la adăpost.',
+    wrong: 'Nu acum! Norul negru aduce fulgere.',
   },
   {
     kind: 'fog', climb: false,
-    ask: 'Furtuna a trecut, dar ceața a acoperit creasta. Ce facem?',
-    right: 'Așa e: în ceață nu vezi marcajele și te poți rătăci. Așteptăm să se ridice.',
-    wrong: 'În ceață nu se mai văd marcajele: te poți rătăci. Mai bine așteptăm.',
+    ask: 'Furtuna a trecut, dar s-a lăsat ceața. Ce facem?',
+    right: 'Bine! În ceață nu vezi marcajele și te rătăcești.',
+    wrong: 'Nu acum! În ceață nu vezi marcajele și te rătăcești.',
   },
   {
     kind: 'clear', climb: true,
-    ask: 'Ceața s-a ridicat. Cerul e senin, cu câțiva nori mici și albi. Ce facem?',
+    ask: 'Cerul e senin, cu nori mici și albi. Ce facem?',
     right: 'Vreme bună! Urcăm spre Vârful Peleaga.',
-    wrong: 'Cerul e senin și norii sunt mici și albi: e vreme bună, putem urca.',
+    wrong: 'Norii mici și albi înseamnă vreme bună!',
   },
 ];
 
@@ -65,6 +65,8 @@ export class WeatherMission extends HikeScene {
     this.flash = 0;
     this.flashT = 1.5;
     this.dog = new Bujor();
+    /** @type {HTMLButtonElement[]} climb, wait */
+    this.options = [];
   }
 
   begin() {
@@ -75,11 +77,20 @@ export class WeatherMission extends HikeScene {
   /** @private */
   ask() {
     const sky = SKIES[this.round];
-    const opts = shuffled([
-      choiceButton('Urcăm spre vârf', { onPick: b => this.choose(true, b) }),
-      choiceButton('Așteptăm la adăpost', { onPick: b => this.choose(false, b) }),
-    ]);
-    this.say(sky.ask, [choiceRow(opts, 2)]);
+    const up = choiceButton('Urcăm', { onPick: b => this.choose(true, b) });
+    const stay = choiceButton('Așteptăm', { onPick: b => this.choose(false, b) });
+    this.options = [up, stay];
+    this.say(sky.ask, [choiceRow(shuffled([up, stay]), 2)]);
+  }
+
+  /** @override */
+  guide() {
+    return { id: `sky${this.round}`, nodes: this.wait >= 0 ? [] : this.options };
+  }
+
+  /** @override */
+  solution() {
+    return { id: `sky${this.round}`, nodes: this.wait >= 0 ? [] : [this.options[SKIES[this.round].climb ? 0 : 1]] };
   }
 
   /** @private @param {boolean} climb @param {HTMLButtonElement} b */
