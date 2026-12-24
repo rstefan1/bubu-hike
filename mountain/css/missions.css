@@ -147,6 +147,8 @@
   .hike-choice { padding: 6px 10px; }
 }
 
+/* the pair that lights up after a few tries */
+.memory-card.is-next { border-color: #f0a800; animation: next-glow 1.1s ease-in-out infinite alternate; }
 /* the memory game in the cave: stone backs with a torch, not the spoons' wood */
 .cave-memory .memory-card__back { background: repeating-linear-gradient(45deg, #6d6457 0 10px, #5e564a 10px 20px); }
 /* a torch, drawn (an emoji may be missing on some systems) */

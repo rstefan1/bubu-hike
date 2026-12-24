@@ -71,6 +71,72 @@ async function mistake(wrong) {
 }
 
 export const solvers = {
+  async 'cabana-padis'() {
+    const cell = i => { const { x, y } = m().centre(i); return m().ctx.stage.toStage ? [x, y] : null; };
+    const canvas = document.querySelector('#game'), box = canvas.getBoundingClientRect(), { stage } = m().ctx;
+    const a = stage.toStage(0, 0), b = stage.toStage(100, 100);
+    m().idle = 20;
+    await wait(40);
+    await snap('-help');
+    for (let k = 0; k < 400 && !m().reached; k++) {
+      if (!m().path.length) {
+        const [x, y] = cell(m().nextSquare());
+        const o = { clientX: box.left + (x - a.x) / (b.x - a.x) * 100, clientY: box.top + (y - a.y) / (b.y - a.y) * 100, pointerId: 1, isPrimary: true, bubbles: true, buttons: 1, pointerType: 'touch' };
+        canvas.dispatchEvent(new PointerEvent('pointerdown', o));
+        canvas.dispatchEvent(new PointerEvent('pointerup', { ...o, buttons: 0 }));
+      }
+      await wait(10);
+      if (k === 25) await snap('-way');
+    }
+    assert(m().found === 3, 'Not every spring was found');
+  },
+  async balcoanele() {
+    await mistake(() => { m().photoT = 9; return press('Fotografiază'); });
+    m().photoT = 9;
+    for (let k = 0; k < 3; k++) await press('Depărtează');
+    await wait(40);
+    await snap('-fits');
+    await press('Fotografiază');
+  },
+  async portalul() {
+    await until(() => !m().locked, 'the cards turned down');
+    await snap('-down');
+    const { cards, buttons } = m();
+    const pairOf = i => cards.findIndex((c, k) => k !== i && c === cards[i]);
+    const other = cards.findIndex(c => c !== cards[0]);
+    for (let k = 0; k < 3; k++) {
+      buttons[0].click();
+      buttons[other].click();
+      await until(() => !m().locked, 'the cards turned back');
+    }
+    buttons[0].click();
+    assert(buttons[pairOf(0)].classList.contains('is-next'), 'The pair does not light up');
+    await wait(30);
+    await snap('-help');
+    buttons[pairOf(0)].click();
+    for (let i = 1; i < cards.length; i++) {
+      if (m().matched.has(i)) continue;
+      buttons[i].click();
+      buttons[pairOf(i)].click();
+      if (i === 1) { await wait(20); await snap('-pair'); }
+    }
+  },
+  async 'poiana-glavoi'() {
+    const turn = () => until(() => !m().playing && !m().waitBriefing && !m().locked, 'my turn');
+    const play = n => press(n === 'L' ? 'lung' : 'scurt');
+    await until(() => m().playing && m().noteIndex > 0, 'the call');
+    await snap('-listen');
+    for (let k = 0; k < 2; k++) { await turn(); await play('S'); }
+    await turn();
+    await wait(60);
+    assert(m().helping && m().shownGuide().nodes.length === 1, 'The next note does not light up');
+    await snap('-help');
+    while (m().round < 3) {
+      const r = m().round;
+      for (const n of m().call) { await turn(); await play(n); }
+      await until(() => m().round > r, 'the next call');
+    }
+  },
   async 'lacul-bucura'() {
     await mistake(() => press('5'));
     for (const k of ['1', '1', '2']) await press(k);

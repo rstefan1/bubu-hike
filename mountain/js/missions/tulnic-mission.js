@@ -62,6 +62,17 @@ export class TulnicMission extends HikeScene {
     this.buttons = [];
   }
 
+  /** @override The child's turn: the two buttons. */
+  guide() {
+    return { id: `call${this.round}`, nodes: this.playing || this.waitBriefing ? [] : this.buttons };
+  }
+
+  /** @override The next note of the call. */
+  solution() {
+    const next = this.playing ? undefined : this.call?.[this.played.length];
+    return { id: `call${this.round}`, nodes: next ? [this.buttons[next === 'L' ? 0 : 1]] : [] };
+  }
+
   /** The call of the round. */
   get call() {
     return this.config.calls[this.round];
@@ -71,7 +82,7 @@ export class TulnicMission extends HikeScene {
     const long = choiceButton('Sunet lung', { icon: '➖', onPick: () => this.blow('L') });
     const short = choiceButton('Sunet scurt', { icon: '⚫', onPick: () => this.blow('S') });
     this.buttons = [long, short];
-    this.say('Ascultă chemarea tulnicului…', [el('div', { class: 'hike-choices' }, this.buttons)]);
+    this.say('Ascultă! O linie e un sunet lung, un punct e unul scurt.', [el('div', { class: 'hike-choices' }, this.buttons)]);
     this.ctx.hud.setCounter('🎺', 0, this.config.calls.length);
     for (const b of this.buttons) b.disabled = true;
   }
@@ -85,7 +96,7 @@ export class TulnicMission extends HikeScene {
     for (const n of this.call) this.queue.push(n === 'L' ? LONG : SHORT, GAP);
     this.noteLeft = 0;
     for (const b of this.buttons) b.disabled = true;
-    this.sayAgain('Ascultă chemarea tulnicului…');
+    this.sayAgain('Ascultă! O linie e un sunet lung, un punct e unul scurt.');
   }
 
   /**
@@ -101,7 +112,7 @@ export class TulnicMission extends HikeScene {
     if (n !== want) {
       this.mistakes += 1;
       this.oops();
-      this.sayAgain('Nu chiar așa. Mai ascultă o dată!');
+      this.sayAgain('Aproape! Mai ascultă o dată.');
       this.played.push(n);
       this.locked = true;
       this.later(() => {
@@ -158,7 +169,7 @@ export class TulnicMission extends HikeScene {
       this.noteIndex = -1;
       for (const b of this.buttons) b.disabled = false;
       this.played = [];
-      this.sayAgain('Rândul tău! Cântă la fel.');
+      this.sayAgain('Rândul tău! Apasă sunetele în aceeași ordine.');
       return;
     }
     const next = /** @type {number} */ (this.queue.shift());

@@ -54,9 +54,20 @@ export class PortalPhotoMission extends HikeScene {
     const out = choiceButton('Depărtează', { icon: '➖', onPick: () => this.zoom(1) });
     const zin = choiceButton('Apropie', { icon: '➕', onPick: () => this.zoom(-1) });
     const shoot = choiceButton('Fotografiază', { icon: '📸', onPick: () => this.shoot() });
-    shoot.classList.add('is-picked');
+    zin.disabled = true;
     this.buttons = [zin, out, shoot];
-    this.say('Văd numai piatră! Depărtează imaginea până încape tot portalul.', [el('div', { class: 'hike-choices' }, this.buttons)]);
+    this.say('Văd numai piatră! Apasă „Depărtează” până se vede tot portalul.', [el('div', { class: 'hike-choices' }, this.buttons)]);
+  }
+
+  /** @override The button to press: zoom out until the portal fits, then the photo. */
+  guide() {
+    const ready = this.fits(ZOOMS[this.level]);
+    return { id: ready ? 'photo' : 'zoom', nodes: [this.buttons[ready ? 2 : 1]], always: ready };
+  }
+
+  /** @override */
+  solution() {
+    return this.guide();
   }
 
   /** Does the whole portal fit in the viewfinder at a zoom? @param {number} s */
@@ -76,7 +87,7 @@ export class PortalPhotoMission extends HikeScene {
     this.sound('tock');
     this.buttons[0].disabled = next === 0;
     this.buttons[1].disabled = next === ZOOMS.length - 1;
-    this.sayAgain(this.fits(ZOOMS[next]) ? 'Acum se vede tot portalul. Fă poza!' : 'Încă nu încape tot portalul.');
+    this.sayAgain(this.fits(ZOOMS[next]) ? 'Acum se vede tot portalul. Fă poza!' : 'Se vede doar o parte. Mai depărtează!');
   }
 
   /** @private */
@@ -88,7 +99,7 @@ export class PortalPhotoMission extends HikeScene {
     if (!this.fits(ZOOMS[this.level])) {
       this.mistakes += 1;
       this.oops();
-      this.sayAgain('Pe poză nu încape tot portalul. Depărtează imaginea și mai încearcă.');
+      this.sayAgain('Poza a tăiat portalul. Apasă „Depărtează”.');
       return;
     }
     const best = this.level === 3;

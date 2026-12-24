@@ -12,11 +12,16 @@
  * child sees the marked way grow behind her. The stars hidden in dead ends
  * are three springs on the map ("izvor").
  *
+ * A label over the start says how to walk; when nothing was touched for a
+ * while, the next square towards the nearest spring (or, once all are
+ * found, towards the meadow) lights up.
+ *
  * Configuration (besides id/title/text): hidden, doneText, fact.
  */
 
 import { css } from '../../../shared/js/gfx/color.js';
 import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
+import { drawHintPill } from '../gfx/hint-pill.js';
 import { MazeMission } from '../../../shared/js/missions/maze-mission.js';
 
 /** Open sides of a cell (the shared maze's bits). */
@@ -32,6 +37,9 @@ const W = 8;
  */
 const MARGIN = { upright: { side: 140, bottom: 120 }, wide: { side: 70, bottom: 50 } };
 
+/** Seconds without a step after which the next square lights up. */
+const IDLE = 9;
+
 export class MapMission extends MazeMission {
   /**
    * @param {import('../../../shared/js/missions/mission.js').MissionContext} ctx
@@ -41,6 +49,9 @@ export class MapMission extends MazeMission {
     super(ctx, config);
     /** @type {Set<number>} squares Bubu has walked: they carry the blue dot */
     this.walked = new Set();
+    /** Seconds since Bubu's last step, and whether she has taken one yet. */
+    this.idle = 0;
+    this.moved = false;
   }
 
   start() {
@@ -54,6 +65,11 @@ export class MapMission extends MazeMission {
     const before = this.found;
     super.update(dt);
     this.walked.add(this.at);
+    this.idle += dt;
+    if (this.path.length) {
+      this.idle = 0;
+      this.moved = true;
+    }
     if (this.found !== before) this.ctx.hud.setCounter('💧', this.found, this.hiddenTotal);
   }
 
@@ -99,7 +115,7 @@ export class MapMission extends MazeMission {
     this.drawTableThings(c);
     this.drawFortress(c);
     if (!this.reached && !this.path.length) {
-      c.fillStyle = 'rgba(31,95,191,0.35)';
+      c.fillStyle = 'rgba(31,95,191,0.75)';
       for (const i of this.reachable()) {
         const ct = this.centre(i);
         fillCircle(c, ct.x, ct.y, Math.max(4, this.cell * 0.08));
@@ -108,8 +124,48 @@ export class MapMission extends MazeMission {
     this.drawStars(c);
     this.drawTree(c);
     this.drawBubu(c);
+    this.drawHelp(c);
     this.particles.draw(c);
     c.restore();
+  }
+
+  /** The next square towards the nearest spring left, or towards the meadow. */
+  nextSquare() {
+    const springs = this.stars instanceof Set ? this.stars : new Set();
+    const wanted = springs.size ? springs : new Set([this.goal]);
+    const from = new Map([[this.at, this.at]]);
+    const queue = [this.at];
+    for (const cell of queue) {
+      if (wanted.has(cell)) {
+        let step = cell;
+        while (from.get(step) !== this.at) step = /** @type {number} */ (from.get(step));
+        return step;
+      }
+      for (const [bit, move] of [[N, -this.cols], [E, 1], [S, this.cols], [W, -1]]) {
+        if (!(this.open[cell] & bit) || from.has(cell + move)) continue;
+        from.set(cell + move, cell);
+        queue.push(cell + move);
+      }
+    }
+    return this.at;
+  }
+
+  /** @private The label over Bubu at the start, and the lit square after a pause. @param {CanvasRenderingContext2D} c */
+  drawHelp(c) {
+    if (this.reached || this.path.length || (this.moved && this.idle < IDLE)) return;
+    const bob = Math.sin(this.time * 4) * 4;
+    if (!this.moved && this.idle < IDLE) {
+      const at = this.centre(this.at);
+      drawHintPill(c, this.ctx.stage, at.x, at.y - this.cell * 0.4 + bob, 'Atinge un punct albastru');
+      return;
+    }
+    const next = this.centre(this.nextSquare());
+    c.strokeStyle = '#ffcf3f';
+    c.lineWidth = Math.max(4, this.cell * 0.07);
+    c.beginPath();
+    c.arc(next.x, next.y, this.cell * 0.28 + bob * 0.5, 0, Math.PI * 2);
+    c.stroke();
+    drawHintPill(c, this.ctx.stage, next.x, next.y - this.cell * 0.4 + bob, 'Mergi pe aici');
   }
 
   /**

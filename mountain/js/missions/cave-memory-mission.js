@@ -16,7 +16,7 @@
  */
 
 import { fillCircle } from '../../../shared/js/gfx/shapes.js';
-import { el } from '../../../shared/js/ui/dom.js';
+import { el, setText } from '../../../shared/js/ui/dom.js';
 import { MemoryMission } from '../../../shared/js/missions/memory-mission.js';
 import { LIMESTONE } from '../world/biomes/summer.js';
 
@@ -29,6 +29,16 @@ const STONE = { lit: '#f6eedc', mid: '#e3d6ba', shade: '#bba67f', ring: 'rgba(15
 
 /** The name written on every card. */
 const NAMES = { stalactite: 'stalactită', stalagmite: 'stalagmită', column: 'coloană', bat: 'liliac' };
+
+/** What Bubu says when a pair is found. */
+const LEARNT = {
+  stalactite: 'Stalactita atârnă din tavan.',
+  stalagmite: 'Stalagmita crește din podea.',
+  column: 'Stalactita și stalagmita s-au unit: e o coloană!',
+  bat: 'Liliacul doarme cu capul în jos.',
+};
+/** Tries without a pair after which the pair of the card turned lights up. */
+const HELP_AFTER = 3;
 
 export class CaveMemoryMission extends MemoryMission {
   start() {
@@ -44,8 +54,11 @@ export class CaveMemoryMission extends MemoryMission {
       b.addEventListener('click', () => this.turn(i));
       return b;
     });
+    /** Tries without a pair, in a row. */
+    this.missed = 0;
+    this.says = el('p', { class: 'program-title' }, ['Uită-te bine unde e fiecare!']);
     this.setPanel(el('div', { class: 'panel memory-panel cave-memory' }, [
-      el('p', { class: 'program-title' }, ['Întoarce câte două cartonașe și găsește perechile.']),
+      this.says,
       el('div', { class: 'memory-grid', style: `--cols: ${Math.min(4, this.cards.length / 2)}` }, this.buttons),
     ]), false);
     for (const b of this.buttons) b.classList.add('is-up');
@@ -103,14 +116,37 @@ export class CaveMemoryMission extends MemoryMission {
     c.restore();
   }
 
+  /** @param {number} dt */
+  update(dt) {
+    const wasLocked = this.locked;
+    super.update(dt);
+    // the cards shown at the start have just been turned down
+    if (wasLocked && !this.locked && this.tries === 0) setText(this.says, 'Întoarce două cartonașe la fel.');
+  }
+
   /**
-   * Turns a card (the shared game counts spoons: the counter shows a torch here).
+   * Turns a card (the shared game counts spoons: the counter shows a torch
+   * here). A pair found says what it is; after a few tries without a pair,
+   * the pair of the card just turned lights up.
    * @param {number} i
    */
   turn(i) {
     const before = this.matched.size;
+    const tries = this.tries;
     super.turn(i);
-    if (this.matched.size !== before) this.ctx.hud.setCounter('🔦', this.matched.size / 2, this.config.motifs.length);
+    for (const b of this.buttons) b.classList.remove('is-next');
+    if (this.matched.size !== before) {
+      this.missed = 0;
+      this.ctx.hud.setCounter('🔦', this.matched.size / 2, this.config.motifs.length);
+      setText(this.says, LEARNT[/** @type {keyof typeof LEARNT} */ (this.cards[i])]);
+    } else if (this.tries !== tries) {
+      this.missed += 1;
+      setText(this.says, 'Nu sunt la fel. Mai încearcă!');
+    } else if (this.missed >= HELP_AFTER && this.open.length === 1) {
+      const pair = this.cards.findIndex((motif, k) => k !== this.open[0] && motif === this.cards[this.open[0]]);
+      this.buttons[pair].classList.add('is-next');
+      setText(this.says, 'Perechea lui e cartonașul luminat.');
+    }
   }
 
   /** @param {CanvasRenderingContext2D} c */

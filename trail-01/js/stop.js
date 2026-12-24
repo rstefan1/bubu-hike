@@ -27,8 +27,8 @@ const missions = {
       config: {
         id: 'apuseni-tulnic',
         title: 'Tulnicul moților',
-        tip: 'Repetă chemarea cu sunete lungi și scurte.',
-        text: 'În poiană, o femeie cântă la tulnic, un corn lung de lemn. Ascultă chemarea, apoi cânt-o și tu la fel, cu sunete lungi și scurte.',
+        tip: 'Repetă trei chemări ale tulnicului',
+        text: 'O femeie cântă la tulnic, un corn lung de lemn. Cântă și tu la fel!',
         calls: ['LSS', 'SLSL', 'LLSSL'],
         fact: 'Tulnicul e un corn din lemn de brad, mai lung decât un om. Demult, moții din Apuseni își trimiteau cu el vești de pe un deal pe altul.',
       },
@@ -38,8 +38,8 @@ const missions = {
       config: {
         id: 'apuseni-pestera',
         title: 'Stalactită sau stalagmită?',
-        tip: 'Găsește perechile de cartonașe.',
-        text: 'Ne uităm în gura peșterii. Găsește perechile de cartonașe și citește ce e pe fiecare.',
+        tip: 'Patru perechi de cartonașe',
+        text: 'Găsește perechile de cartonașe și află ce crește în peșteră.',
         motifs: ['stalactite', 'stalagmite', 'column', 'bat'],
         doneText: 'Știi acum ce crește în peșteră!',
         fact: 'Stalactitele atârnă din tavan, iar stalagmitele cresc din podea. Când se unesc, se face o coloană. Cresc foarte încet: un centimetru în zeci sau sute de ani.',
@@ -50,8 +50,8 @@ const missions = {
       config: {
         id: 'apuseni-portal',
         title: 'Fotografia portalului',
-        tip: 'Depărtează imaginea și fotografiază portalul.',
-        text: 'De la balcon se vede intrarea uriașă a peșterii. Depărtează imaginea până încape tot portalul în poză, apoi fotografiază-l.',
+        tip: 'O poză cu tot portalul',
+        text: 'Fotografiază portalul, intrarea uriașă a peșterii. Trebuie să încapă tot în poză.',
         fact: 'Portalul Cetăților Ponorului e una dintre cele mai mari intrări de peșteră din România: are peste 70 de metri înălțime. Lângă el, un om pare cât o furnică.',
       },
     },
@@ -70,8 +70,8 @@ const missions = {
       config: {
         id: 'apuseni-harta',
         title: 'Harta',
-        tip: 'Găsește drumul spre poiană și cele trei izvoare.',
-        text: 'Folosește WASD, săgețile sau atinge harta. Găsește drumul de la cabană până la Poiana Ponor. Pe drum se ascund trei izvoare: le găsești?',
+        tip: 'Trei izvoare, apoi Poiana Ponor',
+        text: 'Adună cele trei izvoare de pe hartă, apoi mergi la Poiana Ponor.',
         hidden: 3,
         doneText: 'Drumul e marcat cu punct albastru!',
         fact: 'Potecile de munte sunt marcate cu semne pictate pe copaci și pe pietre: bandă, cruce, triunghi sau punct, roșu, albastru sau galben. Spre Cetățile Ponorului urmezi punctul albastru.',
