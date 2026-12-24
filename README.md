@@ -10,12 +10,13 @@ mountains. The game is in Romanian.
 
 | | |
 |---|---|
-| ![Bubu sails a leaf boat on a brook in the Apuseni](docs/apuseni.jpg) | ![Bubu and Bujor the sheepdog among plants and trees in the Retezat](docs/retezat.jpg) |
+| ![Bubu sails a leaf boat on a brook in the Apuseni](docs/apuseni.jpg) | ![Bubu rides a glacier that carves the lakes of the Retezat](docs/retezat.jpg) |
 | ![Bubu catches falling leaves in the autumn forest at Cheile Nerei](docs/nera.jpg) | ![Bubu rolls snowballs on the winter plateau of the Bucegi](docs/bucegi.jpg) |
 
 ## Highlights
 
-- **Six hikes, 78 missions.** Sail a leaf boat, read the dance of a bee, balance a cable car, search under the snow with a beacon.
+- **Six hikes, 78 missions.** Read the dance of a bee, chase a hat the wind stole, ride a glacier that carves a lake,
+  balance a cable car, search under the snow with a beacon.
 - **Real trails**, with their own places, markers and altitudes, and a true fact after the missions.
 - **Friends on the way.** Lică the firefly, Bujor the Carpathian sheepdog and Tomiță the squirrel.
 - **A journal and stars.** Mistakes can be retried, and progress is kept from one visit to the next.
@@ -88,7 +89,18 @@ There is nothing to compile: edit a file and reload the page. These parameters h
 | `trail-01/?quality=low`, `high` or `cpu` | economy graphics, detailed graphics, or drawing without WebGL |
 | `?mode=winter`, `spring`, `summer` or `autumn` | the home page in that season |
 
-The names of the missions are in `js/missions-data.js` of every hike.
+Names for `?preview=`:
+
+| Hike | Missions on the trail |
+|--:|---|
+| 1 | `gift`, `sparkles`, `bee-dance`, `leaf-boat`, `trail-marks`, `echo`, `kite`, `recycling`, `hide`, `camp`, `firefly-train`, `party` |
+| 2 | `cairns`, `photographer`, `windy-hat`, `sheepfold`, `spring`, `marmots`, `arrival-clock`, `footbridge` |
+| 3 | `mountain-garden`, `bujor-nose`, `glacier`, `stars`, `night-eyes`, `one-by-one` |
+| 4 | `leaf-rain`, `tortoise`, `stag`, `jay-flight`, `logs` |
+| 5 | `cable-car`, `gusts`, `snowballs`, `beacon`, `sledge` |
+| 6 | `piano`, `brook-stones`, `calm-bear`, `shadow-play`, `sunrise-race` |
+
+How a mission is built is described in the [notes of the hiking renderer](mountain/three/README.md).
 
 ### Checks
 
