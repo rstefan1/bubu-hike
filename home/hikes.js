@@ -20,7 +20,7 @@
  */
 
 /**
- * One line of the trail sign: a place the trail goes to, with its marking.
+ * One line of the card: a place the trail goes to, with its marking.
  * @typedef {object} Destination
  * @property {Mark} mark
  * @property {string} place
@@ -28,30 +28,20 @@
  */
 
 /**
- * The drawings of the signs (home/home.js draws them): the great cave
- * portal of the Ponor Fortresses, the ridge of the Parâng over a glacial
- * lake, the tent under the stars by Lake Bucura, the copper gorge of the
- * Nera with its tunnel cut in the rock, the white Bucegi plateau with
- * Babele, the cable car and a snowman, the towers of Ceahlău at sunrise.
- * @typedef {'caves' | 'ridge' | 'camp' | 'gorge' | 'winter' | 'spring'} Picture
- */
-
-/**
  * @typedef {object} HikeInfo
  * @property {number} number
  * @property {string} path         folder of the hike (relative to the home page)
- * @property {boolean} ready       false while the hike is being built: its sign shows "În curând"
+ * @property {boolean} ready       false while the hike is being built: its card shows "În curând"
  * @property {string} mountains
  * @property {string} title
  * @property {string} from         where the hike starts
  * @property {string} to           where it ends
- * @property {Destination[]} destinations  the lines of its trail sign
- * @property {string} companion    how Bubu travels on this hike (short)
+ * @property {Destination[]} destinations  the places on its card
  * @property {string} month
  * @property {number} stops
  * @property {number} chapters
  * @property {string} saveKey      where the hike keeps its progress (localStorage)
- * @property {Picture} picture     the small drawing on its sign (each hike has its own)
+ * @property {string} photo        Bubu on that trail, a picture taken in the game (800 × 450)
  */
 
 /** @type {HikeInfo[]} */
@@ -68,12 +58,11 @@ export const HIKES = [
       { mark: { shape: 'dot', color: 'blue' }, place: 'Cetățile Ponorului' },
       { mark: { shape: 'dot', color: 'yellow' }, place: 'Ghețarul Focul Viu' },
     ],
-    companion: 'Pe potecă · 3D',
     month: 'Iulie',
     stops: 6,
     chapters: 2,
     saveKey: 'hike/trail-01/lica',
-    picture: 'caves',
+    photo: 'home/photos/trail-01.webp',
   },
   {
     number: 2,
@@ -87,12 +76,11 @@ export const HIKES = [
       { mark: { shape: 'band', color: 'red' }, place: 'Vârful Parângu Mare', altitude: 2519 },
       { mark: { shape: 'dot', color: 'red' }, place: 'Lacul Mândra' },
     ],
-    companion: 'Singură',
     month: 'August',
     stops: 8,
     chapters: 2,
     saveKey: 'hike/trail-02/creasta',
-    picture: 'ridge',
+    photo: 'home/photos/trail-02.webp',
   },
   {
     number: 3,
@@ -106,12 +94,11 @@ export const HIKES = [
       { mark: { shape: 'band', color: 'blue' }, place: 'Lacul Bucura', altitude: 2040 },
       { mark: { shape: 'band', color: 'red' }, place: 'Vârful Peleaga', altitude: 2509 },
     ],
-    companion: 'Cu Bujor · 3D',
     month: 'Iulie',
     stops: 7,
     chapters: 3,
     saveKey: 'hike/trail-03/bucura',
-    picture: 'camp',
+    photo: 'home/photos/trail-03.webp',
   },
   {
     number: 4,
@@ -125,12 +112,11 @@ export const HIKES = [
       { mark: { shape: 'band', color: 'red' }, place: 'La Tunele' },
       { mark: { shape: 'band', color: 'blue' }, place: 'Cascada Beușnița' },
     ],
-    companion: 'Cu Tomiță · 3D',
     month: 'Octombrie',
     stops: 6,
     chapters: 2,
     saveKey: 'hike/trail-04/nera',
-    picture: 'gorge',
+    photo: 'home/photos/trail-04.webp',
   },
   {
     number: 5,
@@ -144,12 +130,11 @@ export const HIKES = [
       { mark: { shape: 'band', color: 'yellow' }, place: 'Babele', altitude: 2200 },
       { mark: { shape: 'band', color: 'blue' }, place: 'Cabana Piatra Arsă' },
     ],
-    companion: 'Singură · 3D',
     month: 'Ianuarie',
     stops: 5,
     chapters: 2,
     saveKey: 'hike/trail-05/platou',
-    picture: 'winter',
+    photo: 'home/photos/trail-05.webp',
   },
   {
     number: 6,
@@ -163,11 +148,10 @@ export const HIKES = [
       { mark: { shape: 'cross', color: 'red' }, place: 'Cascada Duruitoarea' },
       { mark: { shape: 'band', color: 'red' }, place: 'Vârful Toaca', altitude: 1904 },
     ],
-    companion: 'Singură · 3D',
     month: 'Mai',
     stops: 5,
     chapters: 2,
     saveKey: 'hike/trail-06/toaca',
-    picture: 'spring',
+    photo: 'home/photos/trail-06.webp',
   },
 ];

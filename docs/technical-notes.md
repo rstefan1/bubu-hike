@@ -22,7 +22,8 @@ python3 tools/shared_sync.py add shared/js/missions/saw-mission.js   # copy one 
 ## Adding a hike
 
 Every hike has a folder of its own, uses `shared/` and `mountain/`, and is listed in `home/hikes.js`. Set `ready: true`
-there once it can be played; until then its sign shows "În curând". On the Lumea lui Bubu site the game lives under
+there once it can be played; until then its card shows "În curând". The photo on its
+card (`home/photos/`, 800 × 450) is a picture taken in the game. On the Lumea lui Bubu site the game lives under
 `hike/`, so all its paths must stay relative.
 
 ## Graphics

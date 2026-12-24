@@ -1,6 +1,6 @@
 /* Bubu în drumeție — the home page: the season's mountain landscape with
-   the trail, then the hikes, each on a trail sign.
-   It uses the shared design tokens (shared/css/tokens.css). Only the signs
+   the trail, then the hikes, each on a card with a photo of its trail.
+   It uses the shared design tokens (shared/css/tokens.css). Only the cards
    move, and only under a mouse: they lift, so it is clear they open a hike
    (nothing is animated on phones and tablets, see the media queries). */
 
@@ -32,7 +32,7 @@ body {
   position: relative;
   /* tall enough that the child and Bujor are big, low enough that the
      hikes show under it */
-  height: clamp(230px, min(42svh, 125vw), 560px);
+  height: clamp(250px, min(52svh, 105vw), 600px);
   overflow: hidden;
   container: hero / size;   /* where the sign stands depends on the shape of the landscape */
   background: var(--ground);
@@ -152,8 +152,8 @@ body {
 }
 
 /* ---------- Hikes ---------- */
-.home-main { position: relative; max-width: 1240px; margin: 0 auto; padding: 16px 16px 24px; }
-/* the scenery behind the signs, across the whole width of the page */
+.home-main { position: relative; max-width: 1240px; margin: 0 auto; padding: clamp(14px, 2.4vw, 26px) 16px 24px; }
+/* the scenery behind the cards, across the whole width of the page */
 .home-ground {
   position: absolute;
   top: 0;
@@ -163,255 +163,219 @@ body {
   pointer-events: none;
 }
 .home-ground svg { display: block; width: 100%; height: 100%; }
-/* narrow screens: the sign fills the width, the scenery would only peek out at the edges */
+/* narrow screens: the cards fill the width, the scenery would only peek out at the edges */
 @media (max-width: 640px) {
   .home-ground { display: none; }
 }
 .home-main > :not(.home-ground) { position: relative; }
 
+/* one, two or three cards in a row; those of a row are the same height */
 .hike-list {
+  --sign-green: #1f5a3a;
   list-style: none;
   margin: 0;
   padding: 0;
-  /* the signs stand in the middle (a sign alone on the last row too), the
-     scenery shows at their sides; the signs of a row are the same height */
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(16px, 2.6vw, 28px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: clamp(18px, 2.4vw, 30px);
 }
-.hike-list > li { flex: 0 1 380px; min-width: min(100%, 330px); }
 
-/* the way to Bubu's gear, under the signs: a wooden board with a word */
-.home-gear { margin: clamp(18px, 3vw, 30px) 0 0; text-align: center; }
-.gear-pack {
-  position: relative;
-  display: inline-block;
-  width: clamp(210px, 24vw, 270px);
-  color: #1f4a33;
-  text-decoration: none;
-  filter: drop-shadow(0 8px 10px rgba(20, 40, 60, .22));
-  transition: transform .15s ease;
+/* A hike's card: a printed photo with a white edge, the words under it. */
+.hike-item {
+  transition: transform .22s var(--spring);   /* only the transform is animated: the card is not painted again */
 }
-.gear-pack-art { display: block; width: 100%; height: auto; }
-/* the words, on the label of the backpack (x 50…190, y 104…204 of 240 × 290) */
-.gear-pack-words {
-  position: absolute;
-  left: 22%;
-  right: 22%;
-  top: 37%;
-  height: 33%;
+.hike-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  line-height: 1.05;
-}
-.gear-pack-words strong { font-size: clamp(17px, 2vw, 22px); font-weight: 800; }
-.gear-pack-words span { margin-top: 4px; font-size: clamp(11px, 1.15vw, 13px); font-weight: 700; color: #6a5a3a; line-height: 1.15; }
-.gear-pack:focus-visible { outline: 4px solid var(--gold); outline-offset: 6px; border-radius: 24px; }
-@media (hover: hover) and (pointer: fine) {
-  .gear-pack:hover { transform: translateY(-4px) rotate(-1.5deg); }
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  .home-gear { margin-top: 12px; }
-  .gear-pack { width: 180px; }
-  .gear-pack-words strong { font-size: 15px; }
-  .gear-pack-words span { font-size: 10px; }
-}
-
-/* A hike's card is a trail sign: an enamelled plate with a dark green
-   edge, whose right end is an arrow pointing the way. The arrow is cut out
-   of the card (clip-path), so the shadow is drawn around the cut shape
-   (filter on the list item). */
-.hike-item {
-  filter: drop-shadow(0 3px 2px rgba(30, 50, 30, .35)) drop-shadow(0 10px 16px rgba(20, 40, 20, .3));
-  /* only the transform is animated: the browser moves the sign already
-     painted, without painting it again at every frame */
-  transition: transform .22s var(--spring);
-}
-/* under the mouse (or focused): the sign is picked up, closer. Only with a
-   mouse: on phones a tap leaves the card "hovered", and redrawing the big
-   shadow and the cut sign at every frame freezes old browsers. */
-@media (hover: hover) and (pointer: fine) {
-  .hike-item:has(a.hike-card:hover), .hike-item:has(a.hike-card:focus-visible) {
-    z-index: 1;
-    filter: drop-shadow(0 6px 4px rgba(30, 50, 30, .3)) drop-shadow(0 22px 26px rgba(20, 40, 20, .38));
-    transform: translateY(-6px) scale(1.06);
-  }
-  .hike-item:has(a.hike-card:active) { transform: translateY(-2px) scale(1.03); transition-duration: .08s; }
-  a.hike-card:hover .hike-go, a.hike-card:focus-visible .hike-go { transform: scale(1.1); box-shadow: 0 3px 0 var(--green-dark), 0 0 0 4px rgba(255, 255, 255, .8); }
-  a.hike-card:hover .hike-go::after, a.hike-card:focus-visible .hike-go::after { content: " ▶"; }
-}
-/* phones and tablets: no animation at all when a sign is touched */
-@media (hover: none), (pointer: coarse) {
-  .hike-item, .hike-go { transition: none; }
-}
-
-.hike-card {
-  --tip: 24px;       /* how far the arrow sticks out */
-  --edge: 4px;       /* the dark green edge of the plate */
-  --end: 96px;       /* the part with the stamp, before the arrow */
-  --sign-green: #1f5a3a;
-  position: relative;
-  display: flex;
   height: 100%;
+  padding: 8px;
+  border-radius: 26px;
   color: var(--ink);
   text-decoration: none;
-  background: var(--sign-green);
-  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
-}
-/* the enamelled face of the plate, inside the green edge, with the same arrow */
-.hike-card::before {
-  content: "";
-  position: absolute;
-  inset: var(--edge);
-  background: linear-gradient(170deg, #fffdf6, #f6f1e2 70%, #efe8d4);
-  clip-path: polygon(0 0, calc(100% - var(--tip) + 2px) 0, 100% 50%, calc(100% - var(--tip) + 2px) 100%, 0 100%);
+  background: linear-gradient(180deg, #fff 60%, #fbf4e4);
+  box-shadow: 0 5px 0 rgba(20, 50, 30, .22), 0 16px 28px rgba(20, 40, 30, .24);
 }
 a.hike-card { cursor: pointer; }
-a.hike-card:focus-visible { outline: none; }
-a.hike-card:focus-visible::before { background: #fff6cf; }
-.hike-card > * { position: relative; }
-.hike-card--plain { display: block; padding: 20px; clip-path: none; color: #fff; font-size: 20px; font-weight: 700; }
+a.hike-card:focus-visible { outline: 5px solid var(--gold); outline-offset: 3px; }
+.hike-card--plain { display: block; padding: 20px; color: var(--sign-green); font-size: 20px; font-weight: 700; }
 
-.sign-plate {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  margin: var(--edge) 0 var(--edge) var(--edge);
-  /* the two screws that hold the plate on its post */
-  background:
-    radial-gradient(circle, #9aa0a6 0 2.6px, #6b7177 3px, transparent 3.6px) 6px 34px / 8px 8px no-repeat,
-    radial-gradient(circle, #9aa0a6 0 2.6px, #6b7177 3px, transparent 3.6px) 6px calc(100% - 10px) / 8px 8px no-repeat;
+/* under the mouse the card is picked up and its photo comes closer. Only
+   with a mouse: on phones a tap leaves the card "hovered", and redrawing its
+   shadow at every frame freezes old browsers. */
+@media (hover: hover) and (pointer: fine) {
+  .hike-photo img { transition: transform .5s ease; }
+  .hike-item:has(a.hike-card:hover), .hike-item:has(a.hike-card:focus-visible) { transform: translateY(-7px); }
+  .hike-item:has(a.hike-card:active) { transform: translateY(-2px); transition-duration: .08s; }
+  a.hike-card:hover .hike-photo img, a.hike-card:focus-visible .hike-photo img { transform: scale(1.05); }
+  a.hike-card:hover .hike-go, a.hike-card:focus-visible .hike-go { background: #35b265; }
 }
-/* the name of the mountains, printed white on the green band at the top */
-.sign-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0;
-  padding: 5px 12px 6px 14px;
-  background: var(--sign-green);
-  color: #f3fbf5;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-.sign-row { display: flex; align-items: center; gap: 12px; padding: 10px 10px 6px 18px; }
-/* the small picture, framed like a photo */
-.sign-pic {
-  flex: 0 0 64px;
-  height: 64px;
-  overflow: hidden;
-  border: 3px solid #fff;
-  border-radius: 14px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
-}
-.sign-pic svg { display: block; width: 100%; height: 100%; }
-.sign-words { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.hike-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.05; color: var(--sign-green); }
-.hike-way {
-  margin: 0;
-  font-size: 13.5px;
-  font-weight: 800;
-  line-height: 1.2;
-  color: #4a5560;
+@media (hover: none), (pointer: coarse) {
+  .hike-item { transition: none; }
 }
 
-/* the places the trail goes to: one line each, with its marking, as on a real sign */
-.sign-dests { list-style: none; margin: 0; padding: 2px 10px 8px 18px; display: grid; gap: 4px; }
-.sign-dest {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.1;
-  color: #1d2a24;
+.hike-photo { position: relative; }
+.hike-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
-.sign-mark { flex: 0 0 22px; height: 22px; }
-.sign-mark svg { display: block; width: 100%; height: 100%; }
-.sign-place { min-width: 0; }
-.sign-alt { margin-left: auto; padding-left: 6px; font-size: 13px; color: #5b6670; white-space: nowrap; }
-
-/* the small fields at the bottom, each with its small printed label */
-.sign-fields {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
-  margin: auto 0 0;
-  border-top: 1.5px solid rgba(31, 90, 58, .3);
-}
-.sign-field { min-width: 0; padding: 3px 8px 5px; }
-.sign-field:first-child { padding-left: 18px; }
-.sign-field + .sign-field { border-left: 1.5px solid rgba(31, 90, 58, .3); }
-.sign-field dt {
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: #6b7a70;
-}
-.sign-field dd {
-  margin: 0;
-  overflow: hidden;
-  font-size: 13.5px;
-  font-weight: 800;
-  line-height: 1.2;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* the end of the sign, before the arrow: the hike's stamp and the button */
-.sign-end {
-  flex: 0 0 calc(var(--end) + var(--tip));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 10px var(--tip) 10px 6px;
-  border-left: 1.5px dashed rgba(31, 90, 58, .35);
-  margin: var(--edge) 0;
-  --stamp: #8a949c;
-}
-.is-started .sign-end { --stamp: #9a6400; }
-.is-finished .sign-end { --stamp: var(--green-dark); }
-.sign-stamp {
+/* the picture is cut by its own frame, so the sign may hang out of it */
+.hike-photo { border-radius: 20px; overflow: hidden; background: #b9cfdf; }
+.hike-number {
+  position: absolute;
+  left: 10px;
+  top: 10px;
   display: grid;
   place-items: center;
-  width: 62px;
-  height: 62px;
-  padding: 4px;
-  border: 3px dashed var(--stamp);
+  width: 42px;
+  height: 42px;
+  border: 3px solid #fff;
   border-radius: 50%;
-  color: var(--stamp);
-  font-size: 11.5px;
+  background: var(--red);
+  color: #fff;
+  font-size: 23px;
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, .3);
+}
+/* the name of the mountains, on a green trail sign pointing the way: the
+   white edge is the sign, the green face lies inside it */
+.hike-mountains {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  margin: 0;
+  padding: 3px 5px 3px 0;
+  background: #fff;
+  clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 50%, calc(100% - 17px) 100%, 0 100%);
+}
+.hike-mountains span {
+  display: block;
+  padding: 4px 26px 4px 14px;
+  background: var(--sign-green);
+  clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+/* the stamp of the hike, pressed on the photo */
+.hike-stamp {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border: 4px double #9a6400;
+  border-radius: 50%;
+  background: rgba(255, 250, 236, .94);
+  color: #8a5800;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
   text-align: center;
-  text-transform: uppercase;
   transform: rotate(-12deg);
 }
-.is-started .sign-stamp { border-style: double; }
-.is-finished .sign-stamp { border-style: solid; background: rgba(46, 157, 87, .12); }
-.hike-stars { margin-top: -2px; font-size: 13px; font-weight: 800; color: #b07800; }
-.hike-go {
-  transition: transform .18s var(--spring);
-  box-shadow: 0 3px 0 var(--green-dark);
-  padding: 3px 12px 5px;
+.is-finished .hike-stamp { border: 4px solid var(--green-dark); color: var(--green-dark); box-shadow: inset 0 0 0 3px #fffaec, inset 0 0 0 5px var(--green-dark); }
+.is-soon .hike-stamp { border-color: #6b7580; color: #56606a; }
+.is-soon .hike-photo img { filter: grayscale(.8); }
+
+.hike-body { flex: 1; display: flex; flex-direction: column; padding: 12px 10px 8px; }
+.hike-title {
+  margin: 0;
+  font-family: "Fredoka", var(--font);
+  font-size: clamp(22px, 2vw, 25px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--sign-green);
+}
+.hike-way { margin: 3px 0 0; font-size: 15px; font-weight: 700; line-height: 1.25; color: #52606b; }
+
+/* the places the trail goes to: one line each, with its marking, as on a real sign */
+.hike-dests { list-style: none; margin: 10px 0 12px; padding: 0; display: grid; gap: 6px; }
+.hike-dest { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 700; line-height: 1.15; color: #1d2a24; }
+.hike-mark { flex: 0 0 24px; height: 24px; }
+.hike-mark svg { display: block; width: 100%; height: 100%; }
+.hike-place { min-width: 0; }
+.hike-alt { margin-left: auto; padding-left: 6px; font-size: 14px; color: #5b6670; white-space: nowrap; }
+
+.hike-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 2px dashed rgba(31, 90, 58, .25);
+}
+.hike-facts { overflow: hidden; display: flex;   /* the dot before a word that starts a new line is cut off */ flex-wrap: wrap; gap: 2px 14px; margin: 0; font-size: 15px; font-weight: 700; line-height: 1.25; color: #43505a; }
+.hike-facts > span + span { position: relative; }
+.hike-facts > span + span::before { content: ""; position: absolute; left: -9px; top: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: #9fb0a6; }
+.hike-stars { display: inline-flex; align-items: center; gap: 4px; color: #8a5800; }
+.hike-star svg { display: block; width: 17px; height: 17px; }
+.hike-go, .gear-go {
+  flex: none;
+  padding: 7px 20px 9px;
   border-radius: 999px;
-  background: var(--green);
+  background: var(--green-dark);
+  box-shadow: 0 4px 0 #124a27;
   color: #fff;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 800;
+  line-height: 1.15;
   white-space: nowrap;
 }
+.is-started .hike-go { background: var(--gold); box-shadow: 0 4px 0 #b98a12; color: #3b2a00; }
 /* a hike still being built: grey button, nothing to press */
-.is-soon .hike-go { background: #9aa3aa; box-shadow: 0 3px 0 #6f777d; }
+.is-soon .hike-go { background: #6b7580; box-shadow: 0 4px 0 #4d555d; }
+
+/* phones: lower photos and tighter lines, so the list is not too long */
+@media (max-width: 640px) and (orientation: portrait) {
+  .hike-photo img { aspect-ratio: 2 / 1; }
+  .hike-body { padding: 9px 8px 6px; }
+  .hike-dests { margin: 7px 0 9px; gap: 4px; }
+  .hike-foot { padding-top: 8px; }
+}
+
+/* ---------- Bubu's gear ----------
+   a wooden board under the hikes, with the backpack standing on its edge */
+.home-gear { display: flex; justify-content: center; margin: clamp(56px, 7vw, 84px) 0 0; }
+.gear-board {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.4vw, 28px);
+  width: min(100%, 720px);
+  padding: 14px clamp(16px, 3vw, 30px) 16px clamp(12px, 3vw, 30px);
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, transparent 0 49%, rgba(0, 0, 0, .16) 49% 51%, transparent 51%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 3px, transparent 3px 11px),
+    linear-gradient(180deg, #a86d35, #8f5828);
+  box-shadow: inset 0 0 0 4px #6f421d, 0 6px 0 rgba(70, 40, 16, .45), 0 16px 26px rgba(20, 40, 30, .24);
+  color: #fffaf0;
+  text-align: left;
+  text-decoration: none;
+  transition: transform .18s ease;
+}
+.gear-pack-art { flex: none; width: clamp(92px, 15vw, 134px); height: auto; margin: -58px 0 -4px; filter: drop-shadow(0 6px 5px rgba(40, 20, 5, .35)); }
+.gear-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1.1; text-shadow: 0 2px 0 #5a3416; }
+.gear-words strong { font-family: "Fredoka", var(--font); font-size: clamp(21px, 3vw, 30px); font-weight: 700; }
+.gear-words span { font-size: clamp(15px, 1.8vw, 18px); font-weight: 700; color: #ffeccb; }
+.gear-board:focus-visible { outline: 5px solid var(--gold); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .gear-board:hover { transform: translateY(-4px); }
+  .gear-board:hover .gear-go { background: #35b265; }
+}
+/* phones: the button goes under the words */
+@media (max-width: 560px) {
+  .gear-board { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; }
+  .gear-pack-art { grid-row: span 2; align-self: end; }
+  .gear-go { justify-self: start; }
+}
 
 /* hidden on the screen, read by screen readers */
 .sr-only {
@@ -430,18 +394,18 @@ a.hike-card:focus-visible::before { background: #fff6cf; }
   position: fixed;
   z-index: 20;
   left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 48px;
-  padding: 8px 22px 10px;
+  min-height: 44px;
+  padding: 5px 18px 7px;
   border: 3px solid #fff;
   border-radius: 999px;
   background: var(--sign-green, #1f5a3a);
   color: #fff;
   font: inherit;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 800;
   box-shadow: 0 6px 16px rgba(20, 40, 60, .35);
   white-space: nowrap;
@@ -449,11 +413,15 @@ a.hike-card:focus-visible::before { background: #fff6cf; }
   transform: translateX(-50%);
 }
 .scroll-hint[hidden] { display: none; }
-/* wide screens: in the bottom right corner, where it does not cover a sign */
+/* phones: at the left, so it does not cover the button of a card */
+@media (max-width: 640px) {
+  .scroll-hint { left: 12px; transform: none; }
+}
+/* wide screens: in the bottom right corner */
 @media (min-width: 641px) {
   .scroll-hint { left: auto; right: 24px; transform: none; }
 }
-/* sideways phones: small, in the bottom left corner, away from the sign's button */
+/* sideways phones: small, in the bottom left corner, away from the buttons */
 @media (max-height: 520px) and (orientation: landscape) {
   .scroll-hint { left: 16px; right: auto; bottom: 10px; min-height: 40px; padding: 4px 14px 6px; font-size: 15px; }
 }

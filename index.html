@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bubu în drumeție</title>
-  <meta name="description" content="Bubu în drumeție: drumeții de vară pe poteci adevărate din munții României, cu misiuni pe drum și la fiecare popas. Un joc pentru copii, pe calculator, tabletă și telefon.">
+  <meta name="description" content="Bubu în drumeție: șase drumeții, în toate anotimpurile, pe poteci adevărate din munții României, cu misiuni pe drum și la fiecare popas. Un joc pentru copii, pe calculator, tabletă și telefon.">
   <meta name="theme-color" content="#3d9be9">
   <link rel="icon" href="shared/assets/favicon.ico" sizes="48x48">
   <link rel="icon" href="shared/assets/icon-192.png" type="image/png" sizes="192x192">
@@ -33,26 +33,26 @@
   </header>
 
   <main class="home-main">
-    <!-- the scenery behind the signs (home/home.js) -->
+    <!-- the scenery behind the cards (home/home.js) -->
     <div class="home-ground" id="ground"></div>
     <!-- the hikes are listed by home/home.js (from home/hikes.js); the list starts empty,
-         so the plain lines below never flash before the signs -->
+         so the plain lines below never flash before the cards -->
     <ol class="hike-list" id="hikes" aria-label="Drumețiile"></ol>
-    <!-- without JavaScript: plain lines (keep them in step with home/hikes.js; they become links when the hikes are ready) -->
+    <!-- without JavaScript: plain lines (keep them in step with home/hikes.js) -->
     <noscript>
       <ol class="hike-list" aria-label="Drumețiile">
-        <li><span class="hike-card hike-card--plain">Drumeția 1 · Lumea de sub munte (Munții Apuseni) · în curând</span></li>
-        <li><span class="hike-card hike-card--plain">Drumeția 2 · Pe creasta Parângului (Munții Parâng) · în curând</span></li>
-        <li><span class="hike-card hike-card--plain">Drumeția 3 · Noapte la Lacul Bucura (Munții Retezat) · în curând</span></li>
-        <li><span class="hike-card hike-card--plain">Drumeția 4 · Toamna în Cheile Nerei (Banat) · în curând</span></li>
-        <li><span class="hike-card hike-card--plain">Drumeția 5 · Iarna pe Platoul Bucegilor (Munții Bucegi) · în curând</span></li>
-        <li><span class="hike-card hike-card--plain">Drumeția 6 · Primăvara pe Ceahlău (Masivul Ceahlău) · în curând</span></li>
+        <li><a class="hike-card hike-card--plain" href="trail-01/">Drumeția 1 · Lumea de sub munte (Munții Apuseni)</a></li>
+        <li><a class="hike-card hike-card--plain" href="trail-02/">Drumeția 2 · Pe creasta Parângului (Munții Parâng)</a></li>
+        <li><a class="hike-card hike-card--plain" href="trail-03/">Drumeția 3 · Noapte la Lacul Bucura (Munții Retezat)</a></li>
+        <li><a class="hike-card hike-card--plain" href="trail-04/">Drumeția 4 · Toamna în Cheile Nerei (Banat)</a></li>
+        <li><a class="hike-card hike-card--plain" href="trail-05/">Drumeția 5 · Iarna pe Platoul Bucegilor (Munții Bucegi)</a></li>
+        <li><a class="hike-card hike-card--plain" href="trail-06/">Drumeția 6 · Primăvara pe Ceahlău (Masivul Ceahlău)</a></li>
       </ol>
     </noscript>
     <!-- Bubu's gear: the backpack and the hat, chosen before the hikes (gear/):
-         a big mountain backpack, its name written on the label sewn on its front -->
+         a wooden board with a mountain backpack leaning on it -->
     <p class="home-gear">
-      <a class="gear-pack" href="gear/">
+      <a class="gear-board" href="gear/">
         <svg class="gear-pack-art" viewBox="0 0 240 290" aria-hidden="true" focusable="false">
           <defs>
             <linearGradient id="packBody" x1="0" x2="1"><stop offset="0" stop-color="#e2493c"/><stop offset=".6" stop-color="#cf3428"/><stop offset="1" stop-color="#a8261d"/></linearGradient>
@@ -76,9 +76,11 @@
           <rect x="160" y="88" width="14" height="64" rx="4" fill="#5a1a14"/>
           <rect x="62" y="134" width="22" height="14" rx="3" fill="#f2c230"/>
           <rect x="156" y="134" width="22" height="14" rx="3" fill="#f2c230"/>
-          <!-- the label sewn on the front, for the words (over it, in HTML) -->
-          <rect x="50" y="104" width="140" height="100" rx="16" fill="#fbf4e2" stroke="#e8d7ae" stroke-width="3"/>
-          <rect x="57" y="111" width="126" height="86" rx="11" fill="none" stroke="#c9b48a" stroke-width="2" stroke-dasharray="6 5"/>
+          <!-- the badge sewn on the front: a mountain with the sun over it -->
+          <circle cx="120" cy="160" r="40" fill="#fbf4e2" stroke="#e8d7ae" stroke-width="3"/>
+          <circle cx="137" cy="144" r="8" fill="#ffc629"/>
+          <path d="M87 178 L110 142 L122 160 L131 149 L153 178 Q120 200 87 178z" fill="#1f5a3a"/>
+          <path d="M110 142 l7.5 11.5 -7 -2.5 -6 4z" fill="#fff"/>
           <!-- the front pocket, with its zip and a pull -->
           <path d="M58 214 h124 v20 q0 18 -18 18 h-88 q-18 0 -18 -18z" fill="#b62c22"/>
           <path d="M64 222 h112" stroke="#7a1d16" stroke-width="3" stroke-linecap="round"/>
@@ -89,7 +91,8 @@
           <rect x="70" y="242" width="12" height="42" rx="3" fill="#5a1a14"/>
           <rect x="158" y="242" width="12" height="42" rx="3" fill="#5a1a14"/>
         </svg>
-        <span class="gear-pack-words"><strong>Echipamentul lui Bubu</strong><span>Alege rucsacul și pălăria</span></span>
+        <span class="gear-words"><strong>Echipamentul lui Bubu</strong><span>Alege rucsacul și pălăria</span></span>
+        <span class="gear-go">Pregătește-te</span>
       </a>
     </p>
   </main>

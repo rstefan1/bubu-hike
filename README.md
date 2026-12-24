@@ -6,7 +6,7 @@ Bubu, a plush ladybug, goes on six hikes, through all four seasons. The child wa
 missions met on the way and at every stop, and learns how to read trail markers, respect nature and stay safe in the
 mountains. The game is in Romanian.
 
-![The home page: a wooden trail sign for every hike](docs/home.jpg)
+![The home page: a card with a photo of Bubu for every hike](docs/home.jpg)
 
 | | |
 |---|---|
