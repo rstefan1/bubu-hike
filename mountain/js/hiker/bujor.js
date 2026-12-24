@@ -3,7 +3,7 @@
  * with Bubu, and the two of them together on the trail (Retezat).
  *
  * Bujor is a Carpathian shepherd dog (ciobănesc carpatin), the same
- * dog as in the 3D hike (trail-03/js/shepherd.js): a big, strong dog
+ * dog as in the 3D hike (mountain/three/shepherd.js): a big, strong dog
  * with a wolf-grey coat, darker on the back, pale on the belly and legs, a
  * black mask round the muzzle, triangular ears falling flat against the
  * head, a long bushy tail carried low, and a red collar.

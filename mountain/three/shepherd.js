@@ -1,6 +1,6 @@
-import * as T from '../../mountain/three/vendor/three.module.min.js';
-import {sculpt,pelt} from '../../mountain/three/fur.js';
-import {group,ball,mat,line,mesh} from '../../mountain/three/shared/art.js?v=20261219-6';
+import * as T from './vendor/three.module.min.js';
+import {sculpt,pelt} from './fur.js';
+import {group,ball,mat,line,mesh} from './shared/art.js?v=20261219-6';
 
 // A Carpathian shepherd, modelled as one continuous skin. Volumes placed
 // along the anatomy melt into each other, the surface between them becomes
@@ -193,7 +193,8 @@ const turn=(m,y,z,angle,ty=y,tz=z)=>{
   return m.set(1,0,0,0, 0,c,-s,ty-c*y+s*z, 0,s,c,tz-s*y-c*z, 0,0,0,1);
 };
 
-export function shepherd(parent,simple,fine){
+// Another dog of the breed may have a paler coat (0 to 1) and a rescue vest.
+export function shepherd(parent,simple,fine,{pale=0,vest=false}={}){
   const root=group(parent);
   root.name='bujor';
   const {points,faces}=sculpt({field,volumes,lo:[-.42,-.14,-1.62],size:[.84,2.16,3.16],cell:simple?.044:fine?.029:.038});
@@ -212,6 +213,7 @@ export function shepherd(parent,simple,fine){
     }
     const noise=wave(x,y,z);
     coat(x,y,z,normal.y,noise,tint);
+    if(pale)tint.lerp(tones.cream,pale*(z>1.1?.15:1));
     // Near volumes share the point between their bones.
     const pull=new Map();
     let sum=0;
@@ -327,6 +329,22 @@ export function shepherd(parent,simple,fine){
   ball(tag,brass,0,.012,0,.014,.02,.014);
   ball(tag,brass,0,-.045,.012,.046,.046,.012);
   ball(tag,0xa8761c,0,-.045,.02,.02,.02,.0085);
+  if(vest){
+    // A rescue vest over the back, with a reflective band at both ends.
+    const cover=group(rider('torso'),0,1.1,-.06);
+    const cut=(color,z,l,r)=>{
+      const o=mesh(cover,mat(color),new T.CylinderGeometry(r,r,l,34,1,true),0,0,z);
+      o.rotation.x=Math.PI/2;
+      o.scale.set(.86,1,1.06);
+    };
+    cut(0xd7281f,0,.5,.375);
+    for(const z of [-.2,.2])cut(0xf6c631,z,.055,.381);
+    for(const s of [-1,1]){
+      const cross=group(cover,s*.336,.05,0);
+      ball(cross,0xffffff,0,0,0,.012,.035,.1);
+      ball(cross,0xffffff,0,0,0,.012,.1,.035);
+    }
+  }
   root.traverse(o=>{if(o.isMesh)o.castShadow=!o.isInstancedMesh;});
 
   /* ----------------------------------------------------------- movement */
