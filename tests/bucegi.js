@@ -87,13 +87,20 @@ export default async function(only){
         assert(!busy()||step()===n+2,'Gap '+n+' is still open, ball '+[o.s,o.x-center(o.s),o.r].map(v=>v.toFixed(2)));
       }
     },
-    sundial(){
-      choose(o=>o.hour===10.5);
+    beacon(){
+      const {finds}=h.active.beacon;
       use();
-      assert(h.active.view,'No sky');
-      for(let i=0;i<12&&step()===1;i++)press();
-      assert(step()===2,'The sun never sets');
-      choose(o=>o.correct);
+      // Too early, the probe finds nothing.
+      press();
+      hold([],35);
+      assert(step()===1,'The probe hits from afar');
+      for(let n=0;n<3;n++){
+        walk({...finds[n],action:'buried pack'},()=>Math.hypot(finds[n].s-h.s,finds[n].x-h.x)<.6);
+        assert(busy()&&step()===n+1,'Wrong step');
+        wait(()=>h.active.focus,60,'No probe at hand');
+        press();
+        wait(()=>!busy()||step()===n+2,400,'The dog does not dig out pack '+n);
+      }
     },
     frostnip(){
       use();

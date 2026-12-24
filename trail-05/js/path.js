@@ -20,9 +20,10 @@ export const center=s=>{
 // The cable car climbs from one dock to the other. Nobody walks between them.
 export const cliff={from:28.5,to:87.5};
 export const docks=[{s:26,d:-4.4},{s:91,d:-4.4}];
-// The sundial and the drifts of deep snow after the Sphinx.
-export const dial={s:247,r:4.1};
+// The drifts of deep snow after the Sphinx, then the flat field where the
+// rescuers train.
 export const drift={from:194,to:219};
+export const exercise={s:247,half:14};
 const hold=(s,at,half,run=5)=>1-ease(half,half+run,Math.abs(s-at));
 
 const scale=.041,base=altitude(0);
@@ -31,7 +32,7 @@ const climb=s=>{
   return mix(0,(altitude(cliff.to+3)-base)*scale,t**1.75);
 };
 const slope=s=>s<cliff.to?climb(s):Math.max(0,altitude(s)-base)*scale;
-export const road=s=>mix(slope(s),slope(dial.s),hold(s,dial.s,6));
+export const road=s=>mix(slope(s),slope(exercise.s),hold(s,exercise.s,6));
 
 // Rocks furred with rime. The feathers point at the wind: (d, s) towards it.
 export const crags=[
@@ -49,7 +50,7 @@ export function reach(s){
   if(s>cliff.from&&s<cliff.to)return 0;
   let wide=3.12;
   for(const o of crags)wide+=2*hold(s,o.s,2.6,4);
-  return wide+2.4*hold(s,dial.s,4,5);
+  return wide+2.9*hold(s,exercise.s,exercise.half-3,5);
 }
 
 // Keeps the camera out of the lower station while Bubu loads the cabin.
@@ -88,5 +89,6 @@ export function open(s,x){
   if(s<14&&d>0&&d<15)return true;
   if(s>22&&s<98&&Math.abs(d)<10)return true;
   if(s>96&&s<118&&d<0||s>168&&s<196&&d<0)return true;
+  if(Math.abs(s-exercise.s)<exercise.half+3&&Math.abs(d)<9)return true;
   return s>stops[4]-13&&d<17||Math.abs(d)<reach(s)+1.5;
 }

@@ -6,7 +6,7 @@ import {marker,cabin} from '../../mountain/three/landmarks.js';
 import {greyStone} from '../../mountain/three/winter.js';
 import {createCableway} from './cableway.js';
 import {mushroom,sphinx,boulder} from './rocks.js';
-import {center,height,stops,stations,cliff,crags,ease} from './path.js';
+import {center,height,stops,stations,cliff,crags,ease,reach} from './path.js';
 
 const yellow=0xf2b81c,blue=0x1f63bf,wood=0x7a4a2a,snow=0xf5f9ff,steel=0x3d4753;
 export const stopSigns=stops.map((s,i)=>{
@@ -118,7 +118,8 @@ export function places(scene,economy){
   // Tall poles mark the trail over the plateau, where the snow hides the paint.
   for(const s of [16,98,110,134,152,172,188,226,238,262,274,294,308,322,336,350]){
     if(s>cliff.from&&s<cliff.to)continue;
-    pole(place(s,(s/2|0)%2?3.75:-3.75,64),s<180?yellow:blue);
+    const d=Math.max(3.75,reach(s)+.55);
+    pole(place(s,(s/2|0)%2?d:-d,64),s<180?yellow:blue);
   }
   const home=place(379,-3.4,110);
   hut(home);

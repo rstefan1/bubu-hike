@@ -37,12 +37,12 @@ export const BUCEGI_MISSIONS = {
       },
     },
     {
-      segment: 2, from: 0.5, to: 0.95, type: 'sundial',
+      segment: 2, from: 0.5, to: 0.95, type: 'beacon',
       config: {
-        id: 'bucegi-ceas-solar',
-        title: 'Ceasul din zăpadă',
-        text: 'Pe platou, drumeții au pus pietre în jurul unui stâlp, una pentru fiecare oră: un ceas solar. Mergi unde cade umbra ca să afli ora, apoi numără cât mai e lumină până apune soarele.',
-        fact: 'În ianuarie soarele răsare pe la 8 și apune pe la 17: ziua e cu aproape șase ore mai scurtă decât vara. De aceea, iarna, drumeții pornesc dis-de-dimineață.',
+        id: 'bucegi-bip',
+        title: 'Bip-bip sub zăpadă',
+        text: 'Salvamontiștii se antrenează. Au îngropat trei rucsacuri în zăpadă, fiecare cu un aparat care trimite semnale. Aparatul tău face bip tot mai des când te apropii. Găsește-le, iar câinele Fulg le dezgroapă!',
+        fact: 'După o avalanșă, primele 15 minute sunt cele mai importante. Aparatul arată locul, sonda atinge ce e îngropat, iar lopata sapă. Câinii de avalanșă găsesc oameni prin zăpadă doar după miros.',
       },
     },
     {
