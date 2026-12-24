@@ -50,11 +50,11 @@ export const RETEZAT_MISSIONS = {
       },
     },
     {
-      segment: 5, type: 'scree',
+      segment: 5, type: 'one-by-one',
       config: {
-        id: 'retezat-grohotisul',
-        title: 'Grohotișul',
-        fact: 'Grohotișul e făcut din bucăți de stâncă rupte de îngheț. Pietrele mari, lipite de pământ și acoperite cu pete de licheni, nu s-au mișcat de mulți ani: pe ele calci în siguranță.',
+        id: 'retezat-unul-cate-unul',
+        title: 'Unul câte unul',
+        fact: 'Grohotișul e făcut din bucăți de stâncă rupte de îngheț. Îl traversezi unul câte unul, ca să nu pornești pietrele peste cei din urmă. Lichenii cresc foarte încet, așa că o piatră plină de licheni stă pe loc de mulți ani.',
       },
     },
   ],

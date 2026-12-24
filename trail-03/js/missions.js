@@ -5,9 +5,9 @@ import {bujorNose} from './bujor-nose.js';
 import {glacier} from './glacier.js';
 import {stars} from './stars.js';
 import {nightEyes} from './eyes.js';
-import {scree} from './scree.js';
+import {oneByOne} from './one-by-one.js';
 
-const missions={'mountain-garden':mountainGarden,'bujor-nose':bujorNose,glacier,stars,'night-eyes':nightEyes,scree};
+const missions={'mountain-garden':mountainGarden,'bujor-nose':bujorNose,glacier,stars,'night-eyes':nightEyes,'one-by-one':oneByOne};
 export function challenge(scene,task,state,tone,save,complete){
   const f=field(path,scene,state,tone,save,complete);
   f.tall=[];

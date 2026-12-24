@@ -16,7 +16,9 @@ export const alpine=true;
 // The little mountain that Bubu plants beside the trail.
 export const garden={s:58,d:7.6,r:5.4,h:3};
 const nearGarden=(s,x)=>Math.hypot(s-garden.s,x-center(garden.s)-garden.d);
-export const swept=(s,x)=>nearGarden(s,x)<garden.r+.2;
+// Where loose stones cross the last climb.
+export const gullies=[[398.4,406.2],[418.3,427.8],[440.1,450.6]];
+export const swept=(s,x)=>gullies.some(([a,b])=>s>a-2.6&&s<b+2.6&&Math.abs(x-center(s))<9)||nearGarden(s,x)<garden.r+.2;
 // Room for the park entrance, the little mountain and the lake shores.
 export const open=(s,x)=>s<22||nearGarden(s,x)<garden.r+3.2||(s>36&&s<garden.s&&Math.abs(x-center(garden.s)-garden.d)<7.5)||(Math.abs(x-center(s))<7.2&&s<82)||(s>66&&x<center(s));
 export const center=s=>3.3*Math.sin(.069*s-.9)+1.7*Math.sin(.127*s+.6);

@@ -9,7 +9,7 @@ export default async function(only){
   const show=()=>{const {render}=h.renderer;h.renderer.render=()=>{};h.view();h.renderer.render=render;};
   const live=(done,frames,detail)=>{
     for(let i=0;i<frames;i++){if(done())return;tick();if(i%3===0)show();}
-    assert(done(),detail);
+    assert(!detail||done(),detail);
   };
   const solve={
     'mountain-garden'(){
@@ -148,14 +148,53 @@ export default async function(only){
         assert(!busy()||step()===n+1,'Greeting ignored');
       }
     },
-    scree(){
-      for(let i=0;i<4;i++){
-        const row=h.active.targets;
-        use(row.find(o=>!o.correct));
-        assert(step()===i,'Accepted a loose stone');
-        use(row.find(o=>o.correct));
+    'one-by-one'(){
+      let first=true;
+      while(busy()){
+        const {scree}=h.active,g=scree.now,n=step();
+        const free=()=>!scree.slip&&!scree.quake;
+        if(n%2===0){
+          if(first){
+            // Bujor follows her when nobody tells him to stay.
+            walk(g.firm[0],()=>scree.slip>0);
+            live(free,120,'She stays on the loose stones');
+            assert(step()===n,'Two at once are accepted');
+          }
+          use(g.stay);
+        }
+        if(first){
+          {
+            const off={s:g.firm[0].s+.2,x:g.firm[0].x+1.9};
+            walk(off,()=>scree.slip>0||Math.hypot(off.s-h.s,off.x-h.x)<.25);
+          }
+          live(()=>scree.slip>0,40,'Loose stones carry her');
+          live(free,120,'She does not climb back');
+        }
+        for(const o of g.firm){
+          for(let tries=0;tries<9;tries++){
+            const lane=g.rollers.find(r=>r.s>h.s&&r.s<o.s);
+            if(lane)live(()=>lane.on,200,'No stone falls');
+            if(lane)live(()=>!lane.on,200,'It falls for ever');
+            walk(o,()=>scree.slip>0||Math.hypot(o.s-h.s,o.x-h.x)<.3);
+            if(!scree.slip)break;
+            live(free,120,'She does not climb back');
+          }
+          assert(Math.hypot(o.s-h.s,o.x-h.x)<.5,'Cannot stand on a firm stone');
+        }
+        use(g.call);
+        assert(scree.crossing,'Bujor does not hear');
+        if(first){
+          first=false;
+          live(()=>false,12);
+          walk({s:g.to-.9,x:center(g.to-.9)},()=>scree.slip>0);
+          assert(!scree.crossing&&step()===n+1-n%2,'Both cross together');
+          live(free,120,'She does not climb back');
+          use(g.call);
+        }
+        const m=step();
+        live(()=>!busy()||step()!==m,500,'Bujor does not arrive');
       }
-      assert(!bujor.heel,'Bujor still walks behind');
+      assert(!bujor.errand,'Bujor still waits');
     }
   };
   // Leaves the hike among the stars and comes back.
