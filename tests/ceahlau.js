@@ -61,21 +61,32 @@ export default async function(only){
         assert(h.s>ford+3,'Bubu did not reach the bank');
       }
     },
-    bear(){
-      use();
-      assert(h.active.view&&!step(),'No binoculars');
-      press();
-      choose(o=>!o.why);
-      const s=h.s;
+    'calm-bear'(){
+      const {bear}=h.active,{spot,back}={spot:172,back:156};
+      walk({s:spot-1.6,x:center(spot-1.6),action:'bears'},()=>step()===1);
+      // Moving on only worries her.
       hold(['KeyS'],10);
-      assert(h.s<s&&Math.cos(h.heading)<-.4,'Bubu turned her back on the bears');
-      walk(h.active.targets[0],()=>step()===3);
+      assert(step()===1,'She may walk near the bears');
+      wait(()=>step()===2,100,'She cannot stand still');
+      wait(()=>!bear.ready,60,'No rhythm');
+      press();
+      assert(step()===2,'Hasty words are accepted');
+      for(let i=0;i<4;i++){
+        wait(()=>!bear.ready,80,'No rhythm');
+        wait(()=>bear.ready,80,'No rhythm');
+        press();
+      }
+      assert(step()===3,'The bear does not listen');
+      for(let i=0;i<1500&&step()===3;i++){
+        const talk=bear.worry>.66||bear.cub.mode==='come'&&Math.hypot(bear.cub.s-h.s,bear.cub.x-h.x)<4;
+        if(talk){keys();if(i%30===0)press();else tick();}
+        else hold(['KeyS'],1);
+      }
+      keys();
+      assert(step()===4&&h.s<back+1,'Not far enough back');
+      assert(Math.cos(h.heading)<0,'Bubu turned her back on the bears');
+      wait(()=>h.active.targets.length,300,'The bears do not leave');
       use();
-      press();
-      assert(step()===3&&h.active.view,'Accepted the waterfall');
-      h.active.view.adjust(1,.04,0);
-      h.update(.04);
-      press();
     },
     'steady-star'(){
       const planets=[[-.45,.45],[.35,-.15],[1.05,.3]],stars=[[.15,-.5],[.85,.4],[-.55,-.4]];

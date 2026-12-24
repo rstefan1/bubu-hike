@@ -27,11 +27,11 @@ export const CEAHLAU_MISSIONS = {
       },
     },
     {
-      segment: 1, from: 0.5, to: 0.95, type: 'bear',
+      segment: 1, from: 0.5, to: 0.95, type: 'calm-bear',
       config: {
         id: 'ceahlau-ursoaica',
         title: 'Ursoaica și puiul',
-        text: 'Pe Ceahlău trăiesc urși. Primăvara, ursoaicele ies din bârlog cu puii lor, iar o mamă își apără puiul de orice. Dacă vezi un urs, știi ce să faci? Alege ce face Bubu, pas cu pas.',
+        text: 'Pe Ceahlău trăiesc urși. O ursoaică își apără puiul de orice, dar se liniștește dacă îi arăți că pleci. Stai pe loc, vorbește rar și calm, apoi dă-te înapoi încet. Bara de deasupra ei îți arată cât e de liniștită.',
         fact: 'Urșii aud și miros foarte bine și, de obicei, pleacă singuri când simt oameni. De aceea drumeții vorbesc între ei pe potecă, nu umblă singuri prin desiș și nu lasă niciodată resturi de mâncare.',
       },
     },

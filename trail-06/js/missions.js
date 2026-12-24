@@ -2,11 +2,11 @@ import {field} from '../../mountain/three/field.js';
 import * as path from './path.js';
 import {forestPiano} from './piano.js';
 import {brookStones} from './brook.js';
-import {bearWatch} from './bear-watch.js';
+import {calmBear} from './calm-bear.js';
 import {steadyStar} from './planet.js';
 import {rightOfWay} from './passing.js';
 
-const missions={piano:forestPiano,'brook-stones':brookStones,bear:bearWatch,'steady-star':steadyStar,'right-of-way':rightOfWay};
+const missions={piano:forestPiano,'brook-stones':brookStones,'calm-bear':calmBear,'steady-star':steadyStar,'right-of-way':rightOfWay};
 export function challenge(scene,task,state,tone,save,complete){
   const f=field(path,scene,state,tone,save,complete);
   missions[task.type](f,task.config);

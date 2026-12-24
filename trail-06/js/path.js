@@ -58,8 +58,8 @@ export const reach=s=>{
   const wide=Math.max(...landings.map(at=>1-ease(2.2,3.4,Math.abs(s-at))));
   return 3.12-1.75*on*(1-wide);
 };
-// Where the bears are, far from the trail.
-export const bears={s:199,d:-13.5};
+// Where the bears look for food, up the slope from the trail.
+export const bears={s:184.5,d:-7.6};
 
 const waves=(x,s)=>.5*Math.sin(x*.31+s*.13)+.34*Math.sin(x*.17-s*.29+1.3)+.2*Math.sin(x*.63+s*.41);
 export function terrainHeight(s,x){
