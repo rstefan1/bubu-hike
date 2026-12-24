@@ -17,8 +17,8 @@ const missions = {
       config: {
         id: 'apuseni-raza',
         title: 'Raza de soare',
-        tip: 'Întoarce oglinzile ca raza să atingă gheața.',
-        text: 'În peștera cu gheață intră o rază de soare. Întoarce oglinzile ca raza să ajungă până la gheață.',
+        tip: 'Du raza de soare până la gheață.',
+        text: 'În peșteră intră o rază de soare. Întoarce oglinzile ca raza să ajungă la gheață.',
         fact: 'Ghețarul Focul Viu e o peșteră în care gheața nu se topește nici vara. Când intră soarele, lumina se joacă pe gheață ca niște flăcări: de aici îi vine numele.',
       },
     },
@@ -60,8 +60,8 @@ const missions = {
       config: {
         id: 'apuseni-picatura',
         title: 'Drumul picăturii',
-        tip: 'Alege pe unde trece picătura de ploaie.',
-        text: 'Unde se duce apa din Poiana Ponor? Urmărește o picătură de ploaie: alege, pe rând, pe unde trece.',
+        tip: 'Urmărește picătura până iese la lumină.',
+        text: 'O picătură de ploaie dispare sub pământ. Află pe unde trece și unde iese!',
         fact: 'Ponorul e gaura prin care un pârâu intră în pământ. Izbucul e locul unde apa iese din nou la lumină. În Poiana Ponor le vezi pe amândouă.',
       },
     },

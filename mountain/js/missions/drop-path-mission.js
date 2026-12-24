@@ -5,16 +5,17 @@
  * the ground), the cave under the plateau and the izbuc (the spring where
  * the water comes out again, down in the valley).
  *
- * A raindrop waits in the cloud. The panel holds the four steps of its way,
- * shuffled; the child picks them in order and the drop travels to each
- * place in the picture, which gets its name. A step out of order is a
- * gentle mistake, with a word about why.
+ * Signs in the picture name the places from the start and say what they
+ * are ("ponor: aici intră apa"). A raindrop falls from the cloud; the child
+ * picks where it goes next, on the panel or by touching the place itself,
+ * and the drop travels there. A step out of order is a gentle mistake,
+ * with a word about why.
  *
  * Configuration (besides id/title/text): fact.
  */
 
 import { TAU, clamp } from '../../../shared/js/core/math.js';
-import { fillCircle, roundRectPath } from '../../../shared/js/gfx/shapes.js';
+import { fillCircle, fillRoundRect } from '../../../shared/js/gfx/shapes.js';
 import { starsForMistakes } from '../../../shared/js/missions/mission.js';
 import { choiceButton, choiceRow, shakeWrong } from './kit/choices.js';
 import { drawBirds, drawDriftingClouds, drawForest, drawHaze, drawMeadowLife, drawSky, drawSoftCloud, drawSparkles, drawStone, drawSun, fillProfile, waves } from '../gfx/scenery.js';
@@ -28,14 +29,15 @@ const H = 600;
 const TRAVEL = 1.6;
 
 /**
- * The steps of the drop's way, in order: where it goes in the picture,
- * the name written there, and what is said when a step is picked too early.
+ * The steps of the drop's way, in order: where it goes in the picture, its
+ * sign (its middle, the name and what the place is), what is said when a
+ * step is picked too early and what is asked once the drop is there.
  */
 const STEPS = [
-  { id: 'rain', label: 'Ploaia', icon: '🌧️', x: 190, y: 120, name: 'ploaia', early: '' },
-  { id: 'ponor', label: 'Ponorul', icon: '🕳️', x: 405, y: 250, name: 'ponorul', early: 'Mai întâi picătura trebuie să ajungă pe pământ, în pârâu.' },
-  { id: 'cave', label: 'Peștera', icon: '🦇', x: 610, y: 420, name: 'peștera', early: 'În peșteră apa intră numai printr-o gaură în pământ: ponorul.' },
-  { id: 'izbuc', label: 'Izbucul', icon: '💧', x: 860, y: 498, name: 'izbucul', early: 'Ca să iasă la izbuc, apa trece mai întâi pe sub pământ, prin peșteră.' },
+  { id: 'rain', label: 'Ploaia', icon: '🌧️', x: 190, y: 120, sign: [0, 0], what: '', early: '', ask: 'Picătura a căzut în pârâu. Unde ajunge apoi?' },
+  { id: 'ponor', label: 'Ponor', icon: '🕳️', x: 405, y: 250, sign: [430, 132], what: 'aici intră apa', early: 'Mai întâi, apa trebuie să intre în pământ. Caută gaura din pajiște!', ask: 'A intrat în pământ prin ponor. Și acum?' },
+  { id: 'cave', label: 'Peșteră', icon: '🦇', x: 610, y: 420, sign: [390, 500], what: 'pe aici curge apa', early: 'Mai întâi, apa trece pe sub pământ. Pe unde curge?', ask: 'E întuneric în peșteră. Pe unde iese apa?' },
+  { id: 'izbuc', label: 'Izbuc', icon: '💧', x: 860, y: 498, sign: [860, 556], what: 'aici iese apa', early: 'Apa nu poate ieși încă. Urmează drumul ei pe desen!', ask: '' },
 ];
 
 export class DropPathMission extends HikeScene {
@@ -51,28 +53,55 @@ export class DropPathMission extends HikeScene {
     this.travel = 1;
     /** @type {{x: number, y: number}} where the drop comes from */
     this.from = { x: STEPS[0].x, y: STEPS[0].y };
+    /** @type {Map<string, HTMLButtonElement>} */
+    this.buttons = new Map();
   }
 
   begin() {
     this.done = 1;
-    const buttons = shuffled(STEPS.slice(1)).map(s => choiceButton(s.label, { icon: s.icon, onPick: b => this.pick(s, b) }));
-    this.say('Picătura a căzut din nor. Unde ajunge mai departe?', [choiceRow(buttons)]);
+    const buttons = shuffled(STEPS.slice(1)).map(s => {
+      const b = choiceButton(s.label, { icon: s.icon, onPick: () => this.pick(s) });
+      this.buttons.set(s.id, b);
+      return b;
+    });
+    this.say(STEPS[0].ask, [choiceRow(buttons)]);
     this.ctx.hud.setCounter('💧', 1, STEPS.length);
+  }
+
+  /** @override The drop itself asks where to go. */
+  guide() {
+    if (this.done >= STEPS.length || this.travel < 1) return null;
+    const s = STEPS[this.done - 1];
+    return { id: `s${this.done}`, x: s.x, y: s.y - 44, text: 'Unde ajung acum?' };
+  }
+
+  /** @override */
+  solution() {
+    if (this.done >= STEPS.length || this.travel < 1) return null;
+    const s = STEPS[this.done];
+    return { id: `s${this.done}`, ring: { x: s.x, y: s.y, rx: 52, ry: 40 }, nodes: [this.buttons.get(s.id)] };
+  }
+
+  /** @param {{x: number, y: number}} p */
+  tap(p) {
+    const m = this.px(12);
+    const s = STEPS.slice(this.done).find(q => Math.hypot(p.x - q.x, p.y - q.y) < 60 + m || (Math.abs(p.x - q.sign[0]) < 90 + m && Math.abs(p.y - q.sign[1]) < 30 + m));
+    if (s) this.pick(s);
   }
 
   /**
    * @private
    * @param {typeof STEPS[number]} step
-   * @param {HTMLButtonElement} b
    */
-  pick(step, b) {
+  pick(step) {
     if (this.locked || this.travel < 1) return;
+    const b = /** @type {HTMLButtonElement} */ (this.buttons.get(step.id));
     const want = STEPS[this.done];
     if (step !== want) {
       this.mistakes += 1;
       this.oops();
       shakeWrong(b);
-      this.sayAgain(step.early || 'Nu încă. Gândește-te pe unde trece apa.');
+      this.sayAgain(want.early);
       return;
     }
     b.classList.add('is-used');
@@ -84,14 +113,14 @@ export class DropPathMission extends HikeScene {
     this.sound(step.id === 'izbuc' ? 'chime' : 'collect');
     this.ctx.hud.setCounter('💧', this.done, STEPS.length);
     if (this.done === STEPS.length) {
-      this.sayAgain('Apa a ieșit din nou la lumină, la izbuc!');
+      this.sayAgain('Apa a ieșit la lumină, prin izbuc! Știi tot drumul ei.');
       this.finishScene({
-        doneText: 'Ploaia → ponorul → peștera → izbucul',
+        doneText: 'Picătura a ajuns la izbuc!',
         stars: starsForMistakes(this.mistakes, 2, 0),
         result: this.mistakes === 0 ? 'Ai urmărit picătura fără nicio greșeală!' : 'Ai urmărit picătura până la izbuc!',
         delay: TRAVEL + 1,
       });
-    } else this.sayAgain(['', '', 'Picătura a intrat în pământ. Și acum?', 'E întuneric aici. Pe unde iese apa?'][this.done]);
+    } else this.sayAgain(step.ask);
   }
 
   /** @param {number} dt */
@@ -318,43 +347,43 @@ export class DropPathMission extends HikeScene {
         c.stroke();
       }
     }
-    // the names of the places reached
-    this.font(c, 17);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    for (let i = 0; i < this.done; i++) {
-      const s = STEPS[i];
-      if (i === this.done - 1 && this.travel < 1) continue;
-      const lx = s.x + (s.id === 'izbuc' ? 30 : s.id === 'cave' ? 0 : 70);
-      const ly = s.y + (s.id === 'cave' ? 70 : s.id === 'izbuc' ? 50 : s.id === 'rain' ? -60 : -40);
-      label(c, this, lx, ly, `${i + 1}. ${s.name}`);
-    }
+    // the signs of the places, golden once the drop has been there
+    for (let i = 1; i < STEPS.length; i++) this.drawSign(c, STEPS[i], i < this.done - 1 || (i === this.done - 1 && this.travel >= 1));
     // the drop
     const to = STEPS[this.done - 1];
     const k = this.travel * this.travel * (3 - 2 * this.travel);
     const x = this.from.x + (to.x - this.from.x) * k;
     const y = this.from.y + (to.y - this.from.y) * k - Math.sin(k * Math.PI) * 30;
-    drawDrop(c, x, y + Math.sin(t * 3) * 3, 22);
+    drawDrop(c, x, y + Math.sin(t * 3) * 3, 24);
   }
-}
 
-/**
- * A white label with its text (the font is already set).
- * @param {CanvasRenderingContext2D} c
- * @param {HikeScene} scene
- * @param {number} x
- * @param {number} y
- * @param {string} text
- */
-function label(c, scene, x, y, text) {
-  const w = c.measureText(text).width + scene.px(18);
-  const h = scene.px(28);
-  c.fillStyle = 'rgba(255,255,255,0.92)';
-  c.beginPath();
-  roundRectPath(c, x - w / 2, y - h / 2, w, h, h / 2);
-  c.fill();
-  c.fillStyle = '#1b2440';
-  c.fillText(text, x, y + scene.px(1));
+  /** A wooden sign: the place's name and what it is. @private */
+  drawSign(/** @type {CanvasRenderingContext2D} */ c, /** @type {typeof STEPS[number]} */ s, /** @type {boolean} */ been) {
+    const px = (/** @type {number} */ n) => this.px(n);
+    this.font(c, 15, 700);
+    const w = c.measureText(s.what).width + px(22);
+    const h = px(46);
+    const v = this.visible();
+    const x = Math.min(s.sign[0], v.right - w / 2 - px(8));
+    const y = s.sign[1];
+    // a thread to the place it names
+    c.strokeStyle = 'rgba(60,36,14,0.75)';
+    c.lineWidth = px(2);
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(s.x, s.y + (y < s.y ? -30 : -6));
+    c.stroke();
+    fillRoundRect(c, x - w / 2, y - h / 2 + px(3), w, h, px(6), 'rgba(40,25,8,0.35)');
+    fillRoundRect(c, x - w / 2, y - h / 2, w, h, px(6), '#8a5a30');
+    fillRoundRect(c, x - w / 2 + px(3), y - h / 2 + px(3), w - px(6), h - px(6), px(4), been ? '#ffe08a' : '#fff3d6');
+    c.fillStyle = '#4a2b10';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    this.font(c, 18);
+    c.fillText(s.label.toLowerCase(), x, y - px(8));
+    this.font(c, 15, 700);
+    c.fillText(s.what, x, y + px(11));
+  }
 }
 
 /**

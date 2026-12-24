@@ -111,8 +111,8 @@ export const PARANG_MISSIONS = {
       config: {
         id: 'parang-oglinda',
         title: 'Oglinda lacului',
-        tip: 'Completează muntele reflectat în apă.',
-        text: 'Lacul Mândra e atât de liniștit încât muntele se vede în apă, cu susul în jos. Dar oglinda are goluri: completeaz-o!',
+        tip: 'Completează oglinda muntelui din lac.',
+        text: 'Lacul e liniștit ca o oglindă. Completează muntele care se vede în apă!',
         fact: 'Lacul Mândra e cel mai înalt lac din Munții Parâng. E un lac glaciar: stă într-o groapă săpată demult de un ghețar, iar apa lui e rece toată vara.',
       },
     },

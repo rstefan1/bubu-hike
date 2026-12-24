@@ -101,8 +101,8 @@ export const NERA_MISSIONS = {
       config: {
         id: 'nera-ochiul',
         title: 'De ce nu îngheață?',
-        tip: 'Măsoară aerul, pârâul și lacul.',
-        text: 'Lacul Ochiul Beiului are o apă albastră-verzuie și nu îngheață nici în cea mai rece iarnă. Măsoară cu termometrul aerul, pârâul și lacul, ca să afli de ce.',
+        tip: 'Măsoară aerul și lacul, toamna și iarna.',
+        text: 'Lacul acesta nu îngheață nici iarna. Măsoară aerul și lacul, ca să afli de ce.',
         fact: 'Ochiul Beiului primește mereu apă de sub pământ, dintr-un izvor numit izbuc. Sub pământ e aproape la fel de cald vara și iarna, așa că apa lacului are între 4 și 8 grade tot anul și nu îngheață niciodată.',
       },
     },

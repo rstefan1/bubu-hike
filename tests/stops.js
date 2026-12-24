@@ -7,7 +7,7 @@ const m = () => window.stopMission;
 const snap = name => window.snap(name ?? '');
 
 async function until(test, what) {
-  for (let i = 0; i < 400; i++) {
+  for (let i = 0; i < 120; i++) {
     const value = test();
     if (value) return value;
     await wait(25);
@@ -71,6 +71,56 @@ async function mistake(wrong) {
 }
 
 export const solvers = {
+  async 'poiana-ponor'() {
+    await mistake(() => press('Izbuc'));
+    await press('Ponor');
+    await until(() => m().travel >= 1, 'the drop at the ponor');
+    await tap(610, 420);
+    await until(() => m().travel >= 1, 'the drop in the cave');
+    await snap('-cave');
+    await press('Izbuc');
+    await wait(1600);
+    await snap('-end');
+  },
+  async 'lacul-mandra'() {
+    assert(m().placed.size === 1, 'Bubu did not fill the first gap');
+    const x = c => 90 + c * 90, y = row => 330 + row * 48;
+    await mistake(() => tap(x(2), y(3)));
+    for (const [col, row] of [[2, 5], [4, 4], [5, 6]]) await tap(x(col), y(row));
+    await wait(500);
+    await snap('-end');
+  },
+  async 'focul-viu'() {
+    const turn = i => {
+      const p = m().centre(m().mirrors[i].col, m().mirrors[i].row);
+      return tap(p.x, p.y);
+    };
+    for (let i = 0; i < 6; i++) await turn(0);
+    assert(m().shownGuide()?.always, 'No help after many turns');
+    await snap('-help');
+    await turn(0);
+    await turn(1);
+    await snap('-lit');
+    await until(() => m().round === 1 && !m().locked, 'the four mirrors');
+    await snap('-four');
+    for (let i = 0; i < 4; i++) await turn(i);
+    await snap('-end');
+  },
+  async 'ochiul-beiului'() {
+    for (const season of ['-autumn', '-winter']) {
+      for (const at of [[150, 330], [560, 430]]) {
+        const n = m().readings.filter(r => r !== null).length;
+        await tap(...at);
+        await until(() => m().readings.filter(r => r !== null).length > n, 'the reading');
+      }
+      await snap(season);
+      await until(() => !m().locked, 'what comes next');
+    }
+    await mistake(() => press('Din zăpadă'));
+    await press('De sub pământ');
+    await wait(400);
+    await snap('-end');
+  },
   async toaca() {
     for (let i = 0; i < 3; i++) {
       await until(() => m().wait <= 0, 'the sun');

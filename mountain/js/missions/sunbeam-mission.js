@@ -1,13 +1,14 @@
 /**
  * @file Stop mission "Raza de soare" (Ghețarul Focul Viu): inside the ice
  * cave, a ray of sunlight comes in through the opening at the top. The
- * child turns four mirrors (each touch flips one between its two slants,
+ * child turns the mirrors (each touch flips one between its two slants,
  * / and \) so the ray bounces from one to the next and reaches the block of
  * ice at the back: the ice then sparkles as if it burned, the "living
- * fire" the cave is named after.
+ * fire" the cave is named after. First with two mirrors, then with four.
  *
  * The ray is traced anew after every touch, so the child sees at once
- * where it goes. Stars count the touches beyond the four needed.
+ * where it goes. After a few touches too many, the mirror to turn lights
+ * up. Stars count the touches beyond those needed.
  *
  * Configuration (besides id/title/text): fact.
  */
@@ -34,15 +35,24 @@ const SLASH = [3, 2, 1, 0];
 const BACKSLASH = [1, 0, 3, 2];
 
 /**
- * The mirrors: where they stand, the slant that sends the ray on, and the
- * slant they start with (always the other).
+ * The two rounds' mirrors: where they stand and the slant that sends the
+ * ray on (they start with the other).
  */
-const MIRRORS = [
-  { col: 3, row: 0, good: '\\' },
-  { col: 3, row: 2, good: '/' },
-  { col: 1, row: 2, good: '/' },
-  { col: 1, row: 3, good: '\\' },
+const ROUNDS = [
+  [
+    { col: 3, row: 0, good: '\\' },
+    { col: 3, row: 3, good: '\\' },
+  ],
+  [
+    { col: 3, row: 0, good: '\\' },
+    { col: 3, row: 2, good: '/' },
+    { col: 1, row: 2, good: '/' },
+    { col: 1, row: 3, good: '\\' },
+  ],
 ];
+/** Touches needed in all, and how many too many in a round bring the help. */
+const NEEDED = ROUNDS.flat().length;
+const SPARE = 3;
 /** The block of ice. */
 const ICE = { col: 5, row: 3 };
 
@@ -53,11 +63,11 @@ export class SunbeamMission extends HikeScene {
    */
   constructor(ctx, config) {
     super(ctx, config, { width: W, height: H });
-    /** @type {string[]} the slant of every mirror now */
-    this.slants = MIRRORS.map(m => (m.good === '/' ? '\\' : '/'));
-    /** @type {number[]} the angle drawn, easing to the slant (radians) */
-    this.angles = this.slants.map(s => (s === '/' ? -Math.PI / 4 : Math.PI / 4));
+    this.round = 0;
+    this.setMirrors();
     this.taps = 0;
+    /** Touches in this round. */
+    this.turned = 0;
     /** @type {Array<{x: number, y: number}>} the ray's corners */
     this.ray = [];
     this.lit = false;
@@ -67,7 +77,26 @@ export class SunbeamMission extends HikeScene {
   }
 
   begin() {
-    this.say('Atinge oglinzile ca să le întorci. Du raza de soare până la gheață!');
+    this.ctx.hud.setCounter('☀', 0, ROUNDS.length);
+    this.say('Atinge o oglindă ca s-o întorci. Raza sare din ea în altă parte!');
+  }
+
+  /** @private The mirrors of the round, all turned the wrong way. */
+  setMirrors() {
+    this.mirrors = ROUNDS[this.round];
+    /** @type {string[]} the slant of every mirror now */
+    this.slants = this.mirrors.map(m => (m.good === '/' ? '\\' : '/'));
+    /** @type {number[]} the angle drawn, easing to the slant (radians) */
+    this.angles = this.slants.map(s => (s === '/' ? -Math.PI / 4 : Math.PI / 4));
+  }
+
+  /** @override The mirror to turn: named at the start, lit once the child is stuck. */
+  guide() {
+    const m = this.mirrors.findIndex((mm, i) => this.slants[i] !== mm.good);
+    if (this.lit || m < 0) return null;
+    const p = this.centre(this.mirrors[m].col, this.mirrors[m].row);
+    const stuck = this.turned >= this.mirrors.length + SPARE;
+    return { id: `r${this.round}`, x: p.x, y: p.y - 66, text: 'Atinge oglinda', always: stuck, ring: { x: p.x, y: p.y, rx: 70 } };
   }
 
   /** The middle of a cell. @param {number} col @param {number} row */
@@ -97,7 +126,7 @@ export class SunbeamMission extends HikeScene {
         this.lit = true;
         return;
       }
-      const m = MIRRORS.findIndex(mm => mm.col === col && mm.row === row);
+      const m = this.mirrors.findIndex(mm => mm.col === col && mm.row === row);
       if (m >= 0) {
         this.ray.push(this.centre(col, row));
         dir = (this.slants[m] === '/' ? SLASH : BACKSLASH)[dir];
@@ -107,13 +136,14 @@ export class SunbeamMission extends HikeScene {
 
   /** @param {{x: number, y: number}} p */
   tap(p) {
-    const m = MIRRORS.findIndex(mm => {
+    const m = this.mirrors.findIndex(mm => {
       const c = this.centre(mm.col, mm.row);
       return Math.abs(p.x - c.x) < CELL / 2 + this.px(4) && Math.abs(p.y - c.y) < CELL / 2 + this.px(4);
     });
     if (m < 0) return;
     this.slants[m] = this.slants[m] === '/' ? '\\' : '/';
     this.taps += 1;
+    this.turned += 1;
     this.sound('tock');
     this.trace();
     if (this.lit) {
@@ -121,8 +151,21 @@ export class SunbeamMission extends HikeScene {
       this.sound('sparkle');
       const ice = this.centre(ICE.col, ICE.row);
       this.particles.burst(ice.x, ice.y, ['#ffffff', '#bfe8ff', '#ffd54f', '#ff8a65'], 40, 260);
+      this.ctx.hud.setCounter('☀', this.round + 1, ROUNDS.length);
+      if (this.round + 1 < ROUNDS.length) {
+        this.locked = true;
+        this.sayAgain('Raza a ajuns la gheață! Acum încearcă cu patru oglinzi.');
+        this.later(() => {
+          this.round += 1;
+          this.turned = 0;
+          this.setMirrors();
+          this.trace();
+          this.locked = false;
+        }, 3000);
+        return;
+      }
       this.sayAgain('Gheața strălucește ca un foc viu!');
-      const extra = this.taps - MIRRORS.length;
+      const extra = this.taps - NEEDED;
       this.finishScene({
         doneText: 'Raza de soare a aprins „focul viu”!',
         stars: extra <= 2 ? 3 : extra <= 8 ? 2 : 1,
@@ -191,7 +234,7 @@ export class SunbeamMission extends HikeScene {
       }
     }
     // the mirrors on their wooden easels
-    MIRRORS.forEach((m, i) => {
+    this.mirrors.forEach((m, i) => {
       const p = this.centre(m.col, m.row);
       drawMirror(c, p.x, p.y, this.angles[i], t + i);
     });

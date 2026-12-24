@@ -6,7 +6,8 @@
  * yellow: in its column the dots are numbered, from the shore up to the
  * mountain's point (yellow) and from the shore down into the water; the
  * child touches the dot in the water with the same number, as far below
- * the shore as the point is above it, and the notch fills in.
+ * the shore as the point is above it, and the notch fills in. Bubu counts
+ * and fills the first gap herself, as an example.
  *
  * A dot at another depth is a gentle mistake: it flashes red and the gap
  * stays, with a hint to count the dots above.
@@ -27,7 +28,7 @@ const UNIT = 48;
 const COL = i => 90 + i * 90;
 /** How high the mountain's points are, in grid steps. */
 const HEIGHTS = [1, 3, 5, 2, 4, 6, 2];
-/** The columns whose reflection is missing. */
+/** The columns whose reflection is missing; Bubu fills the first. */
 const MISSING = [1, 2, 4, 5];
 
 export class ReflectionMission extends HikeScene {
@@ -42,11 +43,37 @@ export class ReflectionMission extends HikeScene {
     /** @type {{col: number, row: number, t: number} | null} */
     this.wrong = null;
     this.doneT = -1;
+    /** Bubu's example: the seconds since it began, or -1 once it is over. */
+    this.demo = 0;
+    this.saidDown = false;
   }
 
   begin() {
-    this.say('În apă, oglinda muntelui are goluri. La golul galben, numără punctele de la mal până la vârful galben, apoi atinge în apă punctul cu același număr.');
-    this.ctx.hud.setCounter('🪞', 0, MISSING.length);
+    this.say('Oglinda din lac are goluri. Uite cum umplu eu primul: vârful e la punctul 3…');
+    this.ctx.hud.setCounter('🪞', 0, MISSING.length - 1);
+    this.locked = true;
+  }
+
+  /** How many dots Bubu has counted in her example: first up the mountain, then down in the water. @private */
+  get counted() {
+    const n = HEIGHTS[MISSING[0]];
+    const k = Math.floor((this.demo - 1.2) / 0.55);
+    return { up: Math.max(0, Math.min(n, k)), down: Math.max(0, Math.min(n, k - n - 2)) };
+  }
+
+  /** @override */
+  guide() {
+    const col = this.gap;
+    if (col === undefined || this.demo >= 0) return null;
+    return { id: `c${col}`, x: COL(col), y: SHORE - HEIGHTS[col] * UNIT - 22, text: 'Numără până aici' };
+  }
+
+  /** @override */
+  solution() {
+    const col = this.gap;
+    if (col === undefined || this.demo >= 0) return null;
+    const y = SHORE + HEIGHTS[col] * UNIT;
+    return { id: `c${col}`, x: COL(col), y: y - 20, text: `Punctul ${HEIGHTS[col]}`, ring: { x: COL(col), y, rx: 30 } };
   }
 
   /** The gap to fill now (the first one left), or undefined. */
@@ -79,14 +106,14 @@ export class ReflectionMission extends HikeScene {
       if (row === HEIGHTS[col]) {
         this.placed.add(col);
         this.sound('sparkle');
-        this.ctx.hud.setCounter('🪞', this.placed.size, MISSING.length);
+        this.ctx.hud.setCounter('🪞', this.placed.size - 1, MISSING.length - 1);
         if (this.placed.size === MISSING.length) this.finish();
-        else this.sayAgain('Exact! Acum golul următor, tot cu galben: numără și atinge punctul din apă.');
+        else this.sayAgain('Exact! Acum golul următor. Numără și atinge punctul din apă.');
       } else {
         this.mistakes += 1;
         this.wrong = { col, row, t: 0 };
         this.oops();
-        this.sayAgain(`Vârful galben e la punctul ${HEIGHTS[col]} deasupra malului. În apă, atinge tot punctul ${HEIGHTS[col]}, numărând în jos.`);
+        this.sayAgain(`Vârful galben e la punctul ${HEIGHTS[col]}. Atinge și în apă tot punctul ${HEIGHTS[col]}!`);
       }
       return;
     }
@@ -107,6 +134,23 @@ export class ReflectionMission extends HikeScene {
   /** @param {number} dt */
   step(dt) {
     if (this.wrong) this.wrong.t += dt;
+    if (this.demo >= 0) {
+      const before = this.counted;
+      this.demo += dt;
+      const now = this.counted;
+      if (now.up + now.down > before.up + before.down) this.sound('tock');
+      if (now.up === HEIGHTS[MISSING[0]] && !this.saidDown) {
+        this.saidDown = true;
+        this.sayAgain('…așa că ating și în apă tot punctul 3!');
+      }
+      if (now.down === HEIGHTS[MISSING[0]] && this.demo > 1.2 + 0.55 * 9.6) {
+        this.demo = -1;
+        this.placed.add(MISSING[0]);
+        this.sound('sparkle');
+        this.locked = false;
+        this.sayAgain('Acum tu! Numără până la vârful galben și atinge același număr în apă.');
+      }
+    }
     if (this.doneT >= 0) this.doneT += dt;
   }
 
@@ -229,7 +273,7 @@ export class ReflectionMission extends HikeScene {
     for (let row = 1; row <= 6; row++) {
       // above: up to the point of the mountain (yellow)
       if (row <= HEIGHTS[col]) {
-        const top = row === HEIGHTS[col];
+        const top = row === HEIGHTS[col] || (this.demo >= 0 && row <= this.counted.up);
         c.fillStyle = top ? '#ffcf3f' : 'rgba(255,255,255,0.92)';
         fillCircle(c, x, SHORE - row * UNIT, rad);
         c.fillStyle = '#1f3a24';
@@ -237,7 +281,7 @@ export class ReflectionMission extends HikeScene {
       }
       // below, in the water: the dots to touch
       const w = this.wrong && this.wrong.col === col && this.wrong.row === row && this.wrong.t < 0.8;
-      c.fillStyle = w ? '#e53935' : '#ffffff';
+      c.fillStyle = w ? '#e53935' : this.demo >= 0 && row <= this.counted.down ? '#ffcf3f' : '#ffffff';
       fillCircle(c, x, SHORE + row * UNIT, rad);
       c.fillStyle = w ? '#ffffff' : '#1f3a24';
       c.fillText(String(row), x, SHORE + row * UNIT + rad * 0.08);
