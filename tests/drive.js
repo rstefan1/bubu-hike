@@ -89,7 +89,7 @@ export function driver({center,reach,sinks=[]}){
     const button=id=>frame.document.querySelector(id);
     await until(()=>button('#briefing')?.classList.contains('is-visible'));
     assert(frame.stopMission.id===task.config.id,'Wrong mission');
-    assert(button('#tip').textContent===task.config.tip,'Missing tip');
+    if(task.config.tip)assert(button('#tip').textContent===task.config.tip,'Missing tip');
     button('#btnBriefingOk').click();
     await new Promise(resolve=>setTimeout(resolve,150));
     // Exercise the real director and result UI without solving each 2D puzzle.
@@ -100,7 +100,8 @@ export function driver({center,reach,sinks=[]}){
   }
   // Plays on from the saved place. A solver that returns true leaves the
   // hike there, to be resumed. With only, it plays the one practice mission.
-  async function play(tasks,solve,{gather=()=>{},only=false}={}){
+  // A paired stop has no star of its own: it opens the mission of that type.
+  async function play(tasks,solve,{gather=()=>{},only=false,paired={}}={}){
     if(only){
       const {type}=tasks[h.index];
       h.resumed=true;
@@ -119,7 +120,11 @@ export function driver({center,reach,sinks=[]}){
         assert(!document.querySelector('iframe'),'Opened away from sign');
         gather(h.active.targets[0].s);
         await stop(task);
-      }else if(solve[task.type]()){keys();return h.index;}
+        assert(h.index===i+1,'Did not finish the stop');
+        continue;
+      }
+      if(h.active.title)await stop({config:{id:paired[task.type]}});
+      if(solve[task.type]()){keys();return h.index;}
       keys();
       h.view();
       assert(h.index===i+1,'Did not finish '+task.type);

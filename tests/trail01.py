@@ -1,9 +1,10 @@
 """Browser smoke test. Run python3 serve.py first and install Playwright + Chromium."""
 import os
-from pathlib import Path
+import sys
 from playwright.sync_api import sync_playwright
+from hike import base, errors_of, expose, main
 
-url = os.getenv('HIKE_URL', 'http://127.0.0.1:8000/trail-01/')
+url = base + 'trail-01/'
 key = 'hike/trail-01/lica'
 
 
@@ -103,65 +104,47 @@ def test_hike(browser):
     page.close()
 
 
-def test_route(browser):
-    """Drive the input handlers and simulation in fixed time steps."""
+def scenery(page):
+    """What each finished activity leaves beside the trail."""
+    return page.evaluate("""() => {
+      const counts = {};
+      hikeTest.scene.children.filter(o => o.name.startsWith('trail-') || o.name === 'glavoi-camp')
+        .forEach(o => {counts[o.name] = o.children.length;});
+      return counts;
+    }""")
+
+
+def test_resumed_scenery(browser):
+    """A resumed hike rebuilds what the finished activities left behind."""
     page = browser.new_page()
-    errors = []
-    page.on('pageerror', lambda error: errors.append(str(error)))
-
-    def expose(route):
-        # Expose the simulation clock and read-only state in this page alone.
-        response = route.fetch()
-        route.fulfill(response=response, body=response.text().rstrip()[:-1] + """
-          window.hikeTest = {
-            update, get campReady(){
-              const camp=scene.getObjectByName('glavoi-camp');
-              return !!camp?.getObjectByName('sleeping-bag')?.visible &&
-                camp.children.every(model=>model.visible);
-            }, get sceneryCounts(){
-              const counts={};
-              for(const type of ['gift','wings','dandelions','blue','birds','recycling','peek','yellow','party']){
-                const root=scene.getObjectByName('trail-'+type);
-                if(!root)continue;
-                // Simulate returning to each landmark from the finish.
-                for(const update of scenery)update(-root.children[0].position.z,time);
-                if(root.visible)counts[type]=root.children.filter(o=>o.visible).length;
-              }
-              for(const update of scenery)update(s,time);
-              return counts;
-            }, get s(){return s}, get x(){return x}, get active(){return active},
-            get index(){return index}, get jump(){return jump}
-          };
-        }""")
-
-    def expose_mission(route):
-        response = route.fetch()
-        route.fulfill(response=response, body=response.text().replace(
-            'this.active.push(m);', 'this.active.push(m); window.stopMission=m;'))
-
-    page.route('**/director.js', expose_mission)
-    page.route('**/three/trail.js', expose)
+    errors = errors_of(page)
+    expose(page)
+    # A practice page never saves over what is written here.
+    page.goto(url + '?preview=gift')
+    page.evaluate("""key => {
+      const stars = [];
+      localStorage[key] = JSON.stringify({index: 12, s: 458, x: 0, field: {step: 0}, state: {stars}, finished: true});
+    }""", key)
     page.goto(url + '?quality=cpu')
-    page.wait_for_selector('#overlay', state='hidden')
-    script = Path(__file__).with_name('challenges.js').read_text()
-    assert page.evaluate(script) == 12
-    expected = dict(gift=1, wings=3, dandelions=3, blue=4, birds=4,
-                    recycling=2, peek=6, yellow=3, party=1)
-    assert progress(page)['finished']
-    assert page.evaluate('hikeTest.campReady')
-    assert page.evaluate('hikeTest.sceneryCounts') == expected
-    page.reload()
-    assert page.evaluate('hikeTest.campReady')
-    assert page.evaluate('hikeTest.sceneryCounts') == expected
+    page.wait_for_function('!!window.hikeTest')
+    assert len(scenery(page)) >= 9, scenery(page)
     assert 'Ai ajuns la Focul Viu!' in page.inner_text('article')
     assert not errors, errors
     page.close()
 
 
-if __name__ == '__main__':
+def test_controls():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
         test_hike(browser)
-        test_route(browser)
-        print('Apuseni controls, orientation, progress and 12 missions OK')
+        test_resumed_scenery(browser)
         browser.close()
+        print('Apuseni controls, orientation and resumed scenery OK')
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] != ['controls']:
+        main('Apuseni 6 stop missions, 12 field missions and progress OK', 'trail-01', 'apuseni.js',
+             key, 9, 12, 'Ai ajuns la Focul Viu!')
+    if sys.argv[1:] in ([], ['controls']):
+        test_controls()
