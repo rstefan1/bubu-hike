@@ -117,6 +117,8 @@ Start `python3 serve.py`, then, in another terminal:
 |---|---|
 | `python3 tests/trail01.py` … `trail06.py` | every mission of a hike, leaving it midway and coming back |
 | `python3 tests/trail04.py leaf-rain` | one mission only; works for hikes 1, 4, 5 and 6 |
+| `python3 tests/stops.py` | the 2D mission of every stop: its short start text, two mistakes, the help that follows |
+| `python3 tests/stops.py trail-04 babele` | only the stops of a hike, or only some stops |
 | `python3 tests/quality.py` | the rules of the automatic graphics |
 
 ## Credits
