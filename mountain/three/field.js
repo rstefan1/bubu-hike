@@ -15,6 +15,8 @@ export function field({center,height}, scene, state, tone, save, complete) {
     root,state,tone,limit:0,instruction:'',counter:'',tick:null,view:null,ready:null,heading:Math.PI,
     // Where she is, and where the guide leads when it is not the nearest target.
     x:center(0),s:0,goal:null,
+    // Where a practice run starts, if not just before the first target.
+    begin:undefined,
     get time(){return clock;},
     get focus(){return focus;},
     get targets(){return targets;},

@@ -4,9 +4,9 @@ import {leafRain} from './leaf-rain.js';
 import {tortoisePath} from './tortoise.js';
 import {stagWatch} from './stag.js';
 import {jayFlight} from './jay.js';
-import {beechHeight} from './beech.js';
+import {logPath} from './logs.js';
 
-const missions={'leaf-rain':leafRain,tortoise:tortoisePath,stag:stagWatch,'jay-flight':jayFlight,'tree-height':beechHeight};
+const missions={'leaf-rain':leafRain,tortoise:tortoisePath,stag:stagWatch,'jay-flight':jayFlight,logs:logPath};
 export function challenge(scene,task,state,tone,save,complete){
   const f=field(path,scene,state,tone,save,complete);
   missions[task.type](f,task.config);

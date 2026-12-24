@@ -1,5 +1,4 @@
 import {center,tasks,reach} from '../trail-04/js/path.js';
-import {right} from '../trail-04/js/beech.js';
 import {spots,album} from '../trail-04/js/tomita.js';
 import {driver} from './drive.js';
 
@@ -79,19 +78,23 @@ export default async function(only){
       walk({s:342,x:center(342)},()=>!busy()||h.s>341.5);
       wait(()=>!busy(),100,'The oaks do not grow');
     },
-    'tree-height'(){
-      use();
-      const {view}=h.active;
-      assert(view,'No stick');
-      press();
-      assert(step()===0&&h.active.message.includes('înapoi'),'Measured from too near');
-      view.adjust(0,(424-13-right)/5.2,-1);
-      press();
-      assert(step()===1&&!h.active.view,'Measure refused');
-      const answers=h.active.targets;
-      use(answers[2]);
-      assert(step()===1,'Accepted a wrong height');
-      use(answers.find(o=>o.correct));
+    logs(){
+      const {logs}=h.active;
+      walk({s:371.5,x:center(371.5)});
+      // Straight into the mud, and back to the shore.
+      hold(['KeyW'],8);
+      wait(()=>!h.active.carry&&h.s<372.4,60,'She did not get out of the mud');
+      assert(step()===0&&h.active.message.includes('Fleosc'),'No mud');
+      for(const o of [...logs,null]){
+        const s=o?(o.to-o.from>2?o.from+.7:o.s):434.5,x=o?o.x:center(434.5),from=h.s;
+        const last=logs.filter(l=>l.to<s-.5).at(-1),edge=last?last.to:372.2;
+        for(let i=0;i<200&&h.s<edge-.35;i++){keys('KeyW',...toward(h.s,last?last.x:x,.25));tick();}
+        jump();
+        for(let i=0;i<60&&(i<3||h.jump>0);i++){keys(...toward(s,x,.15));tick();}
+        keys();
+        assert(!o||h.active.floor(h.x,h.s)>0,'Missed the trunk at '+s+' from '+from.toFixed(1));
+      }
+      if(busy()){walk({s:434.4,x:center(434.4)},()=>!busy());}
     }
   };
   // Look for Tomiță from the verge, wherever the task lets Bubu go.

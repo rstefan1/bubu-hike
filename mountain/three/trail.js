@@ -317,7 +317,7 @@ export function startTrail({
     }
     active=challenge(scene,tasks[index],state,tone,save,complete);
     if(preview>=0){
-      s=Math.max(0,Math.min(...active.targets.map(o=>o.s))-4);
+      s=active.begin??Math.max(0,Math.min(...active.targets.map(o=>o.s))-4);
       x=center(s);
     }else if(s>active.limit){s=active.limit;x=center(s);}
     active.update(x,s,0);

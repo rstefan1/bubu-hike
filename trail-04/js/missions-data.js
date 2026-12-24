@@ -46,12 +46,12 @@ export const NERA_MISSIONS = {
       },
     },
     {
-      segment: 4, from: 0.05, to: 0.95, type: 'tree-height',
+      segment: 4, from: 0.05, to: 0.95, type: 'logs',
       config: {
-        id: 'nera-fagul',
-        title: 'Cât de înalt e fagul?',
-        text: 'Pădurarii măsoară copacii fără să se urce în ei, doar cu un băț. Bubu ține bățul în față, cu brațul întins. Dă-te înapoi până când bățul acoperă tot fagul, de la rădăcină până în vârf.',
-        fact: 'Bățul trebuie să fie cât brațul de lung. Când acoperă tot copacul, copacul e la fel de înalt cât ești tu de departe de el. Așa poți măsura orice copac doar numărând pașii până la el.',
+        id: 'nera-bustenii',
+        title: 'Nu călca în noroi!',
+        text: 'A plouat și poteca e numai noroi. Sari din buștean în buștean până pe uscat. Pe drum vei afla cine locuiește în lemnul bătrân.',
+        fact: 'Un copac căzut nu e gunoi. În el trăiesc sute de feluri de ciuperci, gândaci și alte viețuitoare. Încet, îl fac pământ bun, din care cresc copaci tineri. De aceea, în parcurile naționale mulți bușteni sunt lăsați pe loc.',
       },
     },
   ],
