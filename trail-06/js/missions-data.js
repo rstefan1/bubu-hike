@@ -36,12 +36,12 @@ export const CEAHLAU_MISSIONS = {
       },
     },
     {
-      segment: 2, from: 0.05, to: 0.85, type: 'steady-star',
+      segment: 2, from: 0.05, to: 0.85, type: 'shadow-play',
       config: {
-        id: 'ceahlau-planeta',
-        title: 'Steaua care nu clipește',
-        text: 'E încă întuneric când pleci de la cabană, ca să prinzi răsăritul pe vârf. Cerul e plin de lumini. Stelele clipesc, dar una dintre lumini stă liniștită: e o planetă. Găsește-o!',
-        fact: 'Stelele sunt atât de departe încât le vedem ca pe niște puncte, iar aerul care se mișcă le face lumina să tremure. Planetele sunt mult mai aproape: lumina lor vine dintr-un disc mic și nu tremură.',
+        id: 'ceahlau-umbre',
+        title: 'Teatrul de umbre',
+        text: 'E noapte la Cabana Dochia, iar cabanierul pregătește un teatru de umbre. Mută figurile de carton între felinar și cearșaf, până când umbra lor umple conturul. Așa spui legenda Babei Dochia!',
+        fact: 'Umbra crește când te apropii de lumină, pentru că oprești mai multe raze. Teatrul de umbre e foarte vechi: în Asia, oamenii spun povești cu umbre de vreo mie de ani.',
       },
     },
     {

@@ -88,22 +88,15 @@ export default async function(only){
       wait(()=>h.active.targets.length,300,'The bears do not leave');
       use();
     },
-    'steady-star'(){
-      const planets=[[-.45,.45],[.35,-.15],[1.05,.3]],stars=[[.15,-.5],[.85,.4],[-.55,-.4]];
-      for(let n=0;n<3;n++){
-        use();
-        const point=([u,v])=>{
-          for(let i=0;i<200;i++)h.active.view.adjust(-1,.04,-1);
-          for(let i=0;i<Math.round((u*.36+.5)/.0136);i++)h.active.view.adjust(1,.04,0);
-          for(let i=0;i<Math.round((v*.2+.2)/.012);i++)h.active.view.adjust(0,.04,1);
-          h.view();
-          press();
-        };
-        point(stars[n]);
-        assert(h.active.focus.action!=='Mai departe','Accepted a star');
-        point(planets[n]);
-        assert(h.active.focus.action==='Mai departe','Planet '+n+' refused: '+h.active.message);
-        press();
+    'shadow-play'(){
+      use();
+      const {shadow}=h.active;
+      for(let n=0;n<4;n++){
+        const o=shadow.scenes[n];
+        // The wrong size does not count.
+        if(n===1){hold([],30);assert(step()===2,'The wrong size is accepted');}
+        walk({...shadow.stand(o),action:'scene '+n},()=>Math.abs(shadow.size/o.size-1)<.07&&Math.abs(shadow.x-o.x)<.15*o.size);
+        wait(()=>!busy()||step()===n+2,130,'Shadow '+n+' does not fit');
       }
     },
     'right-of-way'(){
