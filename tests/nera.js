@@ -1,49 +1,10 @@
-async ()=>{
-  const {center,tasks,reach,tunnels}=await import('./js/path.js');
-  const {right}=await import('./js/beech.js');
-  const {spots,album}=await import('./js/tomita.js');
-  const h=window.hikeTest;
-  const send=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}));
-  function assert(ok,detail){
-    if(!ok)throw Error('Mission '+h.index+' at '+h.s.toFixed(2)+': '+detail);
-  }
-  function hold(codes,frames){
-    for(const code of codes)send('keydown',code);
-    for(let i=0;i<frames;i++)h.update(.04);
-    for(const code of codes)send('keyup',code);
-    assert(Math.abs(h.x-center(h.s))<reach(h.s)+.01,'Bubu left the path');
-  }
-  function press(){
-    send('keydown','KeyE');
-    send('keyup','KeyE');
-    if(h.active)h.update(.04);
-  }
-  function walk(target,done){
-    for(let i=0;i<900;i++){
-      if(done())return;
-      const ds=target.s-h.s;
-      const aim=Math.abs(ds)>2?center(h.s+Math.sign(ds)*.4):target.x;
-      const dx=aim-h.x,keys=[];
-      if(Math.abs(ds)>.11)keys.push(ds>0?'KeyW':'KeyS');
-      if(Math.abs(dx)>.12)keys.push(dx>0?'KeyD':'KeyA');
-      assert(keys.length,'No way to '+target.action);
-      hold(keys,1);
-    }
-    throw Error('Cannot reach '+target.action+' at '+target.s+' from '+h.s.toFixed(2));
-  }
-  function use(target=h.active.targets[0]){
-    const before=h.index;
-    walk(target,()=>h.index!==before||h.active.focus===target);
-    press();
-  }
-  async function until(fn){
-    for(let i=0;i<200;i++){
-      if(fn())return;
-      await new Promise(resolve=>setTimeout(resolve,50));
-    }
-    assert(false,'Stop timeout '+fn);
-  }
-  const step=()=>h.active.state.step;
+import {center,tasks,reach} from '../trail-04/js/path.js';
+import {right} from '../trail-04/js/beech.js';
+import {spots,album} from '../trail-04/js/tomita.js';
+import {driver} from './drive.js';
+
+export default async function(only){
+  const {h,assert,hold,press,walk,use,step,play}=driver({center,reach});
   const solve={
     'leaf-key'(){
       // [has lobes, second answer] for beech, maple, hornbeam and oak.
@@ -138,33 +99,5 @@ async ()=>{
       assert(list()===n+1,'Tomiță was not found at '+s);
     }
   }
-  for(const [i,task] of tasks.entries()){
-    if(i<h.index)continue;
-    assert(i===h.index,'Previous mission did not finish');
-    if(task.type==='station'){
-      press();
-      assert(!document.querySelector('iframe'),'Opened away from sign');
-      const sign=h.active.targets[0];
-      meet(sign.s);
-      walk(sign,()=>h.active.focus===sign);
-      press();
-      const frame=document.querySelector('iframe').contentWindow;
-      const button=id=>frame.document.querySelector(id);
-      await until(()=>button('#briefing')?.classList.contains('is-visible'));
-      assert(frame.stopMission.id===task.config.id,'Wrong mission');
-      assert(button('#tip').textContent===task.config.tip,'Missing tip');
-      button('#btnBriefingOk').click();
-      await new Promise(resolve=>setTimeout(resolve,150));
-      if(i===tasks.length-1)assert(frame.stopMission.found>0,'Tomiță was not counted');
-      // Exercise the real director and result UI without solving each 2D puzzle.
-      frame.stopMission.complete(3,'Bravo!');
-      await until(()=>button('#missionResult').classList.contains('is-visible'));
-      button('#btnResultNext').click();
-      await until(()=>!document.querySelector('iframe'));
-    }else if(solve[task.type]())return h.index;
-    h.view();
-    assert(h.index===i+1,'Did not finish '+task.type);
-  }
-  assert(tunnels.length===2,'Tunnels');
-  return h.index;
+  return play(tasks,solve,{only,gather:meet});
 }
