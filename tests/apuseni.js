@@ -6,8 +6,8 @@ const paired={gift:'apuseni-harta','leaf-boat':'apuseni-picatura',echo:'apuseni-
 export default async function(only){
   const {center,tasks,sinks}=await import('../trail-01/js/path.js');
   const {h,assert,keys,tick,hold,press,jump,wait,walk,use,step,busy,named,play}=driver({center,reach:()=>3.12,sinks});
-  const side=d=>use(h.active.targets.find(o=>Math.sign(o.d)===d));
   const go=target=>walk(target,()=>!busy()||h.active.focus===target||!h.active.targets.includes(target));
+  const walkKeys=o=>[...(o.s-h.s>.15?['KeyW']:h.s-o.s>.15?['KeyS']:[]),...(o.x-h.x>.15?['KeyD']:h.x-o.x>.15?['KeyA']:[])];
   const solve={
     gift(){
       press();
@@ -178,7 +178,22 @@ export default async function(only){
       assert(named('sacul'),'Wrong final camp task');
       use();
     },
-    yellow(){for(const d of [1,-1,1])side(d);},
+    'firefly-train'(){
+      const {train}=h.active;
+      for(let n=0;n<8;n++){
+        for(let i=0;i<1500&&step()===n;i++){
+          const o=train.first(),far=Math.hypot(o.s-h.s,o.x-h.x);
+          if(o.move==='shy'&&far<4.6){keys();tick();continue;}
+          keys(...(far>.35?walkKeys(o):[]));
+          if(far<.9&&o.h>2.1&&!h.jump)jump();
+          tick();
+        }
+        keys();
+        assert(step()===n+1,'The firefly '+n+' does not join');
+      }
+      for(let i=0;i<400&&busy();i++){keys(...walkKeys({s:h.s+1.2,x:center(h.s+1.2)}));tick();}
+      keys();
+    },
     party(){use();for(let k=0;k<140&&busy();k++)tick();}
   };
   return play(tasks,solve,{only,paired});

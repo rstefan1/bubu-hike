@@ -61,9 +61,9 @@ export function places(scene,economy){
   }
   for(const sign of stopSigns)post(sign.s,sign.d,sign.action);
   for(let s=5;s<459;s+=13){
-    // Leave space around the playable marker pairs.
+    // Leave space for the missions. From s 130 the marks are painted by Bubu.
     if([44,226,317,343,369].includes(s))continue;
-    if((s>=105&&s<=194)||(s>=288&&s<=305)||(s>=402&&s<=448))continue;
+    if((s>=105&&s<=194)||(s>=288&&s<=305))continue;
     if(stopSigns.every(sign=>Math.abs(sign.s-s)>7))post(s,2.32);
   }
   const bridge=place(scene,84,0);

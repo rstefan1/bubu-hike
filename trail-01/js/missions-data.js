@@ -10,6 +10,6 @@ export const tasks = [
   ['recycling', 'Coș de trei puncte', 'La Portal am strâns ambalajele și le-am aruncat ca la baschet: hârtia și cartonul în coșul albastru, plasticul și metalul în cel galben, sticla în cel verde. Pe munte, luăm ambalajele acasă, în rucsac!'],
   ['hide', 'Acum se ascunde Bubu', 'M-am strecurat din ciupercă în ciupercă și Lică nu m-a mai găsit! Ciuperca roșie cu puncte albe se numește muscariță. E otrăvitoare, așa că doar o privim. Sub una se ascundea și un arici.'],
   ['camp', 'Cortul de sărbătoare', 'În poiana Glăvoi am întins un cort în culorile apusului. Dacă ai dormi la cort, ce ți-ar plăcea să auzi dimineața?'],
-  ['yellow', 'Spre Focul Viu', 'La Glăvoi am verificat indicatorul. Pentru ultima parte a jocului am schimbat punctul albastru cu cel galben.'],
+  ['firefly-train', 'Trenul de licurici', 'Opt licurici au venit după mine, ca vagoanele unui tren! Licuricii își fac singuri lumina, în corp, și o folosesc ca să se găsească între ei. În natură îi privim, dar nu îi prindem.'],
   ['party', 'Surpriza din gheață', 'Am adunat o constelație întreagă cu Lică! Următoarea mea dorință e o plimbare în natură. Pe cine invităm?'],
 ].map(([type,title,fact])=>({type,config:{id:'apuseni-'+type,title,fact}}));

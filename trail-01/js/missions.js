@@ -8,7 +8,7 @@ import {trailMarks} from './trail-marks.js';
 import {echo} from './echo.js';
 import {places} from './places.js';
 import {kite} from './kite.js';
-import {marks} from './karst.js';
+import {fireflyTrain} from './firefly-train.js';
 import {cream,gold,wood,pink,giftBox} from './objects.js';
 import {recycling} from './recycling.js';
 import {hide} from './hide.js';
@@ -93,7 +93,7 @@ function party(f){
 }
 
 const missions={gift,sparkles,'bee-dance':beeDance,'leaf-boat':leafBoat,'trail-marks':trailMarks,echo:f=>{f.flock=places.flock;echo(f);},kite,
-  recycling,hide,camp,yellow:f=>marks(f,true),party};
+  recycling,hide,camp,'firefly-train':fireflyTrain,party};
 
 // Reuse the live models on completion. On reload only build permanent props.
 export function keepScenery(scene,task,live){
