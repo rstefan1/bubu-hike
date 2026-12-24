@@ -8,44 +8,9 @@ import {group,ball,box,cylinder,light,paint,mesh} from '../../mountain/three/sha
 import {field} from '../../mountain/three/field.js';
 import {label} from '../../mountain/three/landmarks.js';
 import * as path from './path.js';
-import {flock} from './sheep.js';
+import {sheepfold} from './sheepfold.js';
 
 const wood=0x874325,blue=0x226dcc;
-const sides=[-2.65,2.65];
-
-// Each row spans both sides of the trail. Reveal only the current pair so
-// the next answer can't be collected before the previous one.
-function choices(f,rows,question,hint){
-  f.refresh=()=>{
-    const i=f.state.step;
-    for(const row of rows)for(const o of row)o.model.visible=row===rows[i];
-    f.set(question(i),rows[i],rows[i][0].s,i+'/'+rows.length);
-  };
-  f.settle=()=>{
-    for(const row of rows)for(const o of row)o.model.visible=o.correct;
-  };
-  f.interact=o=>{
-    if(!o.correct)return f.miss(hint(f.state.step));
-    f.next(rows.length);
-  };
-}
-
-function sheepfold(f,{situations}){
-  const animate=flock(f.root);
-  f.tick=(_,distance)=>animate(distance,f.time);
-  const rows=situations.map(({labels,right},i)=>{
-    const s=226+i*13;
-    return labels.map((text,j)=>{
-      const o=f.at(s,(j-1)*2.65,text,2.06,1.18);
-      o.correct=j===right;
-      cylinder(o.model,wood,0,.72,0,.075,.09,1.5);
-      box(o.model,wood,0,1.43,0,2.44,.68,.16);
-      label(o.model,text,2.35,.64,1.43,.09);
-      return o;
-    });
-  });
-  choices(f,rows,i=>situations[i].ask,i=>situations[i].why);
-}
 
 function clock(f,{now,walk}){
   const start=now[0]*60+now[1];
@@ -158,14 +123,12 @@ export function challenge(scene,task,state,tone,save,complete){
 
 export function keepScenery(scene,task,live){
   if(task.type==='station')return;
-  if(!live&&(task.type==='windy-hat'||task.type==='sheepfold'))return;
+  // The wind takes nothing twice.
+  if(!live&&task.type==='windy-hat')return;
   const f=live||field(path,scene,{step:0});
   if(!live)missions[task.type](f,task.config);
   f.retire();
-  if(task.type==='windy-hat'||task.type==='sheepfold'){
-    f.dispose();
-    return;
-  }
+  if(task.type==='windy-hat')return f.dispose();
   return (s,time)=>{
     f.root.visible=Math.abs(s-path.stops[task.segment])<95;
     if(f.root.visible)f.animateScenery?.(time);

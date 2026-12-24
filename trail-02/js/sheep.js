@@ -1,6 +1,6 @@
 import * as T from '../../mountain/three/vendor/three.module.min.js';
 import {group,ball,cylinder,batch,detail} from '../../mountain/three/shared/art.js?v=20261219-6';
-import {center,height,clamp} from './path.js';
+import {height,clamp} from './path.js';
 
 // Shape the fleece in object space so the curls meet across the UV seam.
 function fleece(){
@@ -16,39 +16,36 @@ function fleece(){
   return geo;
 }
 
-const hoof=0x29221e,eye=0x160f0c;
-function leg(body,x,z,floor,coat,skin){
-  const hind=x<0;
-  const knee=hind?x-.075:x+.025;
-  const ankle=x+(z>0?.045:-.045);
-  ball(body,coat,x,.62,z,hind?.21:.16,.303,.145);
+const eye=0x160f0c;
+// Each leg swings from the hip. It is one colour, down to the hoof.
+function leg(body,x,z,skin){
+  const hind=x<0,hip=group(body,x,.58,z);
+  const knee=hind?-.075:.025,ankle=z>0?.02:-.02;
   function bone(x1,y1,x2,y2,r1,r2){
     const l=Math.hypot(x1-x2,y1-y2);
-    cylinder(body,skin,(x1+x2)/2,(y1+y2)/2,z,r1,r2,l,7).rotation.z=Math.atan2(x2-x1,y1-y2);
+    cylinder(hip,skin,(x1+x2)/2,(y1+y2)/2-.58,0,r1,r2,l,7).rotation.z=Math.atan2(x2-x1,y1-y2);
   }
-  const joint=.31+floor*.55;
-  bone(x,.56,knee,joint,.095,.059);
-  ball(body,skin,knee,joint,z,.065,.076,.064);
-  bone(knee,joint,ankle,floor+.075,.052,.04);
-  for(const side of [-1,1]){
-    ball(body,hoof,ankle+.025,floor+.049,z+side*.029,.087,.059,.034);
-  }
+  bone(0,.56,knee,.31,.095,.059);
+  ball(hip,skin,knee,-.27,0,.065,.076,.064);
+  bone(knee,.31,ankle,.075,.052,.04);
+  for(const side of [-1,1])ball(hip,skin,ankle+.025,-.531,side*.029,.087,.059,.034);
+  batch(hip);
+  return hip;
 }
 
-function sheep(root,wool,s,d,angle,scale,phase,lamb){
-  const x=center(s)+d,y=height(s,x);
-  const animal=group(root,x,y,-s);
-  animal.rotation.y=angle;
+// One sheep that may walk about: place(s,x,turn,pace,time).
+export function sheep(root,wool,phase,scale,lamb=false){
+  const animal=group(root);
   animal.scale.setScalar(scale);
-  const floor=(u,v)=>(height(s+scale*(u*Math.sin(angle)-v*Math.cos(angle)),
-    x+scale*(u*Math.cos(angle)+v*Math.sin(angle)))-y)/scale;
+  animal.rotation.order='YXZ';
   const coat=[0xe9dfc6,0xf5eddc,0xdbcdb1][phase%3];
   const skin=[0x48322a,0x312725,0x735744][phase%3];
   const body=group(animal);
   ball(body,coat,0,.785,0,.72,.429,.38,wool);
   ball(body,coat,-.672,.71,0,.116,.24,.113).rotation.z=-.42;
-  for(const u of [-.429,.416])for(const v of [-.216,.216])leg(body,u,v,floor(u,v),coat,skin);
+  for(const u of [-.429,.416])for(const v of [-.216,.216])ball(body,coat,u,.62,v,u<0?.21:.16,.303,.145);
   batch(body);
+  const legs=[[-.429,-.216],[-.429,.216],[.416,-.216],[.416,.216]].map(([u,v])=>leg(animal,u,v,skin));
 
   // The neck swings from the shoulders. The face tilts independently to
   // keep the muzzle pointed at the grass while the animal feeds.
@@ -78,32 +75,27 @@ function sheep(root,wool,s,d,angle,scale,phase,lamb){
   head.add(...ears);
   animal.traverse(o=>{if(o.isMesh)o.castShadow=true;});
 
-  const down=Math.asin(clamp((floor(.99,0)+(lamb?.435:.39)-.87)/.578,-.98,.12));
-  return (distance,time)=>{
-    animal.visible=distance<s+6&&distance>s-29;
-    if(!animal.visible)return;
-    const t=time+phase*2.39;
-    const grazing=clamp(.65+1.36*Math.sin(t*.72),0,1);
-    const blend=grazing*grazing*(3-2*grazing);
-    neck.rotation.z=.81+(down-.81)*blend+.034*Math.sin(t*4);
-    head.rotation.z=-neck.rotation.z-.24*blend;
+  const down=Math.asin(((lamb?.435:.39)-.87)/.578);
+  let step=0,last=0,up=0;
+  return {root:animal,place(s,x,turn,pace,time){
+    const dt=clamp(time-last,0,.14);
+    last=time;
+    animal.position.set(x,height(s,x),-s);
+    // The feet follow the slope of the ground.
+    const reach=.45*scale,ahead=(u,v)=>height(s+u*Math.sin(turn)-v*Math.cos(turn),x+u*Math.cos(turn)+v*Math.sin(turn));
+    animal.rotation.set(-Math.atan((ahead(0,reach*.5)-ahead(0,-reach*.5))/reach),turn,Math.atan((ahead(reach,0)-ahead(-reach,0))/(2*reach)));
+    step+=dt*pace*6.4/scale;
+    const swing=Math.min(1,pace*1.4)*.42;
+    legs.forEach((o,i)=>{o.rotation.z=swing*Math.sin(step+[0,Math.PI,Math.PI*1.5,Math.PI/2][i]);});
+    body.position.y=.012*Math.abs(Math.sin(step))*Math.min(1,pace);
+    const t=time+phase*2.39,grazing=clamp(.65+1.36*Math.sin(t*.72),0,1)*(pace>.15?0:1);
+    up+=(grazing-up)*(1-Math.exp(-4*dt));
+    neck.rotation.z=.81+(down-.81)*up+.034*Math.sin(t*4);
+    head.rotation.z=-neck.rotation.z-.24*up;
     head.rotation.y=.23*Math.sin(t*1.21)-.17;
     ears.forEach((ear,i)=>{
       ear.rotation.x=(i?1:-1)*(.24+.43*Math.max(0,Math.sin(t*2.8+i))**24);
     });
-  };
+  }};
 }
-
-export function flock(root){
-  const wool=fleece();
-  const animals=[];
-  for(let i=0;i<4;i++){
-    const s=226+i*13;
-    animals.push(
-      sheep(root,wool,s-2.8,-3.95,-.53,1.08,i*3,false),
-      sheep(root,wool,s+1.7,4.24,-2.61,.99,i*3+1,false),
-      sheep(root,wool,s+3.1,-3.78,-1.02,i===2?.7:.91,i*3+2,i===2)
-    );
-  }
-  return (distance,time)=>animals.forEach(update=>update(distance,time));
-}
+export {fleece};

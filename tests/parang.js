@@ -63,7 +63,41 @@ export default async function(only){
       }
       keys();
     },
-    sheepfold(){for(const right of [1,1,1,0])use(h.active.targets[right]);},
+    sheepfold(){
+      const {fold}=h.active;
+      const calm=()=>{
+        // Stand still, then step back out of the ring.
+        keys();
+        wait(()=>fold.phase==='back',120,'The dog does not calm down');
+        for(let i=0;i<300&&fold.phase==='back';i++){
+          const {at}=fold.foe,l=Math.hypot(h.s-at.s,h.x-at.x);
+          keys(...toward(h.s+(h.s-at.s)/l,h.x+(h.x-at.x)/l,.2));
+          tick();
+        }
+        keys();
+        assert(fold.phase==='free','She does not get out of the ring');
+      };
+      const first=fold.flocks[0].at;
+      for(let i=0;i<400&&fold.phase!=='guard';i++){keys(...toward(first.s,first.x));tick();}
+      assert(fold.phase==='guard','The dog does not defend the ring');
+      calm();
+      for(let i=0;i<4000&&busy();i++){
+        if(fold.phase==='guard')calm();
+        if(fold.phase==='lamb'){keys();tick();continue;}
+        if(step()===3)break;
+        const flock=fold.flocks[step()?1:0],r=fold.ring+1,{s,x}=flock.at;
+        const free=x>center(s)?-1:1,room=free>0?center(s)+7-(x+r):x-r-(center(s)-7);
+        // Wait well before the ring while it covers the way.
+        const side=x+free*(r+.25),off=h.s-s;
+        if(off<-r-.6)keys(...(off<-r-2.2||Math.abs(h.x-side)<.4&&room>-.2?toward(h.s+2,side,.25):toward(h.s,side,.25)));
+        else if(off<r)keys(...toward(h.s+2,Math.abs(h.x-x)<r?side:h.x,.2));
+        else keys(...toward(h.s+2,center(h.s+2)));
+        tick();
+      }
+      keys();
+      use();
+      wait(()=>!busy(),120,'The shepherd does not answer');
+    },
     spring(){
       use();
       tick(30);

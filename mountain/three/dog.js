@@ -7,12 +7,13 @@ import {shepherd} from './shepherd.js';
 // place, nose to the ground unless it has run, heel keeps it behind Bubu, dig
 // makes it dig there and happy makes it wag its tail for that many seconds.
 export function createDog(scene,{center,height,stops},dog,build){
-  const {root,move}=shepherd(scene,detail===0,detail===2,build);
+  const {root,move}=shepherd(scene,detail===0,detail===2,build),size=build?.size??1;
+  root.scale.setScalar(size);
   let ready=false,last=0,side=-1,angle=Math.PI,walk=0,sit=0,nose=0,still=0,phase=0,stride=.3,look=0;
 
   function floor(u,v){
-    const dx=u*Math.cos(angle)+v*Math.sin(angle),dz=v*Math.cos(angle)-u*Math.sin(angle);
-    return clamp(height(dog.s-dz,dog.x+dx)-root.position.y,-.35,.35);
+    const dx=(u*Math.cos(angle)+v*Math.sin(angle))*size,dz=(v*Math.cos(angle)-u*Math.sin(angle))*size;
+    return clamp((height(dog.s-dz,dog.x+dx)-root.position.y)/size,-.35,.35);
   }
 
   return ({s,x,heading,moving,time,portrait,viewing})=>{
@@ -50,7 +51,7 @@ export function createDog(scene,{center,height,stops},dog,build){
     const ease=k=>1-Math.exp(-k*dt);
     // Longer steps at a run; the paws keep pace with the ground.
     stride+=(clamp(.3+pace*.045,.3,.62)-stride)*ease(8);
-    phase+=dt*1.38*pace/stride;
+    phase+=dt*1.38*pace/stride/size;
     if(dog.dig)phase+=dt*15;
     walk+=((dog.dig?.75:clamp(pace/3.4,0,1))-walk)*ease(9);
     sit+=((!dog.dig&&still>(dog.errand?.4:1.6)?1:0)-sit)*ease(running?14:4.5);
@@ -58,7 +59,7 @@ export function createDog(scene,{center,height,stops},dog,build){
     root.visible=!viewing;
     root.position.set(dog.x,height(dog.s,dog.x),-dog.s);
     root.rotation.y=angle;
-    const ahead=.7;
+    const ahead=.7*size;
     const slope=Math.atan((height(dog.s-Math.cos(angle)*ahead,dog.x+Math.sin(angle)*ahead)
       -height(dog.s+Math.cos(angle)*ahead,dog.x-Math.sin(angle)*ahead))/(2*ahead));
     // Standing still, he looks up at Bubu from time to time.
