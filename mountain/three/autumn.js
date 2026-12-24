@@ -30,6 +30,8 @@ function crown(){
     }
     bough(512,1024,215,-Math.PI/2,36);
     for(const d of [-1,1])bough(512,850,215,-Math.PI/2+d*.95,20);
+    bough(512,760,205,-Math.PI/2+.04,16);
+    for(const d of [-1,1])bough(512,640,170,-Math.PI/2+d*.42,11);
     tufts.sort((a,b)=>b[1]-a[1]);
     for(const [x,y,r] of tufts)for(let i=0;i<78;i++){
       const a=rnd()*Math.PI*2,q=Math.sqrt(rnd())*r*1.25;
@@ -248,4 +250,36 @@ export function leafFall(scene,count=26){
     }
     place.needsUpdate=true;
   };
+}
+
+// One great beech, h units from its roots to its top.
+export function greatBeech(parent,h,economy){
+  const bark=economy?new T.MeshLambertMaterial({color:0x9a9184}):surface('bark_willow');
+  if(!economy)bark.color.setRGB(2.5,2.45,2.3);
+  const add=(geo,material,x,y,z,sx=1,sy=1,sz=1)=>{
+    const o=new T.Mesh(geo,material);
+    o.position.set(x,y,z);
+    o.scale.set(sx,sy,sz);
+    o.castShadow=o.receiveShadow=true;
+    parent.add(o);
+    return o;
+  };
+  add(new T.CylinderGeometry(.34,.62,h*.62,economy?9:18,6),bark,0,h*.31,0);
+  const root=new T.ConeGeometry(.42,2.1,7);
+  for(let i=0;i<6;i++){
+    const a=i*1.05+.3,o=add(root,bark,.5*Math.cos(a),.42,.5*Math.sin(a));
+    o.rotation.set(.42*Math.sin(a),0,-.42*Math.cos(a));
+  }
+  if(economy){
+    const blob=new T.IcosahedronGeometry(1,1),tones=[0xf0b23c,0xe08a2c,0xe9c65a].map(color=>new T.MeshLambertMaterial({color}));
+    for(let i=0;i<11;i++){
+      const a=i*2.4,r=i===10?0:h*.17,y=i===10?h*.86:h*(.44+.035*i);
+      add(blob,tones[i%3],r*Math.cos(a),y,r*Math.sin(a),h*.17,h*.14,h*.17);
+    }
+    return;
+  }
+  const foliage=crown();
+  foliage.color.setHex(0xffe08c);
+  const plane=new T.PlaneGeometry();
+  for(let k=0;k<4;k++)add(plane,foliage,0,h*.625,0,h*.72,h*.79).rotation.y=k*Math.PI/4+.2;
 }
