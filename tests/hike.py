@@ -81,7 +81,9 @@ def practice(browser, trail, script, kinds):
 
 def main(message, *hike):
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+        # With the sound on, as after the first touch.
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),
+                                     args=['--autoplay-policy=no-user-gesture-required'])
         if len(sys.argv) > 1:
             practice(browser, hike[0], hike[1], sys.argv[1:])
         else:
