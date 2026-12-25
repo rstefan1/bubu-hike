@@ -2,7 +2,7 @@
 import os
 import sys
 from playwright.sync_api import sync_playwright
-from hike import base, errors_of, expose, main
+from hike import base, begin, errors_of, expose, main
 
 url = base + 'trail-01/'
 key = 'hike/trail-01/lica'
@@ -22,6 +22,7 @@ def test_hike(browser):
           return name === 'webgl2' ? null : context.call(this, name, ...opts);
         };""")
     page.goto(url)
+    begin(page)
     # The simple scenery is explained once per visit.
     page.wait_for_selector('article h1:text("Peisaj simplificat")')
     page.tap('article button')
@@ -60,6 +61,7 @@ def test_hike(browser):
     page.goto(url + "?preview=gift")
     page.evaluate("key=>{let d=JSON.parse(localStorage[key]);d.field.stopDone=true;d.s=7;d.x=-6.8;localStorage[key]=JSON.stringify(d)}", key)
     page.goto(url)
+    begin(page, 'Mergem mai departe!')
     page.wait_for_selector('#start')
     before = progress(page)
     page.tap('#start')
@@ -78,6 +80,7 @@ def test_hike(browser):
     after = progress(page)
     assert after['field']['step'] == 1 and after['s'] == before['s']
     page.reload()
+    begin(page, 'Mergem mai departe!')
     page.wait_for_selector('#overlay', state='hidden')
     page.wait_for_function("document.querySelector('#tip').textContent.includes('Lică')")
     page.keyboard.down('ArrowUp')
@@ -89,6 +92,7 @@ def test_hike(browser):
     snapshot = progress(page)
     for name in ['sparkles', 'trail-marks', 'recycling', 'echo']:
         page.goto(url + '?preview=' + name)
+        begin(page, 'Hai să ne jucăm!')
         page.wait_for_selector('#overlay', state='hidden')
         assert page.is_hidden('#score')
         assert progress(page) == snapshot

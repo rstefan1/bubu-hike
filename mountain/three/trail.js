@@ -49,6 +49,7 @@ export function startTrail({
     const panel=$('article');
     panel.replaceChildren();
     for(const [tag,content] of [['small',region],['h1',title],['p',text]]){
+      if(!content)continue;
       const el=document.createElement(tag);
       el.textContent=content;
       panel.append(el);
@@ -225,9 +226,19 @@ export function startTrail({
     }catch{return;}
     dialog('Peisaj simplificat',noGpu,[['Continuă',()=>{}]]);
   }
+  // The card every visit starts with. Its button lets the browser play sound:
+  // without a touch on this page, some keep it silent.
+  function welcome(){
+    const go=()=>{audio.begin();explainGraphics();};
+    if(preview>=0)return dialog(tasks[index].config.title,'',[['Hai să ne jucăm!',go],returnToHike]);
+    const {title,teaser}=chapterNow();
+    if(!index&&s<1)dialog(title,teaser,[['Hai la drum!',go],home]);
+    else dialog(title,'Bubu te așteaptă pe potecă. Mergeți mai departe de unde ați rămas!',[['Mergem mai departe!',go],home]);
+  }
+  const chapterNow=()=>chapters[Math.max(0,chapterStarts.filter(start=>s>=start).length-1)];
   function menu(){
     if(index===tasks.length)return finish();
-    dialog(chapters[Math.max(0,chapterStarts.filter(start=>s>=start).length-1)].title,'Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Apropie-te de obiectele marcate. Apasă E sau butonul auriu. Stelele deschid jurnalul.',[
+    dialog(chapterNow().title,'Mișc-o pe Bubu cu WASD, săgețile sau joystickul. Sari cu Space sau ↥. Apropie-te de obiectele marcate. Apasă E sau butonul auriu. Stelele deschid jurnalul.',[
       ['Continuă',()=>{}],
       ['Grafică',()=>dialog('Grafică',context?'Acum vezi grafica '+(low?'economică':'detaliată')+'. Alege cât de detaliată să fie poteca. Progresul rămâne salvat.':noGpu,[
         ['Înapoi',menu],['Automată',()=>quality(null)],['Economică',()=>quality('low')],
@@ -296,6 +307,8 @@ export function startTrail({
   });
 
   function loadMission(){
+    audio.at({s,x});
+    audio.prepare(tasks[index].type);
     const stop=stationFor(tasks[index]);
     if(stop>=0&&(tasks[index].type==='station'||(preview<0&&!state.stopDone))){
       active=stationWalk(stop);
@@ -305,7 +318,6 @@ export function startTrail({
       return;
     }
     active=challenge(scene,tasks[index],state,sound,save,complete);
-    audio.prepare(tasks[index].type);
     if(preview>=0){
       s=active.begin??Math.max(0,Math.min(...active.targets.map(o=>o.s))-4);
       x=center(s);
@@ -355,7 +367,7 @@ export function startTrail({
   if(index===tasks.length)finish();
   else{
     loadMission();
-    explainGraphics();
+    welcome();
   }
 
   const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));

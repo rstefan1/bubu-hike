@@ -67,7 +67,8 @@ f.quiet = true;                         // no music, the child has to listen
 While the 2D mission of a stop is open, the trail page goes on playing, softer. The stop has its own effects, from
 `shared/` and `hike-sounds.js`, and asks the trail page to lower the music or to stop it (`stop.js`).
 
-A browser plays nothing before the first touch or key on the page.
+Some browsers, Firefox among them, play nothing before the first touch or key on the page. So every hike opens with a card
+(`welcome` in `trail.js`): the instruments are made while it is read, and its button starts the music.
 
 ## Saved progress
 

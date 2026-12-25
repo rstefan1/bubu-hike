@@ -35,6 +35,11 @@ def play(page, script, resumed=False, only=False):
     }""", [script, resumed, only])
 
 
+def begin(page, button='Hai la drum!'):
+    """Touches the button of the card every visit starts with."""
+    page.locator('article button.primary', has_text=button).click()
+
+
 def errors_of(page):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))

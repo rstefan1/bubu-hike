@@ -79,19 +79,21 @@ export class Band {
    */
   update(name, level) {
     const { ctx, musicBus } = this.engine;
-    if (!ctx || !musicBus || !this.engine.ready) return;
+    if (!ctx || !musicBus || this.engine.muted) return;
     const now = ctx.currentTime;
+    // The instruments are made even before the browser allows any sound.
     if (name && name !== this.name) {
       this.fadeOut(2.5);
       const old = this.needs;
       this.name = name;
       this.times = 0;
-      this.startAt = now + (old.length ? 4 : 1.2);
+      this.startAt = now + (old.length ? 4 : 0.2);
       this.needs = this.samples();
       this.bank.want(this.needs);
       // the instruments of the last tune, once it has faded out
       setTimeout(() => this.bank.forget(old.filter(id => !this.needs.includes(id))), 6000);
     }
+    if (!this.engine.ready) return;
     if (level !== this.level) {
       // A silence asked for by a mission comes quickly, the music returns slowly.
       musicBus.gain.setTargetAtTime(level, now, level < this.level ? 0.35 : 1.2);
@@ -99,7 +101,7 @@ export class Band {
     }
     if (!this.name) return;
     // nobody would hear a tune that starts now
-    if (!this.playing && level > 0 && now >= this.startAt && this.bank.ready(this.needs)) this.start(now + 0.25);
+    if (!this.playing && level > 0 && now >= this.startAt && this.bank.ready(this.needs)) this.start(now + 0.1);
     this.plan(now);
   }
 

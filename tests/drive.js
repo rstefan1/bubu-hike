@@ -4,6 +4,8 @@ const frame=.04;
 
 export function driver({center,reach,sinks=[]}){
   const h=window.hikeTest,down=new Set();
+  // The card every visit starts with.
+  document.querySelector('#overlay:not([hidden]) .primary')?.click();
   const send=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}));
   function assert(ok,detail){
     if(!ok)throw Error('Mission '+h.index+' at '+h.s.toFixed(2)+', '+(h.x-center(h.s)).toFixed(2)+': '+detail);

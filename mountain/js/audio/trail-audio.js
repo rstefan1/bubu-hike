@@ -40,7 +40,7 @@ const MIX = {
 const GAPS = { brush: 0.16, tick: 0.045, scrape: 0.25, spray: 0.25, rustle: 0.3, dig: 0.12 };
 
 /** The sounds of every mission. */
-const USUAL = ['jump', 'land', 'click', 'oops', 'sparkle'];
+const USUAL = ['begin', 'jump', 'land', 'click', 'oops', 'sparkle'];
 
 /**
  * @typedef {object} PlayOptions
@@ -157,14 +157,17 @@ export function createTrailAudio(sounds, muted) {
   sound.step = (/** @type {number} */ n) => band.step(n);
 
   function beat() {
-    if (!engine.ready || !engine.ctx) return;
+    if (!engine.ctx || engine.muted) return;
+    // Everything is made while the start card is open, before the browser lets
+    // the page be heard, so that the sound begins with the first touch.
     if (ahead.length) {
       bank.want(ahead);
       ahead = [];
     }
+    band.update(sounds.song(now.light ?? now.s), now.quiet ? 0 : now.under || now.stop ? MUSIC_UNDER : MUSIC);
+    if (!engine.ready) return;
     // out in the open the echo rests, and costs nothing
     engine.setSpace(now.stop ? 0 : (sounds.space?.(now.s) ?? 0) * 0.5);
-    band.update(sounds.song(now.light ?? now.s), now.quiet ? 0 : now.under || now.stop ? MUSIC_UNDER : MUSIC);
     place.update(sounds.beds(now.s, now.x), sounds.voices(now.light ?? now.s), sounds.every ?? [7, 17], now.stop ? 0.35 : now.under ? 0.6 : 1);
   }
   engine.on('unlock', () => engine.connectRoom(false));
@@ -184,7 +187,13 @@ export function createTrailAudio(sounds, muted) {
     },
     /** Has the sounds of a mission made before it needs them. @param {string} mission */
     prepare(mission) {
-      ahead = all(['step-' + sounds.ground(now.s, now.x), ...USUAL, ...(sounds.cues?.[mission] ?? [])]);
+      ahead = [...Object.keys(sounds.beds(now.s, now.x)).filter(name => sounds.beds(now.s, now.x)[name]),
+        ...all(['step-' + sounds.ground(now.s, now.x), ...USUAL, ...(sounds.cues?.[mission] ?? [])])];
+    },
+    /** The first touch: from here on, browsers let the page be heard. */
+    begin() {
+      engine.unlock();
+      if (!engine.muted) engine.ctx?.resume().then(() => play('begin'));
     },
     /** One of her feet on the ground. */
     footstep() {

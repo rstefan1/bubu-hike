@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from hike import base, errors_of
+from hike import base, begin, errors_of
 
 root = Path(__file__).parent.parent
 trails = [f'trail-0{n}' for n in range(1, 7)]
@@ -122,11 +122,12 @@ def game(browser):
     page.goto(base + 'trail-01/?quality=cpu')
     page.wait_for_function('!!window.audioTest')
     assert not page.evaluate('!!audioTest.engine.ready'), 'sound before the first touch'
-    page.mouse.click(450, 250)
+    # Everything is made while the start card is open. Its button starts the music at once.
+    page.wait_for_function('audioTest.band.needs.length&&audioTest.bank.ready(audioTest.band.needs)&&!audioTest.bank.queue.length', timeout=40000)
+    begin(page)
     page.wait_for_function('audioTest.engine.ready')
-    # The tune starts once its instruments are made.
-    page.wait_for_function('audioTest.bank.ready(audioTest.band.needs)&&!audioTest.bank.queue.length', timeout=40000)
-    page.wait_for_timeout(2500)
+    page.wait_for_function('audioTest.band.playing&&audioTest.place.loops.size', timeout=1500)
+    page.wait_for_timeout(1000)
     heard = page.evaluate(LISTEN, 5)
     print(heard)
     assert heard['music'] > .008 and heard['place'] > .004, heard
