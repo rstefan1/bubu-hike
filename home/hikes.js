@@ -38,10 +38,10 @@
  * @property {string} to           where it ends
  * @property {Destination[]} destinations  the places on its card
  * @property {string} month
- * @property {number} stops
  * @property {number} chapters
  * @property {string} saveKey      where the hike keeps its progress (localStorage)
  * @property {string} photo        Bubu on that trail, a picture taken in the game (800 × 450)
+ * @property {number} [focus]      which part of the photo a narrow sign shows: 0 its left … 100 its right (50)
  */
 
 /** @type {HikeInfo[]} */
@@ -59,7 +59,6 @@ export const HIKES = [
       { mark: { shape: 'dot', color: 'yellow' }, place: 'Ghețarul Focul Viu' },
     ],
     month: 'Iulie',
-    stops: 6,
     chapters: 2,
     saveKey: 'hike/trail-01/lica',
     photo: 'home/photos/trail-01.webp',
@@ -77,10 +76,10 @@ export const HIKES = [
       { mark: { shape: 'dot', color: 'red' }, place: 'Lacul Mândra' },
     ],
     month: 'August',
-    stops: 8,
     chapters: 2,
     saveKey: 'hike/trail-02/creasta',
     photo: 'home/photos/trail-02.webp',
+    focus: 75,
   },
   {
     number: 3,
@@ -95,7 +94,6 @@ export const HIKES = [
       { mark: { shape: 'band', color: 'red' }, place: 'Vârful Peleaga', altitude: 2509 },
     ],
     month: 'Iulie',
-    stops: 7,
     chapters: 3,
     saveKey: 'hike/trail-03/bucura',
     photo: 'home/photos/trail-03.webp',
@@ -113,7 +111,6 @@ export const HIKES = [
       { mark: { shape: 'band', color: 'blue' }, place: 'Cascada Beușnița' },
     ],
     month: 'Octombrie',
-    stops: 6,
     chapters: 2,
     saveKey: 'hike/trail-04/nera',
     photo: 'home/photos/trail-04.webp',
@@ -131,10 +128,10 @@ export const HIKES = [
       { mark: { shape: 'band', color: 'blue' }, place: 'Cabana Piatra Arsă' },
     ],
     month: 'Ianuarie',
-    stops: 5,
     chapters: 2,
     saveKey: 'hike/trail-05/platou',
     photo: 'home/photos/trail-05.webp',
+    focus: 75,
   },
   {
     number: 6,
@@ -149,9 +146,9 @@ export const HIKES = [
       { mark: { shape: 'band', color: 'red' }, place: 'Vârful Toaca', altitude: 1904 },
     ],
     month: 'Mai',
-    stops: 5,
     chapters: 2,
     saveKey: 'hike/trail-06/toaca',
     photo: 'home/photos/trail-06.webp',
+    focus: 75,
   },
 ];

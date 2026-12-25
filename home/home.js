@@ -1,6 +1,6 @@
 /**
- * @file The home page: the list of hikes, each on a card with a photo of
- * Bubu on that trail, a wooden sign with the name of the mountains and
+ * @file The home page: the list of hikes, each on a trail sign like the
+ * ones at the start of real Romanian trails, with a photo of Bubu there and
  * the places the trail goes to (their markings and altitudes), with how far
  * the player got (read from what the hike saved in this browser) and the
  * hike's stamp once it is done. Above them, the big landscape of the season of the year
@@ -63,13 +63,13 @@ function markSvg(mark) {
 }
 
 /* ---------------------------------------------------------------------------
- * The cards
+ * The signs
  * ------------------------------------------------------------------------ */
 
-/** What the card says about the hike: the stamp on its photo (none yet on a new hike) and its button. */
+/** What the sign says about the hike: its stamp and its button. */
 const STATUS = {
   soon: { stamp: 'În curând', button: 'În curând' },
-  new: { stamp: '', button: 'Pornește' },
+  new: { stamp: 'Fără ștampilă', button: 'Pornește' },
   started: { stamp: 'Pe drum', button: 'Continuă' },
   finished: { stamp: 'Ștampilat', button: 'Din nou' },
 };
@@ -92,7 +92,7 @@ function progressOf(key) {
 }
 
 /**
- * One line of the card: the marking, the place, its altitude.
+ * One line of the sign: the marking, the place, its altitude.
  * @param {import('./hikes.js').Destination} d
  */
 function destination(d) {
@@ -111,16 +111,15 @@ function destination(d) {
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.7l-6.4 3.6 1.6-7.1L1.8 9.4 9 8.6z" fill="#ffc629" stroke="#b07800" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 
 /**
- * A hike's card: on top a photo of Bubu on that trail, with the hike's
- * number, its stamp (once it is started) and a wooden sign
- * with the name of the mountains; under it the name of the hike, one
- * line for every place the trail goes to, with its marking and altitude,
- * then the month, the stops, the stars won and the button. The whole card is
- * the link. A hike that is still being built shows "În curând" and opens
- * nothing.
+ * A hike's sign: a plate shaped like an arrow, on a wooden post. On its
+ * green strip the mountains, the number of the hike and the month; under it a
+ * photo of Bubu on that trail, the name of the hike and one line for every
+ * place the trail goes to, with its marking and altitude; in the point of the
+ * arrow the stamp, the stars won and the button. The whole sign is the link.
+ * A hike that is still being built shows "În curând" and opens nothing.
  * @param {HikeInfo} hike
  */
-function hikeCard(hike) {
+function hikeSign(hike) {
   const p = progressOf(hike.saveKey);
   const status = hike.ready ? p.status : 'soon';
   const { stamp, button } = STATUS[status];
@@ -128,50 +127,48 @@ function hikeCard(hike) {
   // the SVG is built from fixed values (no text from outside goes into it)
   star.innerHTML = STAR;
   const body = [
-    el('div', { class: 'hike-photo' }, [
-      el('img', { src: hike.photo, alt: '', width: '800', height: '450', loading: hike.number > 3 ? 'lazy' : 'eager', decoding: 'async' }),
-      el('span', { class: 'hike-number' }, [el('span', { class: 'sr-only' }, ['Drumeția ']), String(hike.number)]),
-      stamp && el('span', { class: 'hike-stamp' }, [stamp]),
-      el('p', { class: 'hike-mountains' }, [hike.mountains]),
+    el('p', { class: 'sign-head' }, [
+      el('span', {}, [hike.mountains]),
+      el('span', {}, [`Drumeția ${hike.number}`, el('span', { class: 'sign-month' }, [` · ${hike.month}`])]),
     ]),
-    el('div', { class: 'hike-body' }, [
-      el('h2', { class: 'hike-title' }, [hike.title]),
-      el('p', { class: 'hike-way' }, [`${hike.from} → ${hike.to}`]),
-      el('ul', { class: 'hike-dests', 'aria-label': 'Traseul' }, hike.destinations.map(destination)),
-      el('div', { class: 'hike-foot' }, [
-        el('p', { class: 'hike-facts' }, [
-          el('span', {}, [hike.month]),
-          el('span', {}, [`${hike.stops} popasuri`]),
-          p.stars > 0 && hike.ready && el('span', { class: 'hike-stars' }, [star, el('span', { class: 'sr-only' }, ['Stele: ']), String(p.stars)]),
-        ]),
+    el('div', { class: 'sign-plate' }, [
+      el('img', { class: 'sign-photo', src: hike.photo, alt: '', width: '800', height: '450', loading: hike.number > 2 ? 'lazy' : 'eager', decoding: 'async', style: `object-position: ${hike.focus ?? 50}% 50%` }),
+      el('div', { class: 'sign-words' }, [
+        el('h2', { class: 'hike-title' }, [hike.title]),
+        el('p', { class: 'hike-way' }, [`${hike.from} → ${hike.to}`]),
+        el('ul', { class: 'hike-dests', 'aria-label': 'Traseul' }, hike.destinations.map(destination)),
+      ]),
+      el('div', { class: 'sign-end' }, [
+        el('span', { class: 'hike-stamp' }, [el('span', { class: 'sr-only' }, ['Ștampila: ']), stamp]),
+        p.stars > 0 && hike.ready && el('span', { class: 'hike-stars' }, [star, el('span', { class: 'sr-only' }, ['Stele: ']), String(p.stars)]),
         el('span', { class: 'hike-go' }, [button]),
       ]),
     ]),
   ];
   return el('li', { class: `hike-item is-${status}` }, [
     hike.ready
-      ? el('a', { class: 'hike-card', href: hike.path }, body)
-      : el('div', { class: 'hike-card', 'aria-disabled': 'true' }, body),
+      ? el('a', { class: 'hike-sign', href: hike.path }, body)
+      : el('div', { class: 'hike-sign', 'aria-disabled': 'true' }, body),
   ]);
 }
 
 const list = /** @type {HTMLElement} */ (document.getElementById('hikes'));
-list.replaceChildren(...[...HIKES].sort((a, b) => a.number - b.number).map(hikeCard));
+list.replaceChildren(...[...HIKES].sort((a, b) => a.number - b.number).map(hikeSign));
 
 /*
  * The "Vezi toate drumețiile ↓" button at the bottom of the screen (like
  * the one of lumea-lui-bubu): shown only while the page is at the top and a
- * hike's card is not fully seen; a tap jumps to that card. Nothing moves:
+ * hike's sign is not fully seen; a tap jumps to that sign. Nothing moves:
  * it simply shows or hides, and the page jumps without sliding.
  */
 const hint = /** @type {HTMLButtonElement} */ (document.getElementById('scroll-hint'));
-/** the first card whose bottom, with its button, is below the screen */
-const firstHidden = () => [...list.querySelectorAll('.hike-card')]
-  .find(card => card.getBoundingClientRect().bottom > window.innerHeight - 8);
+/** the first sign whose bottom, with its button, is below the screen */
+const firstHidden = () => [...list.querySelectorAll('.hike-sign')]
+  .find(sign => sign.getBoundingClientRect().bottom > window.innerHeight - 8);
 const updateHint = () => { hint.hidden = window.scrollY > 40 || !firstHidden(); };
 hint.addEventListener('click', () => {
-  const card = firstHidden();
-  if (card) window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - 12, behavior: 'instant' });
+  const sign = firstHidden();
+  if (sign) window.scrollTo({ top: sign.getBoundingClientRect().top + window.scrollY - 12, behavior: 'instant' });
 });
 let waiting = false;
 const later = () => {
