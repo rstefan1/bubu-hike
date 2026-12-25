@@ -1,6 +1,9 @@
 import { startHike } from '../js/game/hike-game.js';
 import { BubuHiker } from '../js/hiker/bubu-hiker.js';
 
+/** The missions where the child listens: a horn, the bats that must not wake. */
+const LISTENING = new Set(['tulnic', 'tunnel-bats']);
+
 export function startStop(setup){
   const stationId = new URLSearchParams(location.search).get('from');
   const station = setup.route.stations.find(s => s.id === stationId) ?? setup.route.stations[0];
@@ -21,6 +24,11 @@ export function startStop(setup){
     ...setup,
     onStationDone: () => parent.postMessage('stop-done', location.origin),
   });
+
+  // The music plays on in the page under this one (js/audio/trail-audio.js). It
+  // falls silent where the mission is to listen, and is lowered under a fanfare.
+  if (LISTENING.has(mission.type)) parent.postMessage('stop-quiet', location.origin);
+  audio.duck = seconds => parent.postMessage({ duck: seconds ?? 0.8 }, location.origin);
 
   const menu = byId('stopMenu');
   function renderSound() {

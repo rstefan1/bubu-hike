@@ -1,4 +1,5 @@
 import {startTrail} from '../../mountain/three/trail.js';
+import {sounds} from './sounds.js';
 import {autumnLandscape,simpleAutumn} from '../../mountain/three/autumn.js';
 import * as route from './path.js';
 import {places,stopSigns} from './places.js';
@@ -9,6 +10,7 @@ import {createTomita} from './tomita.js';
 
 const path={...route,shade:inside};
 startTrail({
+  sounds,
   path,places,stopSigns,chapters:NERA_CHAPTERS,
   key:'hike/trail-04/nera',region:'CHEILE NEREI · BANAT',
   finishTitle:'Ai ajuns la Cascada Beușnița!',

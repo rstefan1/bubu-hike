@@ -105,7 +105,7 @@ export function snowballs(f){
     holes[n].spot.arrow.visible=false;
   };
   f.interact=()=>{
-    f.next(4,620);
+    f.next(4);
     f.say('Racheta ține greutatea pe mai multă zăpadă, așa că nu te mai afunzi.',3.6);
   };
   const room=s=>smooth(field0-2,field0+2,s)*(1-smooth(field1,field1+3,s));
@@ -130,10 +130,10 @@ export function snowballs(f){
       bar.root.visible=false;
       if(o.home<1)return;
       dust.burst(hole.x+.4,hole.y+hole.r,-hole.s,1.2);
-      f.tone(180,.25,120);
+      f.sound('snow');f.sound('thud',{gain:.7});
       cheer=2.4;
       const done=n;
-      f.next(4,[659,784,880][n]);
+      f.next(4);
       if(done<2)f.say(['Perfect! Nu mai trece vântul pe aici.','Bravo! Mai e o singură gaură.'][done],2.8);
       return;
     }
@@ -154,6 +154,7 @@ export function snowballs(f){
       const mx=nx-o.x,ms=ns-o.s,went=Math.hypot(mx,ms);
       o.x=nx;o.s=ns;
       if(went>1e-4){
+        f.sound.hold('loop-sledge',.22,.75);
         const axis=new T.Vector3(-ms,0,-mx).normalize();
         skin.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(axis,went/o.r));
         rolled+=went;
@@ -185,7 +186,7 @@ export function snowballs(f){
     f.instruction=ready?'E destul de mare! Împinge-l în gaura din zid, la inelul auriu.':
       far>touch+1.5?'Mergi la bulgăre și împinge-l prin zăpadă proaspătă.':['Împinge bulgărele prin zăpadă proaspătă, ca să crească!','Gaura e mai mare. Pe urme vechi nu mai crește, ia-o pe unde nu ai fost.','Un bulgăre uriaș! Caută locuri neatinse.'][n];
     if(Math.hypot(hole.x+.9-o.x,hole.s-o.s)<1.25||o.x<hole.x+1.5&&Math.abs(o.s-hole.s)<1){
-      if(ready){o.home=0;f.tone(420,.12);}
+      if(ready){o.home=0;f.sound('whoosh',{gain:.7});}
       else if(f.time>told){f.miss('Prea mic: vântul trece pe lângă el. Mai rostogolește-l puțin!');told=f.time+3.5;}
     }
   };

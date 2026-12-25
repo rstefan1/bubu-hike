@@ -60,7 +60,7 @@ export function calmBear(f){
         return f.miss('Prea repede! Așteaptă ca inelul să ajungă pe cel galben.');
       }
       f.say(words[said++],2.2);
-      f.tone(300-said*18,.4,250);
+      f.sound('murmur');
       worry=Math.max(.12,worry-.18);
       pulse=beat*.12;
       f.counter=said+'/4';
@@ -73,7 +73,7 @@ export function calmBear(f){
     worry=Math.max(0,worry-.2);
     if(c.mode!=='home'){c.mode='sit';c.left=1.5;}
     f.say(['„Rămâi la mama ta, micuțule…”','„Suntem prieteni…”','„Încet, încetișor…”'][said++%3],1.8);
-    f.tone(280,.35,235);
+    f.sound('murmur');
   };
   const go=(o,s,x,speed,dt)=>{
     const ds=s-o.s,dx=x-o.x,far=Math.hypot(ds,dx),pace=Math.min(speed,far*3);
@@ -93,7 +93,7 @@ export function calmBear(f){
     ring.visible=mark.visible=n===2;
     f.goal=n===3?{s:back,x:center(back)}:n===4&&gone<.72||n===1||n===2?{s,x}:null;
     if(!n){
-      if(s>spot-2.2){f.next(5);worry=.7;f.tone(120,.4,90);}
+      if(s>spot-2.2){f.next(5);worry=.7;f.sound('bear',{at:m,gain:.8});}
     }else if(n===1){
       if(f.moving){
         still=0;
@@ -102,7 +102,7 @@ export function calmBear(f){
       }else{
         still+=dt;
         worry=Math.max(.45,worry-dt*.12);
-        if(still>2)f.next(5,392);
+        if(still>2)f.next(5);
       }
     }else if(n===2){
       pulse+=dt;
@@ -120,7 +120,7 @@ export function calmBear(f){
         // She only warns: a few steps, a snort, and she stops.
         worry=.62;rush=1.3;scares++;
         c.mode='home';c.left=2;
-        f.tone(95,.6,60);
+        f.sound('bear',{at:m,gain:1.4});
         f.say(scares>1?'Oprește-te des și apasă ca să vorbești calm. Așa se liniștește.':'Mrrr! Ursoaica te avertizează: prea repede. Stai pe loc și vorbește calm.',3);
       }
       if(s<back+.6){
@@ -149,7 +149,7 @@ export function calmBear(f){
       if(n===3&&c.left<=0){
         c.mode=c.mode==='come'?'sit':'come';
         c.left=c.mode==='come'?2.2:1;
-        if(c.mode==='come')f.tone(620,.08,760);
+        if(c.mode==='come')f.sound('cub',{at:c});
       }
       const far=Math.hypot(to.s-c.s,to.x-c.x);
       if(c.mode==='come'&&far<1.9)speed=0;

@@ -7,8 +7,8 @@ import {shadowPlay} from './shadow-play.js';
 import {sunriseRace} from './sunrise-race.js';
 
 const missions={piano:forestPiano,'brook-stones':brookStones,'calm-bear':calmBear,'shadow-play':shadowPlay,'sunrise-race':sunriseRace};
-export function challenge(scene,task,state,tone,save,complete){
-  const f=field(path,scene,state,tone,save,complete);
+export function challenge(scene,task,state,sound,save,complete){
+  const f=field(path,scene,state,sound,save,complete);
   missions[task.type](f,task.config);
   f.refresh();
   return f;

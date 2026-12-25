@@ -81,12 +81,12 @@ export function leafBoat(f){
     start.arrow.visible=!n;
   };
   f.interact=o=>{
-    if(o===start){f.tone(500,.3,700);splash.burst(brook.x(launch),brook.y(launch),-launch,.8,10);return f.next(6);}
+    if(o===start){f.sound('plop');splash.burst(brook.x(launch),brook.y(launch),-launch,.8,10);return f.next(6);}
     if(air>0)return;
     air=.32;
     const away=Math.hypot(f.s-v.s,f.x-brook.x(v.s));
     breath.burst(f.x-.8,height(f.s,f.x)+1.2,-f.s-.6,.7,6);
-    f.tone(240,.25,170);
+    f.sound('blow');
     if(away>5.2)return f.miss('Barca e prea departe. Aleargă lângă ea, apoi suflă!');
     v.vb=Math.max(-2.4,v.vb-1.55);
   };
@@ -105,7 +105,7 @@ export function leafBoat(f){
         crew.forEach(o=>{o.aboard=true;o.ashore=true;});
         f.say(saved()===5?'Furnicile sar pe mal. Le-ai salvat pe toate!':'Furnicile sar pe mal.',3);
       }
-      if(v.sink>1.3&&v.sink-dt<=1.3)f.tone(420,1.4,90);
+      if(v.sink>1.3&&v.sink-dt<=1.3)f.sound('splash',{rate:.8});
       if(v.sink>3.4)f.next(6);
     }else if(n){
       v.stuck=Math.max(0,v.stuck-dt);
@@ -123,7 +123,7 @@ export function leafBoat(f){
           v.stuck=.9;v.speed=-.7;v.spin=6.5;
           v.vb=-1.6*Math.sign(db||1);
           if(o[1]<0)v.vb=1.2;
-          f.tone(150,.2,110);
+          f.sound('stone',{at:{s:v.s,x:brook.x(v.s)}});
           splash.burst(brook.x(v.s),brook.y(v.s),-v.s,.8,8);
           if(t>told){told=t+4;f.say('Poc! O piatră. Suflă mai devreme, ca barca să treacă pe partea liberă.',2.6);}
         }
@@ -132,12 +132,12 @@ export function leafBoat(f){
         if(o.aboard||o.missed)continue;
         if(Math.hypot(o.s-v.s,(o.b-v.b)*brook.half)<.72){
           o.aboard=true;
-          f.tone(700+60*saved(),.15,1000);
+          f.sound('sparkle',{rate:.94+.05*saved()});
           f.counter=saved()+'/5 furnici';
           f.say(['O furnică e la bord!','Încă o furnică salvată!','Echipajul crește!'][saved()%3],1.6);
         }else if(v.s>o.s+1.2)o.missed=true;
       }
-      if(n<4&&v.s>(parts[n-1]??Infinity)&&n<3)f.next(6,0);
+      if(n<4&&v.s>(parts[n-1]??Infinity)&&n<3)f.next(6,'');
       else if(v.s>=end-.05)f.next(6);
     }
     v.spin=chase(v.spin,0,1.6,dt);

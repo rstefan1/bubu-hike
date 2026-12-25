@@ -125,7 +125,7 @@ export function glacier(f){
   function open(kind){
     mode=kind;u=0;start=null;time=0;
     back={s:f.s,x:f.x,turn:f.heading};
-    f.tone(300,.5,520);
+    f.sound('whoosh',{rate:.8});
   }
   function close(){
     mode='';phase='';
@@ -179,7 +179,7 @@ export function glacier(f){
     const q=b();
     dust.burst(X+q.x,Y+floor(q.t+q.r)+.3,-S-q.t-q.r*.9,1.5,14);
     chips.burst(X+x,Y+floor(head)+2.2,-S-head+1,.8,8);
-    f.tone([130,120,110,98][hits-1],.35,60);
+    f.sound('grind',{rate:1.12-.08*hits});
     if(hits<4)return f.say(['Scrrr! Gheața roade stânca.','Pietrele prinse în gheață zgârie ca șmirghelul.','Încă o dată!'][hits-1],1.6);
     phase='down';time=0;
     f.say('Ce groapă adâncă! Peste mii de ani, aici va fi Lacul '+q.name+'.',3.4);
@@ -250,20 +250,19 @@ export function glacier(f){
         o.hit=true;slip=1.1;
         x+=Math.sign(gap||1)*.7;
         chips.burst(X+o.x,Y+floor(o.t)+1.4,-S-o.t,1.1,12);
-        f.tone(110,.3,70);
+        f.sound('ice');
         f.say('Stâncă tare! Gheața doar o lustruiește. Ocolește-o!',2.2);
       }
       for(const [t] of snowfalls){
         const c=sky.userData[t];
         if(c.left<1||Math.abs(head-1.2-c.t)>1||Math.abs(x-c.x)>1.75)continue;
         c.left=.99;size=Math.min(1.25,size+.09);
-        f.tone(700,.12,980);
+        f.sound('twinkle');
         f.say('Ninsoare! Ghețarul crește.',1.4);
       }
       if(head>q.t+.4&&Math.abs(x-q.x)<1.7){
         phase='dig';hits=0;push=0;
-        f.tone(330,.2,250);
-        return f.changed(0);
+        return f.changed('ice');
       }
       if(head>q.t+3.2){
         phase='retreat';
@@ -280,11 +279,11 @@ export function glacier(f){
         phase='slide';speed=.6;hits=0;
         if(f.state.step===2){
           close();
-          f.next(total,0);
+          f.next(total);
           f.say('Trei gropi săpate în stâncă! Mergi mai sus, la bolovanul uriaș.',4);
           return;
         }
-        f.next(total,0);
+        f.next(total);
         return;
       }
     }
@@ -301,7 +300,7 @@ export function glacier(f){
       if(sy<1.24){
         phase='landed';time=0;
         land=sx>.72?1:sx<-.6?-1:0;
-        if(land>0){f.tone(523,.3,784);f.say('Un pic de pământ într-o crăpătură, la soare. Aici prinde rădăcini!',3.6);}
+        if(land>0){f.sound('sparkle');f.say('Un pic de pământ într-o crăpătură, la soare. Aici prinde rădăcini!',3.6);}
         else{f.miss(land<0?'Brr, zăpadă! Aici sămânța îngheață. Vântul o ridică iar.':'Stânca lustruită e goală: rădăcinile n-au unde intra. Vântul o ridică iar.');f.say(f.message,3);}
       }
     }else{
@@ -316,9 +315,9 @@ export function glacier(f){
           o.visible=p>0;
           o.scale.set(k*Math.max(.01,p),k*Math.max(.01,p**.7),k*Math.max(.01,p));
         });
-        if(time>1.2&&time-dt<=1.2)f.tone(587,.5,988);
+        if(time>1.2&&time-dt<=1.2)f.sound('grow');
         if(time>2.6&&time-dt<=2.6)f.say('Floarea de colț! O privim, dar nu o rupem niciodată.',3);
-        if(time>5){close();return f.next(total,0);}
+        if(time>5){close();return f.next(total);}
       }
     }
     const p=ledge.localToWorld(eye.set(sx,sy,.12));
@@ -372,12 +371,12 @@ export function glacier(f){
     sky.sun.quaternion.setFromEuler(new T.Euler(0,Math.PI,0));
     for(const [t] of snowfalls)sky.userData[t].p.visible=false;
     const lake=basins.findIndex(q=>head<q.t-q.r&&head>q.t-q.r-5);
-    if(lake>=0&&told!==lake+1){told=lake+1;f.tone([784,659,523][lake],.4);f.say('Apa umple groapa: '+['Lacul Bucura, cel mai mare lac de munte făcut de ghețari la noi!','Lacul Ana!','Lacul Lia!'][lake],3);}
+    if(lake>=0&&told!==lake+1){told=lake+1;f.sound('splash',{rate:1.1-.1*lake});f.say('Apa umple groapa: '+['Lacul Bucura, cel mai mare lac de munte făcut de ghețari la noi!','Lacul Ana!','Lacul Lia!'][lake],3);}
     if(warm>=1&&phase==='sun'){phase='done';time=0;f.instruction='Așa s-au născut lacurile din Retezat.';}
     if(phase==='done'&&(time+=dt)>3){
       close();
       valley.dispose();valley=sky=null;
-      f.next(total,0);
+      f.next(total);
     }
   };
   f.settle=()=>{

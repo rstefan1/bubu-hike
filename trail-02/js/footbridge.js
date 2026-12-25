@@ -146,14 +146,14 @@ export function footbridge(f){
     if(Math.abs(slide)>.34){
       bent=1.1;
       nail.rotation.z=(slide>0?-1:1)*.55;
-      f.tone(150,.25,110);
+      f.sound('boing');
       f.say(slide>0?'Prea târziu: cuiul s-a strâmbat. Îl îndrept, încearcă iar!':'Prea devreme: cuiul s-a strâmbat. Îl îndrept, încearcă iar!',2.2);
       return;
     }
     hits++;
     nail.position.y=top-.125*(hits%2||2);
     nail.rotation.z=0;
-    f.tone(hits%2?620:760,.08,420);
+    f.sound('hammer',{rate:1+.05*hits});
     const p=nail.getWorldPosition(new T.Vector3());
     chips.burst(p.x,p.y+.05,p.z,.4,5);
   }
@@ -162,11 +162,11 @@ export function footbridge(f){
     if(o!==edge){
       held=boards.find(b=>b.spot===o);
       sway=0;
-      return f.changed(500);
+      return f.changed('plank');
     }
     const g=gap(),b=held;
     held=null;
-    if(b.w===g.w){f.tone(330,.12,220);f.next(total,560);return;}
+    if(b.w===g.w){f.sound('plank',{rate:.85});f.next(total);return;}
     // Too narrow: it drops through. Too wide: it does not go in.
     fall={b,time:0,narrow:b.w<g.w,at:spot(0,g.z)};
     f.miss(fall.narrow?'Prea îngustă! A căzut prin gol, în apă. Caută una mai lată.':'Prea lată! Nu intră în gol. Caută una mai îngustă.');
@@ -185,7 +185,7 @@ export function footbridge(f){
       if(narrow){
         b.body.position.set(at.x+Math.max(0,u-.6)*2.4,Math.max(y0-.42,y0+.7-4.2*u*u)+.02*Math.sin(u*7),-at.s);
         b.body.rotation.set(.5*Math.max(0,.6-u),turn+.3*u,0);
-        if(before<.5&&u>=.5){splash.burst(at.x,y0-.4,-at.s,1,16);f.tone(260,.3,120);}
+        if(before<.5&&u>=.5){splash.burst(at.x,y0-.4,-at.s,1,16);f.sound('splash');}
       }else{
         b.body.position.set(at.x,y0+.13+Math.max(0,.55-2.4*u*u),-at.s);
         b.body.rotation.set(.07*Math.sin(u*16)*Math.max(0,1.2-u),turn,0);
@@ -212,7 +212,7 @@ export function footbridge(f){
     slide=Math.sin(time*(2.5+.35*(f.state.step>>1))-1.3);
     if(bent>0){bent-=dt;if(bent<=0)nails[f.state.step>>1][Math.min(1,hits>>1)].rotation.z=0;}
     const side=Math.min(1,hits>>1),z=g.z,nail=nails[f.state.step>>1][side];
-    if(swing>0){swing+=dt/.34;if(swing>=1){swing=0;if(hits>=4){hits=0;f.view=null;dispatchEvent(new Event('resize'));f.say(['Ține! Mai sunt două goluri.','Bravo! Încă unul.','Podețul e gata! Poți trece.'][f.state.step>>1],2.4);return f.next(total,[587,698,880][f.state.step>>1]);}}}
+    if(swing>0){swing+=dt/.34;if(swing>=1){swing=0;if(hits>=4){hits=0;f.view=null;dispatchEvent(new Event('resize'));f.say(['Ține! Mai sunt două goluri.','Bravo! Încă unul.','Podețul e gata! Poți trece.'][f.state.step>>1],2.4);return f.next(total);}}}
     const down=swing>0?Math.sin(Math.min(1,swing)*Math.PI):0;
     hammer.position.set(chase(hammer.position.x,side?1.32:-1.32,9,dt),nail.position.y+.44+.1,z);
     grip.rotation.x=.8*(1-clamp(down,0,1))+.02*Math.sin(f.time*4);

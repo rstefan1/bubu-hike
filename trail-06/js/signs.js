@@ -239,7 +239,7 @@ export function springSigns(scene){
     return {id,s,x,p,mark,high,live,up:0};
   });
   let last=0;
-  return ({s,x,moving,time,viewing,say})=>{
+  return ({s,x,moving,time,viewing,sound,say})=>{
     const dt=Math.min(.14,Math.max(0,time-last));
     last=time;
     gear.walk?.(time,moving);
@@ -255,6 +255,7 @@ export function springSigns(scene){
       o.mark.scale.setScalar(1-.8*o.up);
       if(noted||viewing||Math.hypot(x-o.x,s-o.s)>2)continue;
       found.push(o.id);
+      sound('sparkle');
       if(!preview)try{localStorage.setItem(album,JSON.stringify(found));}catch{}
       const {name,fact}=signById(o.id);
       say('Semn de primăvară '+found.length+' din '+spots.length+': '+name+'! '+fact,6.5);

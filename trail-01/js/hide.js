@@ -146,12 +146,12 @@ export function hide(f){
         exposed=0;caught++;pause=1.1;
         back={s,x,left:.9};
         f.say(['„Te-am văzut, Bubu!” Încearcă din nou, când raza se depărtează.','„Te-am prins cu raza!” Așteaptă sub ciupercă până pleacă lumina.','„Ha, te văd!” Privește întâi cum se mișcă raza, apoi fugi.'][(caught-1)%3],2.8);
-        f.tone(520,.3,260);
+        f.sound('whoosh');f.sound('oops');
       }else if(near(n)){
         stars.burst(x,height(s,x)+2.1,-s,.8,10);
         f.say(['Ascunsă! Aici nu te vede.','Bravo! Ce silențios ai mers.','Un arici se ascunde și el aici. Psst!','Lică a trecut pe lângă tine!','Aproape! Mai e o singură ciupercă.','„Unde ești, Bubu? Mă dau bătut! Ai câștigat!”'][n],2.4);
         if(n===2)met=true;
-        f.next(6,520+60*n);
+        f.next(6);
       }
     }
     show();

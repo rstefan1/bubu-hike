@@ -95,7 +95,7 @@ export function giantClock(f,{now,walk}){
     f.pace=1;
     if(win){
       win+=dt;
-      if(win>1.3){win=0;f.next(3,[523,659,880][n]);}
+      if(win>1.3){win=0;f.next(3);}
       return;
     }
     const a=t%60/60*full,at=Math.atan2(dx,ds),off=wrap(at-a),gap=near/Math.max(r,.9);
@@ -110,7 +110,7 @@ export function giantClock(f,{now,walk}){
       f.pace=.72;
     }else if(pushed>0){pushed-=dt;f.pace=.72;}
     show();
-    if(Math.floor(t/5)!==ticks){if(ticks)f.tone(t%60<2.5||t%60>57.5?660:430,.05);ticks=Math.floor(t/5);}
+    if(Math.floor(t/5)!==ticks){if(ticks)f.sound(t%60<2.5||t%60>57.5?'tock':'tick');ticks=Math.floor(t/5);}
     f.counter='Ceasul arată '+format(t);
     const h=hand-.7;
     // Where to push: behind the hand, close to its tip.
@@ -125,7 +125,7 @@ export function giantClock(f,{now,walk}){
       f.counter='Ceasul arată '+format(t);
       const tipAt=[cx+hand*Math.sin(t%60/60*full),y+.6,-dial.s-hand*Math.cos(t%60/60*full)];
       stars.burst(...tipAt,.9,16);
-      f.tone(784,.3);
+      f.sound('bell');
       f.say(['Exact! E '+format(start)+'.','Un tur întreg: a trecut o oră! Uite, și limba mică s-a mutat cu un număr.','Ajungem la '+format(goal)+', cu mult înainte să se întunece!'][n],3);
       return;
     }

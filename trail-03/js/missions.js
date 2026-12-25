@@ -8,8 +8,8 @@ import {nightEyes} from './eyes.js';
 import {oneByOne} from './one-by-one.js';
 
 const missions={'mountain-garden':mountainGarden,'bujor-nose':bujorNose,glacier,stars,'night-eyes':nightEyes,'one-by-one':oneByOne};
-export function challenge(scene,task,state,tone,save,complete){
-  const f=field(path,scene,state,tone,save,complete);
+export function challenge(scene,task,state,sound,save,complete){
+  const f=field(path,scene,state,sound,save,complete);
   f.tall=[];
   missions[task.type](f,task.config);
   f.refresh();

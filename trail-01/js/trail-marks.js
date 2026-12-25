@@ -152,7 +152,7 @@ export function trailMarks(f){
   const tool=brush(easel),mate=brush(easel),visitor=snail(easel),drops=puffs(easel,white,16,.018),dust=puffs(easel,moss,18,.03);
   const hand={x:-.3,y:.3,goal:null},ana={x:.35,y:-.35};
   const tuft=c=>.07+.03*Math.abs(Math.sin(c.x*31+c.y*47));
-  let coat=null,place=null,rub=0,pop=0,told=0,shy=0,wide=0;
+  let coat=null,place=null,rub=0,told=0,shy=0,wide=0;
 
   // The lost family.
   const family=[
@@ -264,7 +264,7 @@ export function trailMarks(f){
         camera.updateProjectionMatrix();
       }};
     open(o);
-    f.tone(440,.2,560);
+    f.sound('cloth',{gain:.6});
     f.refresh();
   };
   function finish(){
@@ -284,8 +284,8 @@ export function trailMarks(f){
       const info=signs[f.state.step];
       const n=brushOn(hand.x,hand.y,.125);
       if(n){
-        if(coat==='moss')dust.burst(hand.x,middle+hand.y,.12,.28,3);
-        else if(f.time>pop){pop=f.time+.09;f.tone(coat==='blue'?380+240*(hand.y+half):300+200*(hand.y+half),.07);}
+        if(coat==='moss'){dust.burst(hand.x,middle+hand.y,.12,.28,3);f.sound('rustle');}
+        else f.sound('brush',{pan:hand.x,rate:1+.25*hand.y});
       }
       if(info.help&&coat==='white'){
         // Ana starts from the opposite corner.
@@ -300,14 +300,14 @@ export function trailMarks(f){
         shy=2.2;
         visitor.spot.material=tool.paint.clone();
         visitor.spot.visible=true;
-        f.tone(700,.18,420);
+        f.sound('pop');
         f.say('Hopa! Melcul are acum o pată de vopsea pe cochilie.',2.6);
       }
       if(left().length<=1){
         left().forEach(c=>{c.on[coat]=true;c.age[coat]=0;if(coat!=='moss')c[coat].visible=true;});
         const list=sequence(places[f.state.step]),after=list[list.indexOf(coat)+1];
         if(after){
-          f.tone(620,.25,820);
+          f.sound('twinkle');
           begin(after);
           f.refresh();
         }else wide=.55;

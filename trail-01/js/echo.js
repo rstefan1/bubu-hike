@@ -57,7 +57,7 @@ export function echo(f){
     ticked=0;bang=false;
     f.instruction='Privește cercurile! Apasă Stop exact când se întorc la Bubu.';
     f.say('„Ehe-heeei!”',1.1);
-    f.tone(560,.42,430);
+    f.sound('shout');
     label();
   }
   function stop(){
@@ -72,7 +72,7 @@ export function echo(f){
       f.state.heard=(f.state.heard||0)|(1<<i);
       f.say('Ecoul a venit după '+names[walls[i].seconds-1]+'!',2.6);
       if(f.state.step===2)goal=walls[1].turn-.27;
-      f.next(5,780);
+      f.next(5);
     }
     label();
   }
@@ -100,7 +100,6 @@ export function echo(f){
           camera.fov=portrait?64:50;
           camera.updateProjectionMatrix();
         }};
-      f.tone(440,.2,560);
       return f.refresh();
     }
     if(flying)return stop();
@@ -111,12 +110,14 @@ export function echo(f){
     if(walls[i].seconds<3)return f.miss('Aici ecoul s-a întors după '+names[walls[i].seconds-1]+'. Caută peretele cu ecoul cel mai târziu!');
     cheer=f.time+3.4;
     f.flock.burst=f.time;
-    f.tone(660,.3,990);
+    f.sound('sparkle');f.sound('wings',{far:.3});
     f.say('Da! Drumul cel mai lung e spre peretele din mijloc. Ai speriat puțin păsările!',3.4);
     label();
   };
   f.tick=(x,s,dt)=>{
     dust.tick(dt);
+    // Only the echo is heard here.
+    f.quiet=!!f.view;
     lead=chase(lead,flying?flying.turn:turn,6,dt);
     if(f.view){
       f.put(balcony.s,x0,heading(lead));
@@ -129,15 +130,14 @@ export function echo(f){
     if(flying){
       flying.t+=dt;
       const {i,t,total}=flying;
-      if(Math.floor(t)>ticked&&t<total-.1){ticked=Math.floor(t);f.tone(900,.05);}
+      if(Math.floor(t)>ticked&&t<total-.1){ticked=Math.floor(t);f.sound('tick');}
       f.counter=Math.min(t,total).toFixed(1).replace('.',',')+' s';
       if(i>=0&&!bang&&t>=total/2){
         bang=true;
         const h=walls[i].hit;
         dust.burst(h.x+1,h.y,h.z,1.4*walls[i].seconds,8);
-        f.tone(300,.12);
       }
-      if(i>=0&&t>=total&&!flying.back){flying.back=true;f.tone(560,.4,430);f.say('„…ehe-heeei!”',.7);}
+      if(i>=0&&t>=total&&!flying.back){flying.back=true;f.sound('shout',{gain:.5,far:.55,pan:.7*Math.cos(walls[i].turn)});f.say('„…ehe-heeei!”',.7);}
       if(t>total+slack){
         flying=null;
         f.refresh();

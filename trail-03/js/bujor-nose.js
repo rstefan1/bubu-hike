@@ -196,7 +196,7 @@ export function bujorNose(f){
         camera.lookAt(look);
       }
     };
-    f.tone(520,.12,700);
+    f.sound('sniff');
     f.refresh();
   };
   function escort(dt){
@@ -239,7 +239,8 @@ export function bujorNose(f){
         if(q.taken||Math.hypot(q.p.x-nose.x,q.p.z-nose.z)>.62)continue;
         q.taken=true;
         const main=w.color===red;
-        f.tone(main?440+22*w.drops.filter(p=>p.taken).length:300,.07);
+        if(main)f.sound.tone(440+22*w.drops.filter(p=>p.taken).length);
+        else f.sound('sniff');
       }
       if(quiet>5&&f.time>said){
         said=f.time+7;helped=1;
@@ -269,13 +270,13 @@ export function bujorNose(f){
     }
     if(phase==='dig'){
       const {x:ix,y:iy,z:iz}=o.home,out=Math.sign(o.goal.x-center(o.goal.s));
-      if(Math.floor(time*6)!==Math.floor((time-dt)*6)){earth.burst(ix+out*.4,iy,iz,.5,4);f.tone(150+30*(Math.floor(time*6)%2),.05);}
+      if(Math.floor(time*6)!==Math.floor((time-dt)*6)){earth.burst(ix+out*.4,iy,iz,.5,4);f.sound('dig');}
       if(time<1)return;
       bujor.dig=false;bujor.happy=4;
       phase='show';time=0;
       o.item.visible=true;
       joy.burst(ix,iy+1.1,iz,1);
-      f.tone([523,587,659][f.state.step],.4,[784,880,1047][f.state.step]);
+      f.sound('bark');f.sound('sparkle',{delay:.25});
       f.say('Bravo, Bujor! Ați găsit '+o.name+'.',3.2);
       return;
     }
@@ -286,7 +287,7 @@ export function bujorNose(f){
     if(time<2)return;
     leave();
     o.item.scale.setScalar(1);
-    f.next(3,0);
+    f.next(3,'');
     if(f.state.step<3)f.say(f.state.step===1?'Mai sunt două lucruri. Acum sunt mai multe urme false!':'Mai e unul. Vântul a rupt panglica, fii atent!',3);
   };
   f.settle=()=>{

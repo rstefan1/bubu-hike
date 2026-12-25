@@ -119,12 +119,14 @@ export function stagWatch(f){
     const calls=[194,212];
     if(mode!=='end'&&heard<2&&s>calls[heard]&&f.state.step===0){
       heard++;
-      f.tone(128,1.5,82);
+      f.sound('stag',{gain:.6,far:.8,pan:.3});
       f.say(heard===1?'Auzi? Un răget lung, ca de vacă supărată. Ce o fi?':'E un cerb! Toamna, masculii „boncănesc”: așa se cheamă răgetul lor.',4.6);
       roar=1;
     }
     roar=mode==='end'?roar:Math.max(0,roar-dt*.8);
     const near=s>from;
+    // The stag is not to hear her, and she is to hear him.
+    f.quiet=heard>0;
     if(f.instruction!==text[mode]&&near&&text[mode])f.instruction=text[mode];
     f.pace=near?.56:1;
     f.back=near?1.4:0;f.up=near?-.5:0;
@@ -133,7 +135,7 @@ export function stagWatch(f){
       const t=5.2-left;
       up=chase(up,1,4,dt);
       roar=smooth(.8,1.5,t)*(1-smooth(4,4.8,t));
-      if(turn<2&&t>[1,2.7][turn]){f.tone([132,118][turn],1.45,[88,70][turn]);turn++;}
+      if(turn<2&&t>[1,2.7][turn]){f.sound('stag',{rate:[1.03,.95][turn]});turn++;}
       model.animate(f.time,up,.2,roar,0);
       if(left<=0){f.view=null;f.next(4);}
       return;
@@ -148,14 +150,14 @@ export function stagWatch(f){
       if(left<0)enter('graze',2.4);
     }else{
       if(left<=0){
-        if(mode==='graze'){enter('listen',.85);f.tone(620,.09);}
+        if(mode==='graze'){enter('listen',.85);f.sound('tick');}
         else if(mode==='listen')enter('look',[1.7,2.3,1.5,2][turn%4]);
         else{turn++;enter('graze',[3,2.3,3.3,2.6][turn%4]);}
       }
       for(const twig of sticks){
         if(twig.heard||f.jump>.15||Math.hypot(twig.s-s,twig.x-x)>.62)continue;
         twig.heard=true;
-        f.tone(950,.05);
+        f.sound('twig');
         burst.burst(twig.x,height(twig.s,twig.x),-twig.s,.5,8);
         f.say('Trosc! Ai călcat pe o creangă uscată. Oprește-te!',2.4);
         if(mode==='graze')enter('listen',.75);
@@ -163,14 +165,14 @@ export function stagWatch(f){
       const seen=mode==='look'&&(f.moving||f.jump>0);
       worry=clamp(worry+(seen?2.6:-.5)*dt,0,1);
       if(worry===1){
-        f.tone(185,.3);
+        f.sound('oops');
         f.say('Te-a zărit! Bubu se retrage în vârful picioarelor. Mergi doar când cerbul paște.',3.6);
         back={t:0,from:{s,x},to:checkpoint()};
         sticks.forEach(o=>{if(o.s>back.to.s)o.heard=false;});
       }else{
         const n=f.state.step,at=places[n]?.item??goal;
         if(Math.hypot(at.s-s,at.x-x)<1.35){
-          if(n<3){f.next(4,640);f.say(['Bine ascunsă! Cerbul paște mai departe.','Și mai aproape! Ferește-te de crengile uscate de pe jos: trosnesc.','Încă puțin! De la următorul semn se vede cel mai bine.'][n],3.4);}
+          if(n<3){f.next(4);f.say(['Bine ascunsă! Cerbul paște mai departe.','Și mai aproape! Ferește-te de crengile uscate de pe jos: trosnesc.','Încă puțin! De la următorul semn se vede cel mai bine.'][n],3.4);}
           else{
             mode='end';left=5.2;turn=0;
             ring.visible=goal.arrow.visible=false;

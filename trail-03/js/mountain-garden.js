@@ -239,9 +239,9 @@ export function mountainGarden(f){
       q.fly=0;
       q.from=q.root.position.clone();
       f.say(clues[q.k],5.5);
-      return f.next(total,[523,587,659,784][f.state.step]);
+      return f.next(total);
     }
-    if(o===pick){carried=true;return f.changed(520);}
+    if(o===pick){carried=true;return f.changed('pop');}
     if(phase)return;
     phase='run';time=0;
     spot=beside(f.x,f.s);
@@ -324,7 +324,7 @@ export function mountainGarden(f){
     if(phase==='dig'){
       hole.position.set(spot.x,ground(spot.x,spot.s),-spot.s);
       hole.scale.setScalar(clamp(time/.9,.05,1));
-      if(Math.floor(time*5)!==Math.floor((time-dt)*5)){dust.burst(spot.x,ground(spot.x,spot.s),-spot.s,.55,4);f.tone(150+30*(Math.floor(time*5)%2),.06);}
+      if(Math.floor(time*5)!==Math.floor((time-dt)*5)){dust.burst(spot.x,ground(spot.x,spot.s),-spot.s,.55,4);f.sound('dig',{at:spot});}
       if(time>1.05){
         bujor.dig=false;time=0;
         phase=right?'grow':'shiver';
@@ -332,7 +332,7 @@ export function mountainGarden(f){
         if(right){
           bujor.happy=4;grow=0;fresh=q.k;
           joy.burst(spot.x,ground(spot.x,spot.s)+.5,-spot.s,.8);
-          f.tone([523,587,698,880][f.state.step-4],.4,[784,880,1047,1175][f.state.step-4]);
+          f.sound('grow',{rate:.94+.05*(f.state.step-4)});
           f.say(kinds[q.k].the+(q.k===3?' e la locul ei! Uite cum înverzește vârful.':' e la locul lui! Uite cum crește pădurea.').replace('pădurea',q.k===2?'jnepenișul':'pădurea'),3.2);
         }else{
           const high=belt(f.x,f.s)>q.k;
@@ -345,7 +345,7 @@ export function mountainGarden(f){
     if(phase==='grow'){
       const u=Math.min(1,time/.9);
       q.plant.scale.setScalar(kinds[q.k].size*(1+.35*u+.18*Math.sin(u*Math.PI)));
-      if(time>1.5){phase='';carried=false;f.pace=1;f.next(total,0);}
+      if(time>1.5){phase='';carried=false;f.pace=1;f.next(total);}
       return;
     }
     // Too cold or too dark: it trembles, then goes back into its pot.

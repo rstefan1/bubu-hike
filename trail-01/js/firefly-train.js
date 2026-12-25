@@ -114,9 +114,9 @@ export function fireflyTrain(f){
     o.joined=f.time;
     o.coach=f.state.step;
     stars.burst(o.x,height(o.s,o.x)+o.h,-o.s,1,12);
-    // Each coach adds a note to the tune of the train.
     f.say(o.hi,2.2);
-    f.next(9,[392,440,494,523,587,659,698,784][f.state.step]);
+    f.sound('twinkle',{gain:.6});
+    f.next(9);
   }
   f.tick=(x,s,dt)=>{
     stars.tick(dt);

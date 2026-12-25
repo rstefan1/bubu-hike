@@ -10,8 +10,8 @@ import * as path from './path.js';
 import {sheepfold} from './sheepfold.js';
 
 const missions={cairns,photographer,'windy-hat':runawayHat,sheepfold,spring,marmots,'arrival-clock':giantClock,footbridge};
-export function challenge(scene,task,state,tone,save,complete){
-  const f=field(path,scene,state,tone,save,complete);
+export function challenge(scene,task,state,sound,save,complete){
+  const f=field(path,scene,state,sound,save,complete);
   missions[task.type](f,task.config);
   f.refresh();
   return f;

@@ -57,7 +57,8 @@ export function nightEyes(f){
         spot.met=true;
         spot.beast.show(true);
         headlamp.target=spot.beast.head();
-        f.tone(740,.25);
+        f.sound('twinkle');
+        if(visits[n].kind==='owl')f.sound('owl',{delay:.7,gain:.6,pan:.5*Math.sign(visits[n].d)});
         f.say(visits[n].name+' '+visits[n].note,6);
       }
     }
@@ -70,7 +71,7 @@ export function nightEyes(f){
   f.animateScenery=time=>spots.forEach(({beast})=>beast.animate(time));
   f.interact=()=>{
     headlamp.target=null;
-    f.next(4,560);
+    f.next(4);
   };
   f.settle=()=>spots.forEach(({beast})=>{
     beast.root.visible=true;

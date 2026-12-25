@@ -94,7 +94,7 @@ export function brookStones(f){
     from=at;
     at=pick;
     move=.001;
-    f.tone(330+30*(at.ds+4),.12);
+    f.sound('jump',{gain:.6});f.sound(at.bank?'step-grass':'step-rock',{gain:2,delay:.25});
   }
   function arrive(){
     move=0;

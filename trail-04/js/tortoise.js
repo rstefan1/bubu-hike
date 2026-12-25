@@ -152,7 +152,7 @@ export function tortoisePath(f){
           if(o.fall>=5){
             o.fall=9;o.root.visible=false;
             spray.burst(o.x-1.5,height(o.s,center(o.s)-3.3)-4,-o.s,1.7);
-            f.tone(150,.4,90);
+            f.sound('splash',{at:o,far:.4,gain:1.3});
           }
           pose(o);
         }
@@ -165,11 +165,12 @@ export function tortoisePath(f){
         o.x+=way*dt*(3.3-o.r*.7);
         o.root.rotation.y+=way*dt*1.4;
         pushing=true;
+        f.sound('rustle',{gain:.6});
         if(Math.random()<dt*4)dust.burst(o.x,height(o.s,o.x)+.5,-o.s,.5,4);
         const d=o.x-center(o.s);
         if(Math.abs(d)>2.45){
           o.off=true;
-          f.tone(520,.16);
+          f.sound(d<0?'whoosh':'thud');
           dust.burst(o.x,height(o.s,o.x)+.6,-o.s,1);
           if(d<0){o.fall=.01;o.speed=0;}
         }
@@ -194,7 +195,7 @@ export function tortoisePath(f){
     f.goal=next?{x:next.x,s:next.s}:stop;
     if(next&&Math.hypot(next.x-x,next.s-s)<2)f.goal={x,s};
     const n=f.state.step;
-    if(n<3&&at>begin[n+1]){f.next(4,700);f.say('Merge mai departe! Uite cum i se umple bateria la soare.',3);}
+    if(n<3&&at>begin[n+1]){f.next(4);f.say('Merge mai departe! Uite cum i se umple bateria la soare.',3);}
     else if(at===finish)f.next(4);
   };
   place();

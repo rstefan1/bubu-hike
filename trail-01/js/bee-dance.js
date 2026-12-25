@@ -132,7 +132,7 @@ export function beeDance(f){
         camera.fov=44;
         camera.updateProjectionMatrix();
       }};
-      f.tone(300,.5,360);
+      f.sound('bee');
       return f.refresh();
     }
     if(look<2.4)return f.say('Mai privește puțin, până termină albina dansul.');
@@ -151,6 +151,7 @@ export function beeDance(f){
       else if(o===right){
         pollen.burst(o.x,o.model.position.y+1.2,-o.s,1,14);
         f.say(['Asta e floarea! Albinele vin după nectar (un suc dulce).','Bravo! Ai citit și un dans lung.','Perfect! Acum știi limba albinelor.'][round()],3);
+        f.sound('bee',{gain:.7});
         f.next(6);
         wait=.5;
       }else if(i!==visited){

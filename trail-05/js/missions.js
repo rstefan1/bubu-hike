@@ -8,8 +8,8 @@ import {rescueSledge} from './sledge.js';
 import {wardrobe} from './outfit.js';
 
 const missions={'cable-car':cableRide,gusts:gustRun,snowballs,beacon:beaconSearch,sledge:rescueSledge};
-export function challenge(scene,task,state,tone,save,complete){
-  const f=field(path,scene,state,tone,save,complete);
+export function challenge(scene,task,state,sound,save,complete){
+  const f=field(path,scene,state,sound,save,complete);
   missions[task.type](f,task.config);
   f.refresh();
   return f;

@@ -22,7 +22,10 @@ export function gift(f){
     seal.rotation.y=.6*Math.sin(f.time*3);
     if(!f.state.step)lid.position.y=.93+.1*Math.max(0,Math.sin(f.time*5));
   };
-  f.interact=()=>f.next(2);
+  f.interact=()=>{
+    f.sound('pop');
+    f.next(2);
+  };
 }
 
 export function sparkles(f){
@@ -41,6 +44,7 @@ export function sparkles(f){
     for(const o of drops)o.spark.rotation.y=.7*Math.sin(f.time*3+o.s);
     if(f.focus&&f.jump>.35){
       f.focus.model.visible=false;
+      f.sound('sparkle');
       f.next(4);
     }
   };

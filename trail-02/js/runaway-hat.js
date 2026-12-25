@@ -39,7 +39,7 @@ export function runawayHat(f){
     wardrobe.worn.visible=false;
     root.visible=true;
     go('steal');
-    f.tone(300,.7,620);
+    f.sound('gust');
     f.say(['Rafala i-a luat pălăria!','O nouă rafală! Pălăria a zburat iar.','Încă o rafală! Vântul nu se lasă.'][f.state.step],2.4);
     f.refresh();
   }
@@ -87,9 +87,9 @@ export function runawayHat(f){
       h=.05+.16*Math.abs(Math.sin(s*2.1));
       spin+=dt*speed*1.7;
       const side=Math.abs(x-center(s)-d);
-      if(ahead>.3&&ahead<(way<0?4:2.7)&&side<2.4){go('lift');from=s;f.tone(420,.5,760);}
+      if(ahead>.3&&ahead<(way<0?4:2.7)&&side<2.4){go('lift');from=s;f.sound('whoosh');}
       else if(ahead<0&&ahead>-1.5&&side<1.5){
-        go('dart');f.tone(520,.22,880);
+        go('dart');f.sound('whoosh',{rate:1.3,gain:.7});
         if(f.time>told){told=f.time+4;f.say('Din spate n-o prinzi: vântul o duce mai departe. Treci pe lângă ea!',2.8);}
       }
       // The wind turns at the ends of the crest.
@@ -116,7 +116,8 @@ export function runawayHat(f){
         go('held');
         const last=n===2;
         f.say(['Ai prins-o!','Hop, direct pe cap!','Prinsă! Acum strânge bine șnurul sub bărbie.'][n],last?3:1.6);
-        return f.next(3,[587,698,880][n]);
+        f.sound('cloth');
+        return f.next(3);
       }
       if(u>=1){
         go('roll');

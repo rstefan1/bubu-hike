@@ -56,7 +56,7 @@ export function createTomita(scene){
   });
   let at=-1,left=0,last=0,from=null;
   const next=s=>seats.findIndex((spot,i)=>!found.includes(i)&&spot.s>s-1.5);
-  return ({s,x,time,viewing,say})=>{
+  return ({s,x,time,viewing,sound,say})=>{
     const dt=Math.min(.14,Math.max(0,time-last));
     last=time;
     for(const spot of seats)spot.p.visible=spot.s>s-14&&spot.s<s+60;
@@ -88,6 +88,7 @@ export function createTomita(scene){
     const near=Math.hypot(x-spot.x,s-spot.s);
     if(near<2.7){
       found.push(at);
+      sound('squirrel');sound('sparkle');
       if(!preview)try{localStorage.setItem(album,JSON.stringify(found));}catch{}
       say('L-ai găsit pe Tomiță ('+found.length+' din '+spots.length+')! '+spots[at][3],5);
     }else if(s>spot.s+1.2||near<4.4&&s>spot.s-.2);

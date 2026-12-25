@@ -10,10 +10,10 @@ import {center,height} from './path.js';
 // stones light up in turn and Bubu jumps on them in the same order. Every bird
 // that hears its song flies on with her, so the choir grows until the concert.
 const birds=[
-  {kind:'cuckoo',song:'Cu-cu!',beat:.5,yes:'Cucul! S-a întors din Africa în aprilie. Vine cu tine, la concert!'},
-  {kind:'tit',song:'Ți-ți-pu!',beat:.46,yes:'Pițigoiul! A stat aici toată iarna și cântă printre primii.'},
-  {kind:'woodpecker',song:'Trrrr!',beat:.5,yes:'Ciocănitoarea! Ea bate toba pe lemn uscat, ca să arate că locul e al ei.'},
-  {kind:'chiffchaff',song:'Țilp-țalp!',beat:.42,yes:'Pitulicea! E mai mică decât o vrabie și s-a întors din sud în martie.'}
+  {kind:'cuckoo',voice:'cuckoo',song:'Cu-cu!',beat:.5,yes:'Cucul! S-a întors din Africa în aprilie. Vine cu tine, la concert!'},
+  {kind:'tit',voice:'great-tit',song:'Ți-ți-pu!',beat:.46,yes:'Pițigoiul! A stat aici toată iarna și cântă printre primii.'},
+  {kind:'woodpecker',voice:'woodpecker',song:'Trrrr!',beat:.5,yes:'Ciocănitoarea! Ea bate toba pe lemn uscat, ca să arate că locul e al ei.'},
+  {kind:'chiffchaff',voice:'chiffchaff',song:'Țilp-țalp!',beat:.42,yes:'Pitulicea! E mai mică decât o vrabie și s-a întors din sud în martie.'}
 ];
 // stones: [along, across, pitch, size]. songs: the stones, by number.
 const plan=[
@@ -122,7 +122,7 @@ export function forestPiano(f){
   }
   function sound(stone,loud=1){
     stone.glow=1;
-    f.tone(stone.pitch,.24);
+    f.sound.tone(stone.pitch);
     fling(stone.x,height(stone.s,stone.x)+.7*loud,stone.s,stone.tint,.25*Math.sin(stone.pitch));
   }
   const listen=()=>{phase='sing';clock=-.45;beat=0;done=0;idle=0;};
@@ -145,7 +145,9 @@ export function forestPiano(f){
     const o=site();
     party=f.state.step===last+1?3:1.7;
     phase='party';
-    f.tone(784,.35,1046);
+    f.sound('sparkle');
+    // Now the bird itself.
+    if(birds[o.n])f.sound(birds[o.n].voice,{delay:.7,pan:.4*o.side});
     if(o.n<last)f.say(birds[o.n].yes,4.5);
     else if(party<2)f.say('Minunat! Acum melodia întreagă.',2.4);
     else f.say('Ascultă! Toată pădurea cântă cu tine!',3.5);
@@ -156,7 +158,7 @@ export function forestPiano(f){
     if(o.drum){
       stone.glow=1;
       idle=0;
-      for(let i=0;i<4;i++)f.tone(150+i*14,.05+i*.05);
+      f.sound('tock');
       drum++;
       choir[o.n].drum=.6;
       fling(stone.x,height(s,x)+1,stone.s,0xffd24b,.3*Math.sin(drum*2));
@@ -182,6 +184,8 @@ export function forestPiano(f){
   f.tick=(x,s,dt)=>{
     const o=site(),far=Math.hypot(center(o.s)-x,o.s-s);
     f.animateScenery(f.time);
+    // No other music near the piano.
+    f.quiet=far<9;
     if(was>.05&&!f.jump&&phase!=='party')land(x,s);
     was=f.jump;
     f.back=.7;f.up=.7;
@@ -195,13 +199,13 @@ export function forestPiano(f){
         const b=choir[Math.floor(Math.abs(party)*3.2)%Math.min(choir.length,o.n+1)];
         b.sing=.5;
         fling(b.bird.root.position.x-o.side*.3,b.bird.root.position.y+.4,-b.bird.root.position.z,tones[b.n],-o.side*.5);
-        if(o.n===last)f.tone([523,659,784,880][b.n],.2);
+        if(o.n===last)f.sound.tone([523,659,784,880][b.n]);
       }
       if(party<=0){phase='wait';f.next(last+2);}
       return;
     }
     if(o.drum){
-      if(phase==='wait'&&far<7){phase='play';for(let i=0;i<11;i++)f.tone(165+i%2*25,.05+i*.045);choir[o.n].drum=1.4;}
+      if(phase==='wait'&&far<7){phase='play';f.sound('woodpecker',{pan:.4*o.side});choir[o.n].drum=1.4;}
       if(idle>1.7)drum=Math.max(0,drum-dt*1.3);
       bar.root.position.set(x,height(o.s,x)+3.2,-s);
       bar.set(drum/beats);

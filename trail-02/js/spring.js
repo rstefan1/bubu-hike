@@ -114,12 +114,15 @@ export function spring(f){
       flask.p.position.lerpVectors(start,end,zoom);
       flask.p.position.y+=.32*Math.sin(u*Math.PI);
       flask.p.rotation.z=.24*(1-zoom);
-      if(u===1)change('ready');
+      if(u===1){f.sound('tock');change('ready');}
     }else if(phase==='running'){
       fill+=dt*.25;
+      // The fuller the can, the higher it sings.
+      f.sound.hold('loop-pour',.55,.85+.5*fill);
       if(fill>1){
         fill=0;
         change('ready');
+        f.sound('splash');
         f.miss('A dat pe afară. Încearcă din nou!');
       }
     }else if(phase==='done'){
@@ -139,7 +142,7 @@ export function spring(f){
       change('placing');
     }else if(phase==='ready')change('running');
     else if(phase==='running'){
-      if(fill>=.6&&fill<.91)change('done');
+      if(fill>=.6&&fill<.91){f.sound('sparkle');change('done');}
       else if(fill<.6)f.miss('Mai lasă apa să curgă puțin.');
       else{
         fill=0;

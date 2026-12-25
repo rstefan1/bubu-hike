@@ -133,7 +133,7 @@ export function shadowPlay(f){
     if(n<0)f.set('Cabanierul a întins un cearșaf și a aprins un felinar: în seara asta e teatru de umbre! Ia oița de carton.',[first],lamp.s+3,'');
     else if(n<4)say(n);
   };
-  f.interact=()=>{f.next(5,560);};
+  f.interact=()=>{f.sound('cloth');f.next(5);};
   f.tick=(x,s,dt)=>{
     const n=scene(),t=f.time;
     f.back=2.5;f.up=1.35;
@@ -154,7 +154,7 @@ export function shadowPlay(f){
       else if(n===2)o.shade.position.x=o.x+.22*w;
       else o.shade.rotation.z=n===1?.07*w:0;
       f.pace=0;
-      if(!play){o.shade.rotation.z=0;f.next(5,[587,659,784,988][n]);}
+      if(!play){o.shade.rotation.z=0;f.next(5);}
       return;
     }
     size=deep/d;
@@ -177,7 +177,9 @@ export function shadowPlay(f){
     o.shade.position.set(o.x,o.y,.075);
     o.shade.scale.set(o.size*card,o.size*card,1);
     trim(o);
-    f.tone(740,.3,990);
+    f.sound('sparkle');
+    // The sheep bleats, the storm blows, the stone falls into place.
+    f.sound(['sheep','cloth','gust','stone'][n],{delay:.6});
     f.say(o.story,5);
     sparks.burst(sx+o.x,sy+o.y,.2-sheet.s,1.3,12);
   };

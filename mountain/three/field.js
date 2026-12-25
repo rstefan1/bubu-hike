@@ -5,14 +5,16 @@ import {group,mesh,light} from './shared/art.js?v=20261219-6';
 // actual position, so walking along the middle cannot collect both verges.
 // She reaches an object from a little farther than the edge of its radius.
 export const arm=.35;
-export function field({center,height}, scene, state, tone, save, complete) {
+// Finished places are rebuilt without a sound.
+const hush=Object.assign(()=>{},{tone(){},hold(){},step(){}});
+export function field({center,height}, scene, state, sound=hush, save, complete) {
   const root=group(scene);
   const gold=light(0xffd24b);
   const pointer=new T.ConeGeometry(.19,.28,5);
   const objects=[];
   let targets=[],message='',until=0,clock=0,focus=null;
   const f={
-    root,state,tone,limit:0,instruction:'',counter:'',tick:null,view:null,ready:null,heading:Math.PI,
+    root,state,sound,limit:0,instruction:'',counter:'',tick:null,view:null,ready:null,heading:Math.PI,
     // Where she is, and where the guide leads when it is not the nearest target.
     x:center(0),s:0,goal:null,
     // Where a practice run starts, if not just before the first target.
@@ -53,20 +55,23 @@ export function field({center,height}, scene, state, tone, save, complete) {
       return o;
     },
     miss(text){
-      tone(185);
+      sound('oops');
       f.say(text);
     },
-    changed(note=660){
+    // Every step done is a note higher than the last, unless the mission has a
+    // sound of its own for it (its name, or '' for none).
+    changed(cue){
       until=0;
       focus=null;
-      if(note)tone(note);
+      if(cue)sound(cue);
+      else if(cue===undefined)sound.step(state.step);
       f.refresh();
       save();
     },
-    next(total,note){
+    next(total,cue){
       state.step++;
       if(state.step===total)complete();
-      else f.changed(note);
+      else f.changed(cue);
     },
     update(x,s,dt,jump=0,moving=false,heading=Math.PI){
       f.heading=heading;

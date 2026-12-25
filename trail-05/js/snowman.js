@@ -101,7 +101,7 @@ export function createCompany(scene){
   });
   const step=trailOfPrints(scene);
   let last=0;
-  return ({s,x,heading,moving,time,viewing,say})=>{
+  return ({s,x,heading,moving,time,viewing,sound,say})=>{
     const dt=Math.min(.14,Math.max(0,time-last));
     last=time;
     wardrobe.walk?.(time,moving,weather.gust);
@@ -123,6 +123,7 @@ export function createCompany(scene){
       }
       if(viewing||Math.hypot(x-o.x,s-o.s)>1.95)return;
       found.push(i);
+      sound('sparkle');
       o.left=.7;
       if(!preview)try{
         localStorage.setItem(album,JSON.stringify(found.map(k=>parts[k][2])));

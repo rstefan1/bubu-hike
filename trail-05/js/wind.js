@@ -51,24 +51,26 @@ export function gustRun(f){
         way=[-wind[0],wind[1]];
         weather.way=way;
         enter('warn',warn);
-        f.tone(210,.9,330);
+        f.sound('gust',{gain:.5,far:.4});
       }
       return;
     }
     if(phase==='warn'){
       weather.gust=chase(weather.gust,.4,5,dt);
-      if(left<=0){enter('blow',blow);f.tone(140,1.8,95);blown=0;thrown=false;}
+      if(left<=0){enter('blow',blow);f.sound('gust');blown=0;thrown=false;}
       return;
     }
     weather.gust=chase(weather.gust,1,7,dt);
     const held=safe&&safe.wind===wind;
+    // Behind a rock it is a little quieter.
+    f.sound.hold('loop-ridge',held?.5:.85,held?1:1.15);
     if(!held){
       // It carries her along and a little back, never into a rock.
       if(!thrown){
         thrown=true;
         f.instruction='Rafala te împinge! În loc deschis, vântul e mai tare decât tine.';
         f.say(['Te-a prins vântul! Caută partea fără pene albe.','Hopa! Penele arată spre vânt. Treci în partea cealaltă a stâncii.','Rafala te-a împins. Data viitoare fugi mai devreme!'][misses++%3],2.8);
-        f.tone(175,.4,120);
+        f.sound('slip');
       }
       blown=chase(blown,5.4,5,dt);
       const from=Math.max(crags[Math.max(0,n-1)].s-7,110);
@@ -80,7 +82,7 @@ export function gustRun(f){
     const at=safe?crags.indexOf(safe):-1;
     if(held&&!thrown&&at>=n){
       f.state.step=at;
-      f.next(7,[523,587,622,698,784,880][at]);
+      f.next(7);
       if(at===0)f.say('Bravo! Stânca te-a ferit. Acum caută singură partea fără pene.',3.2);
       else if(at===1)f.say('Mai departe bate din față. Uită-te la pene!',3);
       else if(at===3)f.say('Aici vântul s-a răsucit: vine din dreapta.',3);

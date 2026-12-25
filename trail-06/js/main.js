@@ -1,4 +1,5 @@
 import {startTrail} from '../../mountain/three/trail.js';
+import {sounds} from './sounds.js';
 import {springLandscape,simpleSpring} from '../../mountain/three/spring.js';
 import * as path from './path.js';
 import {places,stopSigns} from './places.js';
@@ -9,6 +10,7 @@ import {dress} from './outfit.js';
 import {springSigns} from './signs.js';
 
 startTrail({
+  sounds,
   path,places,stopSigns,chapters:CEAHLAU_CHAPTERS,
   key:'hike/trail-06/toaca',region:'MUNTELE CEAHLĂU',
   finishTitle:'Ai ajuns pe Vârful Toaca!',

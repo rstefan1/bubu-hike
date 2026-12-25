@@ -80,11 +80,11 @@ export function sheepfold(f){
     if(greeted||f.state.step!==3)return;
     greeted=.01;
     f.say('„Bună ziua! Ai ocolit frumos turma. Drum bun!”',3);
-    f.tone(1250,.35,1900);
+    f.sound('whistle');
     for(const {dog} of flocks)dog.errand={s:hut.s-1.9,x:sx+(dog===flocks[0].dog?-1.4:1.3),run:true,face:Math.PI};
     f.refresh();
   };
-  const woof=()=>{f.tone(190,.09,140);bark=.55;};
+  const woof=()=>{f.sound('bark',{at:foe.dog});bark=.55;};
   function guard(flock){
     foe=flock;phase='guard';time=calm=0;
     woof();
@@ -131,12 +131,12 @@ export function sheepfold(f){
       steer(lamb,s+.55,x+side*1.15,3.6,dt,.12);
       calm=f.moving?0:away<1.9?calm+dt:calm;
       if(f.moving&&away<2.4&&f.time>told){told=f.time+3.5;f.say('Mielul vine după tine. Stai pe loc!',2);}
-      if(calm>2.2){phase='home';f.tone(330,.35,290);f.say('Beee! Mama l-a strigat, iar mielul fuge înapoi la ea.',2.8);}
+      if(calm>2.2){phase='home';f.sound('sheep',{at:flock.at,gain:1.3});f.say('Beee! Mama l-a strigat, iar mielul fuge înapoi la ea.',2.8);}
       flock.dog.errand={s:lamb.s+1.6,x:lamb.x+(lamb.x>x?1:-1),run:true};
       return;
     }
     steer(lamb,flock.at.s+lamb.ds,flock.at.x+lamb.dx,3.6,dt);
-    if(Math.hypot(lamb.s-flock.at.s-lamb.ds,lamb.x-flock.at.x-lamb.dx)<1.2){lambOut=0;phase='free';f.next(4,587);}
+    if(Math.hypot(lamb.s-flock.at.s-lamb.ds,lamb.x-flock.at.x-lamb.dx)<1.2){lambOut=0;phase='free';f.next(4);}
   }
   function move(x,s,dt,t){
     clock=t;
@@ -188,7 +188,7 @@ export function sheepfold(f){
           if(calm>.2||f.time>told){told=f.time+2.2;woof();f.say('Când fugi, te urmărește. Stai pe loc!',1.8);}
           calm=0;
         }else calm+=dt;
-        if(calm>1.5){phase='back';f.tone(440,.2,520);f.say('S-a liniștit. Bravo!',1.6);f.refresh();}
+        if(calm>1.5){phase='back';f.sound('twinkle');f.say('S-a liniștit. Bravo!',1.6);f.refresh();}
       }else if(near>ring+.75){
         phase='free';foe=null;
         f.solid=[];f.face=undefined;f.pace=1;
@@ -199,17 +199,17 @@ export function sheepfold(f){
     }
     for(const flock of flocks){
       if(flock.near<ring-.12)return guard(flock);
-      if(flock.near<ring+.8&&f.time>told){told=f.time+5;f.tone(120,.4,95);f.say('Mârrr… Ești prea aproape de turmă. Ocolește mai larg!',2);}
+      if(flock.near<ring+.8&&f.time>told){told=f.time+5;f.sound('growl',{at:flock.dog});f.say('Mârrr… Ești prea aproape de turmă. Ocolește mai larg!',2);}
     }
     if(n===0){
       f.goal={s:240,x:center(240)};
-      if(s>flocks[0].at.s+ring+.6&&s>238.5)return f.next(4,494);
+      if(s>flocks[0].at.s+ring+.6&&s>238.5)return f.next(4);
     }else if(n===1){
       f.goal={s:245,x:center(245)};
-      if(s>242.5){lambOut=.01;phase='lamb';calm=0;f.tone(520,.3,470);f.refresh();}
+      if(s>242.5){lambOut=.01;phase='lamb';calm=0;f.sound('lamb');f.refresh();}
     }else if(n===2){
       f.goal={s:260,x:center(260)};
-      if(s>flocks[1].at.s+ring+.6&&s>258.5)return f.next(4,659);
+      if(s>flocks[1].at.s+ring+.6&&s>258.5)return f.next(4);
     }else f.goal=f.focus?null:{s:hut.s-1.4,x:center(hut.s)};
   };
   let last=0;

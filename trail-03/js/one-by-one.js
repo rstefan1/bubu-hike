@@ -90,7 +90,7 @@ export function oneByOne(f){
   };
   function rumble(text){
     quake=1;slip=0;off=0;
-    f.tone(95,.7,55);
+    f.sound('rockfall');
     f.miss(text);
     f.say(text,3.6);
   }
@@ -101,7 +101,7 @@ export function oneByOne(f){
     back=last??{s:g.from-1.2,x:center(g.from-1.2)};
     back={...back,fs:f.s,fx:f.x,way:Math.sign(f.x-center(f.s))||1};
     quake=Math.max(quake,.55);
-    f.tone(190,.4,90);
+    f.sound('slip');
     f.say(text,3);
   }
   f.ready=o=>!slip&&!quake&&!route&&(o!==now().call||f.s>now().to+.1);
@@ -110,15 +110,14 @@ export function oneByOne(f){
     if(o===g.stay){
       bujor.errand={...wait(g),face:Math.PI};
       last=null;
-      f.tone(520,.1);
-      f.next(total,440);
+      f.sound('bark',{at:bujor,gain:.6});
+      f.next(total);
       f.say('Bujor stă și așteaptă. Acum treci tu!',2.4);
       return;
     }
     if(o!==g.call||route)return;
     route=[...g.firm.map(({s,x})=>({s,x})),{s:g.to+1.8,x:center(g.to+1.8)-1.7}];
-    f.tone(660,.12,880);
-    f.changed(0);
+    f.changed('whistle');
     f.say('Bujor, vino!',1.6);
   };
   function dogWalks(g){
@@ -126,13 +125,13 @@ export function oneByOne(f){
     bujor.errand={...goal,run:true};
     if(!errand||Math.hypot(bujor.s-goal.s,bujor.x-goal.x)>.4)return;
     route.shift();
-    f.tone(500+40*(6-route.length),.05);
+    f.sound('step-rock',{at:bujor,gain:1.6});
     if(route.length)return;
     route=null;
     bujor.errand=null;bujor.happy=4;
     spark.burst(bujor.x,height(bujor.s,bujor.x)+1.1,-bujor.s,.8);
     const n=f.state.step;
-    f.next(total,[587,698,880][n>>1]);
+    f.next(total);
     if(f.state.step<total)f.say(['Bravo! Ați trecut unul câte unul.','Al doilea e gata! Mai e unul.'][n>>1],2.6);
   }
   f.tick=(x,s,dt)=>{
@@ -163,7 +162,7 @@ export function oneByOne(f){
     for(const r of g.rollers){
       // It rattles and raises dust above, before it comes down.
       const t=(f.time+r.shift)%period,u=(t-1.1)/1.5,c=center(r.s);
-      if(t<1.1&&!r.cue&&s>g.from-6){r.cue=true;dust.burst(c-6.4,height(r.s,c-6.4)+.4,-r.s,.7,8);if(told())f.tone(240,.12,170);}
+      if(t<1.1&&!r.cue&&s>g.from-6){r.cue=true;dust.burst(c-6.4,height(r.s,c-6.4)+.4,-r.s,.7,8);if(told())f.sound('rockfall',{at:{s:r.s,x:c-6.4},gain:.6,rate:1.3});}
       if(t>1.1)r.cue=false;
       r.on=u>0&&u<1;
       r.o.visible=u>-.7;
@@ -219,7 +218,7 @@ export function oneByOne(f){
     for(const r of g.rollers)if(r.on&&Math.abs(s-r.s)<.62&&Math.abs(x-r.x)<.85)return fall('Atenție, cad pietre! Așteaptă pe o piatră cu licheni până trec.');
     const under=g.stones.find(o=>Math.hypot(o.s-s,o.x-x)<grip);
     if(under?.ok){
-      if(last!==under){last=under;f.tone(440+30*g.firm.indexOf(under),.07);spark.burst(under.x,height(under.s,under.x)+.3,-under.s,.4,4);}
+      if(last!==under){last=under;f.sound.tone(440+30*g.firm.indexOf(under));spark.burst(under.x,height(under.s,under.x)+.3,-under.s,.4,4);}
       off=0;
       return;
     }

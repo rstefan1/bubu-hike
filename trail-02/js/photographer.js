@@ -90,7 +90,7 @@ export function photographer(f){
     if(r.windy&&Math.abs(sway)>.12)return f.miss('Poza a ieșit mișcată. Așteaptă să se oprească vântul!');
     if(r.guest&&!sat)return f.miss('Bondarul încă zboară. Așteaptă să se așeze!');
     taken=0;flash=1;
-    f.tone(1250,.06);
+    f.sound('shutter');
   };
   function visit(time,dt){
     // It circles for a while, then sits on the flower for a few seconds.
@@ -131,7 +131,7 @@ export function photographer(f){
     paint('');
     dispatchEvent(new Event('resize'));
     f.say(['Ce poză clară! Smirdarul crește doar sus, deasupra pădurii.','Clic! Bondarii intră cu totul în pâlnia ei.','Clic! Clopoțeii stau drepți doar când tace vântul.','Clic! Și bondarul a ieșit în poză!'][f.state.step],3.2);
-    f.next(4,[587,659,784,880][f.state.step]);
+    f.next(4);
   };
   f.settle=()=>{paint('');bee.root.visible=true;};
   let last=0;

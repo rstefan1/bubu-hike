@@ -120,9 +120,9 @@ export function stars(f){
     if(i!==joined)return f.miss('Acum urmează steaua '+(joined+1)+'.');
     joined++;
     f.say('',0);
-    f.tone([392,440,494,587,659,740,880][i],.35);
+    f.sound.tone([392,440,494,587,659,740,880][i],.35);
     f.refresh();
-    if(joined===chart.points.length)f.tone(988,.7);
+    if(joined===chart.points.length)f.sound('sparkle',{delay:.3});
   }
   f.refresh=()=>{
     const n=f.state.step,o=mats[n];
@@ -138,7 +138,7 @@ export function stars(f){
     const n=f.state.step,chart=charts[n];
     if(!f.view){
       look(o);
-      f.tone(440,.2);
+      f.sound('cloth',{gain:.6});
       return f.refresh();
     }
     if(joined>=chart.points.length){

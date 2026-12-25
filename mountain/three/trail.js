@@ -5,10 +5,11 @@ import {FrameMonitor,steps,weak,range,pixelRatio} from './shared/quality.js';
 import {horizon,landscape,simpleLandscape} from './nature.js';
 import {softwareRenderer} from './software.js';
 import {arm} from './field.js';
+import {createTrailAudio} from '../js/audio/trail-audio.js';
 
 export function startTrail({
   path,places,stopSigns,challenge,keepScenery,chapters,key,region,
-  finishTitle,invitation,stationFor,companion,follower,atmosphere,outfit,
+  finishTitle,invitation,stationFor,companion,follower,atmosphere,outfit,sounds,
   land={detailed:landscape,simple:simpleLandscape}
 }){
   const {tasks,center,height,altitude,clamp,stops,sinks=[],reach=()=>3.12}=path;
@@ -17,7 +18,8 @@ export function startTrail({
   const chapterStarts=chapters.map(({from})=>stops[path.stations.findIndex(o=>o.id===from)]);
   const params=new URLSearchParams(location.search);
   const preview=tasks.findIndex(t=>t.type===params.get('preview'));
-  let stopFrame=null;
+  // The 2D mission of a stop, open over the trail, and whether it needs silence.
+  let stopFrame=null,stopQuiet=false;
   let state={step:0},index=0, s=0, x=center(0), muted=false;
   try{
     const data=JSON.parse(localStorage.getItem(key));
@@ -118,6 +120,7 @@ export function startTrail({
   const action=$('#start');
   const keys=new Set(), stick=new T.Vector2();
   let yaw=0,pitch=0,look=null,pointer=null,jump=0,vy=0,active=null,time=0;
+  let paced=0;
   let moving=false,noticeUntil=0,notice='',lift=0;
   let pan=0,raised=0,back=0,up=0,tilt=0;
   const directions=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
@@ -130,7 +133,7 @@ export function startTrail({
   function leap(){
     if(!overlay.hidden)return;
     if(active?.view)return active.view.leap?.();
-    if(!jump&&!active?.grounded){vy=5.8;tone(392,.12);}
+    if(!jump&&!active?.grounded){vy=5.8;audio.sound('jump');}
   }
   window.addEventListener('keydown',e=>{
     if(stopFrame)return;
@@ -175,33 +178,16 @@ export function startTrail({
     pitch=clamp(look[3]+(e.clientY-look[1])*.006,-.23,.52);
   };
   canvas.onlostpointercapture=()=>{look=null;};
-  let audio;
-  function enableSound(){
-    if(muted||!window.AudioContext)return;
-    if(!audio)audio=new AudioContext();
-    audio.resume();
-  }
-  // One note. It may slide to another pitch.
-  function tone(freq,duration=.17,to=0){
-    enableSound();
-    if(!audio||muted)return;
-    const t=audio.currentTime, osc=audio.createOscillator(),gain=audio.createGain();
-    osc.type='triangle';
-    osc.frequency.setValueAtTime(freq,t);
-    if(to)osc.frequency.exponentialRampToValueAtTime(to,t+duration);
-    gain.gain.setValueAtTime(0,t);
-    gain.gain.linearRampToValueAtTime(.14,t+.025);
-    gain.gain.exponentialRampToValueAtTime(.001,t+duration);
-    osc.connect(gain).connect(audio.destination);
-    osc.start();osc.stop(t+duration);
-  }
-  function sound(){
+  const audio=createTrailAudio(sounds,muted),{sound}=audio;
+  function toggleSound(){
     muted=!muted;
     $('#sound').textContent=muted?'×':'♫';
-    tone(540);save();
+    audio.setMuted(muted);
+    save();
   }
   $('#sound').textContent=muted?'×':'♫';
-  $('#sound').onclick=sound;
+  $('#sound').onclick=toggleSound;
+  document.addEventListener('click',e=>{if(e.target.closest?.('button'))sound('click');});
   function full(){
     if(document.fullscreenElement)document.exitFullscreen();
     else document.documentElement.requestFullscreen?.();
@@ -247,7 +233,7 @@ export function startTrail({
         ['Înapoi',menu],['Automată',()=>quality(null)],['Economică',()=>quality('low')],
         ...(context?[['Detaliată',()=>quality('high')]]:[])
       ])],
-      [muted?'Pornește sunetul':'Oprește sunetul',()=>{sound();menu();}],
+      [muted?'Pornește sunetul':'Oprește sunetul',()=>{toggleSound();menu();}],
       ...(document.fullscreenEnabled?[[document.fullscreenElement?'Ieși din ecran complet':'Ecran complet',full]]:[]),
       ...(active?.view&&!active.view.locked?[[active.view.exitLabel||'Lasă binoclul',()=>{active.view=null;active.refresh();resize();}]]:[]),restart,preview>=0?returnToHike:home
     ]);
@@ -290,10 +276,13 @@ export function startTrail({
   }
   window.addEventListener('message',event=>{
     if(!stopFrame||event.source!==stopFrame.contentWindow||event.origin!==location.origin)return;
-    if(event.data==='stop-sound'){sound();return;}
+    if(event.data==='stop-sound'){toggleSound();return;}
+    if(event.data==='stop-quiet'){stopQuiet=true;return;}
+    if(event.data?.duck){audio.duck(event.data.duck);return;}
     if(!['stop-done','stop-back'].includes(event.data))return;
     stopFrame.remove();
     stopFrame=null;
+    stopQuiet=false;
     monitor.reset(4);
     window.focus();
     if(event.data==='stop-done'){
@@ -315,7 +304,8 @@ export function startTrail({
       active.update(x,s);
       return;
     }
-    active=challenge(scene,tasks[index],state,tone,save,complete);
+    active=challenge(scene,tasks[index],state,sound,save,complete);
+    audio.prepare(tasks[index].type);
     if(preview>=0){
       s=active.begin??Math.max(0,Math.min(...active.targets.map(o=>o.s))-4);
       x=center(s);
@@ -330,14 +320,17 @@ export function startTrail({
     active=null;
     notice='★ '+tasks[index].config.title;
     if(preview>=0){
-      tone(880,.52);
+      audio.won();
       dialog(notice,tasks[index].config.fact,[replay,returnToHike]);
       return;
     }
     noticeUntil=time+2.35;
+    // The mission of a stop has had its own fanfare.
+    if(tasks[index].type==='station')sound('sparkle');
+    else if(index===tasks.length-1)audio.finished();
+    else audio.won();
     index++;
     state={step:0};
-    tone(880,.52);
     save();
     $('#score b').textContent=index;
     if(index===tasks.length)finish();
@@ -346,7 +339,6 @@ export function startTrail({
   function press(){
     if(stopFrame||!overlay.hidden||!active?.focus?.action)return;
     noticeUntil=0;
-    enableSound();
     const wasViewing=!!active.view;
     active.use();
     if(wasViewing&&active&&!active.view)resize();
@@ -424,8 +416,14 @@ export function startTrail({
     jump=Math.max(0,jump+raised-floor);
     raised=floor;
     vy-=15*dt;
+    const flying=jump>.12;
     jump=Math.max(0,jump+vy*dt);
     if(!jump)vy=0;
+    if(!jump&&flying&&!active.view){sound('land');audio.footstep();}
+    // One sound for every time her feet meet the ground (see animate in bubu.js).
+    const pace=Math.floor(time*13/Math.PI);
+    if(moved&&!jump&&!active.view&&pace!==paced)audio.footstep();
+    paced=pace;
     // Her gaze goes back to the trail, or to what the mission is about.
     if(!look){
       const ease=1-Math.exp(-dt*3),[side,up]=active.gaze??[0,0];
@@ -496,7 +494,7 @@ export function startTrail({
     fly?.(visible,cx,cy,cz,time);
     bubu.root.position.set(x,y+jump-(active?.sink||0),-s);
     bubu.animate(time,moving?1:0,jump>0);
-    follow?.({s,x,heading:bubu.root.rotation.y,moving,time,portrait:camera.aspect<.82,viewing:!!active?.view,
+    follow?.({s,x,heading:bubu.root.rotation.y,moving,time,portrait:camera.aspect<.82,viewing:!!active?.view,sound,
       say(text,seconds=3.4){notice=text;noticeUntil=time+seconds;}});
     shade.position.set(x,y+.062,-s);
     shade.rotation.x=-Math.PI/2+Math.atan((height(s+.4,x)-height(s-.4,x))/.8);
@@ -541,6 +539,7 @@ export function startTrail({
   }
   let last=performance.now(),lastDraw=0;
   function frame(now){
+    audio.at({s,x,quiet:!!active?.quiet||stopQuiet,under:!overlay.hidden,stop:!!stopFrame,light:active?.view?.at?.light});
     if(document.hidden||stopFrame||returned){returned=false;last=now;requestAnimationFrame(frame);return;}
     // The first frame may carry a time from before the page was ready.
     const delta=Math.max(0,(now-last)/1000),dt=Math.min(.14,delta);

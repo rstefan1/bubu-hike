@@ -1,4 +1,5 @@
 import {startTrail} from '../../mountain/three/trail.js';
+import {sounds} from './sounds.js';
 import {winterLandscape,simpleWinter} from '../../mountain/three/winter.js';
 import * as path from './path.js';
 import {places,stopSigns} from './places.js';
@@ -9,6 +10,7 @@ import {dress} from './outfit.js';
 import {createCompany} from './snowman.js';
 
 startTrail({
+  sounds,
   path,places,stopSigns,chapters:BUCEGI_CHAPTERS,
   key:'hike/trail-05/platou',region:'MUNȚII BUCEGI',
   finishTitle:'Ai ajuns la Cabana Piatra Arsă!',

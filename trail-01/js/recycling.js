@@ -222,7 +222,7 @@ export function recycling(f){
         camera.fov=portrait?Math.min(78,38/camera.aspect):50;
         camera.updateProjectionMatrix();
       }};
-    if(!f.state.step){f.tone(440,.2,560);return f.next(7);}
+    if(!f.state.step){f.sound('begin');return f.next(7,'');}
     f.refresh();
   };
   function shoot(){
@@ -231,7 +231,7 @@ export function recycling(f){
     const bin=under(to);
     if(bin){bin.at(f.time+flight,to);to.y+=rim;}
     shot={t:0,bin,from:from.copy(hand).clone(),to:to.clone(),stage:'fly',item:items[n()],spin:4+n()};
-    f.tone(330,.22,640);
+    f.sound('toss');
     label();
   }
   function land(){
@@ -240,6 +240,7 @@ export function recycling(f){
       misses++;
       shot.stage='bounce';shot.t=0;
       dust.burst(shot.to.x,height(row,mid),shot.to.z,.7,8);
+      f.sound('thud',{gain:.4});
       return f.miss(misses>1?'Aproape! Apasă când cercul se face verde, deasupra coșului.':'Pe lângă! Bubu face un pas în față. Mai încearcă!');
     }
     if(bin.i!==thing().bin){
@@ -252,7 +253,7 @@ export function recycling(f){
     f.state.points=(f.state.points||0)+points;
     shot.stage='in';shot.t=0;
     party.burst(shot.to.x,shot.to.y+.1,shot.to.z,1.1,14);
-    f.tone(780,.3,1180);
+    f.sound('basket');
     f.say((points===3?'Coș de trei puncte! ':points===2?'Două puncte! ':'Un punct! ')+kinds[bin.i].tell,2.6);
   }
   const arc=(u,a,b,out,up=2.1)=>out.lerpVectors(a,b,u).setY(a.y+(b.y-a.y)*u+4*up*u*(1-u));

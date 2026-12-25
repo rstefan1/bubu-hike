@@ -96,7 +96,7 @@ export function leafRain(f){
       drops(home.leaf);
       home=null;
       const done=f.state.step%2,{done:told}=trees[n];
-      f.next(8,740);
+      f.next(8);
       if(done&&f.state.step<8){
         leaves.forEach(drops);
         clock=0;
@@ -109,7 +109,7 @@ export function leafRain(f){
     if(clock<=0){
       shake(n);
       clock=[1.15,1.05,1,.9][n];
-      if(!(drop%4))f.tone(210,.5,140);
+      if(!(drop%4))f.sound('gust',{gain:.4,far:.3});
     }
     for(const leaf of leaves){
       if(!leaf.model.visible)continue;
@@ -126,7 +126,7 @@ export function leafRain(f){
           const slot=pages[n].slots[f.state.step%2];
           leaf.shade.visible=false;
           home={leaf,t:0,from:leaf.model.position.clone(),to:slot.getWorldPosition(new T.Vector3())};
-          f.tone(560,.14);
+          f.sound('rustle');
           return;
         }
         dust.burst(leaf.x,ground+1.4,-leaf.s,.7);

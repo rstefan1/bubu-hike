@@ -111,7 +111,7 @@ export function cairns(f){
     if(phase!=='hold')return;
     phase=Math.abs(off)<.075&&Math.abs(gust)<.05?'seat':'slide';
     time=0;from=off;
-    if(phase==='slide')f.tone(230,.4,120);
+    if(phase==='slide')f.sound('scrape');
   }
   function build(){
     const p=pile(),o=stone(),side=Math.sign(p.d);
@@ -135,7 +135,7 @@ export function cairns(f){
     if(f.view)return drop();
     if(o===stone().at){
       carried=true;
-      f.changed(520);
+      f.changed('scrape');
     }else if(carried)build();
   };
   f.tick=(x,s,dt)=>{
@@ -150,7 +150,7 @@ export function cairns(f){
     ring.scale.setScalar((carried?1.35:1)+.06*Math.sin(f.time*5));
     if(!f.view){
       carried&&=stone()===o;
-      if(!phase&&!carried&&f.focus===o.at&&f.moving){carried=true;f.changed(520);}
+      if(!phase&&!carried&&f.focus===o.at&&f.moving){carried=true;f.changed('scrape');}
       if(carried){
         // She holds it in front of her chest.
         const a=f.heading,y=height(s,x);
@@ -171,7 +171,7 @@ export function cairns(f){
       o.body.rotation.set(0,0,lean);
       const steady=Math.abs(shift)<.06&&Math.abs(gust)<.05;
       level=steady?level+dt:0;
-      if(level>.12&&f.time>told){told=f.time+1.6;f.tone(700,.08);f.say('Stă dreaptă. Las-o acum!',1);}
+      if(level>.12&&f.time>told){told=f.time+1.6;f.sound('tick');f.say('Stă dreaptă. Las-o acum!',1);}
       return;
     }
     if(phase==='seat'){
@@ -181,13 +181,14 @@ export function cairns(f){
       if(u<1)return;
       dust.burst(q.x,q.y-.08,q.z+.3,.35,6);
       phase='';carried=false;f.view=null;settleStone(o);
+      f.sound('stone');
       dispatchEvent(new Event('resize'));
       const done=o.k===p.stones.length-1;
       if(done){
         clear=4.2;
         f.say(['Momâia e gata! Ceața se ridică o clipă: uite unde e următoarea.','Încă una! Ține-te de drum: a treia e în dreapta.','Trei momâi în picioare! Acum nimeni nu se mai rătăcește.'][p.n],3.6);
       }else f.say(['Prima stă! Cele mari stau jos, cele mici sus.','Stă ca pe masă!'][o.k]??'Stă!',2);
-      f.next(total,[523,587,494,587,698,523,659][f.state.step]);
+      f.next(total);
       return;
     }
     // It slides off on its heavy side, rolls in the grass and comes back.
@@ -195,7 +196,7 @@ export function cairns(f){
     if(u<1){
       o.body.position.set(q.x+from+way*(.25+1.05*u),Math.max(p.floor+o.h*.4,q.y+.18*u-1.9*u*u),q.z+.55*u);
       o.body.rotation.z=lean-way*u*4.4;
-      if(u>.7&&u-dt/.75<=.7)dust.burst(q.x+from+way,p.floor+.1,q.z+.5,.6,8);
+      if(u>.7&&u-dt/.75<=.7){dust.burst(q.x+from+way,p.floor+.1,q.z+.5,.6,8);f.sound('thud',{gain:.6});}
       return;
     }
     if(u<1.7)return;

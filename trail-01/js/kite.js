@@ -128,10 +128,12 @@ export function kite(f){
         sparks.burst(k.x,y,-g.s,1.2,14);
         tail[n+2].at.set(k.x,y-1,-g.s);
         f.say(['Hop, peste arc! Zmeul are o panglică nouă.','Perfect, pe sub arc!','Ce sus zboară!','Bravo! Ai coborât exact la timp.','Încă una prinsă!','Ce coadă lungă are zmeul acum!'][n],1.8);
-        f.next(6,560+70*n);
+        f.sound('flutter');
+        f.next(6);
         k.done=n;
       }else{
         k.hit=.7;k.spin=7;
+        f.sound('cloth');
         dust.burst(k.x,height(g.s,center(g.s))+k.h,-g.s,1.2,12);
         tug={left:.75};
         k.s=was;

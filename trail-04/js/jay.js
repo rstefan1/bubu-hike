@@ -149,7 +149,7 @@ export function jayFlight(f){
           camera.lookAt(fly.eyeX+(center(fly.s+7)-center(fly.s))*.5,y-1.15,-fly.s-6);
         }
       };
-      f.tone(700,.12,980);
+      f.sound('jay');f.sound('wings');
       return f.refresh();
     }
     if(!fly.load)return f.miss('Gușa gaiței e goală. Prinde întâi o ghindă din aer!');
@@ -159,7 +159,7 @@ export function jayFlight(f){
     nut.vy=0;
     nut.o.visible=true;
     nut.o.position.copy(flyer.position);
-    f.tone(520,.35,240);
+    f.sound('toss',{gain:.7});
   };
   f.tick=(x,s,dt)=>{
     dust.tick(dt);spray.tick(dt);
@@ -167,7 +167,7 @@ export function jayFlight(f){
     if(f.state.step>=5){
       // Years pass while Bubu walks by.
       for(const o of fields)if(o.grown<1&&(o.grown||o.s-s<7)){
-        if(!o.grown){f.tone(390+o.i*70,.5,620+o.i*90);dust.burst(o.x,height(o.s,o.x)+.3,-o.s,1);}
+        if(!o.grown){f.sound('grow',{rate:.88+.06*o.i});dust.burst(o.x,height(o.s,o.x)+.3,-o.s,1);}
         o.grown=Math.min(1,o.grown+dt*.75);
         show();
       }
@@ -194,7 +194,7 @@ export function jayFlight(f){
       if(!o.left||Math.hypot(o.s-fly.s,o.x-fly.x)>1.15||Math.abs(height(o.s,o.x)+o.up-ground-fly.alt)>1.15)continue;
       o.left=o.o.visible=false;
       fly.load++;
-      f.tone(880,.1);
+      f.sound('pop',{rate:1.2});
     }
     const spot=target(),ax=clamp(fly.x,center(spot)-5.4,center(spot)+5.4),hit=under(spot,ax);
     aim.position.set(ax,height(spot,ax)+.3,-spot);
@@ -214,13 +214,15 @@ export function jayFlight(f){
         planted.add(field.i);
         f.state.done=[...planted];
         dust.burst(p.x,floor+.2,p.z,1.1);
-        if(planted.size===5){f.view=null;f.next(6,820);f.say('Toate cele 5 poieni au ghinde! Gaița va găsi iarna multe, dar pe unele le va uita.',5);return;}
-        f.next(6,740);
+        if(planted.size===5){f.view=null;f.next(6);f.say('Toate cele 5 poieni au ghinde! Gaița va găsi iarna multe, dar pe unele le va uita.',5);return;}
+        f.sound('thud',{gain:.4});
+        f.next(6);
         f.say(['Direct în poiană!','Bravo! Încă una ascunsă.','Ce ochi bun!','Aproape gata!'][planted.size-1]);
         continue;
       }
       const river=Math.abs(p.x-center(at)-beu.off(at))<2;
       (river?spray:dust).burst(p.x,floor+.2,p.z,.8,8);
+      if(river)f.sound('plop');
       f.miss('Pe lângă! Dă drumul ghindei când inelul de pe jos se face auriu.');
     }
     f.counter=planted.size+'/5 · ghinde: '+fly.load;

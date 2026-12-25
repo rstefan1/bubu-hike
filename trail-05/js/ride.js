@@ -116,7 +116,7 @@ export function cableRide(f){
     if(held){
       load[held.i]=o.side;
       held=null;
-      f.changed(520);
+      f.changed('thud');
       const [a,b]=[weight(-1),weight(1)];
       if(a!==b)f.say(a>b?'Cabina se lasă în stânga: acolo e mai greu.':'Cabina se lasă în dreapta: acolo e mai greu.',2.6);
       else if(!load.every(Boolean))f.say('Acum e în echilibru! Mai sunt lăzi de urcat.',2.6);
@@ -127,19 +127,19 @@ export function cableRide(f){
       held=box;
       pile.add(box.model);
       box.model.scale.setScalar(1);
-      f.tone(440,.12);
+      f.sound('plank');
       f.refresh();
       return f.say('Lada cu '+box.what+' cântărește '+box.kg+' kg.',2.4);
     }
     if(load.every(Boolean)&&weight(-1)===weight(1)){
       f.state.step=1;
-      return f.changed(700);
+      return f.changed('bell');
     }
     held=crates.findLast(c=>load[c.i]===o.side);
     load[held.i]=0;
     pile.add(held.model);
     held.model.scale.setScalar(1);
-    f.tone(330,.12);
+    f.sound('plank',{rate:.9});
     f.refresh();
   };
   // She walks up to the open side of the cabin.
@@ -166,7 +166,7 @@ export function cableRide(f){
     const next=gusts.findLast(([at])=>u>=at),fresh=next&&blowing?.of!==next;
     if(fresh){
       blowing={of:next,left:3.4,calm:0};
-      f.tone(150,1.1,95);
+      f.sound('gust');
       f.say('Rafală! Mergi repede în partea care s-a ridicat.',2.6);
     }
     const push=blowing&&blowing.left>0?-blowing.of[1]:0;
@@ -177,6 +177,7 @@ export function cableRide(f){
     speed=chase(speed,u<1?steady?long:.006:0,3,dt);
     u=Math.min(1,u+speed*dt*Math.min(1,(1-u)*20+.05));
     if(u>.9995)u=1;
+    if(u<1)f.sound.hold('loop-cable',.2+speed*6,.8+speed*6);
     const at=sway(tilt,true),n=f.state.step,mark=marks[n-1];
     weather.way=[push||1,0];
     weather.gust=chase(weather.gust,push?.75:.06,4,dt);
@@ -190,12 +191,12 @@ export function cableRide(f){
     if(mark&&before<mark.u&&u>=mark.u){
       car.dot(mark.metres,mark.degrees);
       f.state.step++;
-      f.changed(660);
+      f.changed();
       f.say(['1000 m și +2 °C. Uită-te la termometru: coboară!','1500 m și −1 °C: apa îngheață deja.','2000 m și −4 °C. La fiecare 500 m, cu 3 grade mai frig!'][n-1],3.6);
     }
     if(u===1&&!leave){
       car.dot(top.metres,top.degrees,0x2fa35a);
-      f.tone(660,.3);
+      f.sound('bump');f.sound('bell',{delay:.5});
       f.say('Am ajuns la Babele, la 2200 m! Aici sunt −5 °C.',3);
       leave=f.time+2.2;
     }

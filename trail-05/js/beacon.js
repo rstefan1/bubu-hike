@@ -99,16 +99,17 @@ export function beaconSearch(f){
   };
   f.interact=o=>{
     if(o===start){
-      f.next(4,620);
+      f.next(4);
       return f.say('Aparatul prinde semnalul de sub zăpadă. Oricine merge iarna pe munte poartă unul!',3.6);
     }
     const a=f.heading,px=f.x+.62*Math.sin(a),ps=f.s-.62*Math.cos(a),goal=finds[which()];
     const far=Math.min(Math.hypot(goal.s-f.s,goal.x-f.x),Math.hypot(goal.s-ps,goal.x-px));
     hit=far<near;
     poke=1.15;
+    f.sound('snow',{gain:.6});
     probe.position.set(px,height(ps,px),-ps);
     if(hit){
-      f.tone(300,.1);
+      f.sound('tock');
       f.say('Toc! Sonda a lovit ceva. Fulg, sapă!',3);
       digging=digs+1.2;
       // Bubu steps back and the dog digs from the other side.
@@ -135,6 +136,8 @@ export function beaconSearch(f){
     if(poke)rod.position.y=-(hit?.75:1.5)*Math.sin(Math.PI*clamp(1-poke/1.15,0,1))**.6;
     if(n<0)return;
     took+=dt;hunt+=dt;
+    // She finds her way by the beeps.
+    f.quiet=true;
     const goal=finds[n],far=Math.hypot(goal.s-s,goal.x-x),close=clamp(1-(far-.5)/13,0,1);
     f.goal={s,x};
     if(close<.6)tint.lerpColors(cold,warm,close/.6);else tint.lerpColors(warm,hot,(close-.6)/.4);
@@ -155,14 +158,15 @@ export function beaconSearch(f){
         goal.pit.visible=true;
         goal.pit.scale.setScalar(clamp(1-(digging-.25)/digs,.15,1));
         beep-=dt;
-        if(beep<=0){beep=.17;dust.burst(goal.x-.2,height(goal.s,goal.x)+.1,-goal.s,1.05,4);f.tone(150+40*(t*7%1),.05);}
+        if(beep<=0){beep=.17;dust.burst(goal.x-.2,height(goal.s,goal.x)+.1,-goal.s,1.05,4);f.sound('dig');}
       }
       goal.pack.visible=digging<.7;
       goal.pack.position.y=lerp(0,-.7,clamp(digging/.7,0,1));
       if(digging)return;
       dog.dig=false;dog.errand=null;dog.happy=3;
       goal.pit.scale.setScalar(1);
-      f.next(4,[659,784,988][n]);
+      f.sound('bark',{at:dog});
+      f.next(4);
       if(n<2)f.say(['Primul rucsac! Bravo, Fulg!','Al doilea! Mai e unul singur.'][n],2.6);
       return;
     }
@@ -172,7 +176,7 @@ export function beaconSearch(f){
     if(beep<=0){
       beep=lerp(1.15,.13,close**1.35);
       since=0;
-      f.tone(lerp(620,1180,close),.05);
+      f.sound('beep',{rate:lerp(.75,1.4,close)});
     }
     const lit=Math.round(close*6);
     lamps.forEach((o,i)=>o.material.color.set(n<2&&i<lit?tint:0x31434d));
@@ -186,7 +190,7 @@ export function beaconSearch(f){
       helped=true;
       dog.errand={s:goal.s-1.6,x:goal.x-Math.sign(goal.x-center(goal.s))*1.2};
       f.say('Fulg miroase ceva! Mergi după el.',3);
-      f.tone(260,.1,200);
+      f.sound('bark',{at:dog});
     }
   };
   f.settle=()=>{

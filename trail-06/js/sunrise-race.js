@@ -60,8 +60,7 @@ export function sunriseRace(f){
     if(o===talk){
       f.say('„Pe locuri, fiți gata… start!”',2.4);
       l.to=stalls[0];
-      f.tone(520,.15);
-      return f.next(6,780);
+      return f.next(6,'whistle');
     }
     const found=things.filter(t=>t.got).length;
     f.say(found?'„Mulțumesc, Bubu! Mi-ai adus și lucrurile. Mergem împreună?”':'„Mulțumesc, Bubu! Am fugit prea tare. Mergem împreună?”',4);
@@ -76,7 +75,7 @@ export function sunriseRace(f){
     else air=chase(air,1,2,dt);
     if(air<=0&&!rest){
       rest=2.2;
-      f.tone(200,.4,150);
+      f.sound('pant');
       f.miss('Pfiu! Ai rămas fără suflare. Data viitoare oprește-te puțin înainte să se golească bara.');
     }
     if(rest){
@@ -101,10 +100,10 @@ export function sunriseRace(f){
       ring.scale.setScalar(.9+.9*size);
       if(phase>1&&Math.floor(phase)!==boasted){
         boasted=Math.floor(phase);
-        if(boasted%2)mist.burst(x,height(s,x)+1.4,-s-.6,.7,5);
+        if(boasted%2){mist.burst(x,height(s,x)+1.4,-s-.6,.7,5);f.sound('blow',{gain:.6,rate:.8});}
         if(boasted===1){l.to=stalls[n];f.say(boasts[n-1],2);}
       }
-      if(phase>=breaths*2){boasted=0;air=1;f.next(6,520+60*n);}
+      if(phase>=breaths*2){boasted=0;air=1;f.next(6);}
     }else if(n===5&&s>finish-.3){
       f.next(6);
       f.say('Ați ajuns odată cu soarele! Bravo, Bubu! Bravo, Luca!',4);
@@ -113,7 +112,7 @@ export function sunriseRace(f){
       if(!o.fallen&&l.s>o.s){o.fallen=true;if(Math.abs(o.s-s)<16)f.say('Lui Luca i-a căzut ceva! Ia-l tu.',2.4);}
       if(o.fallen&&!o.got&&Math.hypot(o.x-x,o.s-s)<.85){
         o.got=true;
-        f.tone(880,.2,1180);
+        f.sound('sparkle');
         f.say(o.say,2.8);
       }
     }

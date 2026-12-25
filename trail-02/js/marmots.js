@@ -86,6 +86,8 @@ export function marmots(f){
       return f.refresh();
     }
     if(Math.abs(pan-offset)>.45)return f.miss(pan<offset?'Mută aparatul puțin la dreapta →':'Mută aparatul puțin la stânga ←');
+    f.sound('shutter');
+    f.sound('marmot',{delay:.5,gain:.5,far:.3});
     if(f.state.step===spots.length-1)return f.next(spots.length);
     f.view=null;
     f.next(spots.length);

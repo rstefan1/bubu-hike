@@ -132,14 +132,14 @@ export function rescueSledge(f){
           camera.position.copy(eye);
           camera.lookAt(at);
         }};
-        f.tone(480,.1);
         return f.refresh();
       }
       f.view=null;
-      f.next(3,620);
+      f.sound('cloth');
+      f.next(3);
       return f.say('Bravo! Niciodată nu frecăm obrazul și nu punem zăpadă pe el: pielea înghețată se rănește ușor.',4.5);
     }
-    f.next(3,700);
+    f.next(3);
   };
   function board3(s){
     // After a pause she goes on from where she was.
@@ -170,13 +170,14 @@ export function rescueSledge(f){
       const climb=clamp((ground-ride.y)/Math.max(dt,.01),-7,6.5);
       if(ride.air>.22){
         spray.burst(ride.x,ground,-ride.s,1.5,14);
-        f.tone(120,.18,80);
+        f.sound('thud');f.sound('spray');
       }
       ride.air=0;ride.vy=climb;ride.y=ground;
     }else{
-      if(ride.air<=.2&&ride.air+dt>.2){f.say('Hop! Ține-te bine!',1.3);f.tone(440,.3,720);}
+      if(ride.air<=.2&&ride.air+dt>.2){f.say('Hop! Ține-te bine!',1.3);f.sound('lift');}
       ride.air+=dt;ride.y=y;
     }
+    if(ride.air<.1)f.sound.hold('loop-sledge',.1+.04*ride.v,.7+.04*ride.v);
     ride.spin=ride.spin>0?Math.max(0,ride.spin-dt*5.5):0;
     for(const o of rocks){
       if(o.hit||ride.air>.12||Math.hypot(o.s-ride.s-.8,o.x-ride.x)>o.r+.42)continue;
@@ -184,6 +185,7 @@ export function rescueSledge(f){
       o.hit=true;
       ride.spin=Math.PI*2;
       ride.v=2.6;
+      f.sound('spray');f.sound('stone');
       ride.x+=Math.sign(ride.x-o.x||1)*.8;
       spray.burst(o.x,height(o.s,o.x)+.4,-o.s,1.5,18);
       f.miss('Piruetă! Era o piatră sub zăpadă. Ocolește movilițele gri.');
@@ -194,7 +196,7 @@ export function rescueSledge(f){
       o.cloths.forEach(c=>c.material.color.setHex(o.passed?0x37b24d:0x9aa5b1));
       if(o.passed){
         ride.passed++;
-        f.tone(520+ride.passed*45,.12);
+        f.sound.step(ride.passed-1);
         if(ride.passed===1)f.say('Prima poartă! Urmele tatălui îți arată drumul cel mai bun.',2.6);
       }else if(f.time>ride.told){
         ride.told=f.time+5;
@@ -231,7 +233,7 @@ export function rescueSledge(f){
     seat();
     const a=ride.a+ride.spin,front=.72;
     f.carry={s:ride.s+front*Math.cos(a),x:ride.x+front*Math.sin(a),y:ride.y+.36,turn:Math.PI-a};
-    if(ride.v>5&&ride.air<.05&&Math.abs(ride.a)>.3&&t*9%1<.35)spray.burst(ride.x-Math.sin(a),ride.y,-ride.s+Math.cos(a),.6,2);
+    if(ride.v>5&&ride.air<.05&&Math.abs(ride.a)>.3&&t*9%1<.35){spray.burst(ride.x-Math.sin(a),ride.y,-ride.s+Math.cos(a),.6,2);f.sound('spray',{gain:.5});}
     // The father skis ahead and waits at the hut.
     const fs=Math.min(ride.s+8.5,door+3.4),fx=center(fs)+(ride.s+8.5>door+3.4?-2.6*smooth(door+3.4,door+8.5,ride.s+8.5):lane(fs));
     const lean=(center(fs+1)+lane(fs+1)-center(fs)-lane(fs));

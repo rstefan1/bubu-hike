@@ -53,6 +53,7 @@ function camp(f){
   f.interact=o=>{
     if(o!==tent)f.state.tied=(f.state.tied||0)|(1<<stakes.indexOf(o));
     if(f.state.step===3)bag.visible=true;
+    f.sound(o===tent?'cloth':'hammer');
     f.next(4);
   };
 }
@@ -71,6 +72,7 @@ function party(f){
   f.interact=()=>{
     start=f.time;
     f.celebrating=true;
+    f.sound('pop');
     f.set('Stelele tale dansează! Mulțumesc că ai venit cu mine!',[],458);
   };
   let chord=0;
@@ -78,7 +80,7 @@ function party(f){
     const t=f.time-start;
     if(start){
       lid.rotation.x=-1.98*Math.min(1,t*3);
-      if(t>=chord*.36&&chord<5)f.tone([392,494,587,784,988][chord++],.6);
+      if(t>=chord*.36&&chord<5)f.sound.tone([392,494,587,784,988][chord++],.6);
     }
     stars.forEach((o,i)=>{
       o.visible=!!start;
@@ -117,8 +119,8 @@ export function keepScenery(scene,task,live){
   };
 }
 
-export function challenge(scene,task,state,tone,save,complete){
-  const f=field(path,scene,state,tone,save,complete);
+export function challenge(scene,task,state,sound,save,complete){
+  const f=field(path,scene,state,sound,save,complete);
   missions[task.type](f);
   f.refresh();
   return f;

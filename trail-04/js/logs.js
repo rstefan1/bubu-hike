@@ -159,7 +159,7 @@ export function logPath(f){
       const was=o.depth;
       o.depth=clamp(o.depth+(stands?.28:-.35)*dt,0,.6);
       o.body.position.y=-o.depth+.02*Math.sin(f.time*2+o.i);
-      if(stands&&was<.02&&o.depth>=.02)f.tone(170,.25,120);
+      if(stands&&was<.02&&o.depth>=.02)f.sound('squelch',{gain:.4,rate:1.2});
     }
     const next=logs.find(o=>o.from>s-.2&&!on(o,x,s));
     ring.visible=!!next&&s>mud[0]-4;
@@ -181,7 +181,7 @@ export function logPath(f){
       safe=here;
       const n=f.state.step;
       if(items[n]?.log===here){
-        f.next(5,[523,587,659,784][n]);
+        f.next(5);
         f.say(story[here.guest],6);
       }
       return;
@@ -192,7 +192,7 @@ export function logPath(f){
     const last=here?logs[Math.max(0,here.i-1)]:safe??[...logs].reverse().find(o=>o.to<s);
     const to=last?{s:last.sinks?logs[last.i-1].s:last.s,x:last.sinks?logs[last.i-1].x:last.x,top:last.sinks?logs[last.i-1].top:last.top}:{s:mud[0]-1,x:center(mud[0]-1),top:0};
     splash.burst(x,height(s,x)+.1,-s,1.15);
-    f.tone(130,.35,70);
+    f.sound('squelch');
     f.say(['Fleosc! Noroi până la genunchi. Ia-ți avânt și sari din mers.','Fleosc! Sari chiar de la capătul bușteanului.','Fleosc! Uită-te la inelul auriu: acolo aterizezi.'][falls++%3],2.6);
     back={t:0,s,x,to};
   };
