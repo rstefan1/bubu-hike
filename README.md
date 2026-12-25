@@ -19,6 +19,8 @@ mountains. The game is in Romanian.
   balance a cable car, search under the snow with a beacon.
 - **Real trails**, with their own places, markers and altitudes, and a true fact after the missions.
 - **Friends on the way.** Lică the firefly, Bujor the Carpathian sheepdog and Tomiță the squirrel.
+- **Music and the sounds of the mountain.** Seven original tunes, birds, wind, water, footsteps and an effect for every
+  mission, all made by code while the game runs: there are no recordings.
 - **A journal and stars.** Mistakes can be retried, and progress is kept from one visit to the next.
 - **Works on laptops, tablets and phones**, upright or sideways, and adapts its graphics to the device. Without WebGL 2
   it draws a simpler landscape.
@@ -70,14 +72,15 @@ gear/                  Bubu's backpack and hat
 trail-01/ … trail-06/  one folder for every hike: its trail, chapters and missions
 mountain/three/        the 3D trail: terrain, seasons, animals, Bubu, graphics quality
 mountain/js/           the 2D missions of the stops, their landscapes and hikers
+mountain/js/audio/     the tunes, the instruments and the sounds, all made by code
 shared/                the engine copied from bubu-train, never edited here
 tests/                 browser checks
 tools/shared_sync.py   compares shared/ with bubu-train
 docs/                  technical notes and the pictures on this page
 ```
 
-[Technical notes](docs/technical-notes.md) explain the shared engine, the graphics levels, the saved progress and how
-to add a hike.
+[Technical notes](docs/technical-notes.md) explain the shared engine, the graphics levels, the sound, the saved progress
+and how to add a hike.
 
 ## Development
 
@@ -120,6 +123,7 @@ Start `python3 serve.py`, then, in another terminal:
 | `python3 tests/stops.py` | the 2D mission of every stop: its short start text, two mistakes, the help that follows |
 | `python3 tests/stops.py trail-04 babele` | only the stops of a hike, or only some stops |
 | `python3 tests/quality.py` | the rules of the automatic graphics |
+| `python3 tests/sound.py` | every sound and tune, what is heard along the trails, and that the game really plays them |
 
 ## Credits
 
@@ -130,7 +134,7 @@ Start `python3 serve.py`, then, in another terminal:
 
 ## License
 
-- **Code**, including the 3D models, drawings and sound effects it makes: [MIT](LICENSE).
+- **Code**, including the 3D models, drawings, music and sound effects it makes: [MIT](LICENSE).
 - **Pictures and texts:** [CC BY-NC-ND 4.0](LICENSE-CONTENT.txt). They may be shared with attribution, but not
   sold or published in a modified form.
 - **Not covered:** the likeness of Bubu, which is based on a commercially sold plush toy; and the

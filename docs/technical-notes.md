@@ -40,6 +40,35 @@ The menu under **Grafică** lets the player override the automatic detail.
 The seasons come from `autumn.js`, `winter.js` and `spring.js` in `mountain/three/`. In the Retezat the light follows
 the trail, from the afternoon at Poiana Pelegii through the night at Lacul Bucura to the sunrise on Peleaga.
 
+## Sound
+
+There are no sound files. `mountain/js/audio/` makes every note and noise on the device, in a worker, a little before it
+is needed, and keeps it in memory. The melodies are original, so nothing needs a license.
+
+| File | What it holds |
+|---|---|
+| `songs.js` | the seven tunes, written as notes and chords |
+| `band.js` | plays a tune for about a minute, rests, then plays it another way; also the short fanfares |
+| `synth/instruments.js`, `effects.js`, `nature.js` | how every instrument, effect, animal and landscape sounds |
+| `soundscape.js` | the loops and the voices of the place where Bubu is |
+| `trail-audio.js` | all of it together, with the loudness of every effect (`MIX`) |
+
+`trail-NN/js/sounds.js` tells, for every place of a hike, the tune, the loops, the animals, the ground under Bubu's feet
+and the sounds its missions need. A mission plays them by name:
+
+```js
+f.sound('splash', {at: {s, x}});        // heard from that place
+f.sound.hold('loop-sledge', .4);        // goes on while it is called at every frame
+f.sound.tone(440);                      // a note
+f.next(4);                              // step done: a note higher than the last one
+f.quiet = true;                         // no music, the child has to listen
+```
+
+While the 2D mission of a stop is open, the trail page goes on playing, softer. The stop has its own effects, from
+`shared/` and `hike-sounds.js`, and asks the trail page to lower the music or to stop it (`stop.js`).
+
+A browser plays nothing before the first touch or key on the page.
+
 ## Saved progress
 
 Each finished mission earns a star and a journal entry. Every 3D hike has its own key in the browser's local storage,
